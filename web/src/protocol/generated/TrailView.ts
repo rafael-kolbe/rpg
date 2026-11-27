@@ -14,6 +14,11 @@ a: NodeId,
  */
 b: NodeId, 
 /**
- * Walkable now (otherwise blocked by the story).
+ * Walkable now. A closed one shows in red, and trying it tells why.
  */
-open: boolean, };
+open: boolean, 
+/**
+ * Monsters roam it: walking may start a battle, and Ambush at either
+ * end finds them.
+ */
+wild: boolean, };

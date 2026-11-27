@@ -16,12 +16,14 @@
 //! | [`health`] | `GET /api/health` |
 //! | [`messages`] | WebSocket messages (`/ws`) |
 //! | [`state`] | The battle as the client sees it |
+//! | [`wiki`] | `GET /api/sandbox/wiki`: the content, for the author's wiki |
 
 pub mod account;
 pub mod game;
 pub mod health;
 pub mod messages;
 pub mod state;
+pub mod wiki;
 
 pub use account::{
     AccountError, AccountErrorResponse, Credentials, RecoverRequest, RecoveryKeyResponse,
@@ -29,7 +31,15 @@ pub use account::{
 };
 pub use game::GameSummary;
 pub use health::{HealthResponse, ServiceStatus};
-pub use messages::{ClientMessage, DebugAction, ErrorCode, RejectReason, ServerMessage, TimeMode};
+pub use messages::{
+    ClientMessage, CustomBattle, CustomHero, DebugAction, ErrorCode, RejectReason, ServerMessage,
+    TimeMode,
+};
 pub use state::{
-    ActionInfo, BattleState, Catalog, CombatantState, InventoryEntry, ItemInfo, SandboxList,
+    ActionInfo, BattleState, Catalog, CombatantState, EscapeState, InventoryEntry, ItemInfo,
+    LineState, SandboxList, SandboxMonster,
+};
+pub use wiki::{
+    DropKind, ElementTaken, Taken, Wiki, WikiAction, WikiDrop, WikiElement, WikiEquipment,
+    WikiItem, WikiMonster,
 };

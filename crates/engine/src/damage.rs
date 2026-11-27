@@ -13,9 +13,7 @@ pub(crate) const FULL_BP: u64 = 10_000;
 pub(crate) const CRITICAL_BP: u64 = 13_000;
 /// Distracted multiplier, applied last: 150%.
 pub(crate) const DISTRACTED_BP: u64 = 15_000;
-/// Weak to the element: 200%.
-pub(crate) const WEAK_BP: u64 = 20_000;
-/// Halving: elemental resistance, Defend, Barrier, Magic Barrier.
+/// Halving: elemental resistance, Guard, Barrier, Magic Barrier.
 pub(crate) const HALF_BP: u64 = 5_000;
 
 /// Physical base: `Attack + ⌊(Attack + Level) / 32⌋ × ⌊(Attack × Level) / 32⌋`.
@@ -36,10 +34,15 @@ pub(crate) fn after_defense(power: u16, defense: u16, base: u64) -> u64 {
     u64::from(power) * remaining * base / (16 * 512)
 }
 
-/// Random variance: `× (3841 + roll) / 4096`, with `roll` in `0..=255`
-/// (between 93.8% and 100%).
+/// How far a hit strays from the formula, either way, in basis points: 15%,
+/// so the spread grows with the damage (70 → 59~80, 700 → 595~805).
+pub(crate) const VARIANCE_BP: u64 = 1_500;
+
+/// Random variance: between 85% and 115% of `value`, with `roll` in
+/// `0..=255` from the lowest to the highest.
 pub(crate) fn with_variance(value: u64, roll: u64) -> u64 {
-    value * (3841 + roll.min(255)) / 4096
+    let bp = FULL_BP - VARIANCE_BP + 2 * VARIANCE_BP * roll.min(255) / 255;
+    scale(value, bp)
 }
 
 /// Healing: `Power × 22 + (Level + Magic) × 6`. Not reduced by any defense.
@@ -57,6 +60,11 @@ pub(crate) fn scale(value: u64, bp: u64) -> u64 {
 pub(crate) fn critical_chance(luck: u16, level: u8, target_level: u8, bonus: u8) -> u8 {
     let raw = (i32::from(luck) + i32::from(level) - i32::from(target_level)) / 4 + i32::from(bonus);
     clamp_to_u8(raw, 0, 100)
+}
+
+/// Guard chance in percent: `base + Luck / 10`, at most 100.
+pub(crate) fn guard_chance(base: u8, luck: u16) -> u8 {
+    clamp_to_u8(i32::from(base) + i32::from(luck / 10), 0, 100)
 }
 
 /// Lowest hit chance of a physical attack: never impossible.
@@ -85,6 +93,39 @@ pub(crate) fn status_chance(accuracy: u8, target_luck: u16) -> u8 {
     clamp_to_u8(raw, MIN_STATUS_PERCENT, 100)
 }
 
+/// Chance a Plasma blow's status takes hold, in percent: `accuracy +
+/// (striker Luck − target Luck) / 4`, clamped to 5..=100. Both Lucks count:
+/// a lucky striker lands more of them.
+pub(crate) fn plasma_status_chance(accuracy: u8, striker_luck: u16, target_luck: u16) -> u8 {
+    let raw = i32::from(accuracy) + (i32::from(striker_luck) - i32::from(target_luck)) / 4;
+    clamp_to_u8(raw, MIN_STATUS_PERCENT, 100)
+}
+
+/// Gravity and Death damage is counted in these units: a point of
+/// Dexterity (Gravity) or of MP and max MP (Death) per `UNIT`.
+pub(crate) const GRAVITY_UNIT: u64 = 1_200;
+/// See [`GRAVITY_UNIT`].
+pub(crate) const DEATH_UNIT: u64 = 600;
+
+/// What one point of Gravity or Death damage counts towards a lost point,
+/// by the attack's level: Gravity takes a Dexterity point every 120 / 100 /
+/// 80 / 60 damage (of [`GRAVITY_UNIT`]), Death an MP point every 60 / 50 /
+/// 40 / 30 (of [`DEATH_UNIT`]): the same 10 / 12 / 15 / 20.
+pub(crate) fn drain_weight(level: crate::element::ElementLevel) -> u64 {
+    match level.get() {
+        1 => 10,
+        2 => 12,
+        3 => 15,
+        _ => 20,
+    }
+}
+
+/// HP a Life blow gives back to its striker: 100% of the damage dealt per
+/// level (up to 400%). Not capped at 9999: only damage is.
+pub(crate) fn life_drain(damage: u64, level: crate::element::ElementLevel) -> u64 {
+    damage * u64::from(level.get())
+}
+
 /// Chance of stealing an item, in percent: `40 + (thief Dexterity − target
 /// Dexterity) + 3 × (thief level − target level)`, clamped to 5..=80.
 pub(crate) fn steal_chance(
@@ -98,6 +139,12 @@ pub(crate) fn steal_chance(
     clamp_to_u8(raw, 5, 80)
 }
 
+/// Chance, in basis points, that a paralyzed combatant's action fails: 70%,
+/// less 0.2% per point of Vitality (none from 350 on).
+pub(crate) fn paralysis_fail_bp(vitality: u16) -> u64 {
+    7_000_u64.saturating_sub(u64::from(vitality) * 20)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -108,6 +155,14 @@ mod tests {
         assert_eq!(steal_chance(20, 5, 20, 8), 31);
         assert_eq!(steal_chance(20, 5, 40, 20), 5);
         assert_eq!(steal_chance(90, 30, 20, 1), 80);
+    }
+
+    #[test]
+    fn guard_chance_gains_a_point_per_10_luck() {
+        assert_eq!(guard_chance(15, 0), 15);
+        assert_eq!(guard_chance(15, 99), 24);
+        assert_eq!(guard_chance(15, 255), 40);
+        assert_eq!(guard_chance(95, 255), 100);
     }
 
     #[test]
@@ -134,9 +189,11 @@ mod tests {
     }
 
     #[test]
-    fn variance_stays_between_93_8_and_100_percent() {
-        assert_eq!(with_variance(4096, 0), 3841);
-        assert_eq!(with_variance(4096, 255), 4096);
+    fn variance_stays_within_15_percent_either_way() {
+        assert_eq!(with_variance(700, 0), 595);
+        assert_eq!(with_variance(700, 255), 805);
+        assert_eq!(with_variance(70, 0), 59);
+        assert_eq!(with_variance(70, 255), 80);
     }
 
     #[test]

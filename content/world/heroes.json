@@ -1,6 +1,8 @@
 {
   "tauryen": {"class": "warrior", "weapon": "bronze-sword", "armor": "cloth-tunic"},
   "lyra": {"class": "archer", "weapon": "short-bow", "armor": "leather-vest"},
-  "merrick": {"class": "guard", "weapon": "iron-sword", "armor": "chain-mail"},
-  "tobin": {"class": "soldier", "weapon": "iron-sword", "armor": "leather-vest"}
+  "merrick": {"class": "guard", "weapon": "iron-sword", "armor": "chain-mail", "guestItems": {"potion": 3, "hi-potion": 1, "revive-feather": 1}},
+  "tobin": {"class": "soldier", "weapon": "iron-sword", "armor": "leather-vest", "guestItems": {"potion": 3, "antidote": 1}},
+  "aldren": {"class": "paladin", "weapon": "knight-sword", "armor": "knight-armor-and-shield"},
+  "rain": {"class": "mage", "weapon": "oak-staff", "armor": "mage-robe", "accessory": "storm-cape"}
 }

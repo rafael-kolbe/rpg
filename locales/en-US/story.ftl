@@ -23,7 +23,6 @@ label-south-gate = South Gate
 label-plaza = Plaza
 label-army-post = Army Post
 label-guild = Adventurers’ Guild
-label-guild-board = Mission Board
 label-arsenal = Arsenal
 label-apothecary = Apothecary
 label-market = Market
@@ -39,6 +38,45 @@ label-torn-grate = Torn Grate
 label-stairs-down = Stairs to Level 2
 label-stairs-up = Stairs to Level 1
 label-broken-wall = Broken Wall
+label-dark-den = Dark Den
+label-to-burrowood = To the Forest
+label-bat-roost = Bat Roost
+label-bone-pile = Bone Pile
+label-still-pool = Still Pool
+label-hobgoblin-hall = Hobgoblin Hall
+label-troll-lair = Troll Lair
+label-hoard = Hoard
+label-river-bank = River Bank
+label-pump-room = Pump Room
+label-rusted-grate = Rusted Grate
+label-slime-pool = Slime Pool
+label-roost = Roost
+label-forgotten-altar = Forgotten Altar
+label-collapse = Collapse
+label-troll-pit = Troll Pit
+label-to-river = To the Underground River
+label-to-sewer = To the Sewer
+label-cave-shore = Cave Shore
+label-stepping-stones = Stepping Stones
+label-glowworm-grotto = Glowworm Grotto
+label-waterfall = Waterfall
+label-to-den = To the Den
+notice-not-time-home = It’s not yet time to go back home.
+notice-way-closed = This way is closed for now.
+notice-lich-first = The crowbar could handle the grate, but the Lich is still out there. The objective comes first; the grate can wait.
+notice-river-current = The current runs strong from somewhere under Valcrest. Better not to risk it for now.
+label-brook-bank = Brook Bank
+label-old-stump = Old Stump
+label-fallen-oak = Fallen Oak
+label-ravine = Ravine
+label-thicket = Thicket
+label-lookout = Lookout
+label-storage-room = Storage Room
+label-overflow = Overflow Basin
+label-old-pipe = Old Pipe
+label-drip-room = Drip Room
+label-flooded-gallery = Flooded Gallery
+label-dark-cistern = Dark Cistern
 label-maintenance-room = Maintenance Room
 label-hall = Hall
 label-unknown = ???
@@ -49,6 +87,7 @@ npc-brenna = Brenna
 npc-hilda = Granny Hilda
 npc-jory = Jory
 npc-garrick = Sergeant Garrick
+npc-sewer-guard = City Guard
 npc-delia = Delia
 npc-hogg = Hogg
 npc-brann = Brann
@@ -64,7 +103,6 @@ objective-valcrest = Take Lyra back to Valcrest
 objective-guild = Join the Adventurers’ Guild
 objective-lich-clues = Look for signs of the Lich in the sewer
 objective-lich-trail = Follow the Lich’s trail
-objective-continued = To be continued...
 quest-sewer-rats = Kill 20 rats
 quest-burrowood-goblins = Kill 10 goblins in Burrowood
 quest-burrowood-wolves = Kill 6 wolves in Burrowood
@@ -117,13 +155,22 @@ dialogue-the-report-6 = An ambush. So you went alone.
 dialogue-the-report-7 = ...I did, sir.
 dialogue-the-report-8 = I ordered a scouting run, not a heroics act. If this young man hadn’t been on that road, I’d be writing a very different report today. Understood?
 dialogue-the-report-9 = Understood, sir. I apologize.
-dialogue-the-report-10 = ...The report is well done. Dismissed.
-dialogue-the-report-11 = And you, Tauryen of Brookhollow. Thank you for bringing my soldier back.
-dialogue-the-report-12 = She’s the one who got me through Burrowood. I just showed up at the right time.
-dialogue-the-report-13 = You’re going to the Guild, right? It’s past the plaza. ...Thank you, Tauryen. I mean it.
-dialogue-the-report-14 = Lyra returns to her post. Tauryen goes on alone.
+dialogue-the-report-10 = One more thing, sir. The hobgoblin carried healing pills. Valcrest guard pills: no one else in the city has those.
+dialogue-the-report-11 = The guard's. Are you sure?
+dialogue-the-report-12 = I’ve hauled crates of them to the guard’s storeroom, sir. Here are the ones from the camp.
+dialogue-the-report-13 = A looted patrol would explain it. Except the guard reported no losses.
+dialogue-the-report-14 = Without more proof, that’s a suspicion, and a suspicion against the guard doesn’t leave this post. The pills stay with me, and they go in the report. The matter ends here.
+dialogue-the-report-15 = Yes, sir.
+dialogue-the-report-16 = ...The report is well done. Dismissed.
+dialogue-the-report-17 = And you, Tauryen of Brookhollow. Thank you for bringing my soldier back.
+dialogue-the-report-18 = She’s the one who got me through Burrowood. I just showed up at the right time.
+dialogue-the-report-19 = You’re going to the Guild, right? It’s past the plaza. ...Thank you, Tauryen. I mean it.
+dialogue-the-report-20 = Lyra returns to her post. Tauryen goes on alone.
 
 dialogue-garrick-later-1 = Soldier Lyra is on duty. If you go looking for trouble, adventurer, don’t do it alone.
+dialogue-lyra-report-first-1 = The post is to the right. I have a report to deliver, remember? I’ll show you the city afterwards.
+dialogue-sewer-guards-1 = Two city guards cross their spears in front of the sewer entrance.
+dialogue-sewer-guards-2 = Halt. Only authorized personnel may enter the sewer.
 
 dialogue-guild-register-1 = The Adventurers’ Guild hall is packed: mugs, maps, veterans bragging.
 dialogue-guild-register-2 = Welcome to the Guild! Signing up? Have a seat, it’s quick.
@@ -146,9 +193,9 @@ dialogue-wounded-4 = Healers, quick! Brann, Sylas, what happened?
 dialogue-wounded-5 = The Golden Blades in this state? What could do that in a remote town like this?
 dialogue-wounded-6 = The sewer. We were on patrol, levels 1 and 2, routine... and walked into a Ghoul ambush.
 dialogue-wounded-7 = There were rookies down on the floor. The Ghouls were... eating them.
-dialogue-wounded-8 = Ghouls in the sewer? That’s Gold-rank stuff!
+dialogue-wounded-8 = Ghouls? There are no ghouls in the sewer!
 dialogue-wounded-9 = I held most of them off myself. We were winning, until Fennick took a blow to the head, from behind. A Lich.
-dialogue-wounded-10 = A Lich? That’s Platinum...
+dialogue-wounded-10 = A Lich? In the sewers?!
 dialogue-wounded-11 = We finished the Ghouls and wounded the wretch. It’s weak. But with Fennick down, we couldn’t go on.
 dialogue-wounded-12 = If that wounded Lich reaches the surface, the whole town is in danger. I’m going down to the sewer.
 dialogue-wounded-13 = You hear that? The strongest in the world is off to hunt the Lich!
@@ -211,6 +258,188 @@ dialogue-lich-final-15 = ...Understood. The army takes over from here. Everyone 
 dialogue-lich-final-16 = The team climbs back to the surface. In the plaza, each goes their own way.
 dialogue-lich-final-17 = See you around, Tauryen. And careful with those promises: you’re the kind who keeps them.
 dialogue-lich-final-18 = I am. See you, Lyra.
-dialogue-lich-final-19 = To be continued...
+dialogue-lich-final-19 = Before anything else, Tauryen wants to thank Delia.
 
-dialogue-delia-later-1 = Missions are on the board right next door. Remember: your rank or below!
+dialogue-delia-later-1 = Missions are on the board, right here. Remember: your rank or below!
+
+## Valcrest Plains
+## Valcrest Plains
+
+label-wayside-shrine = Wayside Shrine
+label-river-ford = River Ford
+label-reed-bank = Reed Bank
+label-herb-bank = Herb Bank
+label-river-end = River's End
+label-fork = The Fork
+label-abandoned-cart = Abandoned Cart
+label-swamp = Swamp
+label-old-milestone = Old Milestone
+label-road-west = West Road
+label-road-northwest = Northwest Road
+notice-business-in-valcrest = I still have business in Valcrest.
+notice-river-south = The river lies to the south.
+
+## Valcrest and sewers (new nodes)
+## Valcrest and the sewer: new places (fork V)
+
+label-fountain = Fountain Square
+label-old-quarter = Old Quarter
+label-watchtower = Watchtower
+label-west-gate = West Gate
+label-sluice-gate = Sluice Gate
+label-east-culvert = East Culvert
+label-collapsed-tunnel = Collapsed Tunnel
+label-vermin-den = Vermin Den
+label-high-channel = High Channel
+label-mud-channel = Mud Channel
+label-leech-pool = Leech Pool
+label-sunken-store = Sunken Store
+label-echo-tunnel = Echo Tunnel
+label-cracked-duct = Cracked Duct
+
+npc-gate-guard = Gate Guard
+
+dialogue-west-gate-guards-1 = Two city guards close the west gate.
+dialogue-west-gate-guards-2 = The gate is closed. Someone important is coming down the road, and we want no one in the way.
+
+## Burrowood Ravines
+## Burrowood Ravines
+
+label-sunken-hollow = Sunken Hollow
+label-thorn-gully = Thorn Gully
+label-old-camp = Abandoned Camp
+label-windbreak = Windbreak
+label-high-ledge = High Ledge
+label-harpy-nest = Nest at the Top
+label-eyrie-rim = Cliff Rim
+label-bone-shelf = Bone Shelf
+label-echo-gorge = Echo Gorge
+
+## Chapter 1, scenes 15–21
+
+objective-thank-delia = Go back to the Guild and thank Delia
+objective-herbs = Gather 10 Riverleaf by the river west of Valcrest
+objective-river-missions = Gather the herbs and help the siblings with the crocodiles
+objective-back-to-guild = Hand in the missions to Delia at the Guild
+objective-sleep = Go back to the Guild when you want to sleep
+objective-silver-harpy = Hunt the Silver Harpy in the Burrowood Ravines
+quest-herb-gathering = Gather 10 Riverleaf
+quest-crocodile-hunt = Kill 15 river crocodiles
+quest-silver-harpy-hunt = Hunt the Silver Harpy
+
+dialogue-delia-advice-1 = Tauryen comes back to the Guild. Behind the counter, Delia looks up and smiles.
+dialogue-delia-advice-2 = Delia! I came to thank you. Your friends got there just in time. Without them, I wouldn’t be here.
+dialogue-delia-advice-3 = I know. And they already told you the rest, right? I won’t repeat the whole scolding.
+dialogue-delia-advice-4 = Just one piece of advice: courage is good, but sometimes it isn’t enough. You’ll have plenty of chances to help people. For that, you have to stay alive.
+dialogue-delia-advice-5 = I understand. I really do.
+dialogue-delia-advice-6 = ...You know, I wanted to be a strong adventurer once, too.
+dialogue-delia-advice-7 = I trained, I tried, I kept at it. It didn’t work out. But fate still brought me here, to help the ones who go further than I did. It’s not a bad place.
+dialogue-delia-advice-8 = Then help me with this too: how do I get stronger?
+dialogue-delia-advice-9 = Little by little. One step at a time, without skipping any.
+dialogue-delia-advice-10 = She goes to the Guild’s board and takes down a Bronze-rank sheet.
+dialogue-delia-advice-11 = Riverleaf. It goes into healing potions and grows on the riverbank, out on the Plains just west of the city. A few river beasts pass through, but you can handle them.
+dialogue-delia-advice-12 = And since you asked: to rank up, you complete a number of missions of your rank, however you like. For Bronze, it’s two.
+dialogue-delia-advice-13 = Then comes the promotion hunt: a rare monster of the rank above, Silver. And only up to three adventurers of your own rank may go.
+dialogue-delia-advice-14 = So start talking to people. Try to form a group before that hunt.
+dialogue-delia-advice-15 = After all that uproar? I doubt anyone wants to team up with me right now. But I’ll do what you said.
+dialogue-delia-advice-16 = Tauryen takes the mission: gather 10 Riverleaf by the river west of Valcrest.
+dialogue-delia-advice-17 = Thank you, Delia. For the advice, and for everything.
+
+dialogue-ashby-meeting-1 = By the river, two adventurers rest on a rock: a tall, strong young man with spiky blond hair, sword and shield at hand, and a blonde young woman whose straight hair falls to her waist, a staff across her lap.
+dialogue-ashby-meeting-2 = Tauryen remembers Delia’s advice. He takes a deep breath and walks over.
+dialogue-ashby-meeting-3 = Hi! I’m Tauryen. Are you two all right? Are you on a Guild mission too?
+dialogue-ashby-meeting-4 = Aldren Ashby. This is my sister, Rain. We’re fine, thank you. We came to hunt crocodiles for a Guild mission.
+dialogue-ashby-meeting-5 = Except there are far more of them than we expected. We’ve taken down five, and there are still ten to go.
+dialogue-ashby-meeting-6 = I came to gather Riverleaf for the Guild. How about we team up? I’ll help with the crocodiles, and with three of us it’s a lot easier.
+dialogue-ashby-meeting-7 = Aldren glances at his sister. Rain nods.
+dialogue-ashby-meeting-8 = We accept. Thank you for the offer, Tauryen.
+dialogue-ashby-meeting-9 = Riverleaf grows a bit further upriver. Let’s go together.
+
+dialogue-herbs-rain-1 = One drop, then another. Soon, rain begins to fall over the Plains.
+dialogue-herbs-rain-2 = We’d better finish soon. Rain by the river is poor company.
+
+dialogue-herbs-done-1 = Ten bunches of Riverleaf, safely packed away.
+dialogue-herbs-done-2 = That’s all the herbs!
+
+dialogue-crocodiles-done-1 = Fifteen. With that one, our mission is done.
+
+dialogue-elemental-ambush-1 = Both missions are done. The rain is heavy now, and the river runs rough and muddy.
+dialogue-elemental-ambush-2 = Thanks to your help, we finished in time, Tauryen. With the river like this, it would be very hard to go on.
+dialogue-elemental-ambush-3 = Thank you, too. It’s a good time to head back to the Guild.
+dialogue-elemental-ambush-4 = They head back along the river trail. Suddenly, Rain stops.
+dialogue-elemental-ambush-5 = Something’s wrong with this rain.
+dialogue-elemental-ambush-6 = Aldren looks at his sister and, at once, reaches for his shield.
+dialogue-elemental-ambush-7 = What do you mean?
+dialogue-elemental-ambush-8 = She has a sixth sense for these things. Stay alert.
+dialogue-elemental-ambush-9 = A few more steps toward the city...
+dialogue-elemental-ambush-10 = Look out! The river!
+dialogue-elemental-ambush-11 = A blast of water bursts from the river, straight at the group. Aldren steps in front with his shield and is thrown far by the impact.
+dialogue-elemental-ambush-12 = Elemental!
+dialogue-elemental-ambush-13 = A shape made of water rises from the river, taller than a man. No one should meet something like this on the Plains.
+dialogue-elemental-ambush-14 = Run!
+dialogue-elemental-ambush-15 = Tauryen runs to Aldren and helps him up. There’s no time to flee.
+
+dialogue-elemental-won-1 = The Elemental breaks into a wave that falls back into the river. In the mud, something glints where it stood.
+dialogue-elemental-won-2 = Let’s get out of here before another one shows up.
+
+dialogue-elemental-escaped-1 = The three run down the trail without looking back, until the city gate comes into view.
+
+dialogue-plains-gate-closing-1 = At the west gate, the guards watch the group arrive soaked and out of breath.
+dialogue-plains-gate-closing-2 = Close the gate. There are elementals coming out of the river on the Plains. One of them nearly got us.
+dialogue-plains-gate-closing-3 = Elementals? Here?
+dialogue-plains-gate-closing-4 = No one leaves by this gate until further notice. We’ll call in a specialized team. Thank you for the warning, adventurers.
+dialogue-plains-gate-closing-5 = The west gate closes behind them.
+
+dialogue-west-gate-closed-1 = The west gate is closed. Elementals on the Plains; the specialized team has been called. No one leaves this way.
+
+dialogue-delia-report-1 = At the Guild, the three hand in their missions at the counter. Delia checks everything.
+dialogue-delia-report-2 = Herbs and crocodiles, all in order. And the three of you together, look at that.
+dialogue-delia-report-3 = It’s rare to have two missions in the same area on the board. Since you did both together, they count as two Bronze-rank missions.
+dialogue-delia-report-4 = Which means, if you want, you can already try the Silver-rank hunt to rank up.
+dialogue-delia-report-5 = Aldren, Rain... would you do that hunt with me?
+dialogue-delia-report-6 = We would. But after some rest.
+dialogue-delia-report-7 = Agreed. Today was enough.
+dialogue-delia-report-8 = The Guild has rooms on the second floor, if you want to stay the night.
+dialogue-delia-report-9 = Thank you, Delia, but we live here in the city.
+dialogue-delia-report-10 = I’ll take one!
+dialogue-delia-report-11 = Tomorrow morning, then, here at the Guild.
+dialogue-delia-report-12 = The siblings say goodbye and step out into the rain. Outside, night has fallen.
+
+dialogue-delia-sleep-1 = Going to bed? Your room is ready.
+dialogue-delia-sleep-choice-1 = Sleep
+dialogue-delia-sleep-choice-2 = Not yet
+
+dialogue-nightmare-1 = Delia hands over the key to a room on the second floor. Tauryen falls into bed and is asleep almost at once.
+dialogue-nightmare-2 = And he dreams. A dream he hasn’t had in a long time.
+dialogue-nightmare-3 = He is small again, in Brookhollow. The sky is red, and the wheat is burning.
+dialogue-nightmare-4 = His father goes out the door to try to save the harvest.
+dialogue-nightmare-5 = Later, his mother weeps in the middle of the house, holding his sister. His father did not come back.
+dialogue-nightmare-6 = Then the roof is torn away by the wind of enormous wings. Above them, a dragoness the size of three houses looks down, roars, and breathes fire on the house.
+dialogue-nightmare-7 = The flames come down on him...
+dialogue-nightmare-8 = ...and Tauryen wakes up, frightened, in a cold sweat.
+dialogue-nightmare-9 = It was just a nightmare... calm down.
+dialogue-nightmare-10 = Outside it is still dark. At the window, he thinks of the past. Twenty years.
+dialogue-nightmare-11 = Never again. I won’t let that happen again. And for that, I have to get stronger.
+dialogue-nightmare-12 = By the time morning comes, the rain is gone.
+
+dialogue-harpy-briefing-1 = Rested and eager, Tauryen comes down to the Guild’s first floor. Delia is already at the counter.
+dialogue-harpy-briefing-2 = Good morning, Delia!
+dialogue-harpy-briefing-3 = Good morning! Did you sleep well?
+dialogue-harpy-briefing-4 = I had a nightmare. But it’s over. I’m ready to rank up.
+dialogue-harpy-briefing-5 = Ha! That’s the spirit.
+dialogue-harpy-briefing-6 = The door opens. Aldren and Rain come in.
+dialogue-harpy-briefing-7 = Good morning, Tauryen. Good morning, Delia.
+dialogue-harpy-briefing-8 = We’re ready for our first real hunt.
+dialogue-harpy-briefing-9 = Then listen: these special missions are a bit harder than a regular Silver-rank mission. That’s why they serve as a test.
+dialogue-harpy-briefing-10 = Whoever completes one can handle any Silver mission. And so on, for every rank above.
+dialogue-harpy-briefing-11 = Yours: southwest of Valcrest there’s a ravine, entered from the forest to the south. Every so often, a Silver Harpy lives there.
+dialogue-harpy-briefing-12 = Her feathers are grey and shining, unlike the harpies of the nearby mountains. Defeat the Harpy and bring back her silver feathers as proof. They make an excellent enchanted cape.
+dialogue-harpy-briefing-13 = You’ll need a rope to climb up and down the ravine. The market sells them cheap.
+dialogue-harpy-briefing-14 = Good luck. And if you think you can’t manage it, there’s no shame in surviving and trying another day.
+dialogue-harpy-briefing-15 = Count on us, Delia. We’ll come back with those feathers.
+dialogue-harpy-briefing-16 = Confident, the three accept the mission and form their party again.
+
+dialogue-night-stay-1 = Outside, the road vanishes into the dark and the rain.
+dialogue-night-stay-2 = Better not leave the city alone, in the dark and the rain.
+dialogue-night-stay-west-1 = Past the west gate, the Plains vanish into the dark and the rain.
+dialogue-night-stay-west-2 = Better not leave the city alone, in the dark and the rain.

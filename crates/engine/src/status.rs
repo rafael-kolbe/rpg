@@ -9,6 +9,9 @@ pub(crate) const PULSE_PERCENT: u16 = 5;
 /// Chance that Cover takes a single-target attack meant for an ally, in
 /// percent.
 pub(crate) const COVER_PERCENT: u8 = 70;
+/// Chance that Guard halves a physical hit, in percent, before Luck adds
+/// one point per 10 ([`crate::damage::guard_chance`]).
+pub(crate) const GUARD_PERCENT: u8 = 15;
 
 /// A status condition.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
@@ -37,23 +40,91 @@ pub enum StatusKind {
     /// Guards the allies: a single-target attack on one of them has a 70%
     /// chance to hit this combatant instead.
     Cover,
+    /// On guard: a physical hit has a chance (15%, more with Luck) to be
+    /// halved. The status form of the [`Passive::Guard`] technique.
+    Guard,
+    /// The ATB gauge empties when it takes hold and fills 25% slower (on top
+    /// of Slow); each action has a 70% chance to fail, 0.2% less per point
+    /// of Vitality.
+    Paralyze,
+    /// Magical damage it deals is 30% higher.
+    Focus,
+    /// In the air: close-range actions ([`crate::ActionDef::melee`]) cannot
+    /// reach it.
+    Flight,
+    /// Out of time (Gravity took all its Dexterity): its gauge stands still
+    /// and its queued action never comes; it can still be hurt and healed.
+    /// Lasts the whole battle, through a knockout.
+    Timeless,
+    /// Its spirit is spent (Death took all its max MP): knocked out, and no
+    /// revival brings it back in this battle.
+    Death,
+    /// Its attributes, element and immunities are known to
+    /// the other side. Lasts the whole battle, through a knockout and a revival; a
+    /// creature raised into another form loses it.
+    Analyzed,
 }
 
 impl StatusKind {
+    /// Every status, in the order the wiki lists them.
+    pub const ALL: [Self; 17] = [
+        Self::Poison,
+        Self::Regen,
+        Self::Sleep,
+        Self::Silence,
+        Self::Haste,
+        Self::Slow,
+        Self::Barrier,
+        Self::MagicBarrier,
+        Self::Distracted,
+        Self::Cover,
+        Self::Guard,
+        Self::Paralyze,
+        Self::Focus,
+        Self::Flight,
+        Self::Timeless,
+        Self::Death,
+        Self::Analyzed,
+    ];
+
     /// Whether the status hurts whoever has it (shown with its time left).
     #[must_use]
     pub fn is_harmful(self) -> bool {
         match self {
-            Self::Poison | Self::Sleep | Self::Silence | Self::Slow | Self::Distracted => true,
-            Self::Regen | Self::Haste | Self::Barrier | Self::MagicBarrier | Self::Cover => false,
+            Self::Poison
+            | Self::Sleep
+            | Self::Silence
+            | Self::Slow
+            | Self::Distracted
+            | Self::Paralyze
+            | Self::Timeless
+            | Self::Death => true,
+            Self::Regen
+            | Self::Haste
+            | Self::Barrier
+            | Self::MagicBarrier
+            | Self::Cover
+            | Self::Guard
+            | Self::Flight
+            | Self::Focus
+            | Self::Analyzed => false,
         }
     }
 
     /// Whether the status must be given a duration when applied.
     #[must_use]
     pub fn needs_duration(self) -> bool {
-        self != Self::Distracted
+        !matches!(self, Self::Distracted | Self::Analyzed)
     }
+}
+
+/// A technique a combatant always has, not an action it uses.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Passive {
+    /// A physical hit has a chance (15%, more with Luck) to be halved.
+    Guard,
 }
 
 /// Time left on a timed status.
@@ -86,6 +157,38 @@ impl ActiveStatus {
                 duration_ticks: ticks,
             }),
             pulse_ticks: 0,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::StatusKind;
+
+    #[test]
+    fn all_lists_every_status_once() {
+        // A new status fails to compile here until it joins `ALL`.
+        let position = |kind: StatusKind| match kind {
+            StatusKind::Poison => 0,
+            StatusKind::Regen => 1,
+            StatusKind::Sleep => 2,
+            StatusKind::Silence => 3,
+            StatusKind::Haste => 4,
+            StatusKind::Slow => 5,
+            StatusKind::Barrier => 6,
+            StatusKind::MagicBarrier => 7,
+            StatusKind::Distracted => 8,
+            StatusKind::Cover => 9,
+            StatusKind::Guard => 10,
+            StatusKind::Paralyze => 11,
+            StatusKind::Focus => 12,
+            StatusKind::Flight => 13,
+            StatusKind::Timeless => 14,
+            StatusKind::Death => 15,
+            StatusKind::Analyzed => 16,
+        };
+        for (index, kind) in StatusKind::ALL.into_iter().enumerate() {
+            assert_eq!(position(kind), index);
         }
     }
 }

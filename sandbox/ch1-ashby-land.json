@@ -1,0 +1,27 @@
+{
+  "campaign": {
+    "party": [
+      {
+        "hero": "tauryen",
+        "level": 16
+      },
+      {
+        "hero": "aldren",
+        "level": 16
+      },
+      {
+        "hero": "rain",
+        "level": 16
+      }
+    ],
+    "enemies": [
+      "plains-boar",
+      "wild-ram"
+    ],
+    "inventory": {
+      "potion": 5,
+      "hi-potion": 2,
+      "ether": 2
+    }
+  }
+}

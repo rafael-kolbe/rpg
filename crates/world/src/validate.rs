@@ -6,8 +6,10 @@
 use engine::{Battle, BattleSetup, Encounter, ItemId, Opening, PartyControl};
 
 use crate::World;
-use crate::def::{NodeKind, QuestGoal, StoryEffect};
-use crate::ids::{DialogueId, EquipmentId, HeroId, MonsterId, Position, QuestId};
+use crate::def::{Condition, NodeKind, QuestGoal, StoryEffect};
+use crate::ids::{
+    DialogueId, EquipmentId, HeroId, MonsterId, Position, QuestId, QuestItemId, ToolId,
+};
 use crate::progression::MAX_LEVEL;
 use crate::save::HeroState;
 
@@ -42,7 +44,47 @@ pub fn message_ids(world: &World) -> Vec<String> {
     ids.extend(map.classes.keys().map(|id| format!("class-{id}")));
     ids.extend(map.heroes.keys().map(|id| format!("hero-{id}")));
     ids.extend(map.monsters.keys().map(|id| format!("monster-{id}")));
+    for monster in map.monsters.values() {
+        for line in &monster.battle.lines {
+            ids.push(line.message.clone());
+        }
+        ids.extend(
+            monster
+                .battle
+                .escape_offer
+                .iter()
+                .map(|offer| offer.message.clone()),
+        );
+    }
     ids.extend(map.equipment.keys().map(|id| format!("equipment-{id}")));
+    for (instance_id, instance) in &map.instances {
+        ids.extend(
+            instance
+                .trails
+                .iter()
+                .filter_map(|t| t.closed_notice.clone()),
+        );
+        for (node_id, node) in &instance.nodes {
+            ids.push(format!("place-{instance_id}-{node_id}"));
+            for set in &node.thoughts {
+                ids.extend(
+                    (1..=set.count)
+                        .map(|n| format!("thought-{instance_id}-{node_id}-{}-{n}", set.key)),
+                );
+            }
+        }
+    }
+    // What a closed way answers with nothing more specific to say.
+    ids.push("notice-way-closed".to_owned());
+    for id in &map.tools {
+        ids.push(format!("tool-{id}"));
+        ids.push(format!("tool-{id}.description"));
+        ids.push(format!("tool-{id}.needed"));
+    }
+    for id in &map.quest_items {
+        ids.push(format!("quest-item-{id}"));
+        ids.push(format!("quest-item-{id}.description"));
+    }
     ids.extend(map.quests.keys().map(|id| format!("quest-{id}")));
     for dialogue in map.dialogues.values() {
         objective_ids(&dialogue.effects, &mut ids);
@@ -84,7 +126,12 @@ fn objective_ids(effects: &[StoryEffect], ids: &mut Vec<String>) {
             StoryEffect::Objective {
                 message: Some(message),
             } => ids.push(message.clone()),
-            StoryEffect::Battle { on_win, .. } => objective_ids(on_win, ids),
+            StoryEffect::Battle {
+                on_win, on_escape, ..
+            } => {
+                objective_ids(on_win, ids);
+                objective_ids(on_escape, ids);
+            }
             _ => {}
         }
     }
@@ -115,6 +162,31 @@ impl Checker<'_> {
         }
     }
 
+    /// A drop's count is `[min, max]` with 1 ≤ min ≤ max; a Unique piece
+    /// drops alone, at 0.01%.
+    fn drop_rules(
+        &mut self,
+        owner: &str,
+        what: &str,
+        rarity: Option<engine::Rarity>,
+        chance: crate::def::Chance,
+        count: crate::def::DropCount,
+    ) {
+        let crate::def::DropCount(min, max) = count;
+        if min == 0 || max < min {
+            self.report(format!(
+                "{owner}: the drop of `{what}` must count 1 or more, min ≤ max"
+            ));
+        }
+        if rarity == Some(engine::Rarity::Unique)
+            && (chance != crate::def::Chance::UNIQUE || max != 1)
+        {
+            self.report(format!(
+                "{owner}: `{what}` is Unique: it drops alone, at 0.01%"
+            ));
+        }
+    }
+
     fn item(&mut self, owner: &str, item: &ItemId) {
         if !self.world.items.contains_key(item) {
             self.report(format!("{owner}: unknown item `{item}`"));
@@ -124,6 +196,28 @@ impl Checker<'_> {
     fn hero(&mut self, owner: &str, hero: &HeroId) {
         if !self.world.map.heroes.contains_key(hero) {
             self.report(format!("{owner}: unknown hero `{hero}`"));
+        }
+    }
+
+    fn quest_item(&mut self, owner: &str, id: &QuestItemId) {
+        if !self.world.map.quest_items.contains(id) {
+            self.report(format!("{owner}: unknown quest item `{id}`"));
+        }
+    }
+
+    fn tool(&mut self, owner: &str, id: &ToolId) {
+        if !self.world.map.tools.contains(id) {
+            self.report(format!("{owner}: unknown tool `{id}`"));
+        }
+    }
+
+    /// The tools a `when` asks for exist.
+    fn condition(&mut self, owner: &str, condition: &Condition) {
+        for tool in &condition.tools {
+            self.tool(owner, tool);
+        }
+        for hero in &condition.party {
+            self.hero(owner, hero);
         }
     }
 
@@ -145,16 +239,91 @@ impl Checker<'_> {
         }
     }
 
+    /// What a node's kind refers to exists and makes sense.
+    fn node_kind(&mut self, owner: &str, kind: &NodeKind) {
+        match kind {
+            NodeKind::Path | NodeKind::Temple | NodeKind::Inn { .. } | NodeKind::Sealed => {}
+            NodeKind::Gather {
+                quest,
+                min,
+                max,
+                encounters,
+            } => {
+                self.quest(owner, quest);
+                let gathers = self
+                    .world
+                    .map
+                    .quests
+                    .get(quest)
+                    .is_some_and(|def| matches!(def.goal, QuestGoal::Gather { .. }));
+                if !gathers {
+                    self.report(format!("{owner}: `{quest}` is not a gathering mission"));
+                }
+                if min > max || *max == 0 {
+                    self.report(format!("{owner}: gathers {min}..={max}"));
+                }
+                if encounters.is_empty() {
+                    self.report(format!("{owner}: gathering needs fights to draw"));
+                }
+                for group in encounters {
+                    self.fight(owner, &group.monsters);
+                }
+            }
+            NodeKind::Exit { to } => self.position(owner, to),
+            NodeKind::Battle {
+                monsters,
+                on_win,
+                when,
+                ..
+            } => {
+                self.fight(owner, monsters);
+                self.effects(owner, on_win);
+                self.condition(owner, when);
+            }
+            NodeKind::Chest {
+                items,
+                equipment,
+                tools,
+                ..
+            } => {
+                for item in items.keys() {
+                    self.item(owner, item);
+                }
+                for piece in equipment {
+                    self.piece(owner, piece);
+                }
+                for tool in tools {
+                    self.tool(owner, tool);
+                }
+            }
+            NodeKind::Npc { talks, quests, .. } => {
+                for talk in talks {
+                    self.dialogue(owner, &talk.dialogue);
+                }
+                for quest in quests {
+                    self.quest(owner, quest);
+                }
+            }
+            NodeKind::Shop { shop } => {
+                if !self.world.map.shops.contains_key(shop) {
+                    self.report(format!("{owner}: unknown shop `{shop}`"));
+                }
+            }
+        }
+    }
+
     fn quests(&mut self) {
         for (id, quest) in &self.world.map.quests {
             let owner = format!("quest `{id}`");
-            let QuestGoal::Kill { monsters, count } = &quest.goal;
+            let count = &quest.goal.count();
             if *count == 0 {
                 self.report(format!("{owner}: goal of 0"));
             }
-            for monster in monsters {
-                if !self.world.map.monsters.contains_key(monster) {
-                    self.report(format!("{owner}: unknown monster `{monster}`"));
+            if let QuestGoal::Kill { monsters, .. } = &quest.goal {
+                for monster in monsters {
+                    if !self.world.map.monsters.contains_key(monster) {
+                        self.report(format!("{owner}: unknown monster `{monster}`"));
+                    }
                 }
             }
             for event in &quest.events {
@@ -188,7 +357,9 @@ impl Checker<'_> {
                 | StoryEffect::Heal
                 | StoryEffect::Objective { .. }
                 | StoryEffect::SetRank { .. }
+                | StoryEffect::Sky { .. }
                 | StoryEffect::Autosave => {}
+                StoryEffect::TakeQuestItem { item } => self.quest_item(owner, item),
                 StoryEffect::Join { hero, level, .. } => {
                     self.hero(owner, hero);
                     if level.is_some_and(|level| level == 0 || level > MAX_LEVEL) {
@@ -196,19 +367,23 @@ impl Checker<'_> {
                     }
                 }
                 StoryEffect::Leave { hero } => self.hero(owner, hero),
-                StoryEffect::StartQuest { quest } => self.quest(owner, quest),
+                StoryEffect::StartQuest { quest, .. } => self.quest(owner, quest),
                 StoryEffect::Travel { to } => self.position(owner, to),
                 StoryEffect::Scene { dialogue } => self.dialogue(owner, dialogue),
                 StoryEffect::Give { item, .. } => self.item(owner, item),
                 StoryEffect::GiveEquipment { id } => self.piece(owner, id),
                 StoryEffect::Battle {
-                    monsters, on_win, ..
+                    monsters,
+                    on_win,
+                    on_escape,
+                    ..
                 } => {
                     if index + 1 != effects.len() {
                         self.report(format!("{owner}: a battle effect must be the last"));
                     }
                     self.fight(owner, monsters);
                     self.effects(owner, on_win);
+                    self.effects(owner, on_escape);
                 }
             }
         }
@@ -265,7 +440,7 @@ impl Checker<'_> {
                 self.report(format!("{owner}: unknown class `{}`", def.class));
                 continue;
             }
-            for piece in def.weapon.iter().chain(&def.armor) {
+            for piece in def.weapon.iter().chain(&def.armor).chain(&def.accessory) {
                 self.piece(&owner, piece);
             }
             let learns = self
@@ -320,6 +495,16 @@ impl Checker<'_> {
             }
             for drop in &def.drops {
                 self.item(&owner, &drop.item);
+                let rarity = self.world.items.get(&drop.item).map(|i| i.rarity);
+                self.drop_rules(&owner, drop.item.as_str(), rarity, drop.chance, drop.count);
+            }
+            for drop in &def.equipment_drops {
+                self.piece(&owner, &drop.id);
+                let rarity = self.world.map.equipment.get(&drop.id).map(|e| e.rarity);
+                self.drop_rules(&owner, drop.id.as_str(), rarity, drop.chance, drop.count);
+            }
+            for item in &def.quest_items {
+                self.quest_item(&owner, item);
             }
             // The AI skips what it cannot pay for: such an action never shows.
             for action in &def.battle.actions {
@@ -351,54 +536,40 @@ impl Checker<'_> {
                 if trail.chance > 100 {
                     self.report(format!("{owner}: trail chance above 100%"));
                 }
+                self.condition(&owner, &trail.when);
+                if let Some(scene) = &trail.closed_scene {
+                    self.dialogue(&owner, scene);
+                }
                 for group in &trail.encounters {
                     self.fight(&owner, &group.monsters);
                 }
+            }
+            if let Some(hub) = &instance.hub
+                && !instance.nodes.contains_key(hub)
+            {
+                self.report(format!("{owner}: unknown hub node `{hub}`"));
             }
             for (node_id, node) in &instance.nodes {
                 let owner = format!("{owner}, node `{node_id}`");
                 if node.x > 1000 || node.y > 1000 {
                     self.report(format!("{owner}: outside the 1000×1000 box"));
                 }
-                if let Some(event) = &node.event {
+                self.condition(&owner, &node.when);
+                for event in &node.events {
                     self.dialogue(&owner, &event.dialogue);
+                    self.condition(&owner, &event.when);
                 }
-                match &node.kind {
-                    NodeKind::Path | NodeKind::Temple | NodeKind::Inn { .. } | NodeKind::Sealed => {
-                    }
-                    NodeKind::Board { quests } => {
-                        for quest in quests {
-                            self.quest(&owner, quest);
-                        }
-                    }
-                    NodeKind::Exit { to } => self.position(&owner, to),
-                    NodeKind::Battle {
-                        monsters, on_win, ..
-                    } => {
-                        self.fight(&owner, monsters);
-                        self.effects(&owner, on_win);
-                    }
-                    NodeKind::Chest {
-                        items, equipment, ..
-                    } => {
-                        for item in items.keys() {
-                            self.item(&owner, item);
-                        }
-                        for piece in equipment {
-                            self.piece(&owner, piece);
-                        }
-                    }
-                    NodeKind::Npc { talks, .. } => {
-                        for talk in talks {
-                            self.dialogue(&owner, &talk.dialogue);
-                        }
-                    }
-                    NodeKind::Shop { shop } => {
-                        if !self.world.map.shops.contains_key(shop) {
-                            self.report(format!("{owner}: unknown shop `{shop}`"));
-                        }
+                for set in &node.thoughts {
+                    self.condition(&owner, &set.when);
+                    if set.count == 0 {
+                        self.report(format!("{owner}: thoughts `{}` have no lines", set.key));
                     }
                 }
+                for talk in &node.banter {
+                    self.condition(&owner, &talk.when);
+                    self.dialogue(&owner, &talk.dialogue);
+                }
+                self.node_kind(&owner, &node.kind);
             }
         }
     }
@@ -436,6 +607,9 @@ impl Checker<'_> {
             for entry in &shop.equipment {
                 self.piece(&owner, &entry.id);
             }
+            for entry in &shop.tools {
+                self.tool(&owner, &entry.id);
+            }
         }
     }
 
@@ -467,7 +641,11 @@ mod tests {
                 category: ActionCategory::Magic,
                 target: TargetRule::SingleEnemy,
                 mp_cost: 50,
+                mp_per_target: false,
                 duration_ticks: 8,
+                also: None,
+                melee: false,
+                hits: 1,
                 effect: Effect::MagicalDamage {
                     power: 8,
                     element: None,
@@ -489,7 +667,7 @@ mod tests {
         assert!(
             found
                 .iter()
-                .any(|p| p.contains("`blast` costs 50 MP, but it has 0"))
+                .any(|p| p.contains("`blast` costs 50 MP, but it has 1"))
         );
         assert!(
             found

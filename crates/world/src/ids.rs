@@ -79,6 +79,16 @@ content_id!(
     /// A mission (`sewer-rats`).
     QuestId
 );
+content_id!(
+    /// A tool the party carries for good once found or bought (`rope`):
+    /// it opens secret trails.
+    ToolId
+);
+content_id!(
+    /// An item the story hands the party to carry until a scene takes it
+    /// (`healing-pills`): never used in battle, never sold.
+    QuestItemId
+);
 
 /// Where the player stands: a node of an instance.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]

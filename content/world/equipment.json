@@ -1,23 +1,77 @@
 {
   "bronze-sword": {"slot": "weapon", "classes": ["warrior", "guard", "soldier"], "attack": 6},
-  "iron-sword": {"slot": "weapon", "classes": ["warrior", "guard", "soldier"], "attack": 14},
-  "steel-sword": {"slot": "weapon", "classes": ["warrior", "guard", "soldier"], "attack": 24, "criticalChance": 3},
+  "iron-sword": {
+    "slot": "weapon",
+    "classes": ["warrior", "guard", "soldier", "paladin"],
+    "attack": 14
+  },
+  "steel-sword": {
+    "slot": "weapon",
+    "classes": ["warrior", "guard", "soldier", "paladin"],
+    "attack": 24,
+    "criticalChance": 3
+  },
   "short-bow": {"slot": "weapon", "classes": ["archer"], "attack": 7, "accuracy": 100},
   "hunting-bow": {"slot": "weapon", "classes": ["archer"], "attack": 15, "accuracy": 100},
-  "longbow": {"slot": "weapon", "classes": ["archer"], "attack": 25, "accuracy": 100, "criticalChance": 5},
+  "longbow": {
+    "slot": "weapon",
+    "classes": ["archer"],
+    "attack": 25,
+    "accuracy": 100,
+    "criticalChance": 5
+  },
   "cloth-tunic": {
     "slot": "armor",
-    "classes": ["warrior", "guard", "soldier", "archer"],
+    "classes": ["warrior", "guard", "soldier", "archer", "paladin", "mage"],
     "defense": 3,
     "magicDefense": 2
   },
   "leather-vest": {
     "slot": "armor",
-    "classes": ["warrior", "guard", "soldier", "archer"],
+    "classes": ["warrior", "guard", "soldier", "archer", "paladin"],
     "defense": 7,
     "magicDefense": 3,
     "evasion": 2
   },
-  "chain-mail": {"slot": "armor", "classes": ["warrior", "guard", "soldier"], "defense": 16, "magicDefense": 4},
-  "scout-coat": {"slot": "armor", "classes": ["archer"], "defense": 11, "magicDefense": 8, "evasion": 5}
+  "chain-mail": {
+    "slot": "armor",
+    "classes": ["warrior", "guard", "soldier", "paladin"],
+    "defense": 16,
+    "magicDefense": 4
+  },
+  "scout-coat": {
+    "slot": "armor",
+    "classes": ["archer"],
+    "defense": 11,
+    "magicDefense": 8,
+    "evasion": 5
+  },
+  "knight-sword": {"slot": "weapon", "classes": ["paladin"], "attack": 18, "criticalChance": 2},
+  "knight-armor-and-shield": {
+    "slot": "armor",
+    "classes": ["paladin"],
+    "defense": 22,
+    "magicDefense": 8
+  },
+  "oak-staff": {"slot": "weapon", "classes": ["mage"], "attack": 6},
+  "mage-robe": {
+    "slot": "armor",
+    "classes": ["mage"],
+    "defense": 6,
+    "magicDefense": 14,
+    "evasion": 3
+  },
+  "storm-cape": {
+    "slot": "accessory",
+    "classes": ["mage"],
+    "magicDefense": 4,
+    "elementBoost": {"lightning": 20},
+    "rarity": "rare"
+  },
+  "water-amulet": {
+    "slot": "accessory",
+    "classes": ["warrior", "archer", "guard", "soldier", "paladin", "mage"],
+    "elementBoost": {"water": 20},
+    "rarity": "rare"
+  }
 }

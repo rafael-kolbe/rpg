@@ -2,17 +2,21 @@
 import type { BattleEvent } from "./BattleEvent";
 import type { BattleState } from "./BattleState";
 import type { Catalog } from "./Catalog";
+import type { CombatantId } from "./CombatantId";
+import type { CommandKind } from "./CommandKind";
 import type { ErrorCode } from "./ErrorCode";
 import type { GameError } from "./GameError";
 import type { GameView } from "./GameView";
 import type { RejectReason } from "./RejectReason";
+import type { TargetPreview } from "./TargetPreview";
 
 /**
  * Server → client. Only serialized: the server never reads these.
  */
 export type ServerMessage = { "type": "battle_started", 
 /**
- * Sandbox scenario name; `None` for a battle of the game.
+ * Sandbox scenario name; `None` for a battle of the game or one put
+ * together on the sandbox setup screen.
  */
 scenario: string | null, 
 /**
@@ -42,7 +46,23 @@ view: GameView, } | { "type": "game_rejected",
 /**
  * Why.
  */
-error: GameError, } | { "type": "command_rejected", 
+error: GameError, } | { "type": "preview", 
+/**
+ * The hero.
+ */
+actor: CombatantId, 
+/**
+ * The command.
+ */
+command: CommandKind, 
+/**
+ * The target asked about.
+ */
+target: CombatantId | null, 
+/**
+ * What it would do to each target it reaches.
+ */
+previews: Array<TargetPreview>, } | { "type": "command_rejected", 
 /**
  * Why.
  */

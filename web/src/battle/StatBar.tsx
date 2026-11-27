@@ -7,14 +7,18 @@ interface Props {
   variant: 'hp' | 'mp'
 }
 
-/** "HP 312/400" with its bar right below. */
+/**
+ * The bar with its text inside: the label on the left, "312/400" on the
+ * right, over a neutral track that shows the whole.
+ */
 export function StatBar({ label, value, max, variant }: Props) {
   return (
     <span className="stat-bar">
-      <span className="stat-bar__text">
-        <span className="stat-bar__label">{label}</span> {value}/{max}
-      </span>
       <Gauge value={value} max={max} variant={variant} />
+      <span className="stat-bar__label">{label}</span>
+      <span className="stat-bar__value">
+        {value}/{max}
+      </span>
     </span>
   )
 }

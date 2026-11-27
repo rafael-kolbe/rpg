@@ -1,11 +1,16 @@
 //! WebSocket messages on `/ws`. Every frame is one JSON object with a `type`.
 
-use engine::{BattleEvent, CombatantId, Command, CommandError, StatusKind};
+use std::collections::BTreeMap;
+
+use engine::{
+    BattleEvent, CombatantId, Command, CommandError, CommandKind, ItemId, Opening, StatusKind,
+    TargetPreview,
+};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use world::view::GameView;
-use world::{GameCommand, GameError, GameMode};
+use world::{GameCommand, GameError, GameMode, HeroId, MonsterId};
 
 use crate::state::{BattleState, Catalog};
 
@@ -35,6 +40,19 @@ pub enum ClientMessage {
         #[serde(default)]
         level: Option<u8>,
     },
+    /// Starts a sandbox battle the player put together: campaign heroes at
+    /// chosen levels against campaign monsters. Refused without the
+    /// `sandbox` feature.
+    StartCustom {
+        /// Who fights.
+        battle: CustomBattle,
+        /// Fixed seed for a reproducible battle; random when absent.
+        #[serde(default)]
+        seed: Option<u32>,
+        /// The engine plays the party too (auto-battle).
+        #[serde(default)]
+        auto: bool,
+    },
     /// Opens the logged-in player's game in a mode (a new one the first
     /// time). Needs the session cookie on the WebSocket.
     StartGame {
@@ -46,16 +64,31 @@ pub enum ClientMessage {
         /// The command.
         command: GameCommand,
     },
-    /// A command for a party member whose turn is ready.
+    /// A hero's command for its coming turn, given while its gauge charges.
     Command {
         /// The command.
         command: Command,
     },
-    /// Wait mode: the player is inside a submenu (`true`) or left it
-    /// (`false`). Time stops while held; ignored in Active mode.
-    Hold {
-        /// Whether a submenu is open.
-        held: bool,
+    /// Takes back a hero's command before its gauge fills; the gauge starts
+    /// over.
+    Withdraw {
+        /// The hero.
+        actor: CombatantId,
+    },
+    /// Runs from the battle while a foe offers an escape.
+    Escape,
+    /// Goes on after reading a line said in battle.
+    ContinueAfterLine,
+    /// What a command would do, for the numbers shown over the targets
+    /// while the player aims. Only for heroes the player commands.
+    Preview {
+        /// The hero.
+        actor: CombatantId,
+        /// The command being aimed.
+        command: CommandKind,
+        /// The target under the cursor (single-target actions).
+        #[serde(default)]
+        target: Option<CombatantId>,
     },
     /// Switches between Active and Wait.
     SetTimeMode {
@@ -74,6 +107,34 @@ pub enum ClientMessage {
     },
 }
 
+/// A sandbox battle put together on the setup screen.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export)]
+pub struct CustomBattle {
+    /// The heroes, in order.
+    pub party: Vec<CustomHero>,
+    /// The monsters, in order (each at its own fixed level).
+    pub enemies: Vec<MonsterId>,
+    /// Items the party carries.
+    pub inventory: BTreeMap<ItemId, u16>,
+    /// How the battle opens.
+    pub opening: Opening,
+}
+
+/// A hero of a [`CustomBattle`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export)]
+pub struct CustomHero {
+    /// Which hero.
+    pub hero: HeroId,
+    /// Level, `1..=99`.
+    pub level: u8,
+    /// Fights on its own, like a guest of the story.
+    pub guest: bool,
+}
+
 /// Server → client. Only serialized: the server never reads these.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(
@@ -85,7 +146,8 @@ pub enum ClientMessage {
 pub enum ServerMessage {
     /// A battle began; replaces any previous one.
     BattleStarted {
-        /// Sandbox scenario name; `None` for a battle of the game.
+        /// Sandbox scenario name; `None` for a battle of the game or one put
+        /// together on the sandbox setup screen.
         scenario: Option<String>,
         /// Seed in use (to replay the same battle).
         seed: u32,
@@ -111,6 +173,17 @@ pub enum ServerMessage {
         /// Why.
         error: GameError,
     },
+    /// The answer to [`ClientMessage::Preview`].
+    Preview {
+        /// The hero.
+        actor: CombatantId,
+        /// The command.
+        command: CommandKind,
+        /// The target asked about.
+        target: Option<CombatantId>,
+        /// What it would do to each target it reaches.
+        previews: Vec<TargetPreview>,
+    },
     /// A command was refused; nothing changed.
     CommandRejected {
         /// Why.
@@ -124,18 +197,17 @@ pub enum ServerMessage {
 }
 
 /// How time flows around the player's choices (see `PLAN.md` §3 "Modos de
-/// tempo"). Wait and Turn are single-player only.
+/// tempo"). Wait is single-player only.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(export)]
 pub enum TimeMode {
-    /// Time never stops.
+    /// Time never stops; a hero with no command when its gauge fills
+    /// attacks a random enemy.
     #[default]
     Active,
-    /// Time stops while the player is in a submenu.
+    /// Time stops while a hero has no command for its coming turn.
     Wait,
-    /// Time stops whenever a hero waits for the player's command.
-    Turn,
 }
 
 /// Sandbox debug tools.
@@ -183,8 +255,14 @@ pub enum RejectReason {
     NoBattle,
     /// The combatant is not the player's.
     NotPlayerControlled,
-    /// The combatant's turn is not ready.
-    NotAwaitingCommand,
+    /// Knocked out, acting, or already commanded (withdraw first).
+    CannotCommand,
+    /// No command waiting to be withdrawn.
+    NothingToWithdraw,
+    /// No escape is on offer.
+    NoEscape,
+    /// No line waits to be read.
+    NoLine,
     /// The combatant does not know the action.
     UnknownAction,
     /// Silenced.
@@ -204,7 +282,10 @@ impl From<&CommandError> for RejectReason {
             CommandError::UnknownCombatant(_) | CommandError::NotPlayerControlled(_) => {
                 Self::NotPlayerControlled
             }
-            CommandError::NotAwaitingCommand(_) => Self::NotAwaitingCommand,
+            CommandError::CannotCommand(_) => Self::CannotCommand,
+            CommandError::NothingToWithdraw(_) => Self::NothingToWithdraw,
+            CommandError::NoEscape => Self::NoEscape,
+            CommandError::NoLine => Self::NoLine,
             CommandError::UnknownAction { .. } => Self::UnknownAction,
             CommandError::Silenced(_) => Self::Silenced,
             CommandError::NotEnoughMp { .. } => Self::NotEnoughMp,
@@ -271,7 +352,7 @@ mod tests {
 
     #[test]
     fn unknown_fields_are_rejected() {
-        let json = r#"{"type":"hold","held":true,"extra":1}"#;
+        let json = r#"{"type":"withdraw","actor":0,"extra":1}"#;
 
         assert!(serde_json::from_str::<ClientMessage>(json).is_err());
     }

@@ -4,24 +4,49 @@
       "name": "monster-goblin",
       "stats": {
         "level": 2,
-        "maxHp": 32,
-        "maxMp": 0,
-        "attributes": {"strength": 9, "dexterity": 18, "vitality": 6, "magic": 3, "spirit": 5, "luck": 8},
-        "equipment": {"weaponAttack": 3}
+        "maxHp": 26,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 8,
+          "dexterity": 18,
+          "vitality": 6,
+          "magic": 3,
+          "spirit": 5,
+          "luck": 8
+        },
+        "equipment": {
+          "weaponAttack": 3
+        }
       },
       "attack": "attack",
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [{"act": {"type": "attack"}, "target": {"type": "random_opponent"}}]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 22,
     "kalds": 12,
-    "drops": [{"item": "potion", "percent": 10}]
+    "drops": [
+      {
+        "item": "potion",
+        "chance": "10%"
+      }
+    ]
   },
   "goblin-archer": {
     "battle": {
@@ -30,25 +55,51 @@
         "level": 3,
         "maxHp": 30,
         "maxMp": 9,
-        "attributes": {"strength": 10, "dexterity": 22, "vitality": 5, "magic": 3, "spirit": 5, "luck": 8},
-        "equipment": {"weaponAttack": 4}
+        "attributes": {
+          "strength": 10,
+          "dexterity": 22,
+          "vitality": 5,
+          "magic": 3,
+          "spirit": 5,
+          "luck": 8
+        },
+        "equipment": {
+          "weaponAttack": 4
+        }
       },
       "attack": "arrow-shot",
-      "actions": ["aimed-shot"],
+      "actions": [
+        "aimed-shot"
+      ],
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [
-              {
-                "weight": 1,
-                "act": {"type": "action", "id": "aimed-shot"},
-                "target": {"type": "random_opponent"}
-              },
-              {"weight": 3, "act": {"type": "attack"}, "target": {"type": "random_opponent"}}
-            ]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "aimed-shot"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 3,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 30,
@@ -61,29 +112,58 @@
         "level": 5,
         "maxHp": 40,
         "maxMp": 24,
-        "attributes": {"strength": 7, "dexterity": 18, "vitality": 6, "magic": 10, "spirit": 10, "luck": 8}
+        "attributes": {
+          "strength": 7,
+          "dexterity": 18,
+          "vitality": 6,
+          "magic": 10,
+          "spirit": 10,
+          "luck": 8
+        }
       },
       "attack": "attack",
-      "actions": ["fire"],
+      "actions": [
+        "fire"
+      ],
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [
-              {
-                "weight": 2,
-                "act": {"type": "action", "id": "fire"},
-                "target": {"type": "random_opponent"}
-              },
-              {"weight": 1, "act": {"type": "attack"}, "target": {"type": "random_opponent"}}
-            ]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "fire"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 48,
     "kalds": 25,
-    "drops": [{"item": "ether", "percent": 8}]
+    "drops": [
+      {
+        "item": "ether",
+        "chance": "8%"
+      }
+    ]
   },
   "forest-wolf": {
     "battle": {
@@ -91,17 +171,35 @@
       "stats": {
         "level": 3,
         "maxHp": 38,
-        "maxMp": 0,
-        "attributes": {"strength": 10, "dexterity": 24, "vitality": 6, "magic": 3, "spirit": 5, "luck": 10}
+        "maxMp": 1,
+        "attributes": {
+          "strength": 10,
+          "dexterity": 24,
+          "vitality": 6,
+          "magic": 3,
+          "spirit": 5,
+          "luck": 10
+        }
       },
       "attack": "bite",
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [{"act": {"type": "attack"}, "target": {"type": "random_opponent"}}]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 32,
@@ -113,76 +211,297 @@
       "stats": {
         "level": 5,
         "maxHp": 70,
-        "maxMp": 0,
-        "attributes": {"strength": 13, "dexterity": 20, "vitality": 9, "magic": 4, "spirit": 6, "luck": 10},
-        "equipment": {"weaponAttack": 6, "armorDefense": 2}
+        "maxMp": 1,
+        "attributes": {
+          "strength": 13,
+          "dexterity": 20,
+          "vitality": 9,
+          "magic": 4,
+          "spirit": 6,
+          "luck": 10
+        },
+        "equipment": {
+          "weaponAttack": 6,
+          "armorDefense": 2
+        }
       },
       "attack": "attack",
-      "actions": ["crushing-blow", "steal"],
+      "actions": [
+        "crushing-blow",
+        "steal",
+        "run-away"
+      ],
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [
-              {
-                "weight": 1,
-                "act": {"type": "action", "id": "crushing-blow"},
-                "target": {"type": "random_opponent"}
-              },
-              {"weight": 2, "act": {"type": "action", "id": "steal"}, "target": {"type": "random_opponent"}},
-              {"weight": 3, "act": {"type": "attack"}, "target": {"type": "random_opponent"}}
-            ]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "when": {
+                    "type": "holds_loot"
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "run-away"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "crushing-blow"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "steal"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 3,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 60,
     "kalds": 45,
-    "drops": [{"item": "potion", "percent": 25}]
+    "drops": [
+      {
+        "item": "potion",
+        "chance": "25%"
+      }
+    ]
   },
-  "hobgoblin": {
+  "grosk": {
     "battle": {
-      "name": "monster-hobgoblin",
+      "name": "monster-grosk",
       "stats": {
         "level": 10,
-        "maxHp": 360,
-        "maxMp": 0,
-        "attributes": {"strength": 16, "dexterity": 20, "vitality": 12, "magic": 4, "spirit": 8, "luck": 10},
-        "equipment": {"weaponAttack": 6, "armorDefense": 4}
+        "maxHp": 800,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 16,
+          "dexterity": 20,
+          "vitality": 4,
+          "magic": 4,
+          "spirit": 8,
+          "luck": 10
+        },
+        "equipment": {
+          "weaponAttack": 6,
+          "armorDefense": 2
+        }
       },
       "attack": "attack",
-      "actions": ["crushing-blow", "war-cry"],
+      "actions": [
+        "crushing-blow",
+        "horde-roar",
+        "guard-stance",
+        "call-reinforcements",
+        "brutal-sweep"
+      ],
+      "items": {
+        "healing-pills": 1
+      },
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [
-              {
-                "weight": 1,
-                "act": {"type": "action", "id": "crushing-blow"},
-                "target": {"type": "random_opponent"}
-              },
-              {"weight": 3, "act": {"type": "attack"}, "target": {"type": "lowest_hp_opponent"}}
-            ]
-          },
-          {
-            "fromHpPercent": 50,
-            "rules": [
-              {"weight": 1, "act": {"type": "action", "id": "war-cry"}, "target": {"type": "user"}},
-              {
-                "weight": 2,
-                "act": {"type": "action", "id": "crushing-blow"},
-                "target": {"type": "random_opponent"}
-              },
-              {"weight": 2, "act": {"type": "attack"}, "target": {"type": "lowest_hp_opponent"}}
-            ]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "when": {
+                    "type": "user_hp_below",
+                    "percent": 30
+                  },
+                  "act": {
+                    "type": "item",
+                    "id": "healing-pills"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 3
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "call-reinforcements"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "alone"
+                      },
+                      {
+                        "type": "every_few_actions",
+                        "min": 5,
+                        "max": 5
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "brutal-sweep"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "crushing-blow"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 3,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "lowest_hp_opponent"
+                  }
+                }
+              ]
+            },
+            {
+              "fromHpPercent": 50,
+              "rules": [
+                {
+                  "when": {
+                    "type": "user_hp_below",
+                    "percent": 30
+                  },
+                  "act": {
+                    "type": "item",
+                    "id": "healing-pills"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "used_fewer_than",
+                    "times": 1
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "horde-roar"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 3
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "call-reinforcements"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "alone"
+                      },
+                      {
+                        "type": "every_few_actions",
+                        "min": 5,
+                        "max": 5
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "brutal-sweep"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "user_lacks_status",
+                    "status": "guard"
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "guard-stance"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "crushing-blow"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "lowest_hp_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 300,
     "kalds": 200,
-    "drops": [{"item": "hi-potion", "percent": 100}]
+    "questItems": [
+      "healing-pills"
+    ]
   },
   "sewer-rat": {
     "battle": {
@@ -190,21 +509,45 @@
       "stats": {
         "level": 6,
         "maxHp": 80,
-        "maxMp": 0,
-        "attributes": {"strength": 17, "dexterity": 28, "vitality": 10, "magic": 3, "spirit": 6, "luck": 10}
+        "maxMp": 1,
+        "attributes": {
+          "strength": 17,
+          "dexterity": 28,
+          "vitality": 10,
+          "magic": 3,
+          "spirit": 6,
+          "luck": 10
+        }
       },
       "attack": "bite",
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [{"act": {"type": "attack"}, "target": {"type": "random_opponent"}}]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 300,
-    "kalds": 18
+    "kalds": 18,
+    "drops": [
+      {
+        "item": "potion",
+        "chance": "15%"
+      }
+    ]
   },
   "giant-rat": {
     "battle": {
@@ -212,30 +555,63 @@
       "stats": {
         "level": 8,
         "maxHp": 120,
-        "maxMp": 0,
-        "attributes": {"strength": 20, "dexterity": 26, "vitality": 13, "magic": 3, "spirit": 7, "luck": 10}
+        "maxMp": 1,
+        "attributes": {
+          "strength": 20,
+          "dexterity": 26,
+          "vitality": 13,
+          "magic": 3,
+          "spirit": 7,
+          "luck": 10
+        }
       },
       "attack": "bite",
-      "actions": ["poison-fang"],
+      "actions": [
+        "poison-fang"
+      ],
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [
-              {
-                "weight": 1,
-                "act": {"type": "action", "id": "poison-fang"},
-                "target": {"type": "random_opponent"}
-              },
-              {"weight": 3, "act": {"type": "attack"}, "target": {"type": "random_opponent"}}
-            ]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "poison-fang"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 3,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 420,
     "kalds": 25,
-    "drops": [{"item": "antidote", "percent": 20}]
+    "drops": [
+      {
+        "item": "potion",
+        "chance": "15%"
+      },
+      {
+        "item": "antidote",
+        "chance": "20%"
+      }
+    ]
   },
   "sewer-slime": {
     "battle": {
@@ -243,19 +619,41 @@
       "stats": {
         "level": 7,
         "maxHp": 150,
-        "maxMp": 0,
-        "attributes": {"strength": 15, "dexterity": 16, "vitality": 20, "magic": 8, "spirit": 14, "luck": 6}
+        "maxMp": 1,
+        "attributes": {
+          "strength": 15,
+          "dexterity": 16,
+          "vitality": 20,
+          "magic": 8,
+          "spirit": 14,
+          "luck": 6
+        }
       },
       "attack": "attack",
-      "affinities": {"fire": "weak"},
-      "statusImmunities": ["poison"],
+      "element": {
+        "kind": "water"
+      },
+      "statusImmunities": [
+        "poison"
+      ],
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [{"act": {"type": "attack"}, "target": {"type": "random_opponent"}}]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 360,
@@ -267,17 +665,35 @@
       "stats": {
         "level": 9,
         "maxHp": 130,
-        "maxMp": 0,
-        "attributes": {"strength": 21, "dexterity": 32, "vitality": 12, "magic": 3, "spirit": 6, "luck": 12}
+        "maxMp": 1,
+        "attributes": {
+          "strength": 21,
+          "dexterity": 32,
+          "vitality": 12,
+          "magic": 3,
+          "spirit": 6,
+          "luck": 12
+        }
       },
       "attack": "claw",
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [{"act": {"type": "attack"}, "target": {"type": "random_opponent"}}]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 480,
@@ -289,29 +705,63 @@
       "stats": {
         "level": 15,
         "maxHp": 240,
-        "maxMp": 0,
-        "attributes": {"strength": 25, "dexterity": 28, "vitality": 18, "magic": 4, "spirit": 10, "luck": 12}
+        "maxMp": 1,
+        "attributes": {
+          "strength": 25,
+          "dexterity": 28,
+          "vitality": 18,
+          "magic": 4,
+          "spirit": 10,
+          "luck": 12
+        }
       },
       "attack": "bite",
-      "actions": ["poison-fang"],
+      "actions": [
+        "poison-fang"
+      ],
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [
-              {
-                "weight": 1,
-                "act": {"type": "action", "id": "poison-fang"},
-                "target": {"type": "random_opponent"}
-              },
-              {"weight": 3, "act": {"type": "attack"}, "target": {"type": "random_opponent"}}
-            ]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "poison-fang"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 3,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 1000,
-    "kalds": 60
+    "kalds": 60,
+    "drops": [
+      {
+        "item": "potion",
+        "chance": "20%"
+      },
+      {
+        "item": "hi-potion",
+        "chance": "5%"
+      }
+    ]
   },
   "giant-leech": {
     "battle": {
@@ -319,17 +769,35 @@
       "stats": {
         "level": 14,
         "maxHp": 280,
-        "maxMp": 0,
-        "attributes": {"strength": 22, "dexterity": 18, "vitality": 22, "magic": 4, "spirit": 12, "luck": 8}
+        "maxMp": 1,
+        "attributes": {
+          "strength": 22,
+          "dexterity": 18,
+          "vitality": 22,
+          "magic": 4,
+          "spirit": 12,
+          "luck": 8
+        }
       },
       "attack": "bite",
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [{"act": {"type": "attack"}, "target": {"type": "random_opponent"}}]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 900,
@@ -341,74 +809,189 @@
       "stats": {
         "level": 17,
         "maxHp": 340,
-        "maxMp": 0,
-        "attributes": {"strength": 28, "dexterity": 24, "vitality": 24, "magic": 4, "spirit": 12, "luck": 10}
+        "maxMp": 1,
+        "attributes": {
+          "strength": 28,
+          "dexterity": 24,
+          "vitality": 24,
+          "magic": 4,
+          "spirit": 12,
+          "luck": 10
+        }
       },
       "attack": "attack",
-      "actions": ["crushing-blow"],
+      "actions": [
+        "crushing-blow"
+      ],
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [
-              {
-                "weight": 1,
-                "act": {"type": "action", "id": "crushing-blow"},
-                "target": {"type": "random_opponent"}
-              },
-              {"weight": 2, "act": {"type": "attack"}, "target": {"type": "random_opponent"}}
-            ]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "crushing-blow"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 1300,
     "kalds": 80,
-    "drops": [{"item": "hi-potion", "percent": 15}]
+    "drops": [
+      {
+        "item": "hi-potion",
+        "chance": "15%"
+      }
+    ]
   },
   "injured-lich": {
     "battle": {
       "name": "monster-injured-lich",
       "stats": {
         "level": 56,
-        "maxHp": 8000,
+        "maxHp": 14000,
         "maxMp": 300,
-        "attributes": {"strength": 12, "dexterity": 18, "vitality": 14, "magic": 20, "spirit": 18, "luck": 10}
+        "attributes": {
+          "strength": 21,
+          "dexterity": 31,
+          "vitality": 25,
+          "magic": 35,
+          "spirit": 31,
+          "luck": 18
+        }
       },
       "attack": "attack",
-      "actions": ["dark-bolt", "devour", "raise-dead"],
-      "statusImmunities": ["poison", "sleep", "silence"],
-      "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [
-              {
-                "when": {"type": "user_hp_below", "percent": 5},
-                "act": {"type": "action", "id": "devour"},
-                "target": {"type": "ally_named", "name": "monster-zombie"}
-              },
-              {
-                "when": {"type": "user_hp_below", "percent": 5},
-                "act": {"type": "action", "id": "raise-dead"},
-                "target": {"type": "knocked_out_ally_named", "name": "monster-zombie"}
-              },
-              {
-                "weight": 2,
-                "act": {"type": "action", "id": "dark-bolt"},
-                "target": {"type": "random_opponent"}
-              },
-              {"weight": 1, "act": {"type": "attack"}, "target": {"type": "random_opponent"}}
-            ]
-          }
-        ]
+      "actions": [
+        "dark-bolt",
+        "shadow-wave",
+        "devour",
+        "raise-dead"
+      ],
+      "element": {
+        "kind": "dark",
+        "level": 3
       },
-      "hp": 1600,
+      "statusImmunities": [
+        "poison",
+        "sleep",
+        "silence"
+      ],
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "when": {
+                    "type": "allies_named_all_down",
+                    "name": "monster-zombie"
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "raise-dead"
+                  },
+                  "target": {
+                    "type": "knocked_out_ally_named",
+                    "name": "monster-zombie"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "ally_named_fell",
+                    "name": "monster-zombie"
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "devour"
+                  },
+                  "target": {
+                    "type": "ally_named",
+                    "name": "monster-zombie"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "user_hp_below",
+                    "percent": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "devour"
+                  },
+                  "target": {
+                    "type": "ally_named",
+                    "name": "monster-zombie"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "shadow-wave"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "dark-bolt"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hp": 2000,
       "leader": true
     },
     "xp": 30000,
     "kalds": 1500,
-    "drops": [{"item": "hi-potion", "percent": 100}]
+    "drops": [
+      {
+        "item": "hi-potion",
+        "chance": "100%"
+      }
+    ]
   },
   "zombie": {
     "battle": {
@@ -416,18 +999,42 @@
       "stats": {
         "level": 22,
         "maxHp": 420,
-        "maxMp": 0,
-        "attributes": {"strength": 26, "dexterity": 14, "vitality": 22, "magic": 3, "spirit": 8, "luck": 6}
+        "maxMp": 1,
+        "attributes": {
+          "strength": 26,
+          "dexterity": 14,
+          "vitality": 22,
+          "magic": 3,
+          "spirit": 8,
+          "luck": 6
+        }
       },
       "attack": "claw",
-      "statusImmunities": ["poison", "sleep"],
+      "element": {
+        "kind": "dark"
+      },
+      "statusImmunities": [
+        "poison",
+        "sleep"
+      ],
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [{"act": {"type": "attack"}, "target": {"type": "random_opponent"}}]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 600,
@@ -439,30 +1046,1717 @@
       "stats": {
         "level": 22,
         "maxHp": 380,
-        "maxMp": 0,
-        "attributes": {"strength": 28, "dexterity": 22, "vitality": 18, "magic": 3, "spirit": 10, "luck": 8},
-        "equipment": {"weaponAttack": 6}
+        "maxMp": 1,
+        "attributes": {
+          "strength": 28,
+          "dexterity": 22,
+          "vitality": 18,
+          "magic": 3,
+          "spirit": 10,
+          "luck": 8
+        },
+        "equipment": {
+          "weaponAttack": 6
+        }
       },
       "attack": "attack",
-      "actions": ["cover"],
-      "statusImmunities": ["poison", "sleep"],
+      "actions": [
+        "cover"
+      ],
+      "element": {
+        "kind": "dark"
+      },
+      "statusImmunities": [
+        "poison",
+        "sleep"
+      ],
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [
-              {
-                "when": {"type": "user_lacks_status", "status": "cover"},
-                "act": {"type": "action", "id": "cover"},
-                "target": {"type": "user"}
-              },
-              {"weight": 1, "act": {"type": "attack"}, "target": {"type": "random_opponent"}}
-            ]
-          }
-        ]
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "when": {
+                    "type": "user_lacks_status",
+                    "status": "cover"
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "cover"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "xp": 0,
     "kalds": 0
+  },
+  "hobgoblin": {
+    "battle": {
+      "name": "monster-hobgoblin",
+      "stats": {
+        "level": 7,
+        "maxHp": 280,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 20,
+          "dexterity": 18,
+          "vitality": 11,
+          "magic": 3,
+          "spirit": 7,
+          "luck": 9
+        },
+        "equipment": {
+          "weaponAttack": 8,
+          "armorDefense": 3
+        }
+      },
+      "attack": "attack",
+      "actions": [
+        "crushing-blow"
+      ],
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "crushing-blow"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 3,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "lowest_hp_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 200,
+    "kalds": 45,
+    "drops": [
+      {
+        "item": "potion",
+        "chance": "20%"
+      }
+    ]
+  },
+  "cave-bat": {
+    "battle": {
+      "name": "monster-cave-bat",
+      "stats": {
+        "level": 6,
+        "maxHp": 80,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 14,
+          "dexterity": 34,
+          "vitality": 6,
+          "magic": 3,
+          "spirit": 6,
+          "luck": 12
+        }
+      },
+      "attack": "bite",
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 90,
+    "kalds": 8
+  },
+  "cave-troll": {
+    "battle": {
+      "name": "monster-cave-troll",
+      "stats": {
+        "level": 9,
+        "maxHp": 600,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 27,
+          "dexterity": 12,
+          "vitality": 18,
+          "magic": 2,
+          "spirit": 6,
+          "luck": 6
+        },
+        "equipment": {
+          "weaponAttack": 12
+        }
+      },
+      "attack": "attack",
+      "actions": [
+        "crushing-blow"
+      ],
+      "element": {
+        "kind": "earth"
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "crushing-blow"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 420,
+    "kalds": 60,
+    "drops": [
+      {
+        "item": "hi-potion",
+        "chance": "10%"
+      }
+    ]
+  },
+  "sewer-bat": {
+    "battle": {
+      "name": "monster-sewer-bat",
+      "stats": {
+        "level": 14,
+        "maxHp": 170,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 20,
+          "dexterity": 38,
+          "vitality": 12,
+          "magic": 3,
+          "spirit": 8,
+          "luck": 14
+        }
+      },
+      "attack": "bite",
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 850,
+    "kalds": 30
+  },
+  "acid-slime": {
+    "battle": {
+      "name": "monster-acid-slime",
+      "stats": {
+        "level": 15,
+        "maxHp": 420,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 22,
+          "dexterity": 16,
+          "vitality": 26,
+          "magic": 10,
+          "spirit": 18,
+          "luck": 6
+        }
+      },
+      "attack": "attack",
+      "actions": [
+        "venom-sting"
+      ],
+      "element": {
+        "kind": "water"
+      },
+      "statusImmunities": [
+        "poison"
+      ],
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "venom-sting"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 1050,
+    "kalds": 45,
+    "drops": [
+      {
+        "item": "antidote",
+        "chance": "30%"
+      }
+    ]
+  },
+  "sewer-troll": {
+    "battle": {
+      "name": "monster-sewer-troll",
+      "stats": {
+        "level": 18,
+        "maxHp": 850,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 36,
+          "dexterity": 18,
+          "vitality": 26,
+          "magic": 3,
+          "spirit": 10,
+          "luck": 8
+        },
+        "equipment": {
+          "weaponAttack": 12
+        }
+      },
+      "attack": "attack",
+      "actions": [
+        "crushing-blow",
+        "war-cry"
+      ],
+      "element": {
+        "kind": "earth"
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "when": {
+                    "type": "user_lacks_status",
+                    "status": "haste"
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "war-cry"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "crushing-blow"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 2000,
+    "kalds": 120,
+    "drops": [
+      {
+        "item": "hi-potion",
+        "chance": "25%"
+      }
+    ]
+  },
+  "river-crocodile": {
+    "battle": {
+      "name": "monster-river-crocodile",
+      "stats": {
+        "level": 17,
+        "maxHp": 880,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 35,
+          "dexterity": 16,
+          "vitality": 26,
+          "magic": 3,
+          "spirit": 10,
+          "luck": 8
+        }
+      },
+      "attack": "bite",
+      "actions": [
+        "death-roll"
+      ],
+      "element": {
+        "kind": "water"
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "death-roll"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 1350,
+    "kalds": 70,
+    "drops": [
+      {
+        "item": "hi-potion",
+        "chance": "10%"
+      }
+    ]
+  },
+  "stonecrab": {
+    "battle": {
+      "name": "monster-stonecrab",
+      "stats": {
+        "level": 15,
+        "maxHp": 600,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 29,
+          "dexterity": 18,
+          "vitality": 30,
+          "magic": 3,
+          "spirit": 14,
+          "luck": 8
+        }
+      },
+      "attack": "claw",
+      "element": {
+        "kind": "earth"
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 950,
+    "kalds": 40,
+    "drops": [
+      {
+        "item": "potion",
+        "chance": "25%"
+      }
+    ]
+  },
+  "giant-bullfrog": {
+    "battle": {
+      "name": "monster-giant-bullfrog",
+      "stats": {
+        "level": 14,
+        "maxHp": 500,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 26,
+          "dexterity": 24,
+          "vitality": 18,
+          "magic": 6,
+          "spirit": 12,
+          "luck": 10
+        }
+      },
+      "attack": "bite",
+      "actions": [
+        "poison-fang"
+      ],
+      "element": {
+        "kind": "water"
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "poison-fang"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 850,
+    "kalds": 35,
+    "drops": [
+      {
+        "item": "antidote",
+        "chance": "25%"
+      }
+    ]
+  },
+  "plains-boar": {
+    "battle": {
+      "name": "monster-plains-boar",
+      "stats": {
+        "level": 16,
+        "maxHp": 760,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 33,
+          "dexterity": 20,
+          "vitality": 22,
+          "magic": 3,
+          "spirit": 8,
+          "luck": 8
+        }
+      },
+      "attack": "attack",
+      "actions": [
+        "crushing-blow"
+      ],
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "crushing-blow"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 1150,
+    "kalds": 55,
+    "drops": [
+      {
+        "item": "potion",
+        "chance": "20%"
+      }
+    ]
+  },
+  "steppe-hawk": {
+    "battle": {
+      "name": "monster-steppe-hawk",
+      "stats": {
+        "level": 15,
+        "maxHp": 400,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 27,
+          "dexterity": 40,
+          "vitality": 12,
+          "magic": 6,
+          "spirit": 10,
+          "luck": 16
+        }
+      },
+      "attack": "claw",
+      "actions": [
+        "gust"
+      ],
+      "element": {
+        "kind": "wind"
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "gust"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 900,
+    "kalds": 35
+  },
+  "grass-viper": {
+    "battle": {
+      "name": "monster-grass-viper",
+      "stats": {
+        "level": 14,
+        "maxHp": 420,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 26,
+          "dexterity": 30,
+          "vitality": 14,
+          "magic": 4,
+          "spirit": 10,
+          "luck": 12
+        }
+      },
+      "attack": "bite",
+      "actions": [
+        "poison-fang"
+      ],
+      "element": {
+        "kind": "earth"
+      },
+      "statusImmunities": [
+        "poison"
+      ],
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "poison-fang"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 800,
+    "kalds": 30,
+    "drops": [
+      {
+        "item": "antidote",
+        "chance": "30%"
+      }
+    ]
+  },
+  "wild-ram": {
+    "battle": {
+      "name": "monster-wild-ram",
+      "stats": {
+        "level": 18,
+        "maxHp": 960,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 36,
+          "dexterity": 16,
+          "vitality": 28,
+          "magic": 3,
+          "spirit": 12,
+          "luck": 8
+        }
+      },
+      "attack": "attack",
+      "actions": [
+        "horn-charge"
+      ],
+      "element": {
+        "kind": "earth"
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "horn-charge"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 1500,
+    "kalds": 80,
+    "drops": [
+      {
+        "item": "hi-potion",
+        "chance": "10%"
+      }
+    ]
+  },
+  "ravine-harpy": {
+    "battle": {
+      "name": "monster-ravine-harpy",
+      "stats": {
+        "level": 20,
+        "maxHp": 1100,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 57,
+          "dexterity": 40,
+          "vitality": 16,
+          "magic": 12,
+          "spirit": 14,
+          "luck": 14
+        }
+      },
+      "attack": "claw",
+      "actions": [
+        "talon-rend"
+      ],
+      "element": {
+        "kind": "wind",
+        "level": 2
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "talon-rend"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 1500,
+    "kalds": 70,
+    "drops": [
+      {
+        "item": "potion",
+        "chance": "20%"
+      }
+    ]
+  },
+  "cliff-lizard": {
+    "battle": {
+      "name": "monster-cliff-lizard",
+      "stats": {
+        "level": 19,
+        "maxHp": 1400,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 59,
+          "dexterity": 20,
+          "vitality": 30,
+          "magic": 4,
+          "spirit": 12,
+          "luck": 8
+        },
+        "equipment": {
+          "armorDefense": 4
+        }
+      },
+      "attack": "bite",
+      "actions": [
+        "crushing-blow"
+      ],
+      "element": {
+        "kind": "earth",
+        "level": 2
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "crushing-blow"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 1400,
+    "kalds": 60,
+    "drops": [
+      {
+        "item": "potion",
+        "chance": "15%"
+      }
+    ]
+  },
+  "cliff-vulture": {
+    "battle": {
+      "name": "monster-cliff-vulture",
+      "stats": {
+        "level": 22,
+        "maxHp": 1150,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 58,
+          "dexterity": 36,
+          "vitality": 20,
+          "magic": 6,
+          "spirit": 14,
+          "luck": 14
+        }
+      },
+      "attack": "claw",
+      "actions": [
+        "talon-rend"
+      ],
+      "element": {
+        "kind": "wind",
+        "level": 2
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "talon-rend"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "lowest_hp_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 1900,
+    "kalds": 80,
+    "drops": [
+      {
+        "item": "hi-potion",
+        "chance": "8%"
+      }
+    ]
+  },
+  "crag-ram": {
+    "battle": {
+      "name": "monster-crag-ram",
+      "stats": {
+        "level": 23,
+        "maxHp": 1550,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 62,
+          "dexterity": 22,
+          "vitality": 30,
+          "magic": 4,
+          "spirit": 14,
+          "luck": 10
+        },
+        "equipment": {
+          "weaponAttack": 6,
+          "armorDefense": 4
+        }
+      },
+      "attack": "bite",
+      "actions": [
+        "ram-charge"
+      ],
+      "element": {
+        "kind": "earth",
+        "level": 2
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "ram-charge"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 2200,
+    "kalds": 90,
+    "drops": [
+      {
+        "item": "hi-potion",
+        "chance": "10%"
+      }
+    ]
+  },
+  "stone-gargoyle": {
+    "battle": {
+      "name": "monster-stone-gargoyle",
+      "stats": {
+        "level": 26,
+        "maxHp": 1800,
+        "maxMp": 1,
+        "attributes": {
+          "strength": 55,
+          "dexterity": 18,
+          "vitality": 42,
+          "magic": 8,
+          "spirit": 20,
+          "luck": 8
+        },
+        "equipment": {
+          "armorDefense": 8
+        }
+      },
+      "attack": "claw",
+      "actions": [
+        "crushing-blow",
+        "stone-gaze"
+      ],
+      "element": {
+        "kind": "earth",
+        "level": 3
+      },
+      "statusImmunities": [
+        "poison",
+        "sleep"
+      ],
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "stone-gaze"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "crushing-blow"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 3000,
+    "kalds": 140,
+    "drops": [
+      {
+        "item": "ether",
+        "chance": "15%"
+      }
+    ]
+  },
+  "gale-wisp": {
+    "battle": {
+      "name": "monster-gale-wisp",
+      "stats": {
+        "level": 27,
+        "maxHp": 1100,
+        "maxMp": 150,
+        "attributes": {
+          "strength": 10,
+          "dexterity": 38,
+          "vitality": 18,
+          "magic": 57,
+          "spirit": 36,
+          "luck": 16
+        }
+      },
+      "attack": "buffet",
+      "actions": [
+        "wind-blade"
+      ],
+      "element": {
+        "kind": "wind",
+        "level": 3
+      },
+      "statusImmunities": [
+        "poison"
+      ],
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 3,
+                  "act": {
+                    "type": "action",
+                    "id": "wind-blade"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 3200,
+    "kalds": 150,
+    "drops": [
+      {
+        "item": "ether",
+        "chance": "20%"
+      }
+    ]
+  },
+  "silver-harpy": {
+    "battle": {
+      "name": "monster-silver-harpy",
+      "stats": {
+        "level": 28,
+        "maxHp": 5600,
+        "maxMp": 300,
+        "attributes": {
+          "strength": 40,
+          "dexterity": 50,
+          "vitality": 30,
+          "magic": 42,
+          "spirit": 34,
+          "luck": 18
+        }
+      },
+      "attack": "claw",
+      "actions": [
+        "splendid-barrier",
+        "harpie-shriek",
+        "flight",
+        "cross-cutter",
+        "thunderous-feather",
+        "cutting-gale"
+      ],
+      "element": {
+        "kind": "wind",
+        "level": 2
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "when": {
+                    "type": "lacks_status_for",
+                    "status": "barrier",
+                    "actions": 3
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "splendid-barrier"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "harpie-shriek"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "thunderous-feather"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            },
+            {
+              "fromHpPercent": 70,
+              "rules": [
+                {
+                  "when": {
+                    "type": "used_fewer_than",
+                    "times": 1
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "flight"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "lacks_status_for",
+                    "status": "barrier",
+                    "actions": 3
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "splendid-barrier"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_has_status",
+                        "status": "flight"
+                      },
+                      {
+                        "type": "every_few_actions",
+                        "min": 3,
+                        "max": 3
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "cross-cutter"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "harpie-shriek"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "thunderous-feather"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            },
+            {
+              "fromHpPercent": 30,
+              "rules": [
+                {
+                  "when": {
+                    "type": "used_fewer_than",
+                    "times": 2
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "flight"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "lacks_status_for",
+                    "status": "barrier",
+                    "actions": 3
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "splendid-barrier"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_has_status",
+                        "status": "flight"
+                      },
+                      {
+                        "type": "every_few_actions",
+                        "min": 3,
+                        "max": 3
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "cross-cutter"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "harpie-shriek"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "thunderous-feather"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            },
+            {
+              "fromHpPercent": 20,
+              "rules": [
+                {
+                  "when": {
+                    "type": "used_fewer_than",
+                    "times": 1
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "cutting-gale"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "used_fewer_than",
+                    "times": 2
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "flight"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "lacks_status_for",
+                    "status": "barrier",
+                    "actions": 3
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "splendid-barrier"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_has_status",
+                        "status": "flight"
+                      },
+                      {
+                        "type": "every_few_actions",
+                        "min": 3,
+                        "max": 3
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "cross-cutter"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "harpie-shriek"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "thunderous-feather"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "statusImmunities": [
+        "poison",
+        "sleep"
+      ]
+    },
+    "xp": 9000,
+    "kalds": 1200,
+    "drops": [
+      {
+        "item": "hi-potion",
+        "chance": "100%"
+      }
+    ]
+  },
+  "water-elemental": {
+    "battle": {
+      "name": "monster-water-elemental",
+      "stats": {
+        "level": 33,
+        "maxHp": 3600,
+        "maxMp": 400,
+        "attributes": {
+          "strength": 10,
+          "dexterity": 40,
+          "vitality": 26,
+          "magic": 42,
+          "spirit": 40,
+          "luck": 16
+        }
+      },
+      "attack": "water-lash",
+      "actions": [
+        "tide-bolt",
+        "twin-torrent",
+        "maelstrom",
+        "focus"
+      ],
+      "element": {
+        "kind": "water",
+        "level": 2
+      },
+      "statusImmunities": [
+        "poison",
+        "sleep"
+      ],
+      "escapeOffer": {
+        "atHpPercent": 70,
+        "seconds": 15,
+        "message": "battle-rain-escape"
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "when": {
+                    "type": "lacks_status_for",
+                    "status": "focus",
+                    "actions": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "focus"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "weight": 3,
+                  "act": {
+                    "type": "action",
+                    "id": "tide-bolt"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "twin-torrent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "maelstrom"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "xp": 70000,
+    "kalds": 800,
+    "equipmentDrops": [
+      {
+        "id": "water-amulet",
+        "chance": "2%"
+      }
+    ]
   }
 }

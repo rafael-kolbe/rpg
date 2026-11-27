@@ -1,0 +1,262 @@
+.wiki {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.wiki__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.wiki__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.wiki__entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.wiki-entry h3 {
+  margin: 0 0 6px;
+}
+
+.wiki-entry h3 small {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.wiki-entry h4 {
+  margin: 10px 0 4px;
+}
+
+.wiki-entry__line {
+  margin: 4px 0;
+  font-size: 0.85rem;
+}
+
+.wiki-entry__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px 12px;
+  margin: 6px 0;
+  font-size: 0.85rem;
+}
+
+.wiki-entry__grid div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.wiki-entry__grid dt {
+  color: var(--color-muted);
+}
+
+.wiki-entry__grid dd {
+  margin: 0;
+}
+
+.wiki-entry__list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+}
+
+.wiki-entry__script {
+  font-size: 0.8rem;
+}
+
+.wiki-entry__script ol {
+  margin: 4px 0;
+  padding-left: 22px;
+}
+
+.wiki-entry__tag {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  padding: 1px 6px;
+  border: 1px solid #8a93b8;
+  border-radius: 4px;
+  font-size: 0.75rem;
+}
+
+.wiki-entry__tag--weak {
+  border-color: #e0524a;
+}
+
+.wiki-entry__tag--resist {
+  border-color: #5d8fe0;
+}
+
+.wiki-entry__tag--immune {
+  border-color: #c9c9c9;
+}
+
+.wiki__note {
+  margin: 0 0 12px;
+  opacity: 0.8;
+}
+
+/* The monster list: one row each. */
+.wiki-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.wiki-table th,
+.wiki-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  text-align: left;
+}
+
+.wiki-table th {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.wiki-table a {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* A monster's page: the infobox beside the sections, under it on a phone. */
+.wiki-page__layout {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.wiki-page__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.wiki-page__main h3 {
+  margin: 16px 0 6px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+}
+
+@media (width <= 720px) {
+  .wiki-page__layout {
+    flex-direction: column;
+  }
+
+  .wiki-infobox {
+    width: 100%;
+  }
+}
+
+.wiki-infobox {
+  width: 260px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--color-panel);
+}
+
+.wiki-infobox h3 {
+  margin: 0 0 8px;
+  text-align: center;
+}
+
+.wiki-infobox__face {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 8%);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.wiki-infobox dl {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.wiki-infobox dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 6%);
+}
+
+.wiki-infobox dt {
+  color: var(--color-muted);
+}
+
+.wiki-infobox dd {
+  margin: 0;
+}
+
+/* Damage by element: name, a bar in its color, the share. */
+.wiki-damage {
+  width: 100%;
+  max-width: 480px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.wiki-damage th {
+  width: 90px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.wiki-damage__bar {
+  width: 100%;
+  padding: 3px 8px;
+}
+
+.wiki-damage__fill {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: currentcolor;
+}
+
+.wiki-damage__value {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.wiki-damage__row--immune .wiki-damage__value {
+  color: var(--color-danger);
+}
+
+.wiki-damage__row--absorbs .wiki-damage__value {
+  color: var(--element-wind);
+}
+
+.wiki-rarity--common {
+  color: var(--color-text);
+}
+
+.wiki-rarity--uncommon {
+  color: var(--color-ok);
+}
+
+.wiki-rarity--semi_rare {
+  color: var(--element-water);
+}
+
+.wiki-rarity--rare {
+  color: var(--element-dark);
+}
+
+.wiki-rarity--very_rare {
+  color: var(--color-warning);
+}

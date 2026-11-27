@@ -6,7 +6,8 @@
 //! | --- | --- |
 //! | `content/actions.json` | Every action, by id ([`engine::ActionDef`]) |
 //! | `content/items.json` | Every item, by id ([`engine::ItemDef`]) |
-//! | `content/world/*.json` | The campaign world ([`world::WorldDef`]): `start`, `regions`, `classes`, `heroes`, `monsters`, `dialogues`, `shops`, `equipment` |
+//! | `content/menus.json` | Where spells, technics and items sit in the battle menus ([`engine::MenuOrder`]) |
+//! | `content/world/*.json` | The campaign world ([`world::WorldDef`]): `start`, `regions`, `classes`, `heroes`, `monsters`, `dialogues`, `shops`, `equipment`, `quests`, `tools` |
 //! | `content/world/instances/<id>.json` | One instance each ([`world::def::InstanceDef`]) |
 //! | `sandbox/<scenario>.json` | Test battles ([`Scenario`]: written out, or campaign heroes against campaign monsters) |
 //! | `locales/<locale>/*.ftl` | Display names of everything above |
@@ -21,7 +22,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use engine::{ActionDef, ActionId, BattleSetup, Encounter, ItemDef, ItemId};
+use engine::{ActionDef, ActionId, BattleSetup, Encounter, ItemDef, ItemId, MenuOrder};
 use serde::de::DeserializeOwned;
 use world::{InstanceId, World, WorldDef};
 
@@ -56,11 +57,13 @@ pub struct Content {
     pub actions: BTreeMap<ActionId, ActionDef>,
     /// Every item, by id.
     pub items: BTreeMap<ItemId, ItemDef>,
+    /// Where they sit in the battle menus.
+    pub menu: MenuOrder,
 }
 
 impl Content {
-    /// Loads `actions.json` and `items.json` from `dir` (the repository's
-    /// `content/` directory).
+    /// Loads `actions.json`, `items.json` and `menus.json` from `dir` (the
+    /// repository's `content/` directory).
     ///
     /// # Errors
     ///
@@ -69,6 +72,7 @@ impl Content {
         Ok(Self {
             actions: read_json(&dir.join("actions.json"))?,
             items: read_json(&dir.join("items.json"))?,
+            menu: read_json(&dir.join("menus.json"))?,
         })
     }
 
@@ -125,9 +129,12 @@ impl Content {
                 shops: read_json(&world.join("shops.json"))?,
                 equipment: read_json(&world.join("equipment.json"))?,
                 quests: read_json(&world.join("quests.json"))?,
+                tools: read_json(&world.join("tools.json"))?,
+                quest_items: read_json(&world.join("quest-items.json"))?,
             },
             actions: self.actions.clone(),
             items: self.items.clone(),
+            menu: self.menu.clone(),
         })
     }
 }

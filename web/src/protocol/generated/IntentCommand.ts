@@ -14,4 +14,4 @@ id: ActionId, } | { "type": "item",
 /**
  * Which.
  */
-id: ItemId, } | { "type": "defend" };
+id: ItemId, };

@@ -5,13 +5,16 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use engine::{BattleRecord, BattleSetup, Effect, Encounter, ItemId, Opening, Outcome, Rng};
+use engine::{BattleRecord, BattleSetup, Effect, Encounter, ItemId, Opening, Outcome, Rarity, Rng};
 use serde::{Deserialize, Serialize};
 
 use crate::World;
 use crate::def::Slot;
 use crate::def::{Condition, EncounterGroup, NodeDef, NodeKind, QuestGoal, StoryEffect, TrailDef};
-use crate::ids::{DialogueId, EquipmentId, Flag, MonsterId, NodeId, Position, QuestId, ShopId};
+use crate::ids::{
+    DialogueId, EquipmentId, Flag, MonsterId, NodeId, Position, QuestId, QuestItemId, ShopId,
+    ToolId,
+};
 use crate::progression;
 use crate::save::{Checkpoint, GameMode, HeroState, Progress, Save, SavedBattle};
 
@@ -25,6 +28,8 @@ pub const MAX_PARTY: usize = 4;
 const BASE_ENEMIES: usize = 3;
 /// Most units of one item the bag holds.
 const MAX_STACK: u16 = 99;
+/// What a closed trail with nothing more specific to say answers.
+const WAY_CLOSED: &str = "notice-way-closed";
 
 /// What the player does outside battle.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
@@ -47,6 +52,15 @@ pub enum GameCommand {
         #[serde(default)]
         ambush: bool,
     },
+    /// Looks around the current node, whatever it offers: a party talk not
+    /// seen yet, or Tauryen's next thought.
+    Look,
+    /// Opens the missions posted where the player stands (the Guild).
+    Board,
+    /// Looks for the monsters of the trails around the current node and
+    /// tries to catch them unaware: a battle with a chance of a party ambush,
+    /// never an enemy one, and never a boss.
+    Ambush,
     /// Next dialogue line; closes a notice, the rewards, a shop.
     Next,
     /// Picks a dialogue answer.
@@ -111,6 +125,11 @@ pub enum ShopGood {
         /// Which.
         id: EquipmentId,
     },
+    /// A tool: bought once, never sold.
+    Tool {
+        /// Which.
+        id: ToolId,
+    },
 }
 
 /// Why a command was refused; nothing changed.
@@ -127,15 +146,15 @@ pub enum GameError {
     /// No trail joins the two nodes.
     #[error("no trail")]
     NoTrail,
-    /// The trail is blocked by the story.
-    #[error("trail closed")]
-    TrailClosed,
     /// Multiplayer cannot go where the Campaign has not been.
     #[error("barrier")]
     Barrier,
     /// The node has nothing to do (an empty chest, a won fight).
     #[error("nothing here")]
     NothingHere,
+    /// No trail around the node has monsters to ambush.
+    #[error("no monsters")]
+    NoMonsters,
     /// No such dialogue answer.
     #[error("no such choice")]
     NoSuchChoice,
@@ -186,6 +205,15 @@ pub struct BattleOrder {
     pub record: BattleRecord,
 }
 
+/// What follows a battle: winning (and what it lets the party gather), or
+/// running when a foe offers it.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Aftermath {
+    on_win: Vec<StoryEffect>,
+    on_escape: Vec<StoryEffect>,
+    gathered: Option<(QuestId, u16)>,
+}
+
 /// What a won battle gave.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -201,6 +229,12 @@ pub struct Rewards {
     pub level_ups: Vec<LevelUp>,
     /// Missions this battle completed (their pay is in `kalds`).
     pub quests_done: Vec<QuestId>,
+    /// What the party gathered for a mission, and how much.
+    pub gathered: Vec<(QuestId, u16)>,
+    /// Weapons and armor dropped.
+    pub equipment: Vec<EquipmentId>,
+    /// Quest items the fallen left.
+    pub quest_items: Vec<QuestItemId>,
 }
 
 /// A hero's new level after a battle.
@@ -227,6 +261,8 @@ pub struct Loot {
     pub equipment: Vec<EquipmentId>,
     /// Money.
     pub kalds: u32,
+    /// Tools.
+    pub tools: Vec<ToolId>,
 }
 
 /// What is on screen, and so which commands make sense.
@@ -254,6 +290,11 @@ pub(crate) enum Scene {
     Rested,
     /// Opened a chest.
     Found(Loot),
+    /// A closed trail's reminder (a Fluent message id).
+    Notice(String),
+    /// Tauryen's thoughts at a place (Fluent message ids), read in order;
+    /// `line` is the one on screen.
+    Thought { lines: Vec<String>, line: usize },
     /// A mission board.
     Board { quests: Vec<QuestId> },
 }
@@ -284,7 +325,9 @@ impl Game {
             scene: Scene::Map,
             rng,
         };
+        game.come_back_from_lost_places();
         game.explore();
+        game.learn();
         if game.save.battle.is_some() {
             game.scene = Scene::Battle;
         } else {
@@ -294,6 +337,12 @@ impl Game {
             game.autosave();
         }
         game
+    }
+
+    /// Where spells, technics and items sit in the battle menus.
+    #[must_use]
+    pub fn menu(&self) -> &engine::MenuOrder {
+        &self.world.menu
     }
 
     /// The mode.
@@ -378,9 +427,65 @@ impl Game {
     ///
     /// [`GameError`] when the command makes no sense now; nothing changes.
     pub fn act(&mut self, command: GameCommand) -> Result<Option<BattleOrder>, GameError> {
+        let done = self.command(command);
+        self.learn();
+        done
+    }
+
+    /// Notes for the player's wiki what the party holds, wears and knows,
+    /// and what the open shop sells.
+    fn learn(&mut self) {
+        let world = Arc::clone(&self.world);
+        let known = &mut self.progress.known;
+        known.items.extend(
+            self.save
+                .inventory
+                .iter()
+                .filter(|&(_, &count)| count > 0)
+                .map(|(item, _)| item.clone()),
+        );
+        known.equipment.extend(self.save.bag.keys().cloned());
+        for hero in &self.save.party {
+            known.equipment.extend(
+                [&hero.weapon, &hero.armor, &hero.accessory]
+                    .into_iter()
+                    .flatten()
+                    .cloned(),
+            );
+            let class = world
+                .map
+                .heroes
+                .get(&hero.hero)
+                .and_then(|def| world.map.classes.get(&def.class));
+            if let Some(class) = class {
+                known
+                    .actions
+                    .extend(progression::known_actions(class, hero.level));
+            }
+        }
+        if let Scene::Shop { shop } = &self.scene
+            && let Some(shop) = world.map.shops.get(shop)
+        {
+            known.items.extend(shop.items.iter().map(|p| p.id.clone()));
+            known
+                .equipment
+                .extend(shop.equipment.iter().map(|p| p.id.clone()));
+        }
+    }
+
+    fn command(&mut self, command: GameCommand) -> Result<Option<BattleOrder>, GameError> {
         match command {
             GameCommand::Move { node } => self.walk(&node),
-            GameCommand::Interact { ambush } => self.interact(ambush),
+            GameCommand::Interact { ambush } => match self.interact(ambush) {
+                Err(GameError::NothingHere) => self.look().map(|()| None),
+                done => done,
+            },
+            GameCommand::Ambush => self.ambush_here(),
+            GameCommand::Look => {
+                self.require_map()?;
+                self.look().map(|()| None)
+            }
+            GameCommand::Board => self.open_board().map(|()| None),
             GameCommand::Next => self.next(),
             GameCommand::Choose { index } => self.choose(index),
             GameCommand::Buy { good, count } => self.buy(&good, count).map(|()| None),
@@ -398,7 +503,18 @@ impl Game {
     pub fn finish_battle(
         &mut self,
         outcome: Outcome,
-        party: &[(u16, u16)],
+        party: &[(u32, u16)],
+        inventory: &BTreeMap<ItemId, u16>,
+        fled: &[usize],
+    ) {
+        self.settle_battle(outcome, party, inventory, fled);
+        self.learn();
+    }
+
+    fn settle_battle(
+        &mut self,
+        outcome: Outcome,
+        party: &[(u32, u16)],
         inventory: &BTreeMap<ItemId, u16>,
         fled: &[usize],
     ) {
@@ -416,6 +532,7 @@ impl Game {
             .collect();
         match outcome {
             Outcome::Defeat => self.defeat(),
+            Outcome::Escaped => self.escaped(&battle, party),
             Outcome::Victory => {
                 let mut battle = battle;
                 battle.monsters = battle
@@ -432,24 +549,38 @@ impl Game {
 
     // --- map ---------------------------------------------------------------
 
-    fn holds(&self, condition: &Condition) -> bool {
+    pub(crate) fn holds(&self, condition: &Condition) -> bool {
         condition
             .requires
             .iter()
             .all(|flag| self.progress.has(flag))
             && !condition.forbids.iter().any(|flag| self.progress.has(flag))
+            && condition
+                .tools
+                .iter()
+                .all(|tool| self.save.tools.contains(tool))
+            && condition
+                .party
+                .iter()
+                .all(|hero| self.save.party.iter().any(|member| &member.hero == hero))
     }
 
     /// The node at `position`, when it exists for the story so far.
+    /// The node at `position`, open or not: a closed one still shows on the
+    /// map (its way in drawn red).
     pub(crate) fn node_at(&self, position: &Position) -> Option<&NodeDef> {
-        let node = self
-            .world
+        self.world
             .map
             .instances
             .get(&position.instance)?
             .nodes
-            .get(&position.node)?;
-        self.holds(&node.when).then_some(node)
+            .get(&position.node)
+    }
+
+    /// Whether the node at `position` can be entered for the story so far.
+    pub(crate) fn node_open(&self, position: &Position) -> bool {
+        self.node_at(position)
+            .is_some_and(|node| self.holds(&node.when))
     }
 
     fn here(&self) -> Option<&NodeDef> {
@@ -466,14 +597,73 @@ impl Game {
             .find(|t| (&t.a == a && &t.b == b) || (&t.a == b && &t.b == a))
     }
 
-    /// Whether the trail is open for the story so far.
+    /// Whether a trail of the current instance is open for the story so far:
+    /// its own condition, and both of its ends open.
     pub(crate) fn trail_open(&self, trail: &TrailDef) -> bool {
-        self.holds(&trail.when)
+        let end = |node: &NodeId| Position {
+            instance: self.save.position.instance.clone(),
+            node: node.clone(),
+        };
+        self.holds(&trail.when) && self.node_open(&end(&trail.a)) && self.node_open(&end(&trail.b))
+    }
+
+    /// What a closed trail answers when tried: the tool the party lacks,
+    /// else its own scene or notice (what comes first in the story), else
+    /// that the way is closed for now.
+    fn closed_answer(&self, trail: &TrailDef) -> Scene {
+        if let Some(tool) = trail
+            .when
+            .tools
+            .iter()
+            .find(|tool| !self.save.tools.contains(*tool))
+        {
+            return Scene::Notice(format!("tool-{tool}.needed"));
+        }
+        match (&trail.closed_scene, &trail.closed_notice) {
+            (Some(dialogue), _) => Scene::Dialogue {
+                dialogue: dialogue.clone(),
+                line: 0,
+            },
+            (None, Some(notice)) => Scene::Notice(notice.clone()),
+            (None, None) => Scene::Notice(WAY_CLOSED.to_owned()),
+        }
     }
 
     fn explore(&mut self) {
         if self.mode == GameMode::Campaign {
             self.progress.explored.insert(self.save.position.clone());
+        }
+        let instance = &self.save.position.instance;
+        if let Some(hub) = self
+            .world
+            .map
+            .instances
+            .get(instance)
+            .and_then(|def| def.hub.clone())
+        {
+            self.save.last_town = Some(Position {
+                instance: instance.clone(),
+                node: hub,
+            });
+        }
+    }
+
+    /// A save left where the content no longer has a place (a node moved
+    /// away) goes back to the last town's main point, or to the start: the
+    /// story and the party stay as they were.
+    fn come_back_from_lost_places(&mut self) {
+        let fallback = self
+            .save
+            .last_town
+            .clone()
+            .filter(|town| self.node_at(town).is_some())
+            .unwrap_or_else(|| self.world.map.start.position.clone());
+        if self.node_at(&self.save.position).is_none() {
+            self.save.position = fallback.clone();
+            self.save.battle = None;
+        }
+        if self.node_at(&self.save.temple).is_none() {
+            self.save.temple = fallback;
         }
     }
 
@@ -496,8 +686,7 @@ impl Game {
         }
         let event = self
             .here()
-            .and_then(|node| node.event.as_ref())
-            .filter(|event| self.holds(&event.when))
+            .and_then(|node| self.arrival_event(node))
             .map(|event| event.dialogue.clone());
         if let Some(dialogue) = event {
             self.scene = Scene::Dialogue { dialogue, line: 0 };
@@ -525,7 +714,8 @@ impl Game {
             .trail(&self.save.position.node, to)
             .ok_or(GameError::NoTrail)?;
         if !self.trail_open(trail) {
-            return Err(GameError::TrailClosed);
+            self.scene = self.closed_answer(trail);
+            return Ok(None);
         }
         if self.mode == GameMode::Multiplayer && !self.progress.explored.contains(&target) {
             return Err(GameError::Barrier);
@@ -554,10 +744,40 @@ impl Game {
             } else {
                 Opening::Normal
             };
-            return Ok(self.start_battle(monsters, None, Vec::new(), opening));
+            return Ok(self.start_battle(monsters, None, Aftermath::default(), opening));
         }
         self.arrive();
         Ok(None)
+    }
+
+    /// A battle with one of the groups of the open trails touching the
+    /// current node (only their own monsters: a boss fought here never comes
+    /// back), with the party's ambush chance.
+    fn ambush_here(&mut self) -> Result<Option<BattleOrder>, GameError> {
+        self.require_map()?;
+        let here = &self.save.position;
+        let most = BASE_ENEMIES.max(self.save.party.len());
+        let groups: Vec<EncounterGroup> = self
+            .world
+            .map
+            .instances
+            .get(&here.instance)
+            .into_iter()
+            .flat_map(|instance| &instance.trails)
+            .filter(|t| (t.a == here.node || t.b == here.node) && t.chance > 0)
+            .filter(|t| self.trail_open(t))
+            .flat_map(|t| t.encounters.iter().cloned())
+            .filter(|group| group.monsters.len() <= most)
+            .collect();
+        let Some(monsters) = self.draw(&groups).cloned() else {
+            return Err(GameError::NoMonsters);
+        };
+        let opening = if self.rng.chance_percent(PARTY_AMBUSH_PERCENT) {
+            Opening::PartyAmbush
+        } else {
+            Opening::Normal
+        };
+        Ok(self.start_battle(monsters, None, Aftermath::default(), opening))
     }
 
     /// One of a trail's groups, by weight.
@@ -598,10 +818,11 @@ impl Game {
             NodeKind::Battle {
                 monsters,
                 flag,
+                when,
                 boss,
                 on_win,
             } => {
-                if self.progress.has(&flag) {
+                if self.progress.has(&flag) || !self.holds(&when) {
                     return Err(GameError::NothingHere);
                 }
                 let opening = if ambush && !boss && self.rng.chance_percent(PARTY_AMBUSH_PERCENT) {
@@ -609,32 +830,19 @@ impl Game {
                 } else {
                     Opening::Normal
                 };
-                Ok(self.start_fight(monsters, Some(flag), on_win, opening, boss))
+                let after = Aftermath {
+                    on_win,
+                    ..Aftermath::default()
+                };
+                Ok(self.start_fight(monsters, Some(flag), after, opening, boss))
             }
             NodeKind::Chest {
                 flag,
                 items,
                 equipment,
                 kalds,
-            } => {
-                if self.mode != GameMode::Campaign || self.progress.has(&flag) {
-                    return Err(GameError::NothingHere);
-                }
-                self.set_flag(&flag);
-                for (item, count) in &items {
-                    self.add_item(item, *count);
-                }
-                for piece in &equipment {
-                    self.add_equipment(piece);
-                }
-                self.save.kalds = self.save.kalds.saturating_add(kalds);
-                self.scene = Scene::Found(Loot {
-                    items,
-                    equipment,
-                    kalds,
-                });
-                Ok(None)
-            }
+                tools,
+            } => self.open_chest(&flag, items, equipment, kalds, tools),
             NodeKind::Npc { talks, .. } => {
                 let talk = talks
                     .iter()
@@ -671,15 +879,113 @@ impl Game {
                 self.scene = Scene::Rested;
                 Ok(None)
             }
-            NodeKind::Board { quests } => {
-                self.scene = Scene::Board { quests };
-                Ok(None)
-            }
             NodeKind::Sealed => Err(GameError::Sealed),
+            NodeKind::Gather {
+                quest,
+                min,
+                max,
+                encounters,
+            } => self.gather(quest, min..=max, &encounters),
         }
     }
 
+    /// Enter where there is nothing else to do: a conversation of the party
+    /// not seen yet, or Tauryen's next thought here.
+    fn look(&mut self) -> Result<(), GameError> {
+        let node = self.here().ok_or(GameError::NoSuchNode)?.clone();
+        if let Some(talk) = node
+            .banter
+            .iter()
+            .find(|talk| !self.save.banter_seen.contains(&talk.dialogue) && self.holds(&talk.when))
+        {
+            self.save.banter_seen.insert(talk.dialogue.clone());
+            self.scene = Scene::Dialogue {
+                dialogue: talk.dialogue.clone(),
+                line: 0,
+            };
+            return Ok(());
+        }
+        let set = node
+            .thoughts
+            .iter()
+            .find(|set| self.holds(&set.when))
+            .ok_or(GameError::NothingHere)?;
+        let here = &self.save.position;
+        let lines = (1..=set.count)
+            .map(|n| format!("thought-{}-{}-{}-{n}", here.instance, here.node, set.key))
+            .collect();
+        self.scene = Scene::Thought { lines, line: 0 };
+        Ok(())
+    }
+
+    /// Takes a chest's loot, once (Campaign only).
+    fn open_chest(
+        &mut self,
+        flag: &Flag,
+        items: BTreeMap<ItemId, u16>,
+        equipment: Vec<EquipmentId>,
+        kalds: u32,
+        tools: Vec<ToolId>,
+    ) -> Result<Option<BattleOrder>, GameError> {
+        if self.mode != GameMode::Campaign || self.progress.has(flag) {
+            return Err(GameError::NothingHere);
+        }
+        self.set_flag(flag);
+        self.save.tools.extend(tools.iter().cloned());
+        for (item, count) in &items {
+            self.add_item(item, *count);
+        }
+        for piece in &equipment {
+            self.add_equipment(piece);
+        }
+        self.save.kalds = self.save.kalds.saturating_add(kalds);
+        self.scene = Scene::Found(Loot {
+            items,
+            equipment,
+            kalds,
+            tools,
+        });
+        Ok(None)
+    }
+
     // --- missions ------------------------------------------------------------
+
+    /// A try at gathering for a mission under way: a fight drawn from the
+    /// place's, whose win adds a yield drawn from `yields`.
+    fn gather(
+        &mut self,
+        quest: QuestId,
+        yields: std::ops::RangeInclusive<u16>,
+        encounters: &[EncounterGroup],
+    ) -> Result<Option<BattleOrder>, GameError> {
+        if !self.save.quests.contains_key(&quest) {
+            return Err(GameError::NothingHere);
+        }
+        let Some(monsters) = self.draw(encounters).cloned() else {
+            return Err(GameError::NothingHere);
+        };
+        let span = u64::from(yields.end().saturating_sub(*yields.start())) + 1;
+        let amount = yields.start() + u16::try_from(self.rng.below(span)).unwrap_or(0);
+        let after = Aftermath {
+            gathered: Some((quest, amount)),
+            ..Aftermath::default()
+        };
+        Ok(self.start_battle(monsters, None, after, Opening::Normal))
+    }
+
+    fn open_board(&mut self) -> Result<(), GameError> {
+        self.require_map()?;
+        let Some(NodeKind::Npc { quests, .. }) = self.here().map(|node| &node.kind) else {
+            return Err(GameError::NothingHere);
+        };
+        if quests.is_empty() {
+            return Err(GameError::NothingHere);
+        }
+        self.scene = Scene::Board {
+            quests: quests.clone(),
+        };
+        Ok(())
+    }
 
     fn accept_quest(&mut self, quest: &QuestId) -> Result<(), GameError> {
         let Scene::Board { quests } = &self.scene else {
@@ -704,9 +1010,9 @@ impl Game {
         Ok(())
     }
 
-    fn start_quest(&mut self, quest: &QuestId) {
+    fn start_quest(&mut self, quest: &QuestId, progress: u16) {
         if !self.save.quests.contains_key(quest) && !self.save.quests_done.contains(quest) {
-            self.save.quests.insert(quest.clone(), 0);
+            self.save.quests.insert(quest.clone(), progress);
         }
     }
 
@@ -716,32 +1022,40 @@ impl Game {
         let world = Arc::clone(&self.world);
         let active: Vec<QuestId> = self.save.quests.keys().cloned().collect();
         for quest in active {
-            let Some(def) = world.map.quests.get(&quest) else {
+            let Some(QuestGoal::Kill {
+                monsters: kinds, ..
+            }) = world.map.quests.get(&quest).map(|def| &def.goal)
+            else {
                 continue;
             };
-            let QuestGoal::Kill {
-                monsters: kinds,
-                count,
-            } = &def.goal;
             let killed = monsters.iter().filter(|m| kinds.contains(m)).count();
-            let before = self.save.quests[&quest];
-            let after = before
-                .saturating_add(u16::try_from(killed).unwrap_or(u16::MAX))
-                .min(*count);
-            for event in &def.events {
-                if before < event.at && event.at <= after {
-                    self.save.queued.push(event.dialogue.clone());
-                }
+            self.advance_quest(&quest, u16::try_from(killed).unwrap_or(u16::MAX), rewards);
+        }
+    }
+
+    /// Moves a mission under way forward by `by`: its scenes on the way are
+    /// queued, and reaching its count completes it and pays it.
+    fn advance_quest(&mut self, quest: &QuestId, by: u16, rewards: &mut Rewards) {
+        let world = Arc::clone(&self.world);
+        let (Some(def), Some(&before)) = (world.map.quests.get(quest), self.save.quests.get(quest))
+        else {
+            return;
+        };
+        let count = def.goal.count();
+        let after = before.saturating_add(by).min(count);
+        for event in &def.events {
+            if before < event.at && event.at <= after {
+                self.save.queued.push(event.dialogue.clone());
             }
-            if after >= *count {
-                self.save.quests.remove(&quest);
-                self.save.quests_done.insert(quest.clone());
-                self.save.kalds = self.save.kalds.saturating_add(def.kalds);
-                rewards.kalds = rewards.kalds.saturating_add(def.kalds);
-                rewards.quests_done.push(quest);
-            } else {
-                self.save.quests.insert(quest, after);
-            }
+        }
+        if after >= count {
+            self.save.quests.remove(quest);
+            self.save.quests_done.insert(quest.clone());
+            self.save.kalds = self.save.kalds.saturating_add(def.kalds);
+            rewards.kalds = rewards.kalds.saturating_add(def.kalds);
+            rewards.quests_done.push(quest.clone());
+        } else {
+            self.save.quests.insert(quest.clone(), after);
         }
     }
 
@@ -778,6 +1092,17 @@ impl Game {
             Scene::GameOver => Ok(self.load_checkpoint()),
             Scene::Rested | Scene::Found(_) => {
                 self.arrive();
+                Ok(None)
+            }
+            Scene::Thought { lines, line } if line + 1 < lines.len() => {
+                self.scene = Scene::Thought {
+                    lines,
+                    line: line + 1,
+                };
+                Ok(None)
+            }
+            Scene::Notice(_) | Scene::Thought { .. } => {
+                self.scene = Scene::Map;
                 Ok(None)
             }
             scene @ (Scene::Map | Scene::Battle) => {
@@ -844,7 +1169,8 @@ impl Game {
                 StoryEffect::Leave { hero } => self.leave(hero),
                 StoryEffect::Objective { message } => self.save.objective.clone_from(message),
                 StoryEffect::SetRank { rank } => self.save.rank = Some(*rank),
-                StoryEffect::StartQuest { quest } => self.start_quest(quest),
+                StoryEffect::StartQuest { quest, progress } => self.start_quest(quest, *progress),
+                StoryEffect::Sky { sky } => self.save.sky = *sky,
                 StoryEffect::Give { item, count } => self.add_item(item, *count),
                 StoryEffect::GiveEquipment { id } => self.add_equipment(id),
                 StoryEffect::Kalds { amount } => {
@@ -856,16 +1182,22 @@ impl Game {
                     }
                 }
                 StoryEffect::Battle {
-                    monsters, on_win, ..
+                    monsters,
+                    on_win,
+                    on_escape,
+                    ..
                 } => {
-                    return self.start_battle(
-                        monsters.clone(),
-                        None,
-                        on_win.clone(),
-                        Opening::Normal,
-                    );
+                    let after = Aftermath {
+                        on_win: on_win.clone(),
+                        on_escape: on_escape.clone(),
+                        gathered: None,
+                    };
+                    return self.start_battle(monsters.clone(), None, after, Opening::Normal);
                 }
                 StoryEffect::Autosave => self.autosave(),
+                StoryEffect::TakeQuestItem { item } => {
+                    self.save.quest_items.remove(item);
+                }
                 StoryEffect::Travel { to } => {
                     self.save.position = to.clone();
                     self.explore();
@@ -917,13 +1249,19 @@ impl Game {
         &mut self,
         monsters: Vec<MonsterId>,
         flag: Option<Flag>,
-        on_win: Vec<StoryEffect>,
+        after: Aftermath,
         opening: Opening,
     ) {
+        self.progress
+            .known
+            .monsters
+            .extend(monsters.iter().cloned());
         self.save.battle = Some(SavedBattle {
             monsters,
             flag,
-            on_win,
+            on_win: after.on_win,
+            on_escape: after.on_escape,
+            gathered: after.gathered,
             opening,
             seed: self.rng.next_u64(),
             record: BattleRecord::default(),
@@ -934,10 +1272,10 @@ impl Game {
         &mut self,
         monsters: Vec<MonsterId>,
         flag: Option<Flag>,
-        on_win: Vec<StoryEffect>,
+        after: Aftermath,
         opening: Opening,
     ) -> Option<BattleOrder> {
-        self.start_fight(monsters, flag, on_win, opening, false)
+        self.start_fight(monsters, flag, after, opening, false)
     }
 
     /// Starts a battle; before a boss, the Campaign saves first, so a Game
@@ -946,16 +1284,31 @@ impl Game {
         &mut self,
         monsters: Vec<MonsterId>,
         flag: Option<Flag>,
-        on_win: Vec<StoryEffect>,
+        after: Aftermath,
         opening: Opening,
         boss: bool,
     ) -> Option<BattleOrder> {
         if boss {
             self.autosave();
         }
-        self.owe_battle(monsters, flag, on_win, opening);
+        self.owe_battle(monsters, flag, after, opening);
         self.scene = Scene::Battle;
         self.battle_order()
+    }
+
+    /// The party ran while an escape was on offer: no rewards; it keeps its
+    /// wounds (a knocked-out hero gets up with 1 HP), then the battle's
+    /// escape effects play.
+    fn escaped(&mut self, battle: &SavedBattle, party: &[(u32, u16)]) {
+        for (hero, &(hp, mp)) in self.save.party.iter_mut().zip(party) {
+            hero.hp = hp.max(1);
+            hero.mp = mp;
+        }
+        self.scene = Scene::Map;
+        self.apply(&battle.on_escape);
+        if self.scene == Scene::Map {
+            self.arrive();
+        }
     }
 
     /// The Campaign ends in a Game Over; the Multiplayer brings the party
@@ -972,12 +1325,17 @@ impl Game {
         self.scene = Scene::Defeat;
     }
 
+    /// The scene arriving at `node` plays now: its first event whose
+    /// condition holds.
+    fn arrival_event<'a>(&self, node: &'a NodeDef) -> Option<&'a crate::def::EventDef> {
+        node.events.iter().find(|event| self.holds(&event.when))
+    }
+
     /// Whether arriving at `position` plays a scene that starts a boss
     /// battle (an ambush).
     fn boss_ambush_at(&self, position: &Position) -> bool {
         self.node_at(position)
-            .and_then(|node| node.event.as_ref())
-            .filter(|event| self.holds(&event.when))
+            .and_then(|node| self.arrival_event(node))
             .and_then(|event| self.world.map.dialogues.get(&event.dialogue))
             .is_some_and(|dialogue| has_boss(&dialogue.effects))
     }
@@ -1002,8 +1360,12 @@ impl Game {
     fn load_checkpoint(&mut self) -> Option<BattleOrder> {
         let checkpoint = self.save.checkpoint.take()?;
         self.save = checkpoint.save.clone();
+        // What the player came to know stays known (the boss that won).
+        let known = std::mem::take(&mut self.progress.known);
         self.progress = checkpoint.progress.clone();
+        self.progress.known = known;
         self.save.checkpoint = Some(checkpoint);
+        self.come_back_from_lost_places();
         self.explore();
         if self.save.battle.is_some() {
             self.scene = Scene::Battle;
@@ -1014,26 +1376,97 @@ impl Game {
         None
     }
 
-    fn victory(&mut self, battle: SavedBattle, party: &[(u16, u16)]) {
+    /// What `monster` leaves: each drop rolls on its own, all of them may
+    /// come at once; a Unique piece only once per account, and never while
+    /// the party holds one.
+    fn roll_drops(
+        &mut self,
+        world: &World,
+        monster: &crate::def::MonsterDef,
+        rewards: &mut Rewards,
+    ) {
+        // Each drop rolls on its own: all of them may come at once.
+        for drop in &monster.drops {
+            if !self.rng.chance_basis_points(drop.chance.basis_points()) {
+                continue;
+            }
+            let unique = world.items.get(&drop.item).map(|i| i.rarity) == Some(Rarity::Unique);
+            if unique {
+                let held = self.save.inventory.get(&drop.item).is_some_and(|&n| n > 0)
+                    || rewards.items.contains_key(&drop.item);
+                if held || !self.progress.uniques.items.insert(drop.item.clone()) {
+                    continue;
+                }
+            }
+            let count = self.roll_count(drop.count);
+            *rewards.items.entry(drop.item.clone()).or_insert(0) += count;
+        }
+        for drop in &monster.equipment_drops {
+            if !self.rng.chance_basis_points(drop.chance.basis_points()) {
+                continue;
+            }
+            let unique =
+                world.map.equipment.get(&drop.id).map(|e| e.rarity) == Some(Rarity::Unique);
+            if unique {
+                let held = self.holds_piece(&drop.id) || rewards.equipment.contains(&drop.id);
+                if held || !self.progress.uniques.equipment.insert(drop.id.clone()) {
+                    continue;
+                }
+            }
+            for _ in 0..self.roll_count(drop.count) {
+                rewards.equipment.push(drop.id.clone());
+            }
+        }
+    }
+
+    /// How many of a drop come: evenly between its two bounds.
+    fn roll_count(&mut self, count: crate::def::DropCount) -> u16 {
+        let crate::def::DropCount(min, max) = count;
+        let spread = u64::from(max.saturating_sub(min)) + 1;
+        min + u16::try_from(self.rng.below(spread)).unwrap_or(0)
+    }
+
+    /// Whether the party has `piece`, in the bag or worn.
+    fn holds_piece(&self, piece: &EquipmentId) -> bool {
+        self.save.bag.get(piece).is_some_and(|&n| n > 0)
+            || self.save.party.iter().any(|hero| {
+                [&hero.weapon, &hero.armor, &hero.accessory]
+                    .into_iter()
+                    .flatten()
+                    .any(|worn| worn == piece)
+            })
+    }
+
+    fn victory(&mut self, battle: SavedBattle, party: &[(u32, u16)]) {
         let mut rewards = Rewards::default();
+        let world = Arc::clone(&self.world);
         for monster in battle
             .monsters
             .iter()
-            .filter_map(|m| self.world.map.monsters.get(m))
+            .filter_map(|m| world.map.monsters.get(m))
         {
             rewards.xp = rewards.xp.saturating_add(monster.xp);
             rewards.kalds = rewards.kalds.saturating_add(monster.kalds);
-            for drop in &monster.drops {
-                if self.rng.chance_percent(drop.percent) {
-                    *rewards.items.entry(drop.item.clone()).or_insert(0) += 1;
-                }
-            }
+            self.roll_drops(&world, monster, &mut rewards);
+            rewards
+                .quest_items
+                .extend(monster.quest_items.iter().cloned());
         }
+        self.save
+            .quest_items
+            .extend(rewards.quest_items.iter().cloned());
         for (item, count) in &rewards.items {
             self.add_item(item, *count);
         }
+        for piece in &rewards.equipment {
+            self.add_equipment(piece);
+        }
         self.save.kalds = self.save.kalds.saturating_add(rewards.kalds);
         self.count_kills(&battle.monsters, &mut rewards);
+        if let Some((quest, amount)) = &battle.gathered {
+            rewards.gathered.push((quest.clone(), *amount));
+            self.advance_quest(quest, *amount, &mut rewards);
+        }
 
         let world = Arc::clone(&self.world);
         for (hero, &(hp, mp)) in self.save.party.iter_mut().zip(party) {
@@ -1079,9 +1512,19 @@ impl Game {
             monsters,
             boss,
             on_win,
+            on_escape,
         }) = follow_up
         {
-            self.owe_battle(monsters, None, on_win, Opening::Normal);
+            self.owe_battle(
+                monsters,
+                None,
+                Aftermath {
+                    on_win,
+                    on_escape,
+                    gathered: None,
+                },
+                Opening::Normal,
+            );
             if boss {
                 self.autosave();
             }
@@ -1106,6 +1549,7 @@ impl Game {
             ShopGood::Equipment { id } => {
                 def.equipment.iter().find(|p| &p.id == id).map(|p| p.price)
             }
+            ShopGood::Tool { id } => def.tools.iter().find(|p| &p.id == id).map(|p| p.price),
         };
         price.ok_or(GameError::NotForSale)
     }
@@ -1114,6 +1558,7 @@ impl Game {
         match good {
             ShopGood::Item { id } => self.save.inventory.get(id).copied().unwrap_or(0),
             ShopGood::Equipment { id } => self.save.bag.get(id).copied().unwrap_or(0),
+            ShopGood::Tool { id } => u16::from(self.save.tools.contains(id)),
         }
     }
 
@@ -1125,7 +1570,12 @@ impl Game {
         if total > self.save.kalds {
             return Err(GameError::NotEnoughKalds);
         }
-        if self.held(good).saturating_add(count) > MAX_STACK {
+        let most = if matches!(good, ShopGood::Tool { .. }) {
+            1
+        } else {
+            MAX_STACK
+        };
+        if self.held(good).saturating_add(count) > most {
             return Err(GameError::BagFull);
         }
         self.save.kalds -= total;
@@ -1136,11 +1586,17 @@ impl Game {
                     self.add_equipment(id);
                 }
             }
+            ShopGood::Tool { id } => {
+                self.save.tools.insert(id.clone());
+            }
         }
         Ok(())
     }
 
     fn sell(&mut self, good: &ShopGood, count: u16) -> Result<(), GameError> {
+        if matches!(good, ShopGood::Tool { .. }) {
+            return Err(GameError::NotForSale);
+        }
         let price = self.price(good)? / 2;
         if count == 0 || self.held(good) < count {
             return Err(GameError::NotOwned);
@@ -1148,6 +1604,7 @@ impl Game {
         let stock = match good {
             ShopGood::Item { id } => self.save.inventory.get_mut(id),
             ShopGood::Equipment { id } => self.save.bag.get_mut(id),
+            ShopGood::Tool { .. } => None,
         };
         if let Some(held) = stock {
             *held -= count;
@@ -1194,6 +1651,7 @@ impl Game {
         let worn = match slot {
             Slot::Weapon => &mut self.save.party[index].weapon,
             Slot::Armor => &mut self.save.party[index].armor,
+            Slot::Accessory => &mut self.save.party[index].accessory,
         };
         if let Some(old) = std::mem::replace(worn, id) {
             self.add_equipment(&old);
@@ -1228,7 +1686,7 @@ impl Game {
         let full = world.hero_stats(state).ok_or(GameError::NoSuchHero)?;
         match effect {
             Effect::RestoreHp { amount } if state.hp < full.max_hp => {
-                state.hp = state.hp.saturating_add(amount).min(full.max_hp);
+                state.hp = state.hp.saturating_add(u32::from(amount)).min(full.max_hp);
             }
             Effect::RestoreMp { amount } if state.mp < full.max_mp => {
                 state.mp = state.mp.saturating_add(amount).min(full.max_mp);
@@ -1294,7 +1752,7 @@ mod tests {
         u32::try_from(order.setup.encounter.enemies.len()).unwrap()
     }
 
-    fn finish(game: &mut Game, outcome: Outcome, party: &[(u16, u16)]) {
+    fn finish(game: &mut Game, outcome: Outcome, party: &[(u32, u16)]) {
         let inventory = game.save.inventory.clone();
         game.finish_battle(outcome, party, &inventory, &[]);
     }
@@ -1317,6 +1775,54 @@ mod tests {
         );
     }
 
+    /// Wins the ordered battle at once and closes the rewards.
+    fn win(game: &mut Game) {
+        let party: Vec<_> = game.save.party.iter().map(|h| (h.hp, h.mp)).collect();
+        finish(game, Outcome::Victory, &party);
+        while game.scene != Scene::Map {
+            game.act(GameCommand::Next).unwrap();
+        }
+    }
+
+    #[test]
+    fn walking_into_monsters_is_sometimes_an_enemy_ambush() {
+        let mut game = new_game();
+        let mut openings = Vec::new();
+        for step in 0..200 {
+            let to = if step % 2 == 0 { "road" } else { "home" };
+            let order = walk(&mut game, to).expect("a 100% trail always meets monsters");
+            openings.push(order.setup.encounter.opening);
+            win(&mut game);
+        }
+
+        assert!(openings.contains(&Opening::EnemyAmbush));
+        assert!(!openings.contains(&Opening::PartyAmbush));
+    }
+
+    #[test]
+    fn ambush_finds_the_trail_monsters_and_never_gets_ambushed() {
+        let mut game = new_game();
+        let mut openings = Vec::new();
+        for _ in 0..60 {
+            let order = game.act(GameCommand::Ambush).unwrap().expect("a battle");
+            assert_eq!(order.setup.encounter.enemies[0].name, "monster-slime");
+            openings.push(order.setup.encounter.opening);
+            win(&mut game);
+        }
+
+        assert_eq!(game.save.position, position("field", "home"), "no walking");
+        assert!(openings.contains(&Opening::PartyAmbush));
+        assert!(!openings.contains(&Opening::EnemyAmbush));
+    }
+
+    #[test]
+    fn ambush_needs_monsters_on_a_trail_around() {
+        let mut game = new_game();
+        game.save.position = position("field", "gate");
+
+        assert_eq!(game.act(GameCommand::Ambush), Err(GameError::NoMonsters));
+    }
+
     #[test]
     fn only_open_trails_to_existing_nodes_can_be_walked() {
         let mut game = new_game();
@@ -1331,7 +1837,13 @@ mod tests {
         };
         assert_eq!(refused(&mut game, "nowhere"), Err(GameError::NoSuchNode));
         assert_eq!(refused(&mut game, "road"), Err(GameError::NoTrail));
-        assert_eq!(refused(&mut game, "secret"), Err(GameError::TrailClosed));
+        assert_eq!(refused(&mut game, "den"), Ok(None));
+        assert_eq!(
+            game.scene,
+            Scene::Notice("tool-rope.needed".to_owned()),
+            "a closed way tells why"
+        );
+        assert_eq!(game.save.position, position("field", "road"));
     }
 
     #[test]
@@ -1344,7 +1856,7 @@ mod tests {
         let hero = &game.save.party[0];
         let (level, xp) = progression::add_xp(1, 0, 25 * slimes);
         assert_eq!((hero.level, hero.xp), (level, xp));
-        assert_eq!(hero.hp, 40 + 10 * u16::from(level - 1), "new levels add HP");
+        assert_eq!(hero.hp, 40 + 10 * u32::from(level - 1), "new levels add HP");
         assert_eq!(game.save.kalds, 100 + 7 * slimes);
         assert_eq!(
             u32::from(game.save.inventory[&ItemId::new("potion")]),
@@ -1357,6 +1869,86 @@ mod tests {
         assert_eq!(
             rewards.level_ups[0].learned,
             vec![engine::ActionId::new("attack")]
+        );
+    }
+
+    #[test]
+    fn a_quest_item_left_by_the_fallen_stays_until_a_scene_takes_it() {
+        let mut game = new_game();
+        walk(&mut game, "road").unwrap();
+        let core = QuestItemId::new("slime-core");
+
+        finish(&mut game, Outcome::Victory, &[(40, 3)]);
+
+        assert!(game.save.quest_items.contains(&core));
+        assert!(
+            game.save
+                .inventory
+                .keys()
+                .all(|item| item.as_str() != "slime-core")
+        );
+        game.apply(&[StoryEffect::TakeQuestItem { item: core.clone() }]);
+        assert!(!game.save.quest_items.contains(&core));
+    }
+
+    /// Walks to the road (winning the fight met there) and presses Enter:
+    /// the scene that opens.
+    fn look_on_the_road(game: &mut Game) -> Scene {
+        if game.save.position.node.as_str() != "road" && walk(game, "road").is_some() {
+            finish(game, Outcome::Victory, &[(40, 3)]);
+            game.act(GameCommand::Next).unwrap();
+        }
+        game.act(GameCommand::Interact { ambush: false }).unwrap();
+        game.scene.clone()
+    }
+
+    #[test]
+    fn looking_around_reads_every_thought_of_the_place_in_order_then_closes() {
+        let mut game = new_game();
+        let line = |n: usize| -> Scene {
+            Scene::Thought {
+                lines: vec![
+                    "thought-field-road-alone-1".to_owned(),
+                    "thought-field-road-alone-2".to_owned(),
+                ],
+                line: n,
+            }
+        };
+
+        assert_eq!(look_on_the_road(&mut game), line(0));
+        game.act(GameCommand::Next).unwrap();
+        assert_eq!(game.scene, line(1));
+        game.act(GameCommand::Next).unwrap();
+        assert_eq!(game.scene, Scene::Map);
+        assert_eq!(
+            look_on_the_road(&mut game),
+            line(0),
+            "and again from the start"
+        );
+    }
+
+    #[test]
+    fn a_party_talk_plays_once_before_the_thoughts_of_that_company() {
+        let mut game = new_game();
+        game.apply(&[StoryEffect::Join {
+            hero: crate::HeroId::new("bea"),
+            level: None,
+            guest: false,
+        }]);
+        let talk = Scene::Dialogue {
+            dialogue: DialogueId::new("road-chat"),
+            line: 0,
+        };
+
+        assert_eq!(look_on_the_road(&mut game), talk);
+        game.act(GameCommand::Next).unwrap();
+        game.act(GameCommand::Next).unwrap();
+        assert_eq!(
+            look_on_the_road(&mut game),
+            Scene::Thought {
+                lines: vec!["thought-field-road-bea-1".to_owned()],
+                line: 0
+            }
         );
     }
 
@@ -1449,7 +2041,7 @@ mod tests {
         finish(&mut game, Outcome::Victory, &[(100, 10)]);
         game.act(GameCommand::Next).unwrap();
         walk(&mut game, "board");
-        game.act(GameCommand::Interact { ambush: false }).unwrap();
+        game.act(GameCommand::Board).unwrap();
         let accept = |game: &mut Game, quest: &str| {
             game.act(GameCommand::AcceptQuest {
                 quest: QuestId::new(quest),
@@ -1471,6 +2063,7 @@ mod tests {
         let slimes = QuestId::new("slimes");
         game.apply(&[StoryEffect::StartQuest {
             quest: slimes.clone(),
+            progress: 0,
         }]);
         let mut scenes = 0;
         let mut paid = None;
@@ -1544,6 +2137,7 @@ mod tests {
                 epoch: 0,
                 flags: std::collections::BTreeSet::new(),
                 explored: explored.into_iter().collect(),
+                ..Progress::default()
             },
             Save::new(&world, 1),
         );
@@ -1612,6 +2206,7 @@ mod tests {
                 monsters: vec![MonsterId::new("slime")],
                 boss: true,
                 on_win: Vec::new(),
+                on_escape: Vec::new(),
             },
         ]);
         assert!(order.is_some());
@@ -1724,6 +2319,235 @@ mod tests {
                 .unwrap()
                 .is_some()
         );
+    }
+
+    #[test]
+    fn a_closed_trail_with_a_notice_tells_what_comes_first() {
+        let mut game = new_game();
+        walk(&mut game, "road").unwrap();
+        win(&mut game);
+
+        assert_eq!(walk(&mut game, "secret"), None);
+        assert_eq!(game.scene, Scene::Notice("notice-gate-first".to_owned()));
+        assert_eq!(game.save.position, position("field", "road"), "no walking");
+        game.act(GameCommand::Next).unwrap();
+        assert_eq!(game.scene, Scene::Map);
+    }
+
+    #[test]
+    fn a_closed_trail_with_a_scene_plays_it_instead_and_shows_on_the_map() {
+        let mut world = (*world()).clone();
+        let field = world
+            .map
+            .instances
+            .get_mut(&crate::InstanceId::new("field"))
+            .unwrap();
+        for trail in &mut field.trails {
+            if trail.b.as_str() == "secret" {
+                trail.closed_notice = None;
+                trail.closed_scene = Some(DialogueId::new("road-chat"));
+            }
+        }
+        let world = Arc::new(world);
+        let save = Save::new(&world, 1);
+        let mut game = Game::new(world, GameMode::Campaign, Progress::default(), save);
+        walk(&mut game, "road");
+        if game.in_battle() {
+            win(&mut game);
+        }
+
+        let secret = game
+            .view()
+            .instance
+            .trails
+            .into_iter()
+            .find(|t| t.b.as_str() == "secret");
+        assert!(secret.is_some_and(|t| !t.open));
+        assert_eq!(walk(&mut game, "secret"), None);
+        assert_eq!(
+            game.scene,
+            Scene::Dialogue {
+                dialogue: DialogueId::new("road-chat"),
+                line: 0
+            }
+        );
+        assert_eq!(game.save.position, position("field", "road"), "no walking");
+    }
+
+    #[test]
+    fn a_node_the_story_keeps_closed_still_shows_and_says_the_way_is_closed() {
+        let mut world = (*world()).clone();
+        let field = world
+            .map
+            .instances
+            .get_mut(&crate::InstanceId::new("field"))
+            .unwrap();
+        if let Some(gate) = field.nodes.get_mut(&NodeId::new("gate")) {
+            gate.when.requires = vec![Flag::new("never")];
+        }
+        let world = Arc::new(world);
+        let save = Save::new(&world, 1);
+        let mut game = Game::new(world, GameMode::Campaign, Progress::default(), save);
+        if walk(&mut game, "road").is_some() {
+            win(&mut game);
+        }
+
+        let view = game.view().instance;
+        let shown = view.nodes.iter().find(|n| n.id.as_str() == "gate");
+        assert!(shown.is_some_and(|n| n.closed), "shown, marked closed");
+        assert!(
+            view.trails
+                .iter()
+                .any(|t| t.b.as_str() == "gate" && !t.open)
+        );
+        assert_eq!(walk(&mut game, "gate"), None);
+        assert_eq!(game.scene, Scene::Notice(WAY_CLOSED.to_owned()));
+    }
+
+    #[test]
+    fn a_fight_whose_foes_are_not_there_yet_leaves_its_place_open_and_empty() {
+        let mut world = (*world()).clone();
+        let field = world
+            .map
+            .instances
+            .get_mut(&crate::InstanceId::new("field"))
+            .unwrap();
+        if let Some(node) = field.nodes.get_mut(&NodeId::new("gate"))
+            && let NodeKind::Battle { when, .. } = &mut node.kind
+        {
+            when.requires = vec![Flag::new("hunt")];
+        }
+        let world = Arc::new(world);
+        let save = Save::new(&world, 1);
+        let mut game = Game::new(world, GameMode::Campaign, Progress::default(), save);
+        game.save.position = position("field", "gate");
+        game.explore();
+
+        assert_eq!(game.interact(false), Err(GameError::NothingHere));
+        let shown = game
+            .view()
+            .instance
+            .nodes
+            .into_iter()
+            .find(|n| n.id.as_str() == "gate");
+        assert!(shown.is_some_and(|n| !n.closed
+            && n.kind
+                == Some(NodeKindView::Battle {
+                    boss: false,
+                    done: true
+                })));
+
+        game.progress.flags.insert(Flag::new("hunt"));
+        assert!(
+            game.interact(false).unwrap().is_some(),
+            "the hunt brings them"
+        );
+    }
+
+    #[test]
+    fn the_wiki_knows_what_was_fought_held_and_learned_even_after_a_game_over() {
+        let mut game = new_game();
+        assert!(game.progress.known.items.contains(&ItemId::new("potion")));
+        assert!(game.progress.known.monsters.is_empty());
+
+        walk(&mut game, "road").unwrap();
+        finish(&mut game, Outcome::Defeat, &[(0, 0)]);
+        game.act(GameCommand::Next).unwrap();
+        game.save.party[0].level = 5;
+        game.learn();
+
+        assert!(
+            game.progress
+                .known
+                .monsters
+                .contains(&MonsterId::new("slime"))
+        );
+        assert!(
+            !game.progress.known.actions.is_empty(),
+            "the party's own actions"
+        );
+    }
+
+    #[test]
+    fn a_save_left_in_a_place_that_no_longer_exists_comes_back_to_the_last_town() {
+        let world = world();
+        let mut save = Save::new(&world, 1);
+        save.last_town = Some(position("field", "home"));
+        save.position = position("field", "torn-down");
+        save.temple = position("cave", "gone");
+
+        let game = Game::new(world, GameMode::Campaign, Progress::default(), save);
+
+        assert_eq!(game.save.position, position("field", "home"));
+        assert_eq!(game.save.temple, position("field", "home"));
+    }
+
+    #[test]
+    fn walking_through_a_town_remembers_its_main_point() {
+        let mut game = new_game();
+        walk(&mut game, "road");
+
+        assert_eq!(game.save.last_town, Some(position("field", "home")));
+    }
+
+    #[test]
+    fn a_guest_enters_each_battle_with_its_own_items_never_the_bag() {
+        let mut game = new_game();
+        game.apply(&[StoryEffect::Join {
+            hero: crate::HeroId::new("bea"),
+            level: None,
+            guest: true,
+        }]);
+        let world = Arc::clone(&game.world);
+        let bea = game
+            .save
+            .party
+            .iter()
+            .find(|h| h.hero.as_str() == "bea")
+            .unwrap();
+
+        let setup = world.hero_setup(bea).unwrap();
+
+        assert_eq!(setup.items, BTreeMap::from([(ItemId::new("potion"), 1)]));
+        let ann = world.hero_setup(&game.save.party[0]).unwrap();
+        assert!(ann.items.is_empty(), "the party's own heroes share the bag");
+    }
+
+    #[test]
+    fn a_tool_bought_once_opens_its_secret_trail_for_good() {
+        let mut game = new_game();
+        walk(&mut game, "road").unwrap();
+        win(&mut game);
+        let den = || GameCommand::Move {
+            node: NodeId::new("den"),
+        };
+        assert_eq!(game.act(den()), Ok(None));
+        assert_eq!(game.scene, Scene::Notice("tool-rope.needed".to_owned()));
+        game.act(GameCommand::Next).unwrap();
+
+        walk(&mut game, "shop");
+        game.act(GameCommand::Interact { ambush: false }).unwrap();
+        let rope = ShopGood::Tool {
+            id: ToolId::new("rope"),
+        };
+        let buy = |count| GameCommand::Buy {
+            good: rope.clone(),
+            count,
+        };
+        assert_eq!(game.act(buy(2)), Err(GameError::BagFull));
+        game.act(buy(1)).unwrap();
+        assert_eq!(game.act(buy(1)), Err(GameError::BagFull), "one is enough");
+        assert_eq!(
+            game.act(GameCommand::Sell {
+                good: rope.clone(),
+                count: 1
+            }),
+            Err(GameError::NotForSale)
+        );
+        game.act(GameCommand::Next).unwrap();
+        walk(&mut game, "road");
+
+        assert_eq!(game.act(den()), Ok(None));
     }
 
     #[test]
@@ -1841,6 +2665,7 @@ mod tests {
                 epoch: 0,
                 flags: std::collections::BTreeSet::new(),
                 explored: std::collections::BTreeSet::from([position("field", "home")]),
+                ..Progress::default()
             },
             Save::new(&world, 1),
         );
@@ -1936,6 +2761,121 @@ mod tests {
 
         assert_eq!(order.setup.encounter.enemies.len(), 2);
         assert_eq!(game.act(GameCommand::Next).unwrap(), Some(order));
+    }
+
+    #[test]
+    fn gathering_draws_a_fight_and_counts_once_it_is_won() {
+        let mut game = new_game();
+        walk(&mut game, "road").unwrap();
+        win(&mut game);
+        walk(&mut game, "herb-bed");
+        let herbs = QuestId::new("herbs");
+        let gather = |game: &mut Game| game.act(GameCommand::Interact { ambush: false });
+        assert_eq!(
+            gather(&mut game),
+            Err(GameError::NothingHere),
+            "not without the mission"
+        );
+        game.apply(&[StoryEffect::StartQuest {
+            quest: herbs.clone(),
+            progress: 0,
+        }]);
+
+        assert!(gather(&mut game).unwrap().is_some(), "a fight");
+        assert_eq!(game.save.quests[&herbs], 0, "nothing before it is won");
+        finish(&mut game, Outcome::Victory, &[(100, 10)]);
+        assert_eq!(game.save.quests[&herbs], 3);
+        game.act(GameCommand::Next).unwrap();
+
+        gather(&mut game).unwrap();
+        finish(&mut game, Outcome::Victory, &[(100, 10)]);
+        assert!(game.save.quests_done.contains(&herbs), "5 of 5");
+        let SceneView::Victory { rewards } = game.view().scene else {
+            panic!("expected the rewards");
+        };
+        assert_eq!(rewards.gathered, vec![(herbs.clone(), 3)]);
+        assert_eq!(rewards.quests_done, vec![herbs]);
+    }
+
+    #[test]
+    fn running_away_gives_nothing_and_plays_the_escape_effects() {
+        let mut game = new_game();
+        walk(&mut game, "road").unwrap();
+        finish(&mut game, Outcome::Victory, &[(100, 10)]);
+        game.act(GameCommand::Next).unwrap();
+        walk(&mut game, "elder");
+        game.act(GameCommand::Interact { ambush: false }).unwrap();
+        game.act(GameCommand::Next).unwrap();
+        game.act(GameCommand::Choose { index: 1 }).unwrap().unwrap();
+        let xp = game.save.party[0].xp;
+
+        finish(&mut game, Outcome::Escaped, &[(0, 4)]);
+
+        assert!(game.progress.has(&Flag::new("ran-from-elder")));
+        assert_eq!(game.save.party[0].xp, xp, "no experience for running");
+        assert_eq!(game.save.party[0].hp, 1, "a fallen hero gets up");
+        assert!(game.save.battle.is_none(), "no follow-up battle either");
+        assert_eq!(game.scene, Scene::Map);
+    }
+
+    /// A game whose slime drops its potion at 100%, `count` at a time, the
+    /// potion being of `rarity`.
+    fn game_with_potion_drop(rarity: Rarity, count: crate::def::DropCount) -> Game {
+        let mut world = (*world()).clone();
+        if let Some(potion) = world.items.get_mut(&ItemId::new("potion")) {
+            potion.rarity = rarity;
+        }
+        if let Some(slime) = world.map.monsters.get_mut(&MonsterId::new("slime")) {
+            slime.drops[0].count = count;
+        }
+        let world = Arc::new(world);
+        let save = Save::new(&world, 1);
+        Game::new(world, GameMode::Campaign, Progress::default(), save)
+    }
+
+    fn potions(game: &Game) -> u16 {
+        game.save
+            .inventory
+            .get(&ItemId::new("potion"))
+            .copied()
+            .unwrap_or(0)
+    }
+
+    #[test]
+    fn a_drop_comes_in_its_count() {
+        let mut game = game_with_potion_drop(Rarity::Common, crate::def::DropCount(2, 2));
+        walk(&mut game, "road").unwrap();
+        let battle = game.save.battle.clone().unwrap();
+        let before = potions(&game);
+        let slimes = u16::try_from(battle.monsters.len()).unwrap();
+
+        game.victory(battle, &[(100, 10)]);
+
+        assert_eq!(
+            potions(&game),
+            before + 2 * slimes,
+            "each slime rolls its own"
+        );
+    }
+
+    #[test]
+    fn a_unique_drops_once_per_account_and_never_while_one_is_held() {
+        let mut game = game_with_potion_drop(Rarity::Unique, crate::def::DropCount::default());
+        walk(&mut game, "road").unwrap();
+        let battle = game.save.battle.clone().unwrap();
+
+        // The new game's bag already holds one: none drops.
+        game.victory(battle.clone(), &[(100, 10)]);
+        assert_eq!(potions(&game), 1);
+        assert!(game.progress.uniques.items.is_empty());
+
+        game.save.inventory.clear();
+        game.victory(battle.clone(), &[(100, 10)]);
+        assert_eq!(potions(&game), 1, "it drops once");
+
+        game.save.inventory.clear();
+        game.victory(battle, &[(100, 10)]);
+        assert_eq!(potions(&game), 0, "and never again");
     }
 
     #[test]

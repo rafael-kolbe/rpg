@@ -59,10 +59,6 @@ turn: TurnState,
  */
 statuses: Array<StatusState>, 
 /**
- * Halving damage with Defend.
- */
-defending: boolean, 
-/**
  * Ran off (a thief with its loot): out of the battle.
  */
 fled: boolean, 
@@ -71,8 +67,8 @@ fled: boolean,
  */
 playerControlled: boolean, 
 /**
- * Engine-controlled only: its next action and who it will hit,
- * announced while its gauge charges.
+ * Its coming action and who it will hit, shown while its gauge
+ * charges: the AI's intent, or the command the player gave.
  */
 intent: AnnouncedIntent | null, 
 /**

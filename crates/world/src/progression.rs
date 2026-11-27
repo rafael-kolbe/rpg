@@ -1,6 +1,8 @@
 //! Levels and experience: what a hero's stats and actions are at a level,
 //! and how experience turns into levels (`PLAN.md` §4, "Regras do arco").
 
+use std::collections::BTreeMap;
+
 use engine::{ActionId, Attributes, Equipment, Stats};
 
 use crate::def::{ClassDef, EquipmentDef, StatLine};
@@ -42,9 +44,9 @@ pub fn stat_line_at(class: &ClassDef, level: u8) -> StatLine {
 
 /// What a weapon and an armor add, combined into the engine's gear.
 #[must_use]
-pub fn equipment_of(weapon: Option<&EquipmentDef>, armor: Option<&EquipmentDef>) -> Equipment {
+pub fn equipment_of<'a>(worn: impl IntoIterator<Item = &'a EquipmentDef>) -> Equipment {
     let mut gear = Equipment::default();
-    for piece in [weapon, armor].into_iter().flatten() {
+    for piece in worn {
         gear.weapon_attack = gear.weapon_attack.saturating_add(piece.attack);
         if let Some(accuracy) = piece.accuracy {
             gear.weapon_accuracy = accuracy;
@@ -57,13 +59,28 @@ pub fn equipment_of(weapon: Option<&EquipmentDef>, armor: Option<&EquipmentDef>)
     gear
 }
 
+/// Extra damage by element the worn pieces give, added up.
+#[must_use]
+pub fn element_boost_of<'a>(
+    worn: impl IntoIterator<Item = &'a EquipmentDef>,
+) -> BTreeMap<engine::Element, u8> {
+    let mut boost = BTreeMap::new();
+    for piece in worn {
+        for (&element, &percent) in &piece.element_boost {
+            let total: &mut u8 = boost.entry(element).or_insert(0);
+            *total = total.saturating_add(percent);
+        }
+    }
+    boost
+}
+
 /// Battle stats of a hero of `class` at `level` wearing `equipment`.
 #[must_use]
 pub fn hero_stats(class: &ClassDef, level: u8, equipment: Equipment) -> Stats {
     let line = stat_line_at(class, level);
     Stats {
         level,
-        max_hp: line.max_hp.max(1),
+        max_hp: u32::from(line.max_hp.max(1)),
         max_mp: line.max_mp,
         attributes: Attributes {
             strength: line.strength.max(1),
@@ -106,7 +123,6 @@ pub fn add_xp(level: u8, progress: u32, xp: u32) -> (u8, u32) {
 
 #[cfg(test)]
 mod tests {
-    use engine::AiProfile;
 
     use super::*;
     use crate::def::Learn;
@@ -139,7 +155,7 @@ mod tests {
                     action: ActionId::new("fifth"),
                 },
             ],
-            ai: AiProfile { phases: Vec::new() },
+            gambits: Vec::new(),
         }
     }
 
@@ -191,7 +207,7 @@ mod tests {
     }
 
     #[test]
-    fn weapon_and_armor_add_up() {
+    fn weapon_armor_and_accessory_add_up() {
         let piece = |attack, defense| EquipmentDef {
             slot: crate::def::Slot::Weapon,
             classes: Vec::new(),
@@ -201,13 +217,24 @@ mod tests {
             defense,
             magic_defense: 1,
             evasion: 3,
+            element_boost: BTreeMap::new(),
+            rarity: engine::Rarity::Common,
+        };
+        let cape = EquipmentDef {
+            element_boost: BTreeMap::from([(engine::Element::Lightning, 20)]),
+            ..piece(0, 0)
         };
 
-        let gear = equipment_of(Some(&piece(12, 0)), Some(&piece(0, 7)));
+        let worn = [piece(12, 0), piece(0, 7), cape];
+        let gear = equipment_of(&worn);
 
         assert_eq!(gear.weapon_attack, 12);
         assert_eq!(gear.armor_defense, 7);
         assert_eq!(gear.weapon_accuracy, 90);
-        assert_eq!(gear.evasion, 6);
+        assert_eq!(gear.evasion, 9);
+        assert_eq!(
+            element_boost_of(&worn),
+            BTreeMap::from([(engine::Element::Lightning, 20)])
+        );
     }
 }

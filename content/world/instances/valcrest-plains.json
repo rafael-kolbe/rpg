@@ -1,0 +1,325 @@
+{
+  "region": "valcrest",
+  "terrain": "fields",
+  "nodes": {
+    "city-gate": {
+      "x": 940,
+      "y": 600,
+      "label": "label-to-valcrest",
+      "kind": {"type": "exit", "to": {"instance": "valcrest", "node": "west-gate"}},
+      "thoughts": [{"key": "default", "count": 1}],
+      "events": [{"dialogue": "plains-gate-closing", "when": {"requires": ["elemental-met"], "forbids": ["plains-closed"]}}]
+    },
+    "east-road": {
+      "x": 790,
+      "y": 560,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "siblings", "count": 1, "when": {"party": ["aldren", "rain"], "forbids": ["quests-delivered"]}}, {"key": "default", "count": 2}],
+      "events": [{"dialogue": "elemental-ambush", "when": {"requires": ["herb-quest-done", "crocodile-hunt-done"], "forbids": ["elemental-met"]}}]
+    },
+    "wayside-shrine": {
+      "x": 690,
+      "y": 700,
+      "label": "label-wayside-shrine",
+      "kind": {"type": "temple"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "riverside-path": {
+      "x": 860,
+      "y": 790,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "elemental", "count": 1, "when": {"requires": ["elemental-met"]}}, {"key": "default", "count": 1}],
+      "events": [{"dialogue": "elemental-ambush", "when": {"requires": ["herb-quest-done", "crocodile-hunt-done"], "forbids": ["elemental-met"]}}],
+      "banter": [{"dialogue": "banter-plains-parents", "when": {"party": ["aldren", "rain"], "forbids": ["quests-delivered"]}}]
+    },
+    "river-ford": {
+      "x": 720,
+      "y": 870,
+      "label": "label-river-ford",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "elemental", "count": 1, "when": {"requires": ["elemental-met"]}}, {"key": "default", "count": 2}],
+      "events": [{"dialogue": "ashby-meeting", "when": {"requires": ["herb-quest"], "forbids": ["ashby-met"]}}]
+    },
+    "reed-bank": {
+      "x": 520,
+      "y": 890,
+      "label": "label-reed-bank",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "elemental", "count": 1, "when": {"requires": ["elemental-met"]}}, {"key": "default", "count": 2}],
+      "events": [{"dialogue": "ashby-meeting", "when": {"requires": ["herb-quest"], "forbids": ["ashby-met"]}}],
+      "banter": [{"dialogue": "banter-plains-shield", "when": {"party": ["aldren", "rain"], "forbids": ["quests-delivered"]}}]
+    },
+    "herb-bank": {
+      "x": 320,
+      "y": 860,
+      "label": "label-herb-bank",
+      "kind": {"type": "gather", "quest": "herb-gathering", "min": 2, "max": 4, "encounters": [{"weight": 3, "monsters": ["river-crocodile"]}, {"weight": 3, "monsters": ["stonecrab", "stonecrab"]}, {"weight": 3, "monsters": ["giant-bullfrog", "giant-bullfrog"]}, {"weight": 2, "monsters": ["river-crocodile", "giant-bullfrog"]}, {"weight": 2, "monsters": ["stonecrab", "giant-bullfrog"]}, {"weight": 1, "monsters": ["giant-bullfrog", "giant-bullfrog", "stonecrab"]}, {"weight": 1, "monsters": ["river-crocodile", "river-crocodile"]}]},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "river-end": {
+      "x": 110,
+      "y": 870,
+      "label": "label-river-end",
+      "kind": {"type": "chest", "flag": "river-end-chest", "items": {"hi-potion": 2, "ether": 1}, "kalds": 200},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "meadow": {
+      "x": 600,
+      "y": 560,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "fork": {
+      "x": 470,
+      "y": 470,
+      "label": "label-fork",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "siblings", "count": 1, "when": {"party": ["aldren", "rain"], "forbids": ["quests-delivered"]}}, {"key": "default", "count": 2}]
+    },
+    "abandoned-cart": {
+      "x": 650,
+      "y": 400,
+      "label": "label-abandoned-cart",
+      "kind": {"type": "chest", "flag": "abandoned-cart-chest", "items": {"potion": 3, "antidote": 2}, "kalds": 120},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "tall-grass": {
+      "x": 700,
+      "y": 270,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "swamp-edge": {
+      "x": 830,
+      "y": 110,
+      "label": "label-swamp",
+      "kind": {"type": "sealed"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "old-milestone": {
+      "x": 280,
+      "y": 470,
+      "label": "label-old-milestone",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "siblings", "count": 1, "when": {"party": ["aldren", "rain"], "forbids": ["quests-delivered"]}}, {"key": "default", "count": 1}]
+    },
+    "west-road": {
+      "x": 70,
+      "y": 470,
+      "label": "label-road-west",
+      "kind": {"type": "sealed"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "nw-hill": {
+      "x": 310,
+      "y": 260,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "northwest-road": {
+      "x": 120,
+      "y": 110,
+      "label": "label-road-northwest",
+      "kind": {"type": "sealed"},
+      "thoughts": [{"key": "default", "count": 1}]
+    }
+  },
+  "trails": [
+    {
+      "a": "city-gate",
+      "b": "east-road",
+      "chance": 30,
+      "encounters": [
+        {"weight": 3, "monsters": ["plains-boar"]},
+        {"weight": 3, "monsters": ["steppe-hawk", "steppe-hawk"]},
+        {"weight": 3, "monsters": ["grass-viper", "grass-viper"]},
+        {"weight": 2, "monsters": ["wild-ram"]},
+        {"weight": 2, "monsters": ["plains-boar", "grass-viper"]},
+        {"weight": 2, "monsters": ["steppe-hawk", "grass-viper"]},
+        {"weight": 1, "monsters": ["wild-ram", "steppe-hawk"]},
+        {"weight": 1, "monsters": ["grass-viper", "grass-viper", "steppe-hawk"]}
+      ]
+    },
+    {"a": "east-road", "b": "wayside-shrine"},
+    {
+      "a": "city-gate",
+      "b": "riverside-path",
+      "chance": 30,
+      "encounters": [
+        {"weight": 3, "monsters": ["plains-boar"]},
+        {"weight": 3, "monsters": ["steppe-hawk", "steppe-hawk"]},
+        {"weight": 3, "monsters": ["grass-viper", "grass-viper"]},
+        {"weight": 2, "monsters": ["wild-ram"]},
+        {"weight": 2, "monsters": ["plains-boar", "grass-viper"]},
+        {"weight": 2, "monsters": ["steppe-hawk", "grass-viper"]},
+        {"weight": 1, "monsters": ["wild-ram", "steppe-hawk"]},
+        {"weight": 1, "monsters": ["grass-viper", "grass-viper", "steppe-hawk"]}
+      ]
+    },
+    {"a": "riverside-path", "b": "wayside-shrine"},
+    {
+      "a": "riverside-path",
+      "b": "river-ford",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["river-crocodile"]},
+        {"weight": 3, "monsters": ["stonecrab", "stonecrab"]},
+        {"weight": 3, "monsters": ["giant-bullfrog", "giant-bullfrog"]},
+        {"weight": 2, "monsters": ["river-crocodile", "giant-bullfrog"]},
+        {"weight": 2, "monsters": ["stonecrab", "giant-bullfrog"]},
+        {"weight": 1, "monsters": ["giant-bullfrog", "giant-bullfrog", "stonecrab"]},
+        {"weight": 1, "monsters": ["river-crocodile", "river-crocodile"]}
+      ]
+    },
+    {
+      "a": "river-ford",
+      "b": "reed-bank",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["river-crocodile"]},
+        {"weight": 3, "monsters": ["stonecrab", "stonecrab"]},
+        {"weight": 3, "monsters": ["giant-bullfrog", "giant-bullfrog"]},
+        {"weight": 2, "monsters": ["river-crocodile", "giant-bullfrog"]},
+        {"weight": 2, "monsters": ["stonecrab", "giant-bullfrog"]},
+        {"weight": 1, "monsters": ["giant-bullfrog", "giant-bullfrog", "stonecrab"]},
+        {"weight": 1, "monsters": ["river-crocodile", "river-crocodile"]}
+      ]
+    },
+    {
+      "a": "reed-bank",
+      "b": "herb-bank",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["river-crocodile"]},
+        {"weight": 3, "monsters": ["stonecrab", "stonecrab"]},
+        {"weight": 3, "monsters": ["giant-bullfrog", "giant-bullfrog"]},
+        {"weight": 2, "monsters": ["river-crocodile", "giant-bullfrog"]},
+        {"weight": 2, "monsters": ["stonecrab", "giant-bullfrog"]},
+        {"weight": 1, "monsters": ["giant-bullfrog", "giant-bullfrog", "stonecrab"]},
+        {"weight": 1, "monsters": ["river-crocodile", "river-crocodile"]}
+      ]
+    },
+    {
+      "a": "herb-bank",
+      "b": "river-end",
+      "chance": 45,
+      "encounters": [
+        {"weight": 3, "monsters": ["river-crocodile"]},
+        {"weight": 3, "monsters": ["stonecrab", "stonecrab"]},
+        {"weight": 3, "monsters": ["giant-bullfrog", "giant-bullfrog"]},
+        {"weight": 2, "monsters": ["river-crocodile", "giant-bullfrog"]},
+        {"weight": 2, "monsters": ["stonecrab", "giant-bullfrog"]},
+        {"weight": 1, "monsters": ["giant-bullfrog", "giant-bullfrog", "stonecrab"]},
+        {"weight": 1, "monsters": ["river-crocodile", "river-crocodile"]}
+      ]
+    },
+    {
+      "a": "east-road",
+      "b": "meadow",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["plains-boar"]},
+        {"weight": 3, "monsters": ["steppe-hawk", "steppe-hawk"]},
+        {"weight": 3, "monsters": ["grass-viper", "grass-viper"]},
+        {"weight": 2, "monsters": ["wild-ram"]},
+        {"weight": 2, "monsters": ["plains-boar", "grass-viper"]},
+        {"weight": 2, "monsters": ["steppe-hawk", "grass-viper"]},
+        {"weight": 1, "monsters": ["wild-ram", "steppe-hawk"]},
+        {"weight": 1, "monsters": ["grass-viper", "grass-viper", "steppe-hawk"]}
+      ]
+    },
+    {
+      "a": "meadow",
+      "b": "fork",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["plains-boar"]},
+        {"weight": 3, "monsters": ["steppe-hawk", "steppe-hawk"]},
+        {"weight": 3, "monsters": ["grass-viper", "grass-viper"]},
+        {"weight": 2, "monsters": ["wild-ram"]},
+        {"weight": 2, "monsters": ["plains-boar", "grass-viper"]},
+        {"weight": 2, "monsters": ["steppe-hawk", "grass-viper"]},
+        {"weight": 1, "monsters": ["wild-ram", "steppe-hawk"]},
+        {"weight": 1, "monsters": ["grass-viper", "grass-viper", "steppe-hawk"]}
+      ]
+    },
+    {
+      "a": "meadow",
+      "b": "abandoned-cart",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["plains-boar"]},
+        {"weight": 3, "monsters": ["steppe-hawk", "steppe-hawk"]},
+        {"weight": 3, "monsters": ["grass-viper", "grass-viper"]},
+        {"weight": 2, "monsters": ["wild-ram"]},
+        {"weight": 2, "monsters": ["plains-boar", "grass-viper"]},
+        {"weight": 2, "monsters": ["steppe-hawk", "grass-viper"]},
+        {"weight": 1, "monsters": ["wild-ram", "steppe-hawk"]},
+        {"weight": 1, "monsters": ["grass-viper", "grass-viper", "steppe-hawk"]}
+      ]
+    },
+    {
+      "a": "abandoned-cart",
+      "b": "tall-grass",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["plains-boar"]},
+        {"weight": 3, "monsters": ["steppe-hawk", "steppe-hawk"]},
+        {"weight": 3, "monsters": ["grass-viper", "grass-viper"]},
+        {"weight": 2, "monsters": ["wild-ram"]},
+        {"weight": 2, "monsters": ["plains-boar", "grass-viper"]},
+        {"weight": 2, "monsters": ["steppe-hawk", "grass-viper"]},
+        {"weight": 1, "monsters": ["wild-ram", "steppe-hawk"]},
+        {"weight": 1, "monsters": ["grass-viper", "grass-viper", "steppe-hawk"]}
+      ]
+    },
+    {"a": "tall-grass", "b": "swamp-edge", "when": {"requires": ["herb-quest-done"]}, "closedNotice": "notice-river-south"},
+    {
+      "a": "fork",
+      "b": "reed-bank",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["plains-boar"]},
+        {"weight": 3, "monsters": ["steppe-hawk", "steppe-hawk"]},
+        {"weight": 3, "monsters": ["grass-viper", "grass-viper"]},
+        {"weight": 2, "monsters": ["wild-ram"]},
+        {"weight": 2, "monsters": ["plains-boar", "grass-viper"]},
+        {"weight": 2, "monsters": ["steppe-hawk", "grass-viper"]},
+        {"weight": 1, "monsters": ["wild-ram", "steppe-hawk"]},
+        {"weight": 1, "monsters": ["grass-viper", "grass-viper", "steppe-hawk"]}
+      ]
+    },
+    {
+      "a": "fork",
+      "b": "old-milestone",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["plains-boar"]},
+        {"weight": 3, "monsters": ["steppe-hawk", "steppe-hawk"]},
+        {"weight": 3, "monsters": ["grass-viper", "grass-viper"]},
+        {"weight": 2, "monsters": ["wild-ram"]},
+        {"weight": 2, "monsters": ["plains-boar", "grass-viper"]},
+        {"weight": 2, "monsters": ["steppe-hawk", "grass-viper"]},
+        {"weight": 1, "monsters": ["wild-ram", "steppe-hawk"]},
+        {"weight": 1, "monsters": ["grass-viper", "grass-viper", "steppe-hawk"]}
+      ]
+    },
+    {"a": "old-milestone", "b": "west-road", "when": {"requires": ["road-west-open"]}, "closedNotice": "notice-business-in-valcrest"},
+    {
+      "a": "fork",
+      "b": "nw-hill",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["plains-boar"]},
+        {"weight": 3, "monsters": ["steppe-hawk", "steppe-hawk"]},
+        {"weight": 3, "monsters": ["grass-viper", "grass-viper"]},
+        {"weight": 2, "monsters": ["wild-ram"]},
+        {"weight": 2, "monsters": ["plains-boar", "grass-viper"]},
+        {"weight": 2, "monsters": ["steppe-hawk", "grass-viper"]},
+        {"weight": 1, "monsters": ["wild-ram", "steppe-hawk"]},
+        {"weight": 1, "monsters": ["grass-viper", "grass-viper", "steppe-hawk"]}
+      ]
+    },
+    {"a": "nw-hill", "b": "northwest-road", "when": {"requires": ["road-northwest-open"]}, "closedNotice": "notice-business-in-valcrest"}
+  ]
+}

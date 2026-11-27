@@ -6,6 +6,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::battle::{Battle, Command, CommandError, PartyControl};
+use crate::ids::CombatantId;
 use crate::setup::{BattleSetup, SetupError};
 
 /// Everything the player did in a battle, and its tick. Sandbox debug tools
@@ -15,18 +16,43 @@ use crate::setup::{BattleSetup, SetupError};
 pub struct BattleRecord {
     /// Ticks elapsed.
     pub ticks: u32,
-    /// Accepted commands, in order.
-    pub commands: Vec<RecordedCommand>,
+    /// Accepted inputs, in order.
+    pub inputs: Vec<RecordedInput>,
 }
 
-/// A command and the tick it came in (after that tick's step).
+/// An input and the tick it came in (after that tick's step).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct RecordedCommand {
+pub struct RecordedInput {
     /// [`Battle::tick`] when it was given.
     pub tick: u32,
-    /// The command.
-    pub command: Command,
+    /// What the player did.
+    pub input: PlayerInput,
+}
+
+/// Something the player does in a battle.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(
+    tag = "type",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub enum PlayerInput {
+    /// A command given ([`Battle::submit`]).
+    Command {
+        /// The command.
+        command: Command,
+    },
+    /// A command taken back ([`Battle::withdraw`]).
+    Withdraw {
+        /// The hero.
+        actor: CombatantId,
+    },
+    /// The party ran while an escape was on offer ([`Battle::escape`]).
+    Escape,
+    /// The player read a line said in battle ([`Battle::continue_after_line`]).
+    ContinueAfterLine,
 }
 
 /// Why a record could not be replayed.
@@ -60,9 +86,14 @@ impl Battle {
         record: &BattleRecord,
     ) -> Result<Self, ReplayError> {
         let mut battle = Self::new(setup, seed, party_control)?;
-        for entry in &record.commands {
+        for entry in &record.inputs {
             battle.advance_to(entry.tick)?;
-            battle.submit(&entry.command)?;
+            match &entry.input {
+                PlayerInput::Command { command } => battle.submit(command)?,
+                PlayerInput::Withdraw { actor } => battle.withdraw(*actor)?,
+                PlayerInput::Escape => battle.escape()?,
+                PlayerInput::ContinueAfterLine => battle.continue_after_line()?,
+            };
         }
         battle.advance_to(record.ticks)?;
         Ok(battle)
@@ -84,7 +115,7 @@ impl Battle {
     pub fn record(&self) -> BattleRecord {
         BattleRecord {
             ticks: self.tick,
-            commands: self.commands.clone(),
+            inputs: self.inputs.clone(),
         }
     }
 }
@@ -93,8 +124,9 @@ impl Battle {
 mod tests {
     use super::*;
     use crate::battle::CommandKind;
+    use crate::event::BattleEvent;
     use crate::ids::CombatantId;
-    use crate::test_support::{catalog_setup, fighter, until_turn};
+    use crate::test_support::{catalog_setup, fighter, run_until};
 
     const HERO: CombatantId = CombatantId(0);
     const WOLF: CombatantId = CombatantId(1);
@@ -115,9 +147,15 @@ mod tests {
     fn a_replayed_record_rebuilds_the_same_battle() {
         let mut battle = Battle::new(setup(), 7, PartyControl::Player).unwrap();
         for _ in 0..3 {
-            until_turn(&mut battle, HERO);
             battle.submit(&attack()).unwrap();
+            run_until(
+                &mut battle,
+                |e| matches!(e, BattleEvent::ActionStarted { actor, .. } if *actor == HERO),
+            );
         }
+        battle.withdraw(HERO).unwrap_err();
+        battle.submit(&attack()).unwrap();
+        battle.withdraw(HERO).unwrap();
         for _ in 0..5 {
             battle.step();
         }
@@ -138,8 +176,13 @@ mod tests {
     #[test]
     fn refused_commands_are_not_recorded() {
         let mut battle = Battle::new(setup(), 7, PartyControl::Player).unwrap();
+        let at_nobody = Command {
+            target: None,
+            ..attack()
+        };
 
-        assert!(battle.submit(&attack()).is_err());
+        assert!(battle.submit(&at_nobody).is_err());
+        assert!(battle.withdraw(HERO).is_err());
         assert_eq!(battle.record(), BattleRecord::default());
     }
 
@@ -147,9 +190,9 @@ mod tests {
     fn a_record_that_does_not_fit_is_refused() {
         let record = BattleRecord {
             ticks: 1,
-            commands: vec![RecordedCommand {
+            inputs: vec![RecordedInput {
                 tick: 1,
-                command: attack(),
+                input: PlayerInput::Withdraw { actor: HERO },
             }],
         };
 

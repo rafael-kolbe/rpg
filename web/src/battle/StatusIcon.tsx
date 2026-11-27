@@ -34,10 +34,48 @@ const GLYPHS: Record<StatusKind, ReactNode> = {
       />
     </>
   ),
+  guard: (
+    <>
+      <path className="status-icon__line" d="M6 18L17 7M8.5 7.5l8 8" />
+      <path d="M15.5 5.5l3 3-2 2-3-3z" />
+    </>
+  ),
   cover: (
     <>
       <path d="M14 5.5l4.5 1.5v3.5c0 2.8-1.8 4.5-4.5 5.3-2.7-.8-4.5-2.5-4.5-5.3V7z" />
       <path className="status-icon__line" d="M6 9v4.5c0 2.2 1.4 3.6 3.5 4.3" />
+    </>
+  ),
+  analyzed: (
+    <>
+      <circle className="status-icon__line" cx="10.5" cy="10.5" r="4" />
+      <path className="status-icon__line" d="M13.5 13.5L18 18" />
+    </>
+  ),
+  focus: (
+    <>
+      <circle className="status-icon__line" cx="12" cy="12" r="5.5" />
+      <circle cx="12" cy="12" r="2" />
+    </>
+  ),
+  paralyze: <path className="status-icon__line" d="M13 5l-5 7.5h4l-1 6.5 5-8h-4z" />,
+  flight: (
+    <path
+      className="status-icon__line"
+      d="M12 15c-1.5-3-4-4.5-6.5-4.5 1.5 2.5 3.5 4 6.5 4.5zm0 0c1.5-3 4-4.5 6.5-4.5-1.5 2.5-3.5 4-6.5 4.5zM12 15v3"
+    />
+  ),
+  timeless: (
+    <>
+      <circle className="status-icon__line" cx="12" cy="12" r="5.5" />
+      <path className="status-icon__line" d="M12 8.5V12h3M6 18L18 6" />
+    </>
+  ),
+  death: (
+    <>
+      <path d="M12 5.5a5 5 0 0 0-5 5v3l1.5 1.5V18h7v-3l1.5-1.5v-3a5 5 0 0 0-5-5z" />
+      <circle className="status-icon__cut" cx="10" cy="11" r="1.2" />
+      <circle className="status-icon__cut" cx="14" cy="11" r="1.2" />
     </>
   ),
   distracted: (

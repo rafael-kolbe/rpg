@@ -17,7 +17,7 @@ O jogo é em inglês (padrão), com tradução para português nas configuraçõ
 | Node | `Node` | Um ponto clicável dentro de uma instância (batalha, baú, NPC, saída, cidade…) |
 | Trilha | `Trail` | Ligação tracejada entre dois nodes; pode estar bloqueada (item, quest, evento) |
 | Safe zone | `SafeZone` | Zona de instância com 0% de chance de batalha |
-| Emboscada | `Ambush` | Ataque de surpresa: ATB cheia para quem embosca; o lado emboscado começa **Distraído**. Funciona dos dois lados |
+| Emboscada | `Ambush` | Ataque de surpresa: ATB entre 60% e 90% para quem embosca; o lado emboscado começa com ATB 0% e **Distraído**. Funciona dos dois lados |
 | Distraído | `Distracted` | Status: o próximo golpe recebido causa 150% de dano. Termina ao levar esse golpe ou quando a própria ATB chega a 100%. Visual: avatar virado de costas |
 | Modo História | `Campaign` | Campanha single-player com os heróis fixos da história; no menu: **Campaign** / **Campanha** |
 | Modo Online | `Multiplayer` | Multiplayer, com Guerreiros recrutados na Guilda; no menu: **Multiplayer** |
@@ -141,6 +141,22 @@ ponto):
 **Só andar a pé explora os detalhes** (nodes e o que há neles). Mapas e
 transportes revelam apenas o terreno.
 
+**Cada node tem uma descrição**, mostrada no painel abaixo do mapa enquanto o
+jogador está nele (`place-<instância>-<node>`). Onde o node não tem mais nada a
+fazer (caminho, baú aberto, luta vencida), **Enter/Z observa**; a tecla **L**
+(e o botão "Observar") observa em qualquer node, inclusive saídas, lojas e
+portas fechadas:
+
+- Primeiro, uma **conversa da party** ainda não vista, se a condição dela vale
+  (quem está na party, flags da história). Cada uma acontece **uma vez por
+  save**, sem aviso no mapa: é opcional, para desenvolver o caráter e a relação
+  dos personagens, e **nunca mexe no enredo**.
+- Senão, os **pensamentos do Tauryen** (em itálico). Cada node tem conjuntos
+  de pensamentos; vale o primeiro cuja condição bate (ex.: com Lyra junto,
+  depois do Lich). Observar mostra **todas** as falas do conjunto em
+  sequência, na mesma janela (▼ quando ainda há mais), e fecha depois da
+  última; observar de novo recomeça.
+
 Névoa em SVG: máscara com borda suave e textura de nuvem.
 
 ### Viagem
@@ -178,7 +194,25 @@ emboscar a viagem (ex.: um dragão surgindo do nada no meio do caminho).
 
 - Cada trilha tem uma **chance fixa de batalha, de 25% a 100%**, definida no
   conteúdo. A chance **não sobe** conforme se anda (diferente do Pokémon).
-- **Safe zones:** zonas de instância com 0% por padrão.
+- **Safe zones:** zonas de instância com 0% por padrão (ex.: a parede quebrada
+  do Esgoto 2: a trilha até ela não tem monstros, e Emboscar ali não acha nada).
+- **Ferramentas e áreas secretas:** Corda, Lanterna e Pé de Cabra ficam com a
+  party para sempre (uma de cada; não se vendem). Vêm de baús no caminho ou do
+  **Mercado** de Valcrest (Corda 50, Lanterna 150, Pé de Cabra 250) e abrem
+  trilhas secretas (`"when": {"tools": [...]}`) para tocas, ravinas, canos e
+  cisternas com tesouro.
+- **Nada some do mapa:** um node ou trilha que a história (ou a falta de uma
+  ferramenta) mantém fechado aparece assim mesmo, com a passagem **em
+  vermelho** (e o node com um anel vermelho); a névoa de guerra continua
+  valendo. Tentar passar sempre responde: a ferramenta que falta ("Escuro
+  demais para entrar sem uma lanterna"), senão a cena (`closedScene`, ex.:
+  Lyra antes do relatório, os guardas do esgoto e do portão oeste) ou o
+  lembrete (`closedNotice`, ex.: a grade antes do Lich) da trilha, senão "O
+  caminho está fechado por enquanto".
+- **Save num lugar que sumiu:** ao carregar, o jogador volta ao ponto
+  principal da última cidade visitada (Guilda em Valcrest, Praça do Poço em
+  Brookhollow); história e party ficam como estavam.
+  Elas ficam no save de cada modo, como os itens.
 - **Repelente:** zera a chance, mas **só contra monstros de nível inferior à
   média da party**.
 - **Ordem dos sorteios ao andar de um node para outro:**
@@ -186,13 +220,22 @@ emboscar a viagem (ex.: um dragão surgindo do nada no meio do caminho).
   2. se houve encontro, chance de **emboscada inimiga** (5% por padrão).
 
   Andando, só os inimigos emboscam; o jogador nunca embosca ao caminhar.
-- **Emboscada inimiga:** ATB 100% para os inimigos, heróis com ATB 0% e
-  Distraídos.
-- **Emboscada do jogador:** só clicando em "Emboscada" num node. A batalha começa
-  sempre; o **efeito de emboscada acontece com 20% de chance** (base; aumenta com
-  itens, habilidades e outros — detalhar depois). Com efeito: ATB 100% para a
-  party, inimigos com ATB 0% e **Distraídos**. Sem efeito: batalha normal. Ao
-  clicar em "Emboscada" o jogador **nunca** é emboscado.
+- **Emboscada inimiga:** ATB entre 60% e 90% para os inimigos, heróis com ATB
+  0% e Distraídos.
+- **Emboscada do jogador:** só pela ação **Emboscar** (botão na caixa abaixo do
+  mapa ou tecla **A**), sem andar. Num node de batalha fixa (não chefe), ela
+  embosca essa luta; em qualquer outro node que toque uma trilha com monstros,
+  procura um dos grupos dessas trilhas (nunca um chefe: lutas com chefe, como o
+  Grosk e o Lich Ferido, **nunca têm emboscada** de nenhum dos lados, e
+  emboscar no node de um chefe já vencido traz só os monstros das trilhas). A
+  batalha começa sempre; o **efeito de emboscada acontece com 20% de chance** (base; aumenta com
+  itens, habilidades e outros — detalhar depois). Com efeito: ATB entre 60% e
+  90% para a party, inimigos com ATB 0% e **Distraídos**, e o primeiro turno
+  fica **pausado** (mesmo no modo Ativo) até cada herói ter uma ação escolhida.
+  Sem efeito: batalha normal. Ao emboscar o jogador **nunca** é emboscado.
+- **Aviso:** toda emboscada é anunciada no topo do campo nos primeiros 3 s da
+  batalha ("Emboscada!" quando os monstros atacam de surpresa, "Ataque
+  surpresa!" quando é a party).
 - **Status Distraído (Distracted)** (vale para os dois lados): cada combatente
   emboscado fica Distraído — avatar virado de costas — até o que acontecer
   primeiro:
@@ -220,65 +263,121 @@ emboscar a viagem (ex.: um dragão surgindo do nada no meio do caminho).
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│   [avatar] Lobo                           Kael [avatar]   │
-│   HP ▓▓▓▓▓▓░░ ATB ▓▓░░                                    │
-│   [avatar] Lobo         ⚔ ← corte     Lyra [avatar]       │
-│   [avatar] Serpente                  Doran [avatar]       │
-├──────────────────────┬───────────────────────────────────┤
-│ ▶ Atacar             │ Kael   HP 312/400  MP 20  [ATB▓▓▓░] │
-│   Magia              │ Lyra   HP 180/220  MP 64  [ATB▓▓▓▓] │
-│   Técnica            │ Doran  HP 410/410  MP 12  [ATB▓░░░] │
-│   Item               │                                     │
-└──────────────────────┴───────────────────────────────────┘
+│ [av] Kael            ›  ›  ›  ›  ›  ›  ›    [av] Lobo     │
+│      HP ▓▓▓▓░ MP ▓░        (azul: aliado)        HP ▓▓▓░  │
+│      ATB ▓▓░  Corte     ‹  ‹  ‹  ‹  ‹  ‹      ATB ▓░ Mordida│
+│ [av] Lyra   HP/MP/ATB      (vermelho: inimigo)  [av] Lobo │
+├──────────────────────────────┬───────────────────────────┤
+│ Kael                          │ Descrição                 │
+│ ▶ Atacar                      │ Dano mágico de fogo em um │
+│   Magia                       │ inimigo.                  │
+│   Técnica                     │ 4 MP                      │
+│   Item                        │                           │
+└──────────────────────────────┴───────────────────────────┘
 ```
 
-Os números de HP/MP da party têm uma barra logo abaixo. **Inimigos mostram HP,
-MP (quando têm) e ATB**, números e barras, embaixo do avatar.
+**Posições:** aliados sempre à **esquerda**, monstros à **direita**. Cada lado
+tem um grid invisível de 5 linhas (1 a 5, de cima para baixo) × 3 colunas,
+lidas **A, B, C | C, B, A** através do campo (A na borda de fora, C mais perto
+do centro), e cada quantidade de combatentes ocupa células fixas:
 
-**Números** (dano, cura, MP) nascem no centro do avatar, sobem e somem de uma
-vez, sem fade, com contorno preto grosso. Cor pelo que causou: branco físico,
-vermelho crítico, laranja fogo, azul-claro gelo (o gelo é o
-elemento água; não haverá um "água" separado), amarelo raio, roxo escuro
-gravidade (trevas), roxo veneno, verde cura, azul MP. Elementos futuros:
-verde-claro vento, marrom-claro terra, amarelo-claro luz.
+| Qtd. | Células |
+| --- | --- |
+| 1 | A3 |
+| 2 | A2, A4 |
+| 3 | A2, A3, A4 |
+| 4 | A1, A5, B2, B4 |
+| 5 | A1, A3, A5, B2, B4 |
+| 6 | A1, A3, A5, B2, B3, B4 |
+| 7 | A1, A2, A4, A5, B2, B3, B4 |
+| 8 | A1, A2, A4, A5, B2, B3, B4, C3 |
+| 9 | A1, A2, A4, A5, B2, B3, B4, C1, C5 |
+| 10 | A1, A2, A4, A5, B1, B3, B5, C2, C3, C4 |
+| 11 | A1–A5, B1, B2, B4, B5, C2, C4 |
+| 12 | A1–A5, B1, B2, B4, B5, C2, C3, C4 |
+| 13 | A1–A5, B1–B5, C1, C3, C5 |
+| 14 | A1–A5, B1–B5, C1, C2, C4, C5 |
+| 15 | todas |
+
+O campo tem altura fixa (acompanha a tela, sem cortar ninguém). A formação
+é **compacta**: as colunas têm lugar fixo (C junto do centro, A por fora,
+mesmo quando só a A está em uso), com espaçamento curto entre colunas e
+linhas, em vez de se espalhar pelo campo. Assim fica claro quem enfrenta quem. Cada combatente é
+compacto (avatar com os detalhes ao lado; nos aliados os detalhes ficam do
+lado de fora, para as linhas de alvo não cruzarem as barras) e **cresce quando
+há poucos na luta**: até 3 por lado, 130%; até 6, 112%; mais que isso, 100%.
+As linhas de alvo são finas, com setas pequenas e suaves.
+**Todos, heróis e inimigos, mostram HP, MP (quando têm), ATB e a próxima ação**
+junto do avatar; os números de HP/MP têm uma barra logo abaixo. A barra de HP
+de todos fica **vermelha abaixo de 30%** do total.
+
+**Números** (dano, cura, MP) nascem ao lado do avatar, do lado virado para o
+centro do campo (sem cobrir as iniciais nem o avatar de cima), sobem um pouco e
+somem de uma vez, sem fade, com contorno preto grosso. Cor pelo que causou: branco físico
+(Neutro), vermelho crítico, roxo veneno e **uma cor por elemento**. Vento usa o
+mesmo verde da cura e Água o mesmo azul do MP, por isso cura e MP aparecem como
+"+120 HP" e "+30 MP". A absorção (mesmo elemento) aparece como cura.
 
 **Status** aparecem embaixo do avatar como **ícones SVG próprios** em quadradinhos
 (o nome fica no tooltip). Em todo status com duração, a **borda do quadrado é
 um relógio**: começa cheia e vai sumindo em sentido horário a partir do topo
 conforme o tempo acaba. Positivos têm borda azul; negativos, vermelha. Status
-sem duração (Distraído) ficam com a borda cheia.
+sem duração (Distraído) ficam com a borda cheia; o Analisado leva um ∞.
 
-**Controles:** teclado e mouse, os dois sempre válidos. Teclado: ↑↓ move o
-cursor do menu, Enter/Z confirma, Esc/X volta, Tab passa para o próximo herói
-pronto; na escolha de alvo as setas trocam o alvo (curas começam no próprio
-herói, ataques no primeiro inimigo vivo).
+**Painel de comandos** (embaixo do campo, onde antes ficavam as barras da
+party): à esquerda a janela **Ação**, com o nome do herói que escolhe e os
+comandos; à direita a janela **Descrição**, com o que faz a entrada sob o
+cursor e o custo (MP de magias e técnicas, quantidade de um item). Abre para o
+**primeiro herói da lista sem ação escolhida**; o herói que escolhe fica
+destacado no campo.
+
+**Grades de Magia, Técnica e Item:** 3 colunas × N linhas, como no FF7. Cada
+magia e técnica tem **lugar fixo** para todo herói (ordem em
+`content/menus.json`: ofensivas, depois suporte, depois alterações de status);
+o que o herói ainda não aprendeu fica como **espaço vazio**, então o jogador
+acha sempre o mesmo feitiço no mesmo lugar. Itens seguem a mesma ordem, sem
+espaços (só os que estão na mochila). A ordem poderá ser trocada nas
+configurações no futuro.
+
+**Controles:** teclado e mouse, os dois sempre válidos. Teclado: ←→ trocam de
+coluna e ↑↓ de linha, Enter/Z confirma, Esc/X volta, **Tab troca de herói**
+(entre os que ainda não têm ação). O herói no menu fica nele até receber a
+ação ou até o Tab: outro herói cuja barra enche no meio da escolha espera a
+vez, nunca toma o menu. **T alterna Active/Wait.** Na escolha de alvo as setas andam pela
+formação como ela aparece na tela: **↑↓ trocam de linha e ←→ de coluna** (o
+alvo mais perto naquela direção; passando da borda, volta pelo outro lado).
+Curas começam no próprio herói, ataques no primeiro inimigo vivo.
+**C cancela uma ação escolhida:** a 1ª vez escolhe de quem (começa pelo herói
+selecionado; Tab/setas trocam), a 2ª confirma; Esc/X sai sem cancelar. Se a
+ATB daquele herói encher e a ação sair antes, o cancelamento para no meio.
 
 **Memória de ação** (opção na tela de batalha, botão ou tecla M; preferência do
 navegador): cada herói lembra o último comando e alvo. Ligada, o menu do herói
 abre com o cursor nesse comando, o submenu no mesmo feitiço/item e a seleção de
 alvo no mesmo alvo (ou no primeiro válido, se ele caiu). **Segurar Z/Enter**
 repete o último comando de uma vez, alvo incluído; segurando direto, cada herói
-que fica pronto repete o seu. Desligada, segurar não faz nada.
+que fica sem ação repete o seu. Desligada, segurar não faz nada.
 
-**Intenção do inimigo:** cada inimigo escolhe a próxima ação **assim que
-começa a carregar a ATB** e a anuncia por inteiro: o **nome da ação** aparece
-embaixo dele ("Mordida", "Fogo", "Poção") e uma **linha vermelha tracejada**
-corre dele até cada alvo (uma por alvo numa ação em área; nenhuma quando o alvo
-é ele mesmo). Nada fica em surpresa: saber o golpe pesa mais na decisão do que
-adivinhar. Se a
-escolha deixa de ser possível no meio do caminho (alvo caiu, MP acabou), ele
-escolhe de novo. Ao encher a ATB, executa o que anunciou. Dá ao jogador tempo
-de reagir: curar, defender o alvo, derrubar o inimigo antes.
+**Intenção e ação escolhida:** cada inimigo escolhe a próxima ação **assim que
+começa a carregar a ATB** (no início da batalha, antes dos heróis) e a anuncia
+por inteiro: o **nome da ação** aparece embaixo dele ("Mordida", "Fogo",
+"Poção") e uma **linha vermelha** vai dele até cada alvo (uma por alvo numa
+ação em área; nenhuma quando o alvo é ele mesmo). A ação escolhida de um herói
+aparece do mesmo jeito, com **linha azul**. As linhas levam **setas ao longo do
+caminho** mostrando o sentido; quando dois combatentes miram um no outro, as
+duas linhas viram **curvas** abertas para lados opostos, para nenhuma esconder
+a outra. Nada fica em surpresa: saber o golpe pesa mais na decisão do que
+adivinhar. Se a escolha do inimigo deixa de ser possível no meio do caminho
+(alvo caiu, MP acabou), ele escolhe de novo. Ao encher a ATB, executa o que
+anunciou.
 
 **Sons:** cada tipo de ação tem seu efeito sonoro, sintetizado no navegador
-(sem arquivos): golpe, crítico, errou, fogo, gelo, raio, gravidade, veneno,
-cura, reviver, status, defender, item, nocaute, turno do herói, vitória e
-derrota. Opção liga/desliga na tela de batalha (preferência do navegador).
-
-**Fila de turnos:** o menu atende os heróis na ordem em que a ATB deles encheu.
-Quem fica pronto depois espera na fila (a barra fica destacada no painel) e
-nunca toma o menu de quem está escolhendo; só Tab, ou o clique no painel, passa
-para outro herói pronto.
+(sem arquivos):
+- **Golpes:** golpe e crítico, e um som para cada um dos 14 elementos.
+- **Efeito do elemento:** Weak e Resist soam junto com o golpe; o Immune soa sozinho, sem golpe.
+- **Outros:** errou, status resistido, veneno.
+- **Recuperação:** cura de HP e de MP, cada uma com o seu som, e reviver.
+- **Ações e fim de luta:** status, guarda, item, nocaute, ação escolhida, vitória e derrota. Opção liga/desliga na tela de batalha (preferência do navegador).
 
 Avatares **não se movem**. Os únicos efeitos são de ataque e habilidade,
 desenhados **sobre o avatar alvo**: corte de espada, flecha cravando, chamas,
@@ -345,21 +444,27 @@ ganho por tick = BASE × (min(Dexterity, 255) + 155) / 205 × mod_status
   tempo de sobra para decidir sem a batalha arrastar.
 - `mod_status`: Haste = 2, Slow = 0,5, Stop/Sono = 0, normal = 1.
 - Ao agir, a barra volta a 0.
-- Início da batalha: barras começam em valor aleatório de 0–30%.
-  **Emboscada** (seção 2): quem embosca começa com ATB 100%; o lado emboscado
-  começa com ATB **0%** e **Distraído** — o próximo golpe em cada um causa 150%, até ser atingido ou a
-  própria ATB encher. Vale para os dois lados.
+- **A ação é escolhida a qualquer momento enquanto a ATB não está cheia**, e
+  executa quando ela enche (entra na fila de ações). Para trocar de ação é
+  preciso **cancelar** a escolhida antes (tecla C); cancelar **zera a ATB**
+  daquele herói. Depois que a ATB encheu, não dá mais para cancelar.
+- Início da batalha: barras começam em valor aleatório de **0–90%**; os
+  inimigos escolhem suas ações primeiro, depois os heróis.
+  **Emboscada** (seção 2): quem embosca começa com ATB entre **60% e 90%**; o
+  lado emboscado começa com ATB **0%** e **Distraído** — o próximo golpe em cada
+  um causa 150%, até ser atingido ou a própria ATB encher. Vale para os dois
+  lados. Quando é a party que embosca, o primeiro turno fica pausado até cada
+  herói ter uma ação, em qualquer modo de tempo.
 
 ### Modos de tempo
 
-- **Ativo:** o tempo nunca para, nem com menu aberto. Único modo do multiplayer.
-- **Espera:** o tempo pausa enquanto o jogador navega em submenus (Magia, Item).
-  Só no single-player — online, um jogador não pode congelar a party.
-- **Por turno:** o tempo pausa sempre que um herói está pronto esperando o
-  comando do jogador; nada anda (barras, fila de ações) até ele confirmar. Para
-  quem quer pensar com calma. Só no Modo História (no sandbox é uma opção do
-  painel); online fica fora pelo mesmo motivo da Espera, e porque o desafio do
-  online é justamente decidir sob pressão junto com os outros.
+- **Ativo:** o tempo nunca para. Herói cuja ATB enche **sem ação escolhida**
+  faz um **ataque básico num alvo aleatório**. Único modo do multiplayer.
+- **Espera:** todas as ATBs (e o resto da batalha) **pausam enquanto algum
+  herói do jogador está sem ação escolhida**. O primeiro turno começa com as
+  barras parciais da abertura; depois, cada herói que age volta a 0 e a
+  batalha espera a próxima escolha dele. Só no single-player — online, um
+  jogador não pode congelar a party. Padrão do Modo História e do sandbox.
 - **Velocidade:** multiplicador global de 0,5× a 2× nas opções (só no Modo História).
 
 ### Comandos
@@ -369,8 +474,42 @@ ganho por tick = BASE × (min(Dexterity, 255) + 155) / 205 × mod_status
 | Atacar | Dano físico num alvo | — |
 | Magia | Dano elemental, cura ou status | MP |
 | Técnica | Habilidade física da classe (Provocar, Roubar, Golpe Gêmeo…) | MP ou cooldown |
-| Item | Poção, Éter, Antídoto, Pena de Fênix | Item do inventário |
-| Defender | Recebe 50% de dano até a próxima ação. **Fora do menu:** tecla ← no menu principal (atalho de quem sabe; quase nunca vale um turno) | — |
+| Item | Poção, Éter, Antídoto, Pena da Revivência | Item do inventário |
+
+**Itens de missão** (`content/world/quest-items.json`) são outra coisa: a
+party os carrega até uma cena os tomar (Lyra entrega as Pílulas de Cura a
+Garrick). Não entram na batalha, não se usam nem se vendem; um monstro pode
+deixá-los ao cair (sempre), e a janela da party os lista ao lado das
+ferramentas.
+
+A **Pena da Revivência** traz um aliado nocauteado de volta com **15% do HP
+máximo** e o MP que ele tinha quando caiu (cair não gasta MP).
+
+**Não existe o comando Defender.** Defender virou **Guarda**, uma técnica
+**passiva**: cada golpe físico recebido tem **15% de chance (+1% a cada 10 de
+Sorte)** de ser defendido, causando metade do dano (só o som avisa; não há
+texto na tela). Não vale dormindo nem Distraído. Nem todo herói tem: ela será
+desbloqueada na **Mastery Tree** (ainda não existe; por enquanto nenhum herói
+tem). Alguns monstros a têm como **técnica ativa com duração** (Postura de
+Guarda: status Guarda por 120 s), como Grosk Dente-Quebrado (o chefe hobgoblin) abaixo de metade do HP.
+
+**Identificar** (técnica, alvo único, 0 MP; todo herói nasce sabendo) e
+**Sentido Sobrenatural** (magia, todos os inimigos, **10 MP por alvo**; ainda
+sem quem aprenda) revelam os **atributos**, as fraquezas, resistências e
+imunidades do alvo: ele ganha o status **Analisado** até o fim da batalha. Sem
+isso, nem o jogador nem os Gambits sabem nada disso de um inimigo (só o HP e
+os status, que aparecem na tela).
+
+**Prévia no alvo:** enquanto o jogador mira (cursor num alvo), aparece sobre
+o alvo o que a ação faria: faixa de dano `59~80` (com a chance de acerto de um
+golpe físico), cura `+500 HP`, MP, HP ao reviver ou a chance de um status. Em
+aliados aparece sempre; num inimigo, **só se ele estiver Analisado** (dano,
+acerto e chance de status dependem dos atributos dele). O servidor calcula
+com os atributos dos dois lados, barreiras, Distraído e afinidades. Crítico e
+Guarda ficam de fora (são sorte). Os Gambits, sem a análise, julgam como se o
+inimigo não tivesse defesa, esquiva nem afinidade. A janela
+**Descrição** mostra só os números fixos: cura de itens, MP de éter, % de HP
+ao reviver, duração dos status, e "MP × alvo" quando o custo é por alvo.
 
 **Não existe fuga:** toda batalha vai até a vitória ou a derrota.
 
@@ -395,8 +534,9 @@ entram na Mastery Tree.
 | Spirit | Magic Defense = Spirit + armadura |
 | Luck | Chance de crítico, resistência a status, roubo |
 
-- **HP** (até 9999) e **MP** (até 999) crescem pela curva da classe, não por
-  pontos.
+- **HP** (até 9999 para heróis; monstros e chefes podem passar disso, até
+  999.999, mas o dano de um golpe segue limitado a 9999) e **MP** (até 999)
+  crescem pela curva da classe, não por pontos.
 - **Heróis da história:** curvas fixas por classe, sem aleatoriedade.
 - **Guerreiros recrutados:** pontos para distribuir a cada nível, com **custo
   crescente** (estilo Ragnarok Online): subir um atributo custa mais quanto mais
@@ -416,7 +556,7 @@ Estrutura do FF7, em aritmética inteira:
 físico   base = Attack + ⌊(Attack + Nível) / 32⌋ × ⌊(Attack × Nível) / 32⌋
 mágico   base = 6 × (Magic Attack + Nível)
 dano     = Poder × (512 − Defesa) × base / (16 × 512)
-         × variação [3841..4096] / 4096 × elemento × crítico
+         × variação 85%..115% × elemento × crítico
 final    = dano × 150% se o alvo está Distraído   (aplicado por último)
          → limitado a 9999
 ```
@@ -425,7 +565,10 @@ final    = dano × 150% se o alvo está Distraído   (aplicado por último)
   próprios).
 - **Defesa** (Defense ou Magic Defense) vai de 0 a 511; 512 seria imunidade, e
   equipamento e status respeitam esse teto.
-- **Elemento:** fraqueza 2×, resistência 0,5×, imune 0.
+- **Variação:** cada golpe sorteia entre **85% e 115%** do resultado da
+  fórmula, então a faixa cresce com o dano (70 → 59~80; 700 → 595~805).
+  Cura não varia.
+- **Elemento:** pela tabela elemental (abaixo, "Elementos").
 - **Ordem:** o dano é calculado por inteiro (incluindo elemento e crítico) e,
   **por último**, recebe o multiplicador de 150% do Distraído. Os dois se
   acumulam de forma multiplicativa: crítico base 130% × Distraído 150% =
@@ -435,8 +578,6 @@ final    = dano × 150% se o alvo está Distraído   (aplicado por último)
   da arma; fontes de crítico em equipamento têm teto (sem empilhar como o
   Luck Plus do FF7).
 - **Cura:** `Poder × 22 + (Nível + Magic) × 6`, sem defesa.
-- **Gravity** (elemento): dano em **% do HP atual** do alvo; chefes resistem ou
-  são imunes.
 - **Acerto (ataques físicos):**
   `precisão da arma + (Dexterity do atacante − Dexterity do alvo) / 4 − esquiva do alvo`,
   entre **25% e 100%**. Precisão padrão da arma: 95%; esquiva vem de armadura e
@@ -446,9 +587,16 @@ final    = dano × 150% se o alvo está Distraído   (aplicado por último)
 - **Status hostis:** `precisão do status − Luck do alvo / 4`, entre **5% e
   100%**. Imunidade é absoluta e separada. Status benéficos em aliados sempre
   funcionam.
-- **Na tela:** **Miss** (ataque físico errou), **Resist** (status falhou pela
-  Luck), **Immune** (imunidade a status), **0** (dano totalmente anulado, em
-  geral magia contra afinidade imune).
+- **Na tela:**
+  - **Miss**: ataque físico errou.
+  - **Weak** / **Resist**: o elemento aumentou ou diminuiu o dano. Aparece depois do número.
+  - **Immune**: dano anulado. Só o texto, sem número, na cor do elemento.
+  - **Resist Veneno** / **Immune Veneno**: status que falhou pela Luck ou por imunidade.
+  - O **nome do status aplicado**.
+  - Status aparecem sempre depois do dano, nunca junto.
+  - Esses são os únicos textos sobre o avatar. Os números aparecem na hora; um texto espera
+  o número do mesmo golpe e os textos anteriores daquele combatente saírem, e
+  vários textos entram **em fila**, um de cada vez.
 - **Teto de dano: 9999.** Calibrado para que **mesmo com crítico** seja
   praticamente impossível um personagem chegar a 9999 num monstro. Chefes de
   raid e monstros muito fortes **podem** causar 9999.
@@ -463,9 +611,92 @@ final    = dano × 150% se o alvo está Distraído   (aplicado por último)
 
 Veneno (−5% HP a cada 3 s), Sono (barra para até levar dano), Silêncio (sem
 Magia), Haste, Slow, Barrier (dano físico −50%), Magic Barrier (dano mágico
-−50%), Regen, **Distraído** (próximo golpe recebido causa 150% de dano; acaba ao ser
+−50%), Regen, **Guarda** (chance de reduzir à metade cada golpe físico; ver Comandos),
+**Distraído** (próximo golpe recebido causa 150% de dano; acaba ao ser
 atingido ou com a ATB em 100%; aplicado pela emboscada e, no futuro, por
-habilidades — ex.: inimigo psíquico).
+habilidades — ex.: inimigo psíquico), **Analisado** (ícone de lupa,
+contador ∞: atributos e elemento conhecidos até o fim da batalha; continua se o
+monstro cair e for ressuscitado, e some se ele virar outra criatura, como o
+Zumbi erguido como Esqueleto), **Paralisia** (a barra ATB zera ao pegar e
+enche 25% mais devagar, somando com o Slow; cada ação tem 70% de chance de
+falhar, −0,2% por ponto de Vitalidade), **Voo** (ações corpo a corpo, como
+espadas e garras, não alcançam o alvo; flechas e magia sim).
+
+**Foco** (dano mágico causado +30%).
+
+**Sem Tempo** (Timeless: a Gravidade zerou a Destreza; a barra ATB congela e a
+ação escolhida fica parada no ar, sem poder ser retirada; ainda leva dano e
+cura; dura a batalha toda, mesmo depois de cair; a party toda Sem Tempo perde, e
+os inimigos todos Sem Tempo é vitória) e **Morte** (Death: a Morte zerou o MP
+máximo; cai e não pode ser revivido nesta batalha).
+
+### Elementos
+
+**Tabela elemental** (`crates/engine/src/element.rs`):
+
+| Tier | Elementos | Relações |
+| --- | --- | --- |
+| 1 | Fogo, Água, Vento, Terra | ciclo: Fogo vence Vento, Vento vence Terra, Terra vence Água, Água vence Fogo |
+| 2 | Lava, Gelo, Raio, Sombra, Sagrado, Trevas, Fantasma | Sagrado ↔ Trevas; Fantasma vence Fantasma (ciclo consigo mesmo); os outros, iguais entre si |
+| 3 | Vida, Gravidade, Plasma, Morte | Vida ↔ Morte, Gravidade ↔ Plasma |
+
+**Níveis e elementos:**
+- Cada elemento tem nível de 1 a 4, com pesos 1, 3, 6 e 10.
+- **Quem tem elemento:**
+  - Quem não tem elemento é **Neutro 1** (pode chegar a Neutro 4).
+  - O elemento do personagem é só de **defesa**. Monstros vão até nível 4.
+  - O ataque usa o elemento da magia, ou o da arma (ataque comum e técnicas).
+  - Ataques de monstros são Neutros; só magias e técnicas com elemento o têm.
+
+**O multiplicador:** as partes se multiplicam.
+- **Nível:** cada ponto de peso acima do alvo soma 25% ao dano; abaixo, divide do mesmo jeito.
+  - Fogo 1 contra Água 4: 1 − 10 = −9, então ÷3,25.
+- **Relação:**
+  - vencer o elemento do alvo dobra;
+  - um par (↔) causa +50%, nos dois sentidos;
+  - se o elemento do alvo vence o do golpe, o alvo é **imune**, qualquer que seja o nível.
+- **Tier:** um tier acima dá +50% (2 sobre 1), +100% (3 sobre 2) ou +150% (3 sobre 1); um tier abaixo divide do mesmo jeito.
+- **Mesmo elemento:** o alvo **absorve**, recuperando HP. Quanto maior o nível do golpe, mais ele recupera.
+  - Exceção: Fantasma contra Fantasma causa o dobro.
+- **Alvo Neutro:** só o nível conta.
+- **Ataque Neutro:** sem multiplicador (só os de equipamento).
+  - Um alvo **Fantasma é imune a ataques Neutros**: só golpes com elemento o ferem.
+- O bônus de equipamento (+20% em Água) multiplica por cima de tudo.
+- Exemplo: Plasma 4 contra Terra 1 = 1000 × 3,25 × 2,5 = 8125.
+
+**Tier 3** é reservado a monstros raros e chefes de fim de história; nem os
+heróis o aprendem. Cada golpe com dano faz mais:
+- **Vida:** quem ataca recupera 100/200/300/400% do dano causado (pelo nível), sem o teto de 9999.
+- **Gravidade:** tira 1 de Destreza a cada 120/100/80/60 de dano, acumulando até o fim da batalha; com Destreza 0, o alvo fica Sem Tempo.
+- **Morte:** tira 1 de MP e de MP máximo a cada 60/50/40/30 de dano, até o fim da batalha; com MP máximo 0, o alvo cai com Morte.
+- **Plasma:** tenta 1, 2, 3 ou 4 status (pelo nível), sem repetir, entre Veneno, Lentidão, Silêncio e Sono.
+  - Cada um tem 50% de chance base, mais (Sorte de quem ataca − Sorte do alvo) / 4.
+  - Duram 30 s. A lista é provisória.
+
+**MP:** o MP é a força do espírito. Todo ser tem **pelo menos 1 de MP máximo**;
+0 de MP máximo é a morte.
+
+**Fontes de elemento do herói** (equipamentos, técnicas, magias e itens; a
+regra entra com o primeiro que existir, coisa rara, de fim de jogo ou de áreas
+do Multiplayer):
+- Uma fonte dá um elemento.
+- Os bônus somam níveis, com limite 4 (nunca abaixo de 1).
+
+**Outros elementos de batalha:**
+- Um monstro pode ser **imune a uma categoria de ação**, por exemplo a ataque
+  comum; o golpe aparece como "Imune". Hoje nenhum usa.
+- Um monstro pode ter **falas na batalha**: alguém da party diz uma frase
+  sobre ele uma vez por luta, por enquanto na primeira vez que um golpe que ele
+  ignora o acerta. Hoje nenhum usa. A
+batalha pausa, a caixa mostra quem fala e a frase, e Z, Enter ou um clique
+continuam; só pausa quando o jogador comanda a party. Um monstro
+pode **oferecer uma fuga**: ao cair até X% do HP, aparece uma faixa ("É nossa
+chance de escapar!") com contagem de N segundos e os botões Fugir (F) /
+Continuar; a batalha segue correndo; fugir encerra a luta sem XP nem drop e
+toca o que a história preparou (`on_escape`). Uma ação pode
+ter um **segundo efeito** no mesmo alvo (um golpe que também paralisa; uma
+barreira física que também protege de magia) e acertar **N inimigos
+aleatórios** (ex.: Cross-cutter, 2 alvos).
 
 O efeito visual do Distraído é o avatar virado de costas: como os avatares são
 montados por peças, cada um ganha uma variante "de costas" gerada pelas mesmas
@@ -486,6 +717,102 @@ Cada inimigo tem uma tabela de regras avaliada quando a barra dele enche:
 ```
 
 Chefes trocam de tabela por fase de HP (ex.: abaixo de 50% vira mais agressivo).
+Uma regra pode valer **uma vez a cada N ações** do monstro (N sorteado numa
+faixa, ex.: 4~6, contando desde o início da luta): ela entra na ordem das
+regras com condição, então uma sequência que vem antes (como Devorar → Erguer
+Morto) nunca é cortada por ela. Regras sobre **aliados caídos** ("um aliado
+chamado X caiu pelos heróis", "todos os aliados chamados X caíram") são lidas
+de novo **no instante** em que um aliado cai: a reação vira a próxima ação do
+monstro, trocando a que ele já anunciava. Uma condição pode juntar várias
+(**todas** precisam valer) e pode exigir que o monstro esteja **sozinho**
+(nenhum aliado de pé).
+
+Um monstro pode **chamar reforços**: uma técnica traz uma criatura nova para o
+lado dele, com HP cheio, enquanto houver menos de N de pé (o próprio
+incluído). Ela ocupa o lugar de um aliado caído (a formação não muda) ou um
+lugar novo. Criaturas chamadas **não dão XP, Kalds nem drops**: a recompensa
+é a do grupo que começou a luta. Um monstro também pode carregar **itens
+próprios** (não os da party), usados pelo script.
+
+**Grosk Dente-Quebrado** (chefe hobgoblin, nível 10, 800 HP, com 2 goblins),
+em ordem de prioridade:
+1. HP abaixo de 30%: toma **Pílulas de Cura em si mesmo** (+250 HP; carrega
+   só uma dose, um consumível que só ele tem). Ao cair, não dá drop comum:
+   deixa as **Pílulas de Cura de missão**, o suprimento da guarda de Valcrest
+   que Lyra entrega a Garrick no relatório.
+2. Abaixo de metade do HP, **uma vez por luta**: **Urro da Horda**, 3 Goblins
+   de uma vez (até o limite de 5 de pé).
+3. A cada **3ª ação**: **Chamar Reforços**, mais um Goblin (nível 2), até 5
+   monstros de pé (ele e mais 4). Sem espaço, tenta de novo na ação seguinte.
+4. **Sozinho** (nenhum goblin de pé) e com a regra pronta (intervalo de **5
+   ações**): **Varredura Brutal**, cerca de 50 de dano físico em todos os
+   heróis.
+5. Senão: ataque, Golpe Esmagador e, abaixo de metade do HP, Postura de
+   Guarda.
+
+### IA dos heróis: Gambits
+
+Quando a engine joga por um herói (auto-batalha, convidados, simulador), ele
+segue uma **lista de Gambits em ordem de prioridade**, como no Final Fantasy
+XII: cada linha é **quem** (Inimigo, Aliado, Ele mesmo), **quando** (qualquer
+um, HP abaixo de X%, HP a partir de X%, MP abaixo de X%, com/sem status,
+nocauteado, fraco a um elemento, o líder inimigo, pelo menos N inimigos de pé,
+**o mais resistente** do lado dele — maior HP máximo — ou **qualquer um menos
+o mais resistente**, a escolta)
+e **o quê** (Atacar, uma magia/técnica que conhece, um item).
+
+```ts
+// exemplo (Arqueira)
+[
+  { quem: "Aliado", quando: "nocauteado",        faz: "Pena da Revivência" },
+  { quem: "Aliado", quando: "HP < 30%",          faz: "Poção" },
+  { quem: "Inimigo", quando: "3+ inimigos de pé", faz: "Chuva de Flechas" },
+  { quem: "Inimigo", quando: "não o mais resistente", faz: "Tiro Certeiro" },
+  { quem: "Inimigo", quando: "HP ≥ 50%",          faz: "Flecha Venenosa" },
+  { quem: "Inimigo", quando: "qualquer",          faz: "Tiro Certeiro" },
+  { quem: "Inimigo", quando: "qualquer",          faz: "Atacar" },
+]
+```
+
+- Vale a **primeira** linha que encontra um alvo em que a ação **serve para
+  alguma coisa**; nenhuma serve → ataca o inimigo em que o golpe rende mais.
+- A engine julga cada tentativa: pula dano contra **imunidade** do elemento,
+  status contra **imunidade** ou em quem **já tem**, cura em quem está cheio,
+  remédio sem nada para curar, MP/Silêncio insuficientes, item que acabou, e o
+  aliado que **outro herói já está ajudando** do mesmo jeito (duas revivências
+  no mesmo alvo).
+- **Um curandeiro por vez:** enquanto um aliado restaura HP (uma cura na fila,
+  ou a cura planejada de quem age antes, com a barra mais cheia; empate, o de
+  menor posição), as linhas de cura dos outros são puladas e eles lutam.
+  Reviver não entra nessa regra.
+- Entre os alvos que sobram escolhe o de **maior valor esperado**: dano
+  esperado (Ataque × Defesa, chance de acerto, **fraqueza 2×, resistência
+  0,5×**, barreiras); derrubar vale o golpe inteiro mais ¼ do HP máximo do
+  alvo (terminar um inimigo ganha de espalhar golpes), metade em quem está dormindo
+  (acorda); cura conta mais quanto menor o HP; status pela chance de pegar
+  (Sorte do alvo).
+- Cada classe vem com uma **lista padrão** (`gambits` em `classes.json`); o
+  herói usa as linhas das ações que já aprendeu.
+- **Conjuntos de gambits:** o mesmo gambit não serve para toda luta. O bot da
+  campanha guarda conjuntos e escolhe um por luta. Contra um inimigo muito
+  mais forte, uma magia tira quase todo o HP, então curar abaixo de 30–40% é
+  tarde demais. Nos conjuntos especiais a cura vem cedo: Hi-Potion abaixo de
+  60%, Potion abaixo de 70% e Ether abaixo de 40% do MP.
+  - **Comum:** os gambits da classe. Vale para monstros comuns.
+  - **Chefe** (corrida de dano): **papéis**. O mais resistente (maior HP
+    máximo) é o curandeiro; os outros largam as linhas de cura de HP
+    (continuam revivendo) e só atacam. Vale para um líder, ou um inimigo 5 ou
+    mais níveis acima, como o Elemental da Água. Um curandeiro rendeu mais que
+    dois revezando.
+  - **Sobrevivência** (aguentar): todos curam cedo, um por vez. Vale para
+    vários inimigos 10 ou mais níveis acima, como o Lich com os zumbis.
+
+  O jogador terá o mesmo quando editar gambits. **Futuro:** o jogador edita a
+  lista de cada herói (tela de Gambits, salva no save), liberando condições e
+  linhas aos poucos.
+- Divisão padrão da dupla do capítulo 1: o **Guerreiro** bate no inimigo mais
+  resistente (o chefe), a **Arqueira** limpa a escolta (os goblins de Grosk);
+  sem escolta de pé, os dois vão no chefe.
 
 ### Fim de batalha
 
@@ -547,7 +874,7 @@ desenho próprios.
 | Guerreiro | Tanque e dano físico | HP, Strength, Vitality | Provocar / Golpe Gêmeo / Quebra-armadura |
 | Mago | Dano mágico em área | Magic, MP | Fogo, Gelo, Raio / Fogo em área / Silêncio |
 | Clérigo | Cura e suporte | Spirit, Magic, Dexterity | Cura, Barrier / Regen, Esuna / Haste, Reviver |
-| Arqueiro | Dano físico à distância, status | Dexterity, Luck, Strength | Tiro Certeiro / Flecha Venenosa / Chuva de Flechas |
+| Arqueiro | Dano físico à distância, status | Dexterity, Luck, Strength | Tiro Certeiro / Chuva de Flechas (nível 8) / Flecha Venenosa (nível 15: o veneno tira 5% do HP máximo por pulso e derreteria os chefes do capítulo 1) |
 
 O Clérigo não entra cedo na campanha: com o HP baixo do início, a cura dele
 é alta demais e o dano baixo não pesa; as poções (+100) bastam até o calabouço.
@@ -561,16 +888,27 @@ fases.
 A história, a linha do tempo, as fichas e o enredo cena a cena estão em
 `STORY.md`; aqui fica só a **estrutura** e as **regras de jogo**.
 
-**Mundo:** três regiões em linha, de sul a norte.
+**Mundo:** três regiões em linha, de sul a norte, mais as Planícies a oeste de Valcrest e as Ravinas a oeste de Burrowood.
 
 | Região | Instâncias | Inimigos |
 | --- | --- | --- |
 | **Brookhollow** (início) | O vilarejo: casa de Tauryen, praça, trigais, moinho, cemitério da colina | Nenhum: a primeira luta é na floresta |
-| **Floresta de Burrowood** | A estrada (mais segura), a toca escondida, a nascente e o **acampamento goblin** (abre quando Lyra entra) | Goblin, Goblin Arqueiro, Goblin Xamã (níveis 2–5), Lobo da Floresta, Saqueador; chefe **Hobgoblin** (nível 10, com 2 goblins) |
-| **Valcrest** (cidade de fronteira) | A cidade (Guilda, quadro de missões, Arsenal, Boticário, Mercado, Pousada, Templo; lojas de Magias e Técnicas, Taverna e Castelo fechados por ora) e o **Esgoto de Valcrest**, 2 instâncias subterrâneas | Nível 1 (Bronze, 6–9): ratos, gosma, barata; nível 2 (Prata iniciante, 14–18): rato mutante, sanguessuga, rastejador; chefe **Lich Ferido** (nível 56, atributos −80%, 1600/8000 HP), com um Zumbi |
+| **Floresta de Burrowood** | A estrada (mais segura), a toca escondida, a nascente, a margem do riacho, o toco velho, o carvalho caído, o mirante, a mata fechada e o **acampamento goblin** de **Grosk Dente-Quebrado** (o chefe hobgoblin; abre quando Lyra entra); a **Ravina**, entrada das Ravinas de Burrowood (precisa da Corda, vendida no mercado de Valcrest); secreto: o **Covil Escuro** (Lanterna), uma instância própria com Hobgoblins comuns, Morcegos e Trolls da Caverna (mais fortes que o resto da floresta), salão e covil com lutas fixas, poço de descanso no meio e tesouro no fim | Goblin, Goblin Arqueiro, Goblin Xamã (níveis 2–5), Lobo da Floresta, Saqueador; chefe **Hobgoblin** (nível 10, com 2 goblins) |
+| **Valcrest** (cidade de fronteira) | A cidade (Guilda, quadro de missões, Arsenal, Boticário, Mercado, Pousada, Templo; lojas de Magias e Técnicas, Taverna e Castelo fechados por ora; na chegada com Lyra, só o posto do exército até o relatório: ela avisa ao tentar outro caminho) e o **Esgoto de Valcrest**, 2 instâncias subterrâneas (guardas barram a entrada até a caçada aos ratos começar) | Nível 1 (Bronze, 6–9): ratos, gosma, barata; nível 2 (Prata iniciante, 14–18): rato mutante, sanguessuga, rastejador; chefe **Lich Ferido** (nível 56, atributos −65%, 2000/14000 HP), com dois Zumbis. Esgoto 1: depósito (Pé de Cabra), tanque de transbordo, sala das goteiras e o **cano antigo** secreto (Pé de Cabra). Esgoto 2: casa de bombas, galeria alagada, a **parede quebrada** (zona segura, sem monstros), descanso no meio do nível, a secreta **cisterna escura** (Lanterna) e a **grade enferrujada** (Pé de Cabra, só depois do Lich; antes, um lembrete do objetivo) que leva às **Galerias Gradeadas** (Morcegos do Esgoto, Gosmas Ácidas, Troll do Esgoto; altar de descanso no meio, tesouro no fim). Um **Rio Subterrâneo** secreto liga as Galerias ao Covil Escuro da floresta, nos dois sentidos; como o esgoto fecha depois do Lich, o rio é a entrada das Galerias, e só abre **depois do Lich e de uma quest futura** (investigar a passagem secreta do Covil, flag `den-passage-quest`), que ainda não existe. Encontros no esgoto: média de ~2 monstros, grupos de 4 raros; ratos deixam Poções |
+| **Planícies de Valcrest** (oeste da cidade) | Entrada pelo **portão oeste** de Valcrest (os guardas barram até a missão das ervas: alguém importante está chegando). O **rio** ao sul, com 4 nodes seguindo para oeste (a margem das ervas entre eles); a **bifurcação** no centro, com saídas para oeste e noroeste (cidades futuras; fechadas: "Ainda tenho negócios em Valcrest"); ao norte/nordeste a entrada do **pântano** (fechada durante a missão: "O rio fica para o sul"; a instância vem depois) | 3 tipos de rio (crocodilo e outros) e 4 de campo, níveis ~14–18; o **Elemental da Água** (nível 33) vem com a história |
+| **Ravinas de Burrowood** (entrada no node Ravina da floresta, com Corda) | 18 nodes subindo: a trilha se divide em 2 ramos, um deles em mais 2, e o mais longo fecha um círculo; o **ninho** no alto (sempre aberto; a Harpia só aparece nele durante a caça); descanso no meio, baús | 6 tipos, níveis 19–28, mais fortes conforme se sobe; chefe **Harpia de Prata** (nível 28, 5600 HP, sozinha, imune a Terra): Splendid Barrier (Barrier + Magic Barrier 60 s, renova 3 turnos depois de acabar), Harpie Shriek (Silêncio em todos, 30 s), Flight (Voo 120 s aos 70% e aos 30% do HP, renovando), Cross-cutter (2 alvos, só voando, a cada ~3 turnos), Thunderous Feather (Raio num alvo + Paralisia 15 s), Vendaval Cortante (Vento em todos + Slow 15 s, uma vez, com HP ≤ 20%) |
 
 As **Catacumbas** (sob o castelo; Platina a Diamante) aparecem só como "???"
 no salão do esgoto; a instância vem depois.
+
+**Instâncias futuras (rank Ouro):** o **Pântano** (ao norte das Planícies), a
+**gruta da floresta com o rio subterrâneo** e a **entrada secreta do esgoto**
+de Valcrest. **Cenas e mecânicas pendentes** da continuação (depois das fichas
+dos irmãos Ashby, em `STORY.md`): conselho de Delia e a regra de subir de rank,
+a coleta de ervas (2–4 por coleta, cada uma com uma batalha sem emboscada;
+chuva a partir de 6), o Elemental da Água (só dano mágico, Focus, fuga com
+timer de 15 s ao perder 30% do HP), o quarto na Guilda e o pesadelo, e a caça
+da Harpia de Prata.
 
 **Heróis e convidados:**
 
@@ -581,6 +919,31 @@ no salão do esgoto; a instância vem depois.
 | **Cabo Merrick** | Guarda (Cover) | Convidado no esgoto, nível 20 |
 | **Tobin** | Soldado | Convidado no esgoto, nível 10 |
 
+**Equipamento:** três slots por herói: **Arma**, **Armadura** e
+**Acessório** (amuletos, anéis, capas). Um equipamento pode aumentar o dano de
+um elemento (a capa de Rain: +20% em Raio; o Amuleto de Água: +20% em Água).
+Monstros podem deixar equipamento.
+
+**Missões de coleta:** um node de coleta (ex.: a margem das ervas) só
+funciona com a missão ativa; cada coleta sorteia uma quantidade (ex.: 2–4) e
+traz uma batalha (sem emboscada); o que foi colhido só conta se a batalha for
+vencida. Uma missão pode começar já com progresso (a caçada dos irmãos chega
+em 5/15).
+
+**Lutas de node com condição:** um node de batalha pode ter `when`; fora
+dela o lugar fica aberto, sem a luta (a Harpia de Prata no ninho só durante a
+caça).
+
+**Céu:** a história muda o céu do mapa (limpo, chuva, noite e chuva); o mapa
+mostra a chuva e o escuro. À noite, as saídas da cidade fecham por flag: os
+portões sul e oeste devolvem o jogador para dentro (um node pode ter vários
+eventos de chegada; vale o primeiro cuja condição vale), e o esgoto segue
+fechado.
+
+**Convidados usam a própria bolsa**, nunca a mochila do jogador: cada um
+entra em toda batalha com os itens dele, renovados a cada luta (Merrick: 3
+Poções, 1 Superpoção, 1 Pena da Revivência; Tobin: 3 Poções, 1 Antídoto).
+
 **Regras do capítulo (implementação)** — valores iniciais, calibrados no
 simulador:
 
@@ -588,8 +951,9 @@ simulador:
   trilhas, monstros, heróis, diálogos, lojas e missões; nada de história no
   código.
 - **Nodes:** caminho, saída, batalha fixa (uma vez), chefe, baú (uma vez), NPC,
-  loja, templo, **pousada** (cura pagando), **quadro de missões** e **lugar
-  fechado** (uma porta trancada, uma loja que ainda não abre; o nome pode ser
+  loja, templo, **pousada** (cura pagando) e **lugar fechado**; um NPC pode
+  ter um **mural de missões** (o da Guilda fica no próprio node da Guilda:
+  botão "Ver missões", tecla B) (uma porta trancada, uma loja que ainda não abre; o nome pode ser
   "???"). Um node pode disparar uma cena ao chegar. Trilhas e nodes podem
   exigir ou proibir **flags** da história.
 - **Encontros ao andar:** cada trilha tem chance de 0–100% e uma lista de
@@ -601,11 +965,14 @@ simulador:
   jogador pode tentar **Emboscada** (efeito em 20%).
 - **Furtar** (Saqueador): chance de `40% + (DES dele − DES do alvo) + 3 ×
   (nível dele − nível do alvo)`, entre 5% e 80%, de levar 1 item aleatório da
-  mochila. No turno seguinte ele **foge** com o item; derrubá-lo antes devolve
-  o item. Quem foge não dá EXP, Kalds, itens nem conta para missões.
+  mochila; o item furtado aparece sobre quem foi roubado ("Furtado: Poção").
+  Com o item na mão, a próxima ação dele é **Fugir** (anunciada enquanto a
+  barra enche, como qualquer ação): ao sair, vai embora com o item. Derrubá-lo
+  antes devolve o item ("Recuperado: Poção" sobre ele). Quem foge não dá EXP, Kalds, itens nem conta para
+  missões.
 - **Party:** até **4** heróis. A história pode pôr e tirar heróis; quem sai
-  guarda nível e equipamento para quando voltar. **Convidados** agem pela
-  própria IA (o jogador só comanda os fixos) e não ganham experiência.
+  guarda nível e equipamento para quando voltar. **Convidados** agem pelos
+  próprios Gambits (o jogador só comanda os fixos) e não ganham experiência.
 - **Diálogos e efeitos da história:** flag, herói entra ou sai, itens,
   dinheiro, cura, rank da Guilda, missão, objetivo de campanha na tela,
   viagem (corte para outro lugar), cena na fila (toca depois de uma batalha),
@@ -647,8 +1014,8 @@ simulador:
   aconteceu; ao voltar ela **continua exatamente de onde parou** (o motor é
   determinístico e refaz o registro). Recarregar não foge, não pula chefe e
   não desfaz uma luta ruim.
-- **Tempo de batalha na Campaign:** Active, Wait ou Turn (preferência do
-  navegador).
+- **Tempo de batalha na Campaign:** Active ou Wait (preferência do navegador;
+  Wait por padrão), no seletor do topo ou com **T** durante a batalha.
 - **Multiplayer:** bloqueado na escolha de modo até a história liberar.
 
 **Calibragem** (`make sim-campaign RUNS=8`, a IA jogando pela party e
@@ -660,7 +1027,37 @@ nível escolhido pela URL.
 
 **Como a tela funciona:** depois do login, `/play` mostra a escolha de modo.
 No mapa, as setas andam até o vizinho naquela direção (ou clique no node),
-Enter/Z usa o node, Esc abre a party e M o mapa-múndi.
+Enter/Z usa o node, Esc abre a party e M o mapa-múndi. Como uma trilha em
+diagonal ao lado de uma reta não tem seta própria, **Mover** (botão na caixa
+abaixo do mapa, ou **Tab**) lista todos os lugares a um passo, em sentido
+horário a partir do norte, cada um com a seta da direção e o nome: ←→ trocam
+o destino (↑↓ trocam de linha quando passam de 4), o destino sob o cursor e
+a trilha até ele acendem no mapa, Enter vai, Esc/X ou Tab fecham.
+
+### Wiki
+
+- **Wiki do jogador** (`/wiki`, com login): vai sendo liberada conforme o
+  jogador avança.
+  - **Monstros:** a página inteira (atributos, fraquezas, ações, drops, onde
+    aparece) depois da **primeira luta** com ele, mesmo perdida e com Game
+    Over.
+  - **Itens e equipamentos:** ao ter um (achar, ganhar, comprar, vestir) ou
+    ao vê-lo numa loja.
+  - **Ações:** as que algum herói da party conheceu, mais as dos monstros e
+    itens já liberados.
+  - **Batalha** (status e elementos): tudo liberado desde o começo.
+  - O que o jogador conhece fica no progresso compartilhado da conta; o Game
+    Over não o tira.
+- **Wiki completa** (`/sandbox/wiki`, só nas builds com sandbox): tudo o que
+  o conteúdo tem, para o autor.
+- **Formato** (inspirado nas wikis de Tibia):
+  - **Lista de monstros:** uma tabela com nome, nível, rank, HP, XP e elemento.
+  - **Página de cada monstro** (`…/monsters/<id>`):
+    - caixa de informações ao lado (rosto, números, elemento, atributos);
+    - dano recebido por elemento (golpe de nível 1, barra na cor do elemento, %, Imune ou Absorve);
+    - imunidades, habilidades e comportamento (o script);
+    - onde aparece;
+    - loot (chance e raridade: Comum ≥30%, Incomum ≥15%, Semi-raro ≥5%, Raro ≥2%, Muito raro abaixo).
 
 ### Loop do jogo
 
@@ -743,6 +1140,19 @@ ATB, 3 personagens terminam uma batalha ~3× mais rápido que 1.
 | Epic | Roxo |
 | Legendary | Laranja |
 | Unique | Vermelho |
+
+A raridade é do **item** (a cor dele). A chance de cada drop é outra coisa: é
+do monstro, e a wiki a classifica por frequência (Comum ≥30%, Incomum ≥15%,
+Semi-raro ≥5%, Raro ≥2%, Muito raro abaixo).
+
+**Drops:**
+- **Rolagem:** cada item listado de um monstro rola **sozinho**, então todos podem cair de uma vez.
+- **Chance:** vai de 0,01% a 100%, escrita como texto no conteúdo (`"0.05%"`).
+- **Quantidade:** um drop pode vir em quantidade, sorteada por igual entre mínimo e máximo (`"count": [1, 3]`).
+- **Unique:**
+  - cai com 0,01%, sozinho;
+  - **uma vez por conta**, e a conta só tem 1;
+  - não cai se a conta já tem o item, mesmo que ele tenha vindo de troca no Multiplayer.
 
 ### Loot em party (Modo Online)
 
@@ -1065,7 +1475,13 @@ jogo.
   de teste (party invencível, MP infinito, velocidade do tempo).
 - **Ferramentas de debug na tela:** pausar e avançar tick a tick, painel com ATB
   exata, log de eventos, seed atual, aplicar status, derrubar combatente.
-- **Acesso:** `localhost:8083/sandbox/<cenário>?seed=42`.
+- **Acesso:** `localhost:8083/sandbox/<cenário>?seed=42` (`&time=active` troca
+  o modo de tempo; o padrão é Wait).
+- **Montar batalha** (`/sandbox`, e todo cenário de campanha): antes de
+  começar, uma tela escolhe os heróis de cada lado e o level de cada um
+  (convidados podem lutar sozinhos), os monstros (cada um no seu level fixo,
+  até o limite por lado), a mochila e a abertura (normal ou emboscada de um dos
+  lados). "Mudar participantes" volta para a tela com a escolha anterior.
 - **Fora da produção por construção:** tudo do sandbox fica atrás da feature
   `sandbox` do Cargo e de uma flag no build do `web/`. A imagem de produção é
   compilada sem ela: o código nem existe lá.
@@ -1089,7 +1505,8 @@ o servidor responde.
   o limite para 4, 6 ou 8.
 - O **líder** decide quantos Guerreiros cada jogador controla (mínimo 1 por
   jogador).
-- Cada jogador escolhe as ações dos **seus** Guerreiros quando a ATB deles enche.
+- Cada jogador escolhe as ações dos **seus** Guerreiros enquanto a ATB deles
+  carrega; a ação sai quando ela enche.
 - O líder decide o caminho no mapa-múndi e nas instâncias, e conduz os diálogos
   com NPCs.
 - A party só pode entrar em regiões que **todos** os membros já liberaram no Modo
@@ -1133,9 +1550,9 @@ Só no Modo Online (desligado no Modo História): canal **global**, canal da
 
 ### Regras de validação (anti-trapaça)
 
-O servidor recusa a ação se: o Guerreiro não é controlado pelo jogador, a ATB não
-está cheia, falta MP/item, o alvo é inválido ou está KO, ou o Guerreiro está
-silenciado/dormindo. O cliente nunca manda dano, HP ou resultado.
+O servidor recusa a ação se: o Guerreiro não é controlado pelo jogador, já tem
+uma ação escolhida (precisa cancelar antes) ou já está agindo, falta MP/item, o
+alvo é inválido ou está KO, ou o Guerreiro está silenciado. O cliente nunca manda dano, HP ou resultado.
 
 O cliente é tratado como hostil, inclusive o próprio jogador com o console do
 navegador aberto (ADR 0009):
@@ -1151,7 +1568,8 @@ navegador aberto (ADR 0009):
 ### Reconexão e latência
 
 - Reconectando em até **60 s**, o jogador retoma os mesmos Guerreiros e recebe um
-  snapshot. Enquanto fora, eles usam Defender quando a ATB enche.
+  snapshot. Enquanto fora, eles fazem um ataque básico num alvo aleatório quando
+  a ATB enche (a regra do modo Ativo).
 - Passado o prazo, o controle volta para o líder.
 - Tick de 100 ms tolera bem 100–200 ms de ping num jogo de menu; a ação entra no
   tick em que chega ao servidor.

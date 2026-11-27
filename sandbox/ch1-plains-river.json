@@ -1,0 +1,25 @@
+{
+  "campaign": {
+    "party": [
+      {
+        "hero": "tauryen",
+        "level": 15
+      },
+      {
+        "hero": "lyra",
+        "level": 15
+      },
+      {
+        "hero": "merrick",
+        "level": 15
+      }
+    ],
+    "enemies": [
+      "river-crocodile",
+      "giant-bullfrog"
+    ],
+    "inventory": {
+      "potion": 3
+    }
+  }
+}

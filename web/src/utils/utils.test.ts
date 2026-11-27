@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import { classNames } from './class-names.ts'
 import { initialsOf } from './initials.ts'
-import { percentOf } from './percent.ts'
+import { basisPointsAsPercent, percentOf } from './percent.ts'
 import { wrapIndex } from './wrap-index.ts'
 
 describe('classNames', () => {
@@ -34,5 +34,15 @@ describe('wrapIndex', () => {
     expect(wrapIndex(-1, 3)).toBe(2)
     expect(wrapIndex(1, 3)).toBe(1)
     expect(wrapIndex(7, 0)).toBe(0)
+  })
+})
+
+describe('basisPointsAsPercent', () => {
+  test('writes whole and fractional percents without trailing zeros', () => {
+    expect(basisPointsAsPercent(10_000)).toBe('100%')
+    expect(basisPointsAsPercent(2500)).toBe('25%')
+    expect(basisPointsAsPercent(150)).toBe('1.5%')
+    expect(basisPointsAsPercent(5)).toBe('0.05%')
+    expect(basisPointsAsPercent(1)).toBe('0.01%')
   })
 })

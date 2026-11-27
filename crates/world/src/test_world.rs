@@ -6,11 +6,11 @@
 //! `gate-won`), `road` — `stairs` (exit to `cave/entry`). `chest` plays the
 //! `found-chest` scene on first arrival.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use engine::{
-    ActionCategory, ActionDef, ActionId, AiAct, AiPhase, AiProfile, AiRule, Attributes,
+    ActionCategory, ActionDef, ActionId, Ai, AiAct, AiPhase, AiProfile, AiRule, Attributes,
     CombatantSetup, Condition as AiCondition, Effect, ItemDef, ItemId, Stats, TargetPick,
     TargetRule,
 };
@@ -19,12 +19,12 @@ use crate::World;
 use crate::def::{
     ChoiceDef, ClassDef, Condition, DialogueDef, EncounterGroup, EquipmentDef, EventDef, HeroDef,
     InstanceDef, Learn, MonsterDef, NodeDef, NodeKind, Priced, QuestDef, QuestEvent, QuestGoal,
-    Rank, RegionDef, ShopDef, Slot, StartDef, StatLine, StoryEffect, TalkDef, Terrain, TrailDef,
-    WorldDef,
+    Rank, RegionDef, ShopDef, Slot, StartDef, StatLine, StoryEffect, TalkDef, Terrain, ThoughtsDef,
+    TrailDef, WorldDef,
 };
 use crate::ids::{
     ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, MonsterId, NodeId, Position,
-    QuestId, RegionId, ShopId,
+    QuestId, QuestItemId, RegionId, ShopId, ToolId,
 };
 
 pub(crate) fn position(instance: &str, node: &str) -> Position {
@@ -55,7 +55,9 @@ fn node(x: u16, kind: NodeKind) -> NodeDef {
         label: None,
         kind,
         when: Condition::default(),
-        event: None,
+        events: Vec::new(),
+        thoughts: Vec::new(),
+        banter: Vec::new(),
     }
 }
 
@@ -71,6 +73,8 @@ fn trail(a: &str, b: &str, chance: u8) -> TrailDef {
             })
             .collect(),
         when: Condition::default(),
+        closed_notice: None,
+        closed_scene: None,
     }
 }
 
@@ -87,7 +91,11 @@ fn actions() -> BTreeMap<ActionId, ActionDef> {
                 category: ActionCategory::Attack,
                 target: TargetRule::SingleEnemy,
                 mp_cost: 0,
+                mp_per_target: false,
                 duration_ticks: 8,
+                also: None,
+                melee: false,
+                hits: 1,
                 effect: Effect::PhysicalDamage {
                     power: 16,
                     element: None,
@@ -100,7 +108,11 @@ fn actions() -> BTreeMap<ActionId, ActionDef> {
                 category: ActionCategory::Item,
                 target: TargetRule::SingleAlly,
                 mp_cost: 0,
+                mp_per_target: false,
                 duration_ticks: 8,
+                also: None,
+                melee: false,
+                hits: 1,
                 effect: Effect::RestoreHp { amount: 100 },
             },
         ),
@@ -127,7 +139,7 @@ fn class() -> ClassDef {
             level: 2,
             action: attack.clone(),
         }],
-        ai: ai(),
+        gambits: Vec::new(),
     }
 }
 
@@ -140,7 +152,7 @@ fn slime() -> MonsterDef {
             stats: Stats {
                 level: 1,
                 max_hp: 10,
-                max_mp: 0,
+                max_mp: 1,
                 attributes: Attributes {
                     strength: 1,
                     dexterity: 1,
@@ -153,9 +165,15 @@ fn slime() -> MonsterDef {
             },
             attack: attack.clone(),
             actions: Vec::new(),
-            affinities: BTreeMap::new(),
+            element: engine::Attunement::default(),
+            items: BTreeMap::new(),
+            immune_to: Vec::new(),
+            element_boost: BTreeMap::new(),
+            lines: Vec::new(),
+            escape_offer: None,
             status_immunities: Vec::new(),
-            ai: Some(ai()),
+            passives: Vec::new(),
+            ai: Some(Ai::Script(ai())),
             hp: None,
             mp: None,
             guest: false,
@@ -165,9 +183,51 @@ fn slime() -> MonsterDef {
         kalds: 7,
         drops: vec![crate::def::Drop {
             item: potion.clone(),
-            percent: 100,
+            chance: crate::def::Chance::try_from("100%".to_owned()).expect("a valid chance"),
+            count: crate::def::DropCount::default(),
         }],
+        quest_items: vec![QuestItemId::new("slime-core")],
+        equipment_drops: Vec::new(),
     }
+}
+
+/// The field's trails that need something: a won fight (with a reminder)
+/// and a rope.
+fn locked_trails() -> [TrailDef; 2] {
+    let mut secret_trail = trail("road", "secret", 0);
+    secret_trail.when.requires = vec![flag("gate-won")];
+    secret_trail.closed_notice = Some("notice-gate-first".to_owned());
+    let mut den_trail = trail("road", "den", 0);
+    den_trail.when.tools = vec![ToolId::new("rope")];
+    [secret_trail, den_trail]
+}
+
+/// Herbs for the `herbs` mission: 3 a try, each guarded by a slime.
+fn herb_bed() -> NodeDef {
+    node(
+        640,
+        NodeKind::Gather {
+            quest: QuestId::new("herbs"),
+            min: 3,
+            max: 3,
+            encounters: vec![EncounterGroup {
+                weight: 1,
+                monsters: vec![MonsterId::new("slime")],
+            }],
+        },
+    )
+}
+
+/// A clerk with the missions posted, like the Guild's board.
+fn clerk() -> NodeDef {
+    node(
+        850,
+        NodeKind::Npc {
+            name: "npc-clerk".to_owned(),
+            talks: Vec::new(),
+            quests: vec![QuestId::new("slimes"), QuestId::new("dragon")],
+        },
+    )
 }
 
 fn field() -> InstanceDef {
@@ -179,24 +239,25 @@ fn field() -> InstanceDef {
             items: BTreeMap::from([(potion.clone(), 2)]),
             equipment: vec![EquipmentId::new("sword")],
             kalds: 50,
+            tools: Vec::new(),
         },
     );
-    chest_node.event = Some(EventDef {
+    chest_node.events = vec![EventDef {
         dialogue: DialogueId::new("found-chest"),
         when: Condition {
-            requires: Vec::new(),
             forbids: vec![flag("chest-seen")],
+            ..Condition::default()
         },
-    });
-    let mut secret_trail = trail("road", "secret", 0);
-    secret_trail.when.requires = vec![flag("gate-won")];
+    }];
+    let [secret_trail, den_trail] = locked_trails();
 
     InstanceDef {
         region: RegionId::new("land"),
         terrain: Terrain::Fields,
+        hub: Some(NodeId::new("home")),
         nodes: BTreeMap::from([
             (NodeId::new("home"), node(100, NodeKind::Temple)),
-            (NodeId::new("road"), node(300, NodeKind::Path)),
+            (NodeId::new("road"), road()),
             (
                 NodeId::new("gate"),
                 node(
@@ -204,6 +265,7 @@ fn field() -> InstanceDef {
                     NodeKind::Battle {
                         monsters: vec![MonsterId::new("slime")],
                         flag: flag("gate-won"),
+                        when: Condition::default(),
                         boss: false,
                         on_win: vec![StoryEffect::Join {
                             hero: HeroId::new("bea"),
@@ -224,6 +286,7 @@ fn field() -> InstanceDef {
                             dialogue: DialogueId::new("elder"),
                             when: Condition::default(),
                         }],
+                        quests: Vec::new(),
                     },
                 ),
             ),
@@ -237,15 +300,9 @@ fn field() -> InstanceDef {
                 ),
             ),
             (NodeId::new("secret"), node(900, NodeKind::Path)),
-            (
-                NodeId::new("board"),
-                node(
-                    850,
-                    NodeKind::Board {
-                        quests: vec![QuestId::new("slimes"), QuestId::new("dragon")],
-                    },
-                ),
-            ),
+            (NodeId::new("den"), node(920, NodeKind::Path)),
+            (NodeId::new("herb-bed"), herb_bed()),
+            (NodeId::new("board"), clerk()),
             (
                 NodeId::new("stairs"),
                 node(
@@ -262,7 +319,9 @@ fn field() -> InstanceDef {
             trail("road", "chest", 0),
             trail("road", "elder", 0),
             trail("road", "shop", 0),
+            trail("road", "herb-bed", 0),
             secret_trail,
+            den_trail,
             trail("road", "stairs", 0),
             trail("road", "board", 0),
         ],
@@ -273,6 +332,7 @@ fn cave() -> InstanceDef {
     InstanceDef {
         region: RegionId::new("land"),
         terrain: Terrain::Crypt,
+        hub: None,
         nodes: BTreeMap::from([(
             NodeId::new("entry"),
             node(
@@ -286,8 +346,44 @@ fn cave() -> InstanceDef {
     }
 }
 
+/// A path with two thoughts (one more once Bea walks along) and a talk
+/// with Bea.
+fn road() -> NodeDef {
+    let with_bea = Condition {
+        party: vec![HeroId::new("bea")],
+        ..Condition::default()
+    };
+    NodeDef {
+        thoughts: vec![
+            ThoughtsDef {
+                key: "bea".to_owned(),
+                count: 1,
+                when: with_bea.clone(),
+            },
+            ThoughtsDef {
+                key: "alone".to_owned(),
+                count: 2,
+                when: Condition::default(),
+            },
+        ],
+        banter: vec![TalkDef {
+            dialogue: DialogueId::new("road-chat"),
+            when: with_bea,
+        }],
+        ..node(300, NodeKind::Path)
+    }
+}
+
 fn dialogues() -> BTreeMap<DialogueId, DialogueDef> {
     BTreeMap::from([
+        (
+            DialogueId::new("road-chat"),
+            DialogueDef {
+                lines: vec![Some("hero-bea".to_owned()), Some("hero-ann".to_owned())],
+                choices: Vec::new(),
+                effects: Vec::new(),
+            },
+        ),
         (
             DialogueId::new("found-chest"),
             DialogueDef {
@@ -314,6 +410,10 @@ fn dialogues() -> BTreeMap<DialogueId, DialogueDef> {
                                 monsters: vec![MonsterId::new("slime"), MonsterId::new("slime")],
                                 boss: true,
                                 on_win: Vec::new(),
+                                on_escape: Vec::new(),
+                            }],
+                            on_escape: vec![StoryEffect::SetFlag {
+                                flag: flag("ran-from-elder"),
                             }],
                         }],
                     },
@@ -343,6 +443,15 @@ fn quests() -> BTreeMap<QuestId, QuestDef> {
             },
         ),
         (
+            QuestId::new("herbs"),
+            QuestDef {
+                rank: Rank::Bronze,
+                goal: QuestGoal::Gather { count: 5 },
+                kalds: 30,
+                events: Vec::new(),
+            },
+        ),
+        (
             QuestId::new("dragon"),
             QuestDef {
                 rank: Rank::Dracite,
@@ -360,6 +469,7 @@ pub(crate) fn world() -> Arc<World> {
         potion.clone(),
         ItemDef {
             action: ActionId::new("potion"),
+            rarity: engine::Rarity::Common,
         },
     )]);
     let (actions, class, slime, field, cave) = (actions(), class(), slime(), field(), cave());
@@ -390,6 +500,8 @@ pub(crate) fn world() -> Arc<World> {
                     class: ClassId::new("fighter"),
                     weapon: None,
                     armor: None,
+                    accessory: None,
+                    guest_items: BTreeMap::new(),
                 },
             ),
             (
@@ -398,6 +510,8 @@ pub(crate) fn world() -> Arc<World> {
                     class: ClassId::new("fighter"),
                     weapon: None,
                     armor: None,
+                    accessory: None,
+                    guest_items: BTreeMap::from([(ItemId::new("potion"), 1)]),
                 },
             ),
         ]),
@@ -414,6 +528,10 @@ pub(crate) fn world() -> Arc<World> {
                     id: EquipmentId::new("sword"),
                     price: 60,
                 }],
+                tools: vec![Priced {
+                    id: ToolId::new("rope"),
+                    price: 40,
+                }],
             },
         )]),
         equipment: BTreeMap::from([(
@@ -427,13 +545,18 @@ pub(crate) fn world() -> Arc<World> {
                 defense: 0,
                 magic_defense: 0,
                 evasion: 0,
+                element_boost: BTreeMap::new(),
+                rarity: engine::Rarity::Common,
             },
         )]),
         quests: quests(),
+        tools: BTreeSet::from([ToolId::new("rope")]),
+        quest_items: BTreeSet::from([QuestItemId::new("slime-core")]),
     };
     Arc::new(World {
         map,
         actions,
         items,
+        menu: engine::MenuOrder::default(),
     })
 }

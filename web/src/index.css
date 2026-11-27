@@ -8,6 +8,24 @@
   --color-warning: #e8c56a;
   --color-danger: #e4716b;
   --radius: 8px;
+  /* One color per element (battle numbers, the wiki). Wind and Water share
+   * green and blue with restored HP and MP, which say "HP"/"MP". */
+  --element-fire: #ff8a1f;
+  --element-water: #4f8dff;
+  --element-wind: #4cff7a;
+  --element-earth: #c9a26b;
+  --element-lava: #ff4a1c;
+  --element-ice: #8fdcff;
+  --element-lightning: #ffe23d;
+  --element-shadow: #8f97b8;
+  --element-holy: #fff3b0;
+  --element-dark: #b44ee8;
+  --element-ghost: #c9d6f2;
+  --element-life: #6dffd5;
+  --element-gravity: #6c63ff;
+  --element-plasma: #ff5ad9;
+  --element-death: #a3a3a3;
+  --element-neutral: #d9dce6;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
@@ -68,6 +86,32 @@ body {
   align-items: center;
 }
 
+.sandbox-setup {
+  display: grid;
+  gap: 12px;
+  max-width: 900px;
+}
+
+.sandbox-setup h2,
+.sandbox-setup h3 {
+  margin: 0 0 6px;
+}
+
+.sandbox-setup__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.sandbox-setup__enemies {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
 .sandbox__layout {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr);
@@ -122,4 +166,90 @@ body {
   .sandbox__layout {
     grid-template-columns: 1fr;
   }
+}
+
+/* Text in an element's color. */
+.element--fire {
+  color: var(--element-fire);
+}
+
+.element--water {
+  color: var(--element-water);
+}
+
+.element--wind {
+  color: var(--element-wind);
+}
+
+.element--earth {
+  color: var(--element-earth);
+}
+
+.element--lava {
+  color: var(--element-lava);
+}
+
+.element--ice {
+  color: var(--element-ice);
+}
+
+.element--lightning {
+  color: var(--element-lightning);
+}
+
+.element--shadow {
+  color: var(--element-shadow);
+}
+
+.element--holy {
+  color: var(--element-holy);
+}
+
+.element--dark {
+  color: var(--element-dark);
+}
+
+.element--life {
+  color: var(--element-life);
+}
+
+.element--gravity {
+  color: var(--element-gravity);
+}
+
+.element--plasma {
+  color: var(--element-plasma);
+}
+
+.element--death {
+  color: var(--element-death);
+}
+
+.element--ghost {
+  color: var(--element-ghost);
+}
+
+.element--neutral {
+  color: var(--element-neutral);
+}
+
+/* An item's rarity, by its color (PLAN.md, Raridade de itens). */
+.rarity--common {
+  color: #b5b8c2;
+}
+
+.rarity--rare {
+  color: #4f8dff;
+}
+
+.rarity--epic {
+  color: #b05cff;
+}
+
+.rarity--legendary {
+  color: #ff9d2e;
+}
+
+.rarity--unique {
+  color: #ff4d4d;
 }

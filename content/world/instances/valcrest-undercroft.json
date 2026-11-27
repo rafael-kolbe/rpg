@@ -1,0 +1,150 @@
+{
+  "region": "valcrest",
+  "terrain": "crypt",
+  "nodes": {
+    "grate": {
+      "x": 500,
+      "y": 940,
+      "label": "label-rusted-grate",
+      "kind": {"type": "exit", "to": {"instance": "valcrest-sewer-2", "node": "drain"}},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "slime-pool": {
+      "x": 240,
+      "y": 780,
+      "label": "label-slime-pool",
+      "kind": {"type": "chest", "flag": "slime-pool-chest", "items": {"antidote": 3, "potion": 2}},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "gallery": {
+      "x": 500,
+      "y": 700,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 3}]
+    },
+    "roost": {
+      "x": 800,
+      "y": 760,
+      "label": "label-roost",
+      "kind": {"type": "chest", "flag": "roost-chest", "items": {"hi-potion": 2}},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "forgotten-altar": {
+      "x": 500,
+      "y": 520,
+      "label": "label-forgotten-altar",
+      "kind": {"type": "temple"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "collapse": {
+      "x": 230,
+      "y": 420,
+      "label": "label-collapse",
+      "kind": {"type": "chest", "flag": "collapse-chest", "items": {"ether": 2}, "equipment": ["scout-coat"]},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "troll-pit": {
+      "x": 500,
+      "y": 300,
+      "label": "label-troll-pit",
+      "kind": {"type": "battle", "monsters": ["sewer-troll", "acid-slime"], "flag": "undercroft-troll-won"},
+      "thoughts": [{"key": "won", "count": 2, "when": {"requires": ["undercroft-troll-won"]}}, {"key": "default", "count": 1}]
+    },
+    "hoard": {
+      "x": 500,
+      "y": 110,
+      "label": "label-hoard",
+      "kind": {"type": "chest", "flag": "undercroft-hoard-chest", "items": {"hi-potion": 3}, "equipment": ["steel-sword"], "kalds": 800},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "river-mouth": {
+      "x": 830,
+      "y": 280,
+      "label": "label-to-river",
+      "kind": {"type": "exit", "to": {"instance": "underground-river", "node": "sewer-end"}},
+      "thoughts": [{"key": "default", "count": 1}]
+    }
+  },
+  "trails": [
+    {
+      "a": "grate",
+      "b": "gallery",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-bat"]},
+        {"weight": 2, "monsters": ["acid-slime"]},
+        {"weight": 3, "monsters": ["sewer-bat", "sewer-bat"]},
+        {"weight": 3, "monsters": ["acid-slime", "sewer-bat"]},
+        {"weight": 1, "monsters": ["sewer-bat", "sewer-bat", "acid-slime"]},
+        {"weight": 1, "monsters": ["sewer-troll"]}
+      ]
+    },
+    {
+      "a": "gallery",
+      "b": "slime-pool",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-bat"]},
+        {"weight": 2, "monsters": ["acid-slime"]},
+        {"weight": 3, "monsters": ["sewer-bat", "sewer-bat"]},
+        {"weight": 3, "monsters": ["acid-slime", "sewer-bat"]},
+        {"weight": 1, "monsters": ["sewer-bat", "sewer-bat", "acid-slime"]},
+        {"weight": 1, "monsters": ["sewer-troll"]}
+      ]
+    },
+    {
+      "a": "gallery",
+      "b": "roost",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-bat"]},
+        {"weight": 2, "monsters": ["acid-slime"]},
+        {"weight": 3, "monsters": ["sewer-bat", "sewer-bat"]},
+        {"weight": 3, "monsters": ["acid-slime", "sewer-bat"]},
+        {"weight": 1, "monsters": ["sewer-bat", "sewer-bat", "acid-slime"]},
+        {"weight": 1, "monsters": ["sewer-troll"]}
+      ]
+    },
+    {"a": "gallery", "b": "forgotten-altar"},
+    {
+      "a": "forgotten-altar",
+      "b": "collapse",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-bat"]},
+        {"weight": 2, "monsters": ["acid-slime"]},
+        {"weight": 3, "monsters": ["sewer-bat", "sewer-bat"]},
+        {"weight": 3, "monsters": ["acid-slime", "sewer-bat"]},
+        {"weight": 1, "monsters": ["sewer-bat", "sewer-bat", "acid-slime"]},
+        {"weight": 1, "monsters": ["sewer-troll"]}
+      ]
+    },
+    {
+      "a": "forgotten-altar",
+      "b": "troll-pit",
+      "chance": 45,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-bat"]},
+        {"weight": 2, "monsters": ["acid-slime"]},
+        {"weight": 3, "monsters": ["sewer-bat", "sewer-bat"]},
+        {"weight": 3, "monsters": ["acid-slime", "sewer-bat"]},
+        {"weight": 1, "monsters": ["sewer-bat", "sewer-bat", "acid-slime"]},
+        {"weight": 1, "monsters": ["sewer-troll"]}
+      ]
+    },
+    {"a": "troll-pit", "b": "hoard", "when": {"requires": ["undercroft-troll-won"]}},
+    {
+      "a": "forgotten-altar",
+      "b": "river-mouth",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-bat"]},
+        {"weight": 2, "monsters": ["acid-slime"]},
+        {"weight": 3, "monsters": ["sewer-bat", "sewer-bat"]},
+        {"weight": 3, "monsters": ["acid-slime", "sewer-bat"]},
+        {"weight": 1, "monsters": ["sewer-bat", "sewer-bat", "acid-slime"]},
+        {"weight": 1, "monsters": ["sewer-troll"]}
+      ]
+    }
+  ]
+}

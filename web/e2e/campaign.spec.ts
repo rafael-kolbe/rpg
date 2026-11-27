@@ -33,9 +33,30 @@ test('a new player starts the Campaign, walks and talks, and the game is saved',
   }
   await expect(page.getByTestId('objective')).toContainText('north road')
 
-  // Jory waits at the well square, east of home: walk there and talk.
-  await page.keyboard.press('ArrowRight')
+  // L looks around anywhere, even at home: Tauryen's thoughts there, in
+  // order, then the window closes.
+  await page.keyboard.press('l')
+  await expect(page.getByTestId('notice-thought')).toContainText('smaller')
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('notice-thought')).toContainText('Jory')
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('notice-thought')).toHaveCount(0)
+
+  // Jory waits at the well square, east of home. Tab lists every place one
+  // step away; the one under the cursor lights up on the map.
+  await page.keyboard.press('Tab')
+  const moves = page.getByTestId('move-list')
+  await expect(moves).toBeVisible()
+  await expect(page.locator('.map-node--aimed')).toHaveCount(1)
+  const cursor = moves.getByRole('button', { name: /▶/ })
+  for (let step = 0; step < 8 && !((await cursor.textContent()) ?? '').includes('→'); step++) {
+    await page.keyboard.press('ArrowRight')
+  }
+  await expect(cursor).toContainText('→')
+  await page.keyboard.press('Enter')
   await expect(page.getByTestId('interact')).toContainText('Jory')
+  // Each place says what is there, under the map.
+  await expect(page.getByTestId('place-description')).toContainText('well square')
   await page.getByTestId('interact').click()
   await expect(dialogue).toContainText('north road')
 
@@ -44,6 +65,13 @@ test('a new player starts the Campaign, walks and talks, and the game is saved',
   await expect(modes.getByRole('button', { name: /Continue/ })).toBeVisible()
   await modes.getByRole('button', { name: /Campaign/ }).click()
   await expect(page.getByTestId('interact')).toContainText('Jory')
+
+  // The player's wiki: no monster fought yet, the battle rules already there.
+  await page.goto('/wiki')
+  await expect(page.getByTestId('wiki-tab-monsters')).toBeVisible()
+  await expect(page.locator('[data-testid^="wiki-monster-"]')).toHaveCount(0)
+  await page.getByTestId('wiki-tab-battle').click()
+  await expect(page.getByTestId('wiki-status-poison')).toBeVisible()
 })
 
 test('opening the game in a second tab closes the first one', async ({ page, context }) => {

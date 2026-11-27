@@ -8,10 +8,11 @@ use std::collections::BTreeMap;
 use engine::{ActionId, ItemId};
 use serde::Serialize;
 
-use crate::def::{NodeKind, Rank, Slot, Terrain};
+use crate::def::{NodeKind, Rank, Sky, Slot, Terrain};
 use crate::game::{Game, Loot, Rewards, Scene};
 use crate::ids::{
-    DialogueId, EquipmentId, HeroId, InstanceId, NodeId, Position, QuestId, RegionId, ShopId,
+    DialogueId, EquipmentId, HeroId, InstanceId, NodeId, Position, QuestId, QuestItemId, RegionId,
+    ShopId, ToolId,
 };
 use crate::save::GameMode;
 use crate::{ShopGood, progression};
@@ -39,6 +40,12 @@ pub struct GameView {
     pub inventory: BTreeMap<ItemId, u16>,
     /// Weapons and armor not worn.
     pub bag: Vec<BagEntry>,
+    /// Tools carried (name: `tool-<id>`).
+    pub tools: Vec<ToolId>,
+    /// Quest items carried (name: `quest-item-<id>`).
+    pub quest_items: Vec<QuestItemId>,
+    /// The sky over the map.
+    pub sky: Sky,
     /// Guild rank, once registered.
     pub rank: Option<Rank>,
     /// The campaign's next step (a Fluent message id).
@@ -137,6 +144,8 @@ pub struct NodeView {
     pub kind: Option<NodeKindView>,
     /// Fluent message id of its name, when explored and named.
     pub label: Option<String>,
+    /// Cannot be entered yet (its way in shows in red).
+    pub closed: bool,
 }
 
 /// What an explored node is.
@@ -171,6 +180,8 @@ pub enum NodeKindView {
     Npc {
         /// Fluent message id of the name.
         name: String,
+        /// Missions are posted here too ([`crate::GameCommand::Board`]).
+        board: bool,
     },
     /// A shop.
     Shop,
@@ -181,10 +192,15 @@ pub enum NodeKindView {
         /// Kalds per night.
         price: u32,
     },
-    /// Missions to take.
-    Board,
     /// Does not open yet.
     Sealed,
+    /// Something to gather for a mission.
+    Gather {
+        /// The mission (name: `quest-<id>`).
+        quest: QuestId,
+        /// The mission is under way: gathering works now.
+        active: bool,
+    },
 }
 
 /// A trail.
@@ -196,8 +212,11 @@ pub struct TrailView {
     pub a: NodeId,
     /// The other end.
     pub b: NodeId,
-    /// Walkable now (otherwise blocked by the story).
+    /// Walkable now. A closed one shows in red, and trying it tells why.
     pub open: bool,
+    /// Monsters roam it: walking may start a battle, and Ambush at either
+    /// end finds them.
+    pub wild: bool,
 }
 
 /// A world map piece the player has been to.
@@ -231,9 +250,9 @@ pub struct HeroView {
     /// Experience the next level needs.
     pub xp_next: u32,
     /// HP.
-    pub hp: u16,
+    pub hp: u32,
     /// Max HP.
-    pub max_hp: u16,
+    pub max_hp: u32,
     /// MP.
     pub mp: u16,
     /// Max MP.
@@ -244,6 +263,8 @@ pub struct HeroView {
     pub weapon: Option<EquipmentId>,
     /// Worn armor.
     pub armor: Option<EquipmentId>,
+    /// Worn accessory.
+    pub accessory: Option<EquipmentId>,
     /// Technics and spells.
     pub actions: Vec<ActionId>,
 }
@@ -335,6 +356,19 @@ pub enum SceneView {
     },
     /// Beaten in the Campaign: Continue goes back to the last auto save.
     GameOver,
+    /// Why a trail stays closed for now.
+    Notice {
+        /// Fluent message id.
+        message: String,
+    },
+    /// A thought of Tauryen, shown in italics; more may follow at the same
+    /// place.
+    Thought {
+        /// Fluent message id.
+        message: String,
+        /// Another thought comes after this one.
+        more: bool,
+    },
 }
 
 /// A shop line.
@@ -391,6 +425,7 @@ impl Game {
                         },
                         weapon: hero.weapon.clone(),
                         armor: hero.armor.clone(),
+                        accessory: hero.accessory.clone(),
                         actions: progression::known_actions(class, hero.level),
                     })
                 })
@@ -411,6 +446,9 @@ impl Game {
                     })
                 })
                 .collect(),
+            tools: self.save.tools.iter().cloned().collect(),
+            quest_items: self.save.quest_items.iter().cloned().collect(),
+            sky: self.save.sky,
             rank: self.save.rank,
             objective: self.save.objective.clone(),
             quests: self
@@ -465,9 +503,17 @@ impl Game {
                         price: p.price,
                         owned: self.save.bag.get(&p.id).copied().unwrap_or(0),
                     });
+                let tools = def
+                    .into_iter()
+                    .flat_map(|def| &def.tools)
+                    .map(|p| ShopEntry {
+                        good: ShopGood::Tool { id: p.id.clone() },
+                        price: p.price,
+                        owned: u16::from(self.save.tools.contains(&p.id)),
+                    });
                 SceneView::Shop {
                     shop: shop.clone(),
-                    goods: items.chain(equipment).collect(),
+                    goods: items.chain(equipment).chain(tools).collect(),
                 }
             }
             Scene::Battle => SceneView::Battle,
@@ -476,6 +522,13 @@ impl Game {
             },
             Scene::Defeat => SceneView::Defeat,
             Scene::Rested => SceneView::Rested,
+            Scene::Notice(message) => SceneView::Notice {
+                message: message.clone(),
+            },
+            Scene::Thought { lines, line } => SceneView::Thought {
+                message: lines.get(*line).cloned().unwrap_or_default(),
+                more: line + 1 < lines.len(),
+            },
             Scene::Found(loot) => SceneView::Found { loot: loot.clone() },
             Scene::GameOver => SceneView::GameOver,
             Scene::Board { quests } => SceneView::Board {
@@ -530,22 +583,17 @@ impl Game {
             node: node.clone(),
         };
         let explored = |node: &NodeId| self.progress.explored.contains(&at(node));
-        let open_trails: Vec<_> = def
-            .trails
-            .iter()
-            .filter(|t| self.node_at(&at(&t.a)).is_some() && self.node_at(&at(&t.b)).is_some())
-            .collect();
+        // Every trail counts, closed ones too: a closed way shows (in red)
+        // with whatever lies beyond it glimpsed, never hidden.
         let has_explored_neighbor = |node: &NodeId| {
-            open_trails.iter().any(|t| {
-                self.trail_open(t)
-                    && ((&t.a == node && explored(&t.b)) || (&t.b == node && explored(&t.a)))
-            })
+            def.trails
+                .iter()
+                .any(|t| (&t.a == node && explored(&t.b)) || (&t.b == node && explored(&t.a)))
         };
 
         let nodes: Vec<NodeView> = def
             .nodes
             .iter()
-            .filter(|&(node_id, _)| self.node_at(&at(node_id)).is_some())
             .filter_map(|(node_id, node)| {
                 let fog = self.fog_of(&at(node_id), has_explored_neighbor(node_id))?;
                 let shown = fog == Fog::Explored;
@@ -556,17 +604,20 @@ impl Game {
                     fog,
                     kind: shown.then(|| self.kind_view(&node.kind)),
                     label: node.label.clone().filter(|_| shown),
+                    closed: !self.node_open(&at(node_id)),
                 })
             })
             .collect();
         let visible = |node: &NodeId| nodes.iter().any(|n| &n.id == node);
-        let trails = open_trails
+        let trails = def
+            .trails
             .iter()
             .filter(|t| visible(&t.a) && visible(&t.b) && (explored(&t.a) || explored(&t.b)))
             .map(|t| TrailView {
                 a: t.a.clone(),
                 b: t.b.clone(),
                 open: self.trail_open(t),
+                wild: t.chance > 0 && !t.encounters.is_empty(),
             })
             .collect();
         InstanceView {
@@ -584,19 +635,28 @@ impl Game {
             NodeKind::Exit { to } => NodeKindView::Exit {
                 to: to.instance.clone(),
             },
-            NodeKind::Battle { flag, boss, .. } => NodeKindView::Battle {
+            NodeKind::Battle {
+                flag, when, boss, ..
+            } => NodeKindView::Battle {
                 boss: *boss,
-                done: self.progress.has(flag),
+                // Foes not there yet show like beaten ones: nothing to fight.
+                done: self.progress.has(flag) || !self.holds(when),
             },
             NodeKind::Chest { flag, .. } => NodeKindView::Chest {
                 done: self.progress.has(flag),
             },
-            NodeKind::Npc { name, .. } => NodeKindView::Npc { name: name.clone() },
+            NodeKind::Npc { name, quests, .. } => NodeKindView::Npc {
+                name: name.clone(),
+                board: !quests.is_empty(),
+            },
             NodeKind::Shop { .. } => NodeKindView::Shop,
             NodeKind::Temple => NodeKindView::Temple,
             NodeKind::Inn { price } => NodeKindView::Inn { price: *price },
-            NodeKind::Board { .. } => NodeKindView::Board,
             NodeKind::Sealed => NodeKindView::Sealed,
+            NodeKind::Gather { quest, .. } => NodeKindView::Gather {
+                quest: quest.clone(),
+                active: self.save.quests.contains_key(quest),
+            },
         }
     }
 

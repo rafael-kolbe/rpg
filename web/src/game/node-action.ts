@@ -13,8 +13,8 @@ export interface NodeAction {
 
 /**
  * The action the current node offers, or `null` when there is nothing to do
- * (a path, a won fight, an empty chest). Arguments hold Fluent ids to
- * translate (`place`, `name`).
+ * (a path, a won fight, an empty chest: Enter looks around there). Arguments
+ * hold Fluent ids to translate (`place`, `name`).
  */
 export function nodeAction(node: NodeView | null): NodeAction | null {
   const kind = node?.kind ?? null
@@ -34,10 +34,12 @@ export function nodeAction(node: NodeView | null): NodeAction | null {
       return { message: 'ui-node-shop', args: {}, ambush: false }
     case 'temple':
       return { message: 'ui-node-temple', args: {}, ambush: false }
+    case 'gather':
+      return kind.active
+        ? { message: 'ui-node-gather', args: { quest: `quest-${kind.quest}` }, ambush: false }
+        : null
     case 'inn':
       return { message: 'ui-node-inn', args: {}, numbers: { price: kind.price }, ambush: false }
-    case 'board':
-      return { message: 'ui-node-board', args: {}, ambush: false }
     default:
       return null
   }

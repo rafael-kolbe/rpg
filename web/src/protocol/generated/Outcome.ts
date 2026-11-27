@@ -3,4 +3,4 @@
 /**
  * How a battle ended.
  */
-export type Outcome = "victory" | "defeat";
+export type Outcome = "victory" | "defeat" | "escaped";

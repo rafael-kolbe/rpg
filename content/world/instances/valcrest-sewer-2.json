@@ -6,22 +6,135 @@
       "x": 500,
       "y": 950,
       "label": "label-stairs-up",
-      "kind": {"type": "exit", "to": {"instance": "valcrest-sewer-1", "node": "stairs-down"}}
+      "kind": {"type": "exit", "to": {"instance": "valcrest-sewer-1", "node": "stairs-down"}},
+      "thoughts": [{"key": "squad", "count": 1, "when": {"forbids": ["lich-fought"]}}, {"key": "alone", "count": 1}]
     },
-    "deep-1": {"x": 280, "y": 770, "kind": {"type": "path"}},
-    "deep-2": {"x": 720, "y": 720, "kind": {"type": "path"}},
-    "deep-3": {"x": 500, "y": 560, "kind": {"type": "path"}},
-    "maintenance": {"x": 820, "y": 900, "label": "label-maintenance-room", "kind": {"type": "temple"}},
-    "dead-end": {"x": 500, "y": 400, "label": "label-broken-wall", "kind": {"type": "path"}},
+    "deep-1": {
+      "x": 280,
+      "y": 800,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "squad", "count": 2, "when": {"forbids": ["lich-fought"]}}, {"key": "alone", "count": 1}],
+      "banter": [{"dialogue": "banter-sewer2-debts", "when": {"party": ["lyra"], "forbids": ["lich-fought"]}}]
+    },
+    "deep-2": {
+      "x": 720,
+      "y": 800,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "squad", "count": 2, "when": {"forbids": ["lich-fought"]}}, {"key": "alone", "count": 1}],
+      "banter": [{"dialogue": "banter-sewer2-rations", "when": {"party": ["lyra", "merrick", "tobin"], "forbids": ["lich-fought"]}}]
+    },
+    "deep-3": {
+      "x": 500,
+      "y": 600,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "squad", "count": 3, "when": {"forbids": ["lich-fought"]}}, {"key": "alone", "count": 2}],
+      "banter": [{"dialogue": "banter-sewer2-the-rule", "when": {"party": ["lyra", "merrick"], "forbids": ["lich-fought"]}}]
+    },
+    "maintenance": {
+      "x": 700,
+      "y": 580,
+      "label": "label-maintenance-room",
+      "kind": {"type": "temple"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "dead-end": {
+      "x": 500,
+      "y": 400,
+      "label": "label-broken-wall",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "squad", "count": 2, "when": {"forbids": ["lich-fought"]}}, {"key": "alone", "count": 1}]
+    },
     "hall": {
       "x": 500,
       "y": 230,
       "label": "label-hall",
       "kind": {"type": "path"},
-      "event": {"dialogue": "lich-appears", "when": {"forbids": ["lich-fought"]}}
+      "events": [{"dialogue": "lich-appears", "when": {"forbids": ["lich-fought"]}}],
+      "thoughts": [{"key": "default", "count": 2}]
     },
-    "door": {"x": 500, "y": 70, "label": "label-unknown", "kind": {"type": "sealed"}},
-    "corridor": {"x": 250, "y": 230, "label": "label-unknown", "kind": {"type": "sealed"}}
+    "door": {
+      "x": 500,
+      "y": 70,
+      "label": "label-unknown",
+      "kind": {"type": "sealed"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "corridor": {
+      "x": 250,
+      "y": 230,
+      "label": "label-unknown",
+      "kind": {"type": "sealed"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "flooded-gallery": {
+      "x": 830,
+      "y": 440,
+      "label": "label-flooded-gallery",
+      "kind": {"type": "chest", "flag": "flooded-gallery-chest", "items": {"revive-feather": 1, "potion": 2}, "kalds": 90},
+      "thoughts": [{"key": "squad", "count": 1, "when": {"forbids": ["lich-fought"]}}, {"key": "alone", "count": 1}]
+    },
+    "dark-cistern": {
+      "x": 100,
+      "y": 600,
+      "label": "label-dark-cistern",
+      "kind": {"type": "chest", "flag": "dark-cistern-chest", "items": {"ether": 2}, "equipment": ["longbow"]},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "drain": {
+      "x": 930,
+      "y": 640,
+      "label": "label-rusted-grate",
+      "kind": {"type": "exit", "to": {"instance": "valcrest-undercroft", "node": "grate"}},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "pump-room": {
+      "x": 300,
+      "y": 450,
+      "label": "label-pump-room",
+      "kind": {"type": "chest", "flag": "pump-room-chest", "items": {"potion": 3, "hi-potion": 1}},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "mud-channel": {
+      "x": 100,
+      "y": 840,
+      "label": "label-mud-channel",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "leech-pool": {
+      "x": 890,
+      "y": 880,
+      "label": "label-leech-pool",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "sunken-store": {
+      "x": 170,
+      "y": 960,
+      "label": "label-sunken-store",
+      "kind": {"type": "chest", "flag": "sunken-store-chest", "items": {"hi-potion": 1, "ether": 1}, "kalds": 80},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "crawler-run": {
+      "x": 300,
+      "y": 650,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "echo-tunnel": {
+      "x": 840,
+      "y": 280,
+      "label": "label-echo-tunnel",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "cracked-duct": {
+      "x": 120,
+      "y": 360,
+      "label": "label-cracked-duct",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    }
   },
   "trails": [
     {
@@ -29,14 +142,15 @@
       "b": "deep-1",
       "chance": 40,
       "encounters": [
-        {"weight": 3, "monsters": ["mutant-rat", "mutant-rat"]},
-        {"weight": 2, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
         {"weight": 1, "monsters": ["sewer-crawler"]},
-        {"weight": 1, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
         {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
         {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
-        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]},
-        {"weight": 1, "monsters": ["sewer-crawler", "mutant-rat", "giant-leech", "mutant-rat"]}
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
       ]
     },
     {
@@ -44,14 +158,15 @@
       "b": "deep-2",
       "chance": 40,
       "encounters": [
-        {"weight": 3, "monsters": ["mutant-rat", "mutant-rat"]},
-        {"weight": 2, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
         {"weight": 1, "monsters": ["sewer-crawler"]},
-        {"weight": 1, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
         {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
         {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
-        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]},
-        {"weight": 1, "monsters": ["sewer-crawler", "mutant-rat", "giant-leech", "mutant-rat"]}
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
       ]
     },
     {
@@ -59,14 +174,15 @@
       "b": "deep-3",
       "chance": 40,
       "encounters": [
-        {"weight": 3, "monsters": ["mutant-rat", "mutant-rat"]},
-        {"weight": 2, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
         {"weight": 1, "monsters": ["sewer-crawler"]},
-        {"weight": 1, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
         {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
         {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
-        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]},
-        {"weight": 1, "monsters": ["sewer-crawler", "mutant-rat", "giant-leech", "mutant-rat"]}
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
       ]
     },
     {
@@ -74,34 +190,200 @@
       "b": "deep-3",
       "chance": 40,
       "encounters": [
-        {"weight": 3, "monsters": ["mutant-rat", "mutant-rat"]},
-        {"weight": 2, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
         {"weight": 1, "monsters": ["sewer-crawler"]},
-        {"weight": 1, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
         {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
         {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
-        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]},
-        {"weight": 1, "monsters": ["sewer-crawler", "mutant-rat", "giant-leech", "mutant-rat"]}
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
+      ]
+    },
+    {"a": "deep-3", "b": "dead-end"},
+    {"a": "dead-end", "b": "hall"},
+    {"a": "hall", "b": "door"},
+    {"a": "hall", "b": "corridor"},
+    {
+      "a": "deep-3",
+      "b": "flooded-gallery",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
+        {"weight": 1, "monsters": ["sewer-crawler"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
+        {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
       ]
     },
     {
-      "a": "deep-3",
-      "b": "dead-end",
+      "a": "deep-1",
+      "b": "dark-cistern",
       "chance": 40,
       "encounters": [
-        {"weight": 3, "monsters": ["mutant-rat", "mutant-rat"]},
-        {"weight": 2, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
         {"weight": 1, "monsters": ["sewer-crawler"]},
-        {"weight": 1, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
         {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
         {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
-        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]},
-        {"weight": 1, "monsters": ["sewer-crawler", "mutant-rat", "giant-leech", "mutant-rat"]}
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
+      ],
+      "when": {"tools": ["lantern"]}
+    },
+    {"a": "deep-2", "b": "drain", "when": {"requires": ["lich-fought"], "tools": ["crowbar"]}, "closedNotice": "notice-lich-first"},
+    {"a": "deep-3", "b": "maintenance"},
+    {"a": "deep-2", "b": "maintenance"},
+    {
+      "a": "deep-3",
+      "b": "pump-room",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
+        {"weight": 1, "monsters": ["sewer-crawler"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
+        {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
       ]
     },
-    {"a": "dead-end", "b": "hall"},
-    {"a": "stairs-up", "b": "maintenance"},
-    {"a": "hall", "b": "door"},
-    {"a": "hall", "b": "corridor"}
+    {
+      "a": "deep-1",
+      "b": "mud-channel",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
+        {"weight": 1, "monsters": ["sewer-crawler"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
+        {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
+      ]
+    },
+    {
+      "a": "deep-2",
+      "b": "leech-pool",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
+        {"weight": 1, "monsters": ["sewer-crawler"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
+        {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
+      ]
+    },
+    {
+      "a": "mud-channel",
+      "b": "sunken-store",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
+        {"weight": 1, "monsters": ["sewer-crawler"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
+        {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
+      ]
+    },
+    {
+      "a": "deep-1",
+      "b": "crawler-run",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
+        {"weight": 1, "monsters": ["sewer-crawler"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
+        {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
+      ]
+    },
+    {
+      "a": "crawler-run",
+      "b": "deep-3",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
+        {"weight": 1, "monsters": ["sewer-crawler"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
+        {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
+      ]
+    },
+    {
+      "a": "crawler-run",
+      "b": "pump-room",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
+        {"weight": 1, "monsters": ["sewer-crawler"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
+        {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
+      ]
+    },
+    {
+      "a": "flooded-gallery",
+      "b": "echo-tunnel",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
+        {"weight": 1, "monsters": ["sewer-crawler"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
+        {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
+      ]
+    },
+    {
+      "a": "pump-room",
+      "b": "cracked-duct",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["mutant-rat"]},
+        {"weight": 2, "monsters": ["giant-leech"]},
+        {"weight": 1, "monsters": ["sewer-crawler"]},
+        {"weight": 4, "monsters": ["mutant-rat", "mutant-rat"]},
+        {"weight": 3, "monsters": ["giant-leech", "mutant-rat"]},
+        {"weight": 2, "monsters": ["sewer-crawler", "mutant-rat"]},
+        {"weight": 2, "monsters": ["mutant-rat", "mutant-rat", "giant-leech"]},
+        {"weight": 1, "monsters": ["giant-leech", "giant-leech", "mutant-rat"]},
+        {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
+      ]
+    }
   ]
 }

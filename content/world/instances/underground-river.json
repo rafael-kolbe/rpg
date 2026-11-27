@@ -1,0 +1,122 @@
+{
+  "region": "burrowood",
+  "terrain": "crypt",
+  "nodes": {
+    "sewer-end": {
+      "x": 500,
+      "y": 80,
+      "label": "label-to-sewer",
+      "kind": {"type": "exit", "to": {"instance": "valcrest-undercroft", "node": "river-mouth"}},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "rapids": {
+      "x": 500,
+      "y": 250,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "cave-shore": {
+      "x": 240,
+      "y": 400,
+      "label": "label-cave-shore",
+      "kind": {"type": "chest", "flag": "cave-shore-chest", "items": {"ether": 1}, "kalds": 100},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "stepping-stones": {
+      "x": 520,
+      "y": 520,
+      "label": "label-stepping-stones",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "glowworm-grotto": {
+      "x": 800,
+      "y": 600,
+      "label": "label-glowworm-grotto",
+      "kind": {"type": "chest", "flag": "glowworm-chest", "items": {"hi-potion": 1, "revive-feather": 1}},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "waterfall": {
+      "x": 480,
+      "y": 740,
+      "label": "label-waterfall",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "den-end": {
+      "x": 500,
+      "y": 920,
+      "label": "label-to-den",
+      "kind": {"type": "exit", "to": {"instance": "burrowood-den", "node": "river-bank"}},
+      "thoughts": [{"key": "default", "count": 1}]
+    }
+  },
+  "trails": [
+    {
+      "a": "sewer-end",
+      "b": "rapids",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-bat"]},
+        {"weight": 2, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
+        {"weight": 2, "monsters": ["acid-slime"]},
+        {"weight": 1, "monsters": ["cave-troll", "cave-bat"]}
+      ]
+    },
+    {
+      "a": "rapids",
+      "b": "cave-shore",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-bat"]},
+        {"weight": 2, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
+        {"weight": 2, "monsters": ["acid-slime"]},
+        {"weight": 1, "monsters": ["cave-troll", "cave-bat"]}
+      ]
+    },
+    {
+      "a": "rapids",
+      "b": "stepping-stones",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-bat"]},
+        {"weight": 2, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
+        {"weight": 2, "monsters": ["acid-slime"]},
+        {"weight": 1, "monsters": ["cave-troll", "cave-bat"]}
+      ]
+    },
+    {
+      "a": "stepping-stones",
+      "b": "glowworm-grotto",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-bat"]},
+        {"weight": 2, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
+        {"weight": 2, "monsters": ["acid-slime"]},
+        {"weight": 1, "monsters": ["cave-troll", "cave-bat"]}
+      ]
+    },
+    {
+      "a": "stepping-stones",
+      "b": "waterfall",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-bat"]},
+        {"weight": 2, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
+        {"weight": 2, "monsters": ["acid-slime"]},
+        {"weight": 1, "monsters": ["cave-troll", "cave-bat"]}
+      ]
+    },
+    {
+      "a": "waterfall",
+      "b": "den-end",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-bat"]},
+        {"weight": 2, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
+        {"weight": 2, "monsters": ["acid-slime"]},
+        {"weight": 1, "monsters": ["cave-troll", "cave-bat"]}
+      ]
+    }
+  ]
+}

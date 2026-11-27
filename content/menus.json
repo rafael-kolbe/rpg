@@ -1,0 +1,16 @@
+{
+  "magic": [
+    "fire", "ice", "thunder",
+    "cure", "regen",
+    "raise", "purify", "barrier",
+    "haste", "supernatural-sense", "sleep",
+    "hush", "tide-bolt", "twin-torrent",
+    "maelstrom", "wind-blade"
+  ],
+  "technic": [
+    "twin-cleave", "whirlwind", "aimed-shot",
+    "arrow-rain", "cover", "identify",
+    "poison-arrow", "shield-bash", "focus"
+  ],
+  "items": ["potion", "hi-potion", "healing-pills", "ether", "antidote", "revive-feather"]
+}

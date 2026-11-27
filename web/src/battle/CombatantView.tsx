@@ -3,7 +3,7 @@ import { useTranslation } from '../i18n/use-translation.ts'
 import { Gauge } from '../ui/Gauge.tsx'
 import { classNames } from '../utils/class-names.ts'
 import { initialsOf } from '../utils/initials.ts'
-import type { Popup, Strike } from './popups.ts'
+import { isText, wordOf, type Popup, type Strike } from './popups.ts'
 import { StatusIcon } from './StatusIcon.tsx'
 import { Vitals } from './Vitals.tsx'
 
@@ -12,16 +12,20 @@ interface Props {
   popups: Popup[]
   strikes: Strike[]
   targetable: boolean
-  /** The keyboard target cursor is on it. */
+  /** The keyboard cursor is on it (a target, or a command to take back). */
   cursor: boolean
-  /** Enemies only: the name of its announced action, ready to show. */
+  /** The hero the command menu serves. */
+  choosing: boolean
+  /** The name of its coming action (an enemy's intent, a hero's command). */
   intent: string | null
+  /** What the command being aimed would do to it. */
+  preview: string | null
   onTarget: () => void
 }
 
 /**
- * Avatar placeholder, name, statuses and floating numbers of one combatant.
- * Enemies also show HP, MP and ATB here; the party has its own panel.
+ * One combatant: avatar placeholder, name, HP, MP and ATB under it, its
+ * coming action, statuses and floating numbers.
  */
 export function CombatantView({
   combatant,
@@ -29,10 +33,19 @@ export function CombatantView({
   strikes,
   targetable,
   cursor,
+  choosing,
   intent,
+  preview,
   onTarget,
 }: Props) {
   const { t } = useTranslation()
+  const word = (popup: Parameters<typeof wordOf>[0]) => {
+    const { id, item, status } = wordOf(popup)
+    return t(id, {
+      ...(item !== undefined && { item: t(item) }),
+      ...(status !== undefined && { status: t(status) }),
+    })
+  }
   const name = t(combatant.name)
   const distracted = combatant.statuses.some((s) => s.kind === 'distracted')
   const className = classNames(
@@ -43,6 +56,7 @@ export function CombatantView({
     distracted && 'combatant--distracted',
     targetable && 'combatant--targetable',
     cursor && 'combatant--cursor',
+    choosing && 'combatant--choosing',
   )
 
   return (
@@ -53,6 +67,7 @@ export function CombatantView({
       onClick={onTarget}
       data-testid={`combatant-${combatant.id}`}
       aria-label={name}
+      title={name}
     >
       <span className="combatant__avatar" aria-hidden="true" data-avatar={combatant.id}>
         <svg viewBox="0 0 64 64">
@@ -66,15 +81,18 @@ export function CombatantView({
         ))}
       </span>
       <span className="combatant__name">{name}</span>
-      {combatant.side === 'enemies' && (
-        <span className="combatant__vitals">
-          <Vitals combatant={combatant} />
-          <Gauge value={combatant.atb} max={combatant.atbFull} variant="atb" />
-          {intent !== null && (
-            <span className="combatant__intent" data-testid="intent">
-              {intent}
-            </span>
-          )}
+      <span className="combatant__vitals">
+        <Vitals combatant={combatant} />
+        <Gauge value={combatant.atb} max={combatant.atbFull} variant="atb" />
+        {intent !== null && (
+          <span className="combatant__intent" data-testid="intent">
+            {intent}
+          </span>
+        )}
+      </span>
+      {preview !== null && (
+        <span className="combatant__preview" data-testid="preview">
+          {preview}
         </span>
       )}
       <span className="combatant__statuses">
@@ -82,19 +100,33 @@ export function CombatantView({
           <StatusIcon key={status.kind} status={status} />
         ))}
       </span>
-      {popups.map((popup) => (
-        <span
-          key={popup.key}
-          className={classNames(
-            'popup',
-            `popup--${popup.kind}`,
-            popup.element && `popup--${popup.element}`,
-          )}
-          data-testid="popup"
-        >
-          {popup.amount === undefined ? t(`ui-popup-${popup.kind}`) : popup.amount}
-        </span>
-      ))}
+      {/* Over the avatar's place, so popups line up with it on both sides. */}
+      <span className="combatant__popups">
+        {popups.map((popup) => (
+          <span
+            key={popup.key}
+            className={
+              isText(popup)
+                ? classNames('popup popup--text', popup.element && `popup--${popup.element}`)
+                : classNames(
+                    'popup',
+                    `popup--${popup.kind}`,
+                    popup.element && `popup--${popup.element}`,
+                  )
+            }
+            data-testid="popup"
+          >
+            {isText(popup) ? word(popup) : amountOf(popup)}
+          </span>
+        ))}
+      </span>
     </button>
   )
+}
+
+/** A number popup's text: restored HP and MP say so, damage is the number. */
+function amountOf(popup: { kind: string; amount: number }): string {
+  if (popup.kind === 'heal') return `+${popup.amount} HP`
+  if (popup.kind === 'mp') return `+${popup.amount} MP`
+  return String(popup.amount)
 }

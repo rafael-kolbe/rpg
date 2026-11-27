@@ -3,9 +3,10 @@
 
 use std::collections::BTreeMap;
 
-use crate::action::{ActionCategory, ActionDef, Effect, Element, ItemDef, TargetRule};
-use crate::ai::{AiAct, AiPhase, AiProfile, AiRule, Condition, TargetPick};
+use crate::action::{ActionCategory, ActionDef, Effect, ItemDef, TargetRule};
+use crate::ai::{Ai, AiAct, AiPhase, AiProfile, AiRule, Condition, TargetPick};
 use crate::battle::Battle;
+use crate::element::{Attunement, Element, ElementLevel, Elemental};
 use crate::event::BattleEvent;
 use crate::ids::{ActionId, CombatantId, ItemId};
 use crate::setup::{BattleSetup, CombatantSetup, Encounter, Opening};
@@ -36,9 +37,15 @@ pub(crate) fn fighter(name: &str) -> CombatantSetup {
         stats: stats(10, 50),
         attack: ActionId::new("attack"),
         actions: vec![ActionId::new("fire"), ActionId::new("cure")],
-        affinities: BTreeMap::new(),
+        element: Attunement::default(),
+        items: BTreeMap::new(),
+        immune_to: Vec::new(),
+        element_boost: BTreeMap::new(),
+        lines: Vec::new(),
+        escape_offer: None,
         status_immunities: Vec::new(),
-        ai: Some(AiProfile {
+        passives: Vec::new(),
+        ai: Some(Ai::Script(AiProfile {
             phases: vec![AiPhase {
                 from_hp_percent: 100,
                 rules: vec![AiRule {
@@ -48,7 +55,7 @@ pub(crate) fn fighter(name: &str) -> CombatantSetup {
                     target: TargetPick::RandomOpponent,
                 }],
             }],
-        }),
+        })),
         hp: None,
         mp: None,
         guest: false,
@@ -61,13 +68,18 @@ fn action(category: ActionCategory, target: TargetRule, mp_cost: u16, effect: Ef
         category,
         target,
         mp_cost,
+        mp_per_target: false,
         duration_ticks: 8,
         effect,
+        also: None,
+        melee: false,
+        hits: 1,
     }
 }
 
-/// Cover, Devour, Reanimate (into the `skeleton` form) and Steal.
-fn guardian_actions() -> [(ActionId, ActionDef); 4] {
+/// Cover, Devour, Reanimate (into the `skeleton` form), Steal, Run Away and
+/// Call (a `skeleton`, up to 3 standing).
+fn guardian_actions() -> [(ActionId, ActionDef); 6] {
     use ActionCategory as C;
     use TargetRule as T;
 
@@ -93,7 +105,7 @@ fn guardian_actions() -> [(ActionId, ActionDef); 4] {
             ActionId::new("raise"),
             action(
                 C::Magic,
-                T::SingleAlly,
+                T::AllAllies,
                 0,
                 Effect::Reanimate {
                     into: "skeleton".to_owned(),
@@ -103,6 +115,62 @@ fn guardian_actions() -> [(ActionId, ActionDef); 4] {
         (
             ActionId::new("steal"),
             action(C::Technic, T::SingleEnemy, 0, Effect::Steal),
+        ),
+        (
+            ActionId::new("run-away"),
+            action(C::Technic, T::User, 0, Effect::Flee),
+        ),
+        (
+            ActionId::new("call"),
+            action(
+                C::Technic,
+                T::User,
+                0,
+                Effect::Summon {
+                    form: "skeleton".to_owned(),
+                    up_to: 3,
+                    count: 1,
+                },
+            ),
+        ),
+    ]
+}
+
+/// A close-range slash, a sweep that strikes two foes at random, and a
+/// jolt that also paralyzes.
+fn sky_actions() -> [(ActionId, ActionDef); 3] {
+    use ActionCategory as C;
+    use TargetRule as T;
+
+    let blow = Effect::PhysicalDamage {
+        power: 16,
+        element: None,
+    };
+    [
+        (
+            ActionId::new("slash"),
+            ActionDef {
+                melee: true,
+                ..action(C::Technic, T::SingleEnemy, 0, blow.clone())
+            },
+        ),
+        (
+            ActionId::new("sweep"),
+            ActionDef {
+                hits: 2,
+                ..action(C::Technic, T::RandomEnemies, 0, blow.clone())
+            },
+        ),
+        (
+            ActionId::new("jolt"),
+            ActionDef {
+                also: Some(Box::new(Effect::ApplyStatus {
+                    status: StatusKind::Paralyze,
+                    duration_ticks: Some(150),
+                    accuracy: 100,
+                })),
+                ..action(C::Technic, T::SingleEnemy, 0, blow)
+            },
         ),
     ]
 }
@@ -135,7 +203,10 @@ pub(crate) fn catalog_setup(
                 4,
                 Effect::MagicalDamage {
                     power: 8,
-                    element: Some(Element::Fire),
+                    element: Some(Elemental {
+                        kind: Element::Fire,
+                        level: ElementLevel::ONE,
+                    }),
                 },
             ),
         ),
@@ -166,17 +237,20 @@ pub(crate) fn catalog_setup(
         ),
     ]);
     actions.extend(guardian_actions());
+    actions.extend(sky_actions());
     let items = BTreeMap::from([
         (
             ItemId::new("potion"),
             ItemDef {
                 action: ActionId::new("potion"),
+                rarity: crate::action::Rarity::Common,
             },
         ),
         (
             ItemId::new("revive-feather"),
             ItemDef {
                 action: ActionId::new("revive-feather"),
+                rarity: crate::action::Rarity::Common,
             },
         ),
     ]);
@@ -194,11 +268,13 @@ pub(crate) fn catalog_setup(
     }
 }
 
-/// Steps until `id` is waiting for a command; returns every event seen.
-pub(crate) fn until_turn(battle: &mut Battle, id: CombatantId) -> Vec<BattleEvent> {
-    run_until(battle, |event| {
-        *event == BattleEvent::TurnReady { combatant: id }
-    })
+/// Steps until the gauge of `id` fills and its action joins the queue;
+/// returns every event seen.
+pub(crate) fn until_queued(battle: &mut Battle, id: CombatantId) -> Vec<BattleEvent> {
+    run_until(
+        battle,
+        |event| matches!(event, BattleEvent::ActionQueued { actor, .. } if *actor == id),
+    )
 }
 
 /// Steps until an event matches (at most 10 000 ticks); returns every event seen.
@@ -216,4 +292,12 @@ pub(crate) fn run_until(
         }
     }
     panic!("no matching event within 10 000 ticks");
+}
+
+/// A defense of `kind`, level 1.
+pub(crate) fn attuned(kind: Element) -> Attunement {
+    Attunement {
+        kind: Some(kind),
+        level: ElementLevel::ONE,
+    }
 }

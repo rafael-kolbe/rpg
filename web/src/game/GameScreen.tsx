@@ -6,6 +6,7 @@ import type { ClientMessage } from '../protocol/generated/ClientMessage.ts'
 import type { GameCommand } from '../protocol/generated/GameCommand.ts'
 import type { GameMode } from '../protocol/generated/GameMode.ts'
 import type { TimeMode } from '../protocol/generated/TimeMode.ts'
+import type { NodeId } from '../protocol/generated/NodeId.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
 import { Button } from '../ui/Button.tsx'
 import { Select } from '../ui/Select.tsx'
@@ -13,7 +14,7 @@ import { useMenuKeys } from '../ui/use-menu-keys.ts'
 import { useStoredChoice } from '../ui/use-stored-choice.ts'
 import { DialogueBox } from './DialogueBox.tsx'
 import { InstanceMap } from './InstanceMap.tsx'
-import { neighborToward } from './map-nav.ts'
+import { monstersAround, neighborToward } from './map-nav.ts'
 import { nodeAction } from './node-action.ts'
 import { NodePanel } from './NodePanel.tsx'
 import { PartyWindow } from './PartyWindow.tsx'
@@ -24,7 +25,7 @@ import { BoardWindow } from './BoardWindow.tsx'
 import { QuestTracker } from './QuestTracker.tsx'
 import './game.css'
 
-const TIME_MODES: readonly TimeMode[] = ['active', 'wait', 'turn']
+const TIME_MODES: readonly TimeMode[] = ['active', 'wait']
 
 type Panel = 'none' | 'party' | 'world'
 
@@ -47,6 +48,10 @@ export function GameScreen({ mode }: Props) {
   const socket = useBattle(start, initial)
   const { connection, battle, game, gameError, error, rejection, send, subscribe } = socket
   const [panel, setPanel] = useState<Panel>('none')
+  // The Move list (keyboard walking to any neighbor) and the destination
+  // under its cursor.
+  const [moving, setMoving] = useState(false)
+  const [aimed, setAimed] = useState<NodeId | null>(null)
   // The battle whose outcome the player closed; a new battle shows again.
   const [closedBattle, setClosedBattle] = useState<Battle | null>(null)
 
@@ -59,6 +64,21 @@ export function GameScreen({ mode }: Props) {
     (scene?.type === 'battle' || battle.state.outcome !== null)
   const here = game?.instance.nodes.find((node) => node.id === game.position) ?? null
   const onMap = scene?.type === 'map' && panel === 'none' && !showBattle
+  // A fixed fight here is ambushed itself; elsewhere Ambush looks for the
+  // monsters of the trails around.
+  const ambush =
+    game === null
+      ? null
+      : nodeAction(here)?.ambush === true
+        ? () => act({ type: 'interact', ambush: true })
+        : monstersAround(game.instance, game.position)
+          ? () => act({ type: 'ambush' })
+          : null
+  const listing = onMap && moving
+  const stopMoving = () => {
+    setMoving(false)
+    setAimed(null)
+  }
 
   useMenuKeys((key) => {
     if (!game) return false
@@ -72,7 +92,13 @@ export function GameScreen({ mode }: Props) {
         return true
       }
       case 'confirm':
-        if (nodeAction(here) !== null) act({ type: 'interact', ambush: false })
+        act(nodeAction(here) === null ? { type: 'look' } : { type: 'interact', ambush: false })
+        return true
+      case 'look':
+        act({ type: 'look' })
+        return true
+      case 'board':
+        if (here?.kind?.type === 'npc' && here.kind.board) act({ type: 'board' })
         return true
       case 'cancel':
         setPanel('party')
@@ -80,10 +106,23 @@ export function GameScreen({ mode }: Props) {
       case 'memory':
         setPanel('world')
         return true
+      case 'next':
+        setMoving(true)
+        return true
+      case 'ambush':
+        ambush?.()
+        return true
       default:
         return false
     }
-  }, onMap)
+  }, onMap && !moving)
+
+  // Tab closes the Move list again; the list itself takes the other keys.
+  useMenuKeys((key) => {
+    if (key !== 'next') return false
+    stopMoving()
+    return true
+  }, listing)
 
   // Enter closes a finished battle, like its Continue button.
   useMenuKeys(
@@ -135,6 +174,9 @@ export function GameScreen({ mode }: Props) {
         <Button onClick={() => setPanel('world')} testId="open-world-map">
           {t('ui-world-map')}
         </Button>
+        <Button onClick={() => window.open('/wiki', '_blank', 'noopener')} testId="open-wiki">
+          {t('ui-wiki-link')}
+        </Button>
         <Select
           label={t('ui-time-mode')}
           value={timeMode}
@@ -159,6 +201,7 @@ export function GameScreen({ mode }: Props) {
           subscribe={subscribe}
           outcomeLabel={t('ui-continue')}
           onOutcome={() => setClosedBattle(battle)}
+          onTimeMode={changeTimeMode}
         />
       ) : (
         <div className="game__stage">
@@ -166,6 +209,8 @@ export function GameScreen({ mode }: Props) {
           <InstanceMap
             instance={game.instance}
             position={game.position}
+            aimed={listing ? aimed : null}
+            sky={game.sky}
             onMove={(node) => act({ type: 'move', node })}
             onInteract={() => act({ type: 'interact', ambush: false })}
           />
@@ -179,7 +224,22 @@ export function GameScreen({ mode }: Props) {
               onChoose={(index) => act({ type: 'choose', index })}
             />
           ) : (
-            <NodePanel node={here} onInteract={(ambush) => act({ type: 'interact', ambush })} />
+            <NodePanel
+              instance={game.instance}
+              node={here}
+              moving={listing}
+              onInteract={(ambushing) => act({ type: 'interact', ambush: ambushing })}
+              onLook={() => act({ type: 'look' })}
+              onBoard={() => act({ type: 'board' })}
+              onAmbush={nodeAction(here)?.ambush === true ? null : ambush}
+              onStartMove={() => setMoving(true)}
+              onAim={setAimed}
+              onWalk={(node) => {
+                stopMoving()
+                act({ type: 'move', node })
+              }}
+              onStopMove={stopMoving}
+            />
           )}
           {scene?.type === 'shop' && (
             <ShopWindow
@@ -201,7 +261,9 @@ export function GameScreen({ mode }: Props) {
             scene?.type === 'defeat' ||
             scene?.type === 'game_over' ||
             scene?.type === 'rested' ||
-            scene?.type === 'found') && (
+            scene?.type === 'found' ||
+            scene?.type === 'notice' ||
+            scene?.type === 'thought') && (
             <SceneNotice scene={scene} onContinue={() => act({ type: 'next' })} />
           )}
           {panel === 'party' && (
@@ -209,6 +271,8 @@ export function GameScreen({ mode }: Props) {
               party={game.party}
               bag={game.bag}
               inventory={game.inventory}
+              tools={game.tools}
+              questItems={game.questItems}
               kalds={game.kalds}
               onEquip={(hero, slot, id) => act({ type: 'equip', hero, slot, id })}
               onUse={(item, hero) => act({ type: 'use_item', item, hero })}

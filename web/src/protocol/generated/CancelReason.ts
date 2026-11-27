@@ -3,4 +3,4 @@
 /**
  * Why a queued action was dropped.
  */
-export type CancelReason = "actor_knocked_out" | "actor_asleep";
+export type CancelReason = "actor_knocked_out" | "actor_asleep" | "withdrawn";

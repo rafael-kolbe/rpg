@@ -66,6 +66,12 @@ impl Rng {
     pub fn chance_percent(&mut self, percent: u8) -> bool {
         self.below(100) < u64::from(percent.min(100))
     }
+
+    /// `true` with a chance of `basis_points` in 10 000 (1 = 0.01%);
+    /// 10 000 or more is always `true`.
+    pub fn chance_basis_points(&mut self, basis_points: u16) -> bool {
+        self.below(10_000) < u64::from(basis_points.min(10_000))
+    }
 }
 
 #[cfg(test)]

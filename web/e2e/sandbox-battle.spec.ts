@@ -1,42 +1,115 @@
 import { expect, test } from '@playwright/test'
 
-// battle-basic: party #0-#2 (warrior, mage, cleric), enemies #3-#5.
+// battle-basic: party #0-#2 (warrior, mage, cleric), enemies #3-#5. Wait is
+// the sandbox default: time stands still until every hero has a command.
 const SCENARIO = '/sandbox/battle-basic'
 
 test('the player attacks an enemy and sees the result over its avatar', async ({ page }) => {
-  await page.goto(`${SCENARIO}?seed=42`)
+  await page.goto(`${SCENARIO}?seed=42&time=active`)
 
   const attack = page.getByTestId('command-menu').getByRole('button', { name: 'Attack' })
   await expect(attack).toBeEnabled({ timeout: 15_000 })
   await attack.click()
   await page.getByTestId('combatant-3').click()
 
-  // Damage number or "Miss": either way the hit was resolved on that enemy.
-  await expect(page.getByTestId('combatant-3').getByTestId('popup')).toBeVisible()
+  // Damage number or "Miss": either way the hit was resolved on that enemy,
+  // once the hero's gauge filled.
+  await expect(page.getByTestId('combatant-3').getByTestId('popup')).toBeVisible({
+    timeout: 15_000,
+  })
 })
 
-test('the player attacks with the keyboard alone', async ({ page }) => {
+test('the player commands every hero with the keyboard alone', async ({ page }) => {
   await page.goto(`${SCENARIO}?seed=42`)
 
   const attack = page.getByTestId('command-menu').getByRole('button', { name: 'Attack' })
   await expect(attack).toBeEnabled({ timeout: 15_000 })
-  // The cursor starts on Attack, then on the first living enemy.
-  await page.keyboard.press('Enter')
-  await expect(page.getByTestId('combatant-3')).toHaveClass(/combatant--cursor/)
-  await page.keyboard.press('Enter')
+  // The cursor starts on Attack, then on the first living enemy; the menu
+  // then moves on to the next hero. Time stands still until all three chose.
+  const menu = page.getByTestId('command-menu')
+  for (const hero of [0, 1, 2]) {
+    await expect(page.getByTestId(`combatant-${hero}`)).toHaveClass(/combatant--choosing/)
+    await expect(menu.getByRole('button', { name: '▶ Attack' })).toBeVisible()
+    await page.keyboard.press('Enter')
+    await expect(page.getByTestId('combatant-3')).toHaveClass(/combatant--cursor/)
+    await page.keyboard.press('Enter')
+  }
 
-  await expect(page.getByTestId('combatant-3').getByTestId('popup')).toBeVisible()
+  await expect(page.getByTestId('command-menu')).toContainText('Every hero has an action')
+  await expect(page.getByTestId('combatant-3').getByTestId('popup')).toBeVisible({
+    timeout: 15_000,
+  })
 })
 
-test('the left arrow defends from the root menu', async ({ page }) => {
+test('a hero whose gauge fills waits while another is being commanded', async ({ page }) => {
+  await page.goto(`${SCENARIO}?seed=42&time=active`)
+  const attack = page.getByTestId('command-menu').getByRole('button', { name: 'Attack' })
+  await expect(attack).toBeEnabled({ timeout: 15_000 })
+  const warrior = page.getByTestId('combatant-0')
+  const mage = page.getByTestId('combatant-1')
+  await expect(warrior).toHaveClass(/combatant--choosing/)
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  await expect(mage).toHaveClass(/combatant--choosing/)
+
+  // The warrior acts at once and is ready for a new command: the menu stays
+  // with the mage all the same.
+  await page.getByTestId('fill-gauge-0').click()
+  await expect(warrior.getByTestId('intent')).toHaveCount(0)
+  await expect(page.getByTestId('combatant-3').getByTestId('popup')).toBeVisible()
+  await expect(mage).toHaveClass(/combatant--choosing/)
+  await expect(warrior).not.toHaveClass(/combatant--choosing/)
+})
+
+test('T switches the battle time between Active and Wait', async ({ page }) => {
   await page.goto(`${SCENARIO}?seed=42`)
+  const mode = page.getByTestId('debug-panel').getByTestId('time-mode')
+  await expect(mode).toHaveValue('wait')
+  await expect(page.getByTestId('combatant-3')).toBeVisible()
 
-  const menu = page.getByTestId('command-menu')
-  await expect(menu.getByRole('button', { name: 'Attack' })).toBeEnabled({ timeout: 15_000 })
-  await expect(menu.getByRole('button', { name: 'Defend' })).toHaveCount(0)
-  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('t')
+  await expect(mode).toHaveValue('active')
+  await page.keyboard.press('t')
+  await expect(mode).toHaveValue('wait')
+})
 
-  await expect(page.getByTestId('event-log')).toContainText('defends')
+test('C takes back a command before the gauge fills', async ({ page }) => {
+  await page.goto(`${SCENARIO}?seed=42`)
+  const hero = page.getByTestId('combatant-0')
+  await expect(
+    page.getByTestId('command-menu').getByRole('button', { name: 'Attack' }),
+  ).toBeEnabled({
+    timeout: 15_000,
+  })
+  await expect(hero).toHaveClass(/combatant--choosing/)
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  await expect(hero.getByTestId('intent')).toHaveText('Attack')
+
+  await page.keyboard.press('c')
+  await expect(page.getByTestId('withdraw-prompt')).toContainText('Attack')
+  await page.keyboard.press('c')
+
+  await expect(hero.getByTestId('intent')).toHaveCount(0)
+  await expect(page.getByTestId('withdraw-prompt')).toHaveCount(0)
+})
+
+test('the setup screen puts a chosen party against chosen monsters', async ({ page }) => {
+  await page.goto('/sandbox?seed=7')
+
+  // Aldren (first of the list) and one monster come checked; Tauryen joins.
+  await page.getByTestId('setup-hero-tauryen').check()
+  await page.getByTestId('setup-level-tauryen').selectOption('5')
+  await page.getByTestId('setup-monster').selectOption('goblin')
+  await page.getByTestId('setup-add-monster').click()
+  await page.getByTestId('setup-start').click()
+
+  await expect(page.getByTestId('combatant-0')).toHaveAccessibleName('Aldren')
+  await expect(page.getByTestId('ambush')).toHaveCount(0)
+  await expect(page.getByTestId('combatant-1')).toHaveAccessibleName('Tauryen')
+  await expect(page.getByTestId('combatant-3')).toHaveAccessibleName('Goblin')
+  await page.getByTestId('setup-again').click()
+  await expect(page.getByTestId('setup-hero-tauryen')).toBeChecked()
 })
 
 test('M switches the action memory and the browser keeps the choice', async ({ page }) => {
@@ -68,4 +141,41 @@ test('the interface switches to Portuguese', async ({ page }) => {
     page.getByTestId('debug-panel').getByRole('button', { name: 'Pausar' }),
   ).toBeVisible()
   await expect(page.getByTestId('combatant-3')).toHaveAccessibleName('Lobo da Floresta')
+})
+
+test('an ambush is announced as the battle starts', async ({ page }) => {
+  await page.goto('/sandbox?seed=7')
+  await page.getByTestId('setup-opening').selectOption('enemy_ambush')
+  await page.getByTestId('setup-start').click()
+
+  await expect(page.getByTestId('ambush')).toContainText('Ambush!')
+})
+
+test('the wiki lists the monsters as the content has them', async ({ page }) => {
+  await page.goto('/sandbox/wiki')
+
+  await expect(page.getByTestId('wiki-monster-silver-harpy')).toContainText('Silver Harpy')
+  await page.getByTestId('wiki-search').fill('goblin')
+  await expect(page.getByTestId('wiki-monster-silver-harpy')).toHaveCount(0)
+  await page.getByTestId('wiki-tab-actions').click()
+  await page.getByTestId('wiki-search').fill('attack')
+  await expect(page.getByTestId('wiki-action-attack')).toBeVisible()
+
+  // Each monster has its own page: the infobox, and what each element does.
+  await page.goto('/sandbox/wiki')
+  await page.getByRole('link', { name: 'Silver Harpy' }).click()
+  await expect(page.getByTestId('wiki-infobox')).toContainText('Wind')
+  await expect(page.getByTestId('wiki-damage-taken')).toContainText('Immune')
+})
+
+test('every battle rule shows in the wiki, and a player’s own wiki asks for a login', async ({
+  page,
+}) => {
+  await page.goto('/sandbox/wiki')
+  await page.getByTestId('wiki-tab-battle').click()
+  await expect(page.getByTestId('wiki-status-paralyze')).toContainText('Paralysis')
+  await expect(page.getByTestId('wiki-elements')).toContainText('Water')
+
+  await page.goto('/wiki')
+  await expect(page.getByTestId('wiki-login')).toBeVisible()
 })

@@ -23,7 +23,6 @@ label-south-gate = Portão Sul
 label-plaza = Praça
 label-army-post = Posto do Exército
 label-guild = Guilda de Aventureiros
-label-guild-board = Quadro de Missões
 label-arsenal = Arsenal
 label-apothecary = Boticário
 label-market = Mercado
@@ -39,6 +38,45 @@ label-torn-grate = Grade Arrancada
 label-stairs-down = Escada para o Nível 2
 label-stairs-up = Escada para o Nível 1
 label-broken-wall = Parede Quebrada
+label-dark-den = Covil Escuro
+label-to-burrowood = Para a Floresta
+label-bat-roost = Ninho de Morcegos
+label-bone-pile = Pilha de Ossos
+label-still-pool = Poço Parado
+label-hobgoblin-hall = Salão dos Hobgoblins
+label-troll-lair = Covil do Troll
+label-hoard = Tesouro
+label-river-bank = Margem do Rio
+label-pump-room = Casa de Bombas
+label-rusted-grate = Grade Enferrujada
+label-slime-pool = Poça de Gosma
+label-roost = Poleiro
+label-forgotten-altar = Altar Esquecido
+label-collapse = Desabamento
+label-troll-pit = Fosso do Troll
+label-to-river = Para o Rio Subterrâneo
+label-to-sewer = Para o Esgoto
+label-cave-shore = Praia da Caverna
+label-stepping-stones = Pedras da Travessia
+label-glowworm-grotto = Gruta dos Vaga-lumes
+label-waterfall = Cachoeira
+label-to-den = Para o Covil
+notice-not-time-home = Ainda não é hora de voltar pra casa.
+notice-way-closed = O caminho está fechado por enquanto.
+notice-lich-first = O Pé de Cabra daria conta da grade, mas o Lich ainda está à solta. Primeiro o objetivo; a grade espera.
+notice-river-current = A correnteza vem forte de algum lugar sob Valcrest. Melhor não arriscar por enquanto.
+label-brook-bank = Margem do Riacho
+label-old-stump = Toco Velho
+label-fallen-oak = Carvalho Caído
+label-ravine = Ravina
+label-thicket = Mata Fechada
+label-lookout = Mirante
+label-storage-room = Depósito
+label-overflow = Tanque de Transbordo
+label-old-pipe = Cano Antigo
+label-drip-room = Sala das Goteiras
+label-flooded-gallery = Galeria Alagada
+label-dark-cistern = Cisterna Escura
 label-maintenance-room = Sala de Manutenção
 label-hall = Salão
 label-unknown = ???
@@ -49,6 +87,7 @@ npc-brenna = Brenna
 npc-hilda = Vó Hilda
 npc-jory = Jory
 npc-garrick = Sargento Garrick
+npc-sewer-guard = Guarda da Cidade
 npc-delia = Delia
 npc-hogg = Hogg
 npc-brann = Brann
@@ -64,7 +103,6 @@ objective-valcrest = Leve Lyra de volta a Valcrest
 objective-guild = Inscreva-se na Guilda de Aventureiros
 objective-lich-clues = Procure pistas do Lich no esgoto
 objective-lich-trail = Siga a trilha do Lich
-objective-continued = Continua...
 quest-sewer-rats = Mate 20 ratos
 quest-burrowood-goblins = Mate 10 goblins em Burrowood
 quest-burrowood-wolves = Mate 6 lobos em Burrowood
@@ -117,13 +155,22 @@ dialogue-the-report-6 = Uma emboscada. Então você foi sozinha.
 dialogue-the-report-7 = ...Fui, senhor.
 dialogue-the-report-8 = Eu mandei fazer um reconhecimento, não bancar a heroína. Se esse rapaz não estivesse na estrada, eu estaria escrevendo outro tipo de relatório hoje. Entendido?
 dialogue-the-report-9 = Entendido, senhor. Peço desculpas.
-dialogue-the-report-10 = ...O relatório está bem feito. Dispensada.
-dialogue-the-report-11 = E você, Tauryen de Brookhollow. Obrigado por trazer minha soldado de volta.
-dialogue-the-report-12 = Ela que me guiou por Burrowood. Eu só cheguei na hora certa.
-dialogue-the-report-13 = Você vai pra Guilda, né? Fica depois da praça. ...Obrigada, Tauryen. De verdade.
-dialogue-the-report-14 = Lyra volta ao posto. Tauryen segue sozinho.
+dialogue-the-report-10 = Tem mais uma coisa, senhor. O hobgoblin carregava pílulas de cura. Pílulas da guarda de Valcrest: ninguém mais na cidade tem dessas.
+dialogue-the-report-11 = Da guarda. Tem certeza?
+dialogue-the-report-12 = Já carreguei caixas delas até o depósito da guarda, senhor. Aqui estão as do acampamento.
+dialogue-the-report-13 = Uma patrulha saqueada explicaria. Só que a guarda não reportou perda nenhuma.
+dialogue-the-report-14 = Sem mais provas, isso é uma suspeita, e suspeita contra a guarda não sai deste posto. As pílulas ficam comigo, e vão no relatório. O caso para por aqui.
+dialogue-the-report-15 = Sim, senhor.
+dialogue-the-report-16 = ...O relatório está bem feito. Dispensada.
+dialogue-the-report-17 = E você, Tauryen de Brookhollow. Obrigado por trazer minha soldado de volta.
+dialogue-the-report-18 = Ela que me guiou por Burrowood. Eu só cheguei na hora certa.
+dialogue-the-report-19 = Você vai pra Guilda, né? Fica depois da praça. ...Obrigada, Tauryen. De verdade.
+dialogue-the-report-20 = Lyra volta ao posto. Tauryen segue sozinho.
 
 dialogue-garrick-later-1 = A soldado Lyra está em serviço. Se for se meter em encrenca, aventureiro, que não seja sozinho.
+dialogue-lyra-report-first-1 = O posto fica à direita. Eu tenho um relatório pra entregar, lembra? Depois eu te mostro a cidade.
+dialogue-sewer-guards-1 = Dois guardas da cidade cruzam as lanças na frente da entrada do esgoto.
+dialogue-sewer-guards-2 = Alto lá. Só pessoal autorizado pode entrar no esgoto.
 
 dialogue-guild-register-1 = O salão da Guilda de Aventureiros está cheio: canecas, mapas, veteranos contando vantagem.
 dialogue-guild-register-2 = Bem-vindo à Guilda! Inscrição? Senta aí, é rapidinho.
@@ -146,9 +193,9 @@ dialogue-wounded-4 = Curandeiros, rápido! Brann, Sylas, o que aconteceu?
 dialogue-wounded-5 = As Lâminas Douradas nesse estado? O que pode fazer isso numa cidade remota como esta?
 dialogue-wounded-6 = O esgoto. A gente fazia a ronda, nível 1 e 2, rotina... e caímos numa emboscada de Carniçais.
 dialogue-wounded-7 = Tinha novatos caídos no chão. Os Carniçais estavam... comendo eles.
-dialogue-wounded-8 = Carniçais no esgoto? Isso é coisa de rank Ouro!
+dialogue-wounded-8 = Carniçais? Não existe Carniçal no esgoto!
 dialogue-wounded-9 = Eu segurei a maioria sozinho. A gente estava vencendo, até o Fennick levar um golpe na cabeça, por trás. Um Lich.
-dialogue-wounded-10 = Um Lich? Isso é Platina...
+dialogue-wounded-10 = Um Lich? No esgoto?!
 dialogue-wounded-11 = A gente acabou com os Carniçais e feriu o desgraçado. Ele está fraco. Mas com o Fennick caído, não dava pra continuar.
 dialogue-wounded-12 = Se esse Lich ferido chegar à superfície, a cidade inteira corre perigo. Eu vou até o esgoto.
 dialogue-wounded-13 = Ouviram? O mais forte do mundo vai caçar o Lich!
@@ -211,6 +258,188 @@ dialogue-lich-final-15 = ...Entendido. Daqui em diante o exército assume. Todos
 dialogue-lich-final-16 = A equipe volta à superfície. Na praça, cada um segue seu caminho.
 dialogue-lich-final-17 = Nos vemos por aí, Tauryen. E cuidado com essas promessas: você é do tipo que cumpre.
 dialogue-lich-final-18 = Sou mesmo. Até mais, Lyra.
-dialogue-lich-final-19 = Continua...
+dialogue-lich-final-19 = Antes de qualquer coisa, Tauryen quer agradecer a Delia.
 
-dialogue-delia-later-1 = As missões ficam no quadro, logo ao lado. Lembra: do seu rank ou abaixo!
+dialogue-delia-later-1 = As missões ficam no mural, aqui mesmo. Lembra: do seu rank ou abaixo!
+
+## Valcrest Plains
+## Planícies de Valcrest
+
+label-wayside-shrine = Santuário da Estrada
+label-river-ford = Vau do Rio
+label-reed-bank = Margem dos Juncos
+label-herb-bank = Margem das Ervas
+label-river-end = Fim do Rio
+label-fork = Bifurcação
+label-abandoned-cart = Carroça Abandonada
+label-swamp = Pântano
+label-old-milestone = Marco Velho
+label-road-west = Estrada do Oeste
+label-road-northwest = Estrada do Noroeste
+notice-business-in-valcrest = Ainda tenho negócios em Valcrest.
+notice-river-south = O rio fica para o sul.
+
+## Valcrest and sewers (new nodes)
+## Valcrest e esgoto: lugares novos (fork V)
+
+label-fountain = Praça da Fonte
+label-old-quarter = Bairro Antigo
+label-watchtower = Torre de Vigia
+label-west-gate = Portão Oeste
+label-sluice-gate = Comporta
+label-east-culvert = Bueiro Leste
+label-collapsed-tunnel = Túnel Desabado
+label-vermin-den = Ninho de Ratos
+label-high-channel = Canal Alto
+label-mud-channel = Canal de Lama
+label-leech-pool = Poço das Sanguessugas
+label-sunken-store = Depósito Afundado
+label-echo-tunnel = Túnel do Eco
+label-cracked-duct = Duto Rachado
+
+npc-gate-guard = Guarda do Portão
+
+dialogue-west-gate-guards-1 = Dois guardas da cidade fecham o portão oeste.
+dialogue-west-gate-guards-2 = Portão fechado. Alguém importante está chegando pela estrada, e não queremos ninguém no caminho.
+
+## Burrowood Ravines
+## Ravinas de Burrowood
+
+label-sunken-hollow = Fundo Afundado
+label-thorn-gully = Grota dos Espinhos
+label-old-camp = Acampamento Abandonado
+label-windbreak = Abrigo do Vento
+label-high-ledge = Saliência Alta
+label-harpy-nest = Ninho no Topo
+label-eyrie-rim = Beira do Penhasco
+label-bone-shelf = Prateleira de Ossos
+label-echo-gorge = Garganta do Eco
+
+## Chapter 1, scenes 15–21
+
+objective-thank-delia = Volte à Guilda e agradeça a Delia
+objective-herbs = Colha 10 Erva-Ribeira no rio a oeste de Valcrest
+objective-river-missions = Colha as ervas e ajude os irmãos com os crocodilos
+objective-back-to-guild = Entregue as missões a Delia, na Guilda
+objective-sleep = Volte à Guilda quando quiser dormir
+objective-silver-harpy = Cace a Harpia de Prata nas Ravinas de Burrowood
+quest-herb-gathering = Colha 10 Erva-Ribeira
+quest-crocodile-hunt = Mate 15 crocodilos do rio
+quest-silver-harpy-hunt = Cace a Harpia de Prata
+
+dialogue-delia-advice-1 = Tauryen volta à Guilda. Atrás do balcão, Delia ergue os olhos e abre um sorriso.
+dialogue-delia-advice-2 = Delia! Vim agradecer. Seus amigos chegaram na hora certa. Sem eles, eu não estaria aqui.
+dialogue-delia-advice-3 = Eu sei. E eles já te disseram o resto, né? Não vou repetir a bronca inteira.
+dialogue-delia-advice-4 = Só um conselho: coragem é bom, mas tem hora que ela não basta. Você ainda vai ter muita chance de ajudar alguém. Pra isso, precisa estar vivo.
+dialogue-delia-advice-5 = Eu entendi. De verdade.
+dialogue-delia-advice-6 = ...Sabe, eu também quis ser uma aventureira forte, um dia.
+dialogue-delia-advice-7 = Treinei, tentei, insisti. Não deu. Mas o destino ainda me trouxe pra cá, pra ajudar quem vai mais longe que eu. Não é um lugar ruim.
+dialogue-delia-advice-8 = Então me ajuda nisso também: como eu fico mais forte?
+dialogue-delia-advice-9 = Aos poucos. Um degrau de cada vez, sem pular nenhum.
+dialogue-delia-advice-10 = Ela vai até o mural da Guilda e tira uma folha de rank Bronze.
+dialogue-delia-advice-11 = Erva-Ribeira. Serve pra poção de cura e cresce na beira do rio, nas Planícies, logo a oeste da cidade. Passam uns bichos do rio por lá, mas você dá conta.
+dialogue-delia-advice-12 = E já que perguntou: pra subir de rank, você cumpre um tanto de missões do seu rank, do jeito que quiser. No Bronze, são duas.
+dialogue-delia-advice-13 = Depois vem a caça de promoção: um monstro raro do rank de cima, a Prata. E só podem ir até três aventureiros do mesmo rank que você.
+dialogue-delia-advice-14 = Então começa a conversar com o pessoal. Tenta formar um grupo antes dessa caça.
+dialogue-delia-advice-15 = Depois de todo aquele alvoroço? Acho difícil alguém querer formar grupo comigo agora. Mas vou fazer o que você disse.
+dialogue-delia-advice-16 = Tauryen pega a missão: colher 10 Erva-Ribeira no rio a oeste de Valcrest.
+dialogue-delia-advice-17 = Obrigado, Delia. Pelo conselho e por tudo.
+
+dialogue-ashby-meeting-1 = Na beira do rio, dois aventureiros descansam numa pedra: um rapaz alto e forte, de cabelo loiro espetado, com espada e escudo, e uma moça loira de cabelo liso até a cintura, com um cajado no colo.
+dialogue-ashby-meeting-2 = Tauryen lembra do conselho de Delia. Respira fundo e vai até eles.
+dialogue-ashby-meeting-3 = Oi! Eu sou o Tauryen. Tá tudo bem com vocês? Estão numa missão da Guilda também?
+dialogue-ashby-meeting-4 = Aldren Ashby. Esta é minha irmã, Rain. Está tudo bem, obrigado. Viemos caçar crocodilos para uma missão da Guilda.
+dialogue-ashby-meeting-5 = Só que há bem mais deles do que esperávamos. Já derrubamos cinco, e ainda faltam dez.
+dialogue-ashby-meeting-6 = Eu vim colher Erva-Ribeira pra Guilda. Que tal a gente se juntar? Eu ajudo com os crocodilos, e com três fica bem mais fácil.
+dialogue-ashby-meeting-7 = Aldren olha para a irmã. Rain assente.
+dialogue-ashby-meeting-8 = Aceitamos. Obrigado pela oferta, Tauryen.
+dialogue-ashby-meeting-9 = A Erva-Ribeira cresce um pouco mais acima, subindo o rio. Vamos juntos.
+
+dialogue-herbs-rain-1 = Uma gota, depois outra. Em pouco tempo, começa a chover sobre as Planícies.
+dialogue-herbs-rain-2 = Melhor terminarmos logo. Chuva na beira do rio não é boa companhia.
+
+dialogue-herbs-done-1 = Dez punhados de Erva-Ribeira, bem guardados no saco.
+dialogue-herbs-done-2 = As ervas estão completas!
+
+dialogue-crocodiles-done-1 = Quinze. Com esse, a nossa missão está cumprida.
+
+dialogue-elemental-ambush-1 = As duas missões estão cumpridas. A chuva já cai forte, e o rio corre agitado, barrento.
+dialogue-elemental-ambush-2 = Graças à sua ajuda, terminamos a tempo, Tauryen. Com o rio desse jeito, seria muito difícil continuar.
+dialogue-elemental-ambush-3 = Eu que agradeço. É uma boa hora de voltar pra Guilda.
+dialogue-elemental-ambush-4 = Eles voltam pela trilha do rio. De repente, Rain para.
+dialogue-elemental-ambush-5 = Tem alguma coisa errada com essa chuva.
+dialogue-elemental-ambush-6 = Aldren olha para a irmã e, na mesma hora, leva a mão ao escudo.
+dialogue-elemental-ambush-7 = Como assim?
+dialogue-elemental-ambush-8 = Ela tem um sexto sentido pra essas coisas. Fica atento.
+dialogue-elemental-ambush-9 = Mais alguns passos em direção à cidade...
+dialogue-elemental-ambush-10 = Cuidado! Do rio!
+dialogue-elemental-ambush-11 = Uma rajada de água sai do rio, direto no grupo. Aldren se põe na frente com o escudo e é arremessado longe com o impacto.
+dialogue-elemental-ambush-12 = Elemental!
+dialogue-elemental-ambush-13 = Do rio se ergue uma forma feita de água, maior que um homem. Ninguém deveria encontrar algo assim nas Planícies.
+dialogue-elemental-ambush-14 = Corram!
+dialogue-elemental-ambush-15 = Tauryen corre até Aldren e o ajuda a se levantar. Não dá tempo de fugir.
+
+dialogue-elemental-won-1 = O Elemental se desfaz numa onda que volta ao rio. Na lama, algo brilha onde ele estava.
+dialogue-elemental-won-2 = Vamos sair daqui antes que apareça outro.
+
+dialogue-elemental-escaped-1 = Os três correm pela trilha sem olhar para trás, até avistar o portão da cidade.
+
+dialogue-plains-gate-closing-1 = No portão oeste, os guardas veem o grupo chegar encharcado e ofegante.
+dialogue-plains-gate-closing-2 = Fechem o portão. Há elementais saindo do rio, nas Planícies. Um deles quase nos pegou.
+dialogue-plains-gate-closing-3 = Elementais? Aqui?
+dialogue-plains-gate-closing-4 = Ninguém sai por este portão até segunda ordem. Vamos chamar uma equipe especializada. Obrigado pelo aviso, aventureiros.
+dialogue-plains-gate-closing-5 = O portão oeste se fecha atrás deles.
+
+dialogue-west-gate-closed-1 = O portão oeste está fechado. Elementais nas Planícies; a equipe especializada já foi chamada. Ninguém sai por aqui.
+
+dialogue-delia-report-1 = Na Guilda, os três entregam as missões no balcão. Delia confere tudo.
+dialogue-delia-report-2 = Ervas e crocodilos, tudo certinho. E vocês três juntos, olha só.
+dialogue-delia-report-3 = É raro ter duas missões na mesma região no mural. Como cumpriram as duas juntos, contam como duas missões de rank Bronze.
+dialogue-delia-report-4 = Ou seja: se quiserem, já podem tentar a caça de rank Prata pra subir de rank.
+dialogue-delia-report-5 = Aldren, Rain... vocês topam fazer essa caça comigo?
+dialogue-delia-report-6 = Topamos. Mas depois de descansar um pouco.
+dialogue-delia-report-7 = Concordo. Hoje já foi o bastante.
+dialogue-delia-report-8 = A Guilda tem quartos no segundo andar, se quiserem passar a noite.
+dialogue-delia-report-9 = Obrigado, Delia, mas moramos aqui na cidade.
+dialogue-delia-report-10 = Eu aceito!
+dialogue-delia-report-11 = Então amanhã de manhã, aqui na Guilda.
+dialogue-delia-report-12 = Os irmãos se despedem e saem para a chuva. Lá fora, já é noite.
+
+dialogue-delia-sleep-1 = Vai dormir? O quarto está pronto.
+dialogue-delia-sleep-choice-1 = Dormir
+dialogue-delia-sleep-choice-2 = Ainda não
+
+dialogue-nightmare-1 = Delia entrega a chave de um quarto no segundo andar. Tauryen cai na cama e dorme quase na hora.
+dialogue-nightmare-2 = E sonha. Um sonho que não tinha há muito tempo.
+dialogue-nightmare-3 = Ele é pequeno outra vez, em Brookhollow. O céu está vermelho, e o trigal arde.
+dialogue-nightmare-4 = O pai sai pela porta para tentar salvar a colheita.
+dialogue-nightmare-5 = Mais tarde, a mãe chora no meio da casa, abraçada à irmã dele. O pai não voltou.
+dialogue-nightmare-6 = Então o telhado é arrancado pelo vento de asas enormes. No alto, uma dragoa do tamanho de três casas olha para eles, ruge e cospe fogo na casa.
+dialogue-nightmare-7 = As chamas descem sobre ele...
+dialogue-nightmare-8 = ...e Tauryen acorda, assustado, suando frio na cama.
+dialogue-nightmare-9 = Foi só um pesadelo... se acalme.
+dialogue-nightmare-10 = Lá fora ainda está escuro. Pela janela, ele pensa no passado. Faz vinte anos.
+dialogue-nightmare-11 = Nunca mais. Eu não vou deixar isso acontecer de novo. E, pra isso, preciso ficar mais forte.
+dialogue-nightmare-12 = Quando a manhã chega, a chuva já passou.
+
+dialogue-harpy-briefing-1 = Descansado e animado, Tauryen desce ao primeiro andar da Guilda. Delia já está no balcão.
+dialogue-harpy-briefing-2 = Bom dia, Delia!
+dialogue-harpy-briefing-3 = Bom dia! Dormiu bem?
+dialogue-harpy-briefing-4 = Tive um pesadelo. Mas já passou. Estou pronto pra subir de rank.
+dialogue-harpy-briefing-5 = Haha! É assim que se faz.
+dialogue-harpy-briefing-6 = A porta se abre. Aldren e Rain entram.
+dialogue-harpy-briefing-7 = Bom dia, Tauryen. Bom dia, Delia.
+dialogue-harpy-briefing-8 = Estamos prontos pra nossa primeira caça de verdade.
+dialogue-harpy-briefing-9 = Então escutem: essas missões especiais são um pouco mais difíceis que uma missão comum de rank Prata. Por isso servem de teste.
+dialogue-harpy-briefing-10 = Quem cumpre uma delas dá conta de qualquer missão de Prata. E assim por diante, em cada rank acima.
+dialogue-harpy-briefing-11 = A de vocês: ao sudoeste de Valcrest há uma ravina, com a entrada na floresta ao sul. De tempos em tempos, uma Harpia de Prata vive lá.
+dialogue-harpy-briefing-12 = As penas dela são cinzas e brilhantes, diferentes das harpias das montanhas daqui perto. Eliminem a Harpia e tragam as penas prateadas como prova. Elas dão uma excelente capa encantada.
+dialogue-harpy-briefing-13 = Vão precisar de uma corda pra subir e descer a ravina. Tem no mercado, bem barato.
+dialogue-harpy-briefing-14 = Boa sorte. E se acharem que não dão conta, não é vergonha nenhuma sobreviver e tentar outro dia.
+dialogue-harpy-briefing-15 = Pode deixar, Delia. A gente volta com essas penas.
+dialogue-harpy-briefing-16 = Confiantes, os três aceitam a missão e formam a party de novo.
+
+dialogue-night-stay-1 = Lá fora, a estrada some no escuro e na chuva.
+dialogue-night-stay-2 = Melhor não sair da cidade sozinho, no escuro e na chuva.
+dialogue-night-stay-west-1 = Além do portão oeste, as Planícies somem no escuro e na chuva.
+dialogue-night-stay-west-2 = Melhor não sair da cidade sozinho, no escuro e na chuva.

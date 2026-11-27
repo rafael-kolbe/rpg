@@ -31,3 +31,14 @@ needed a technique that makes it a different kind of threat.
   them.
 - The engine has a "fled" state besides "knocked out"; the client hides a
   fled combatant.
+
+## Update (2026-11-22)
+
+- Fleeing is an action, not an automatic step: **Run Away** (`run-away`,
+  effect `flee`, target the user). A thief's script picks it once it holds
+  loot (condition `holds_loot`), so the screen announces it while the gauge
+  fills and the party has that long to knock the thief out. The engine no
+  longer makes a thief leave on its own.
+- A theft shows the item taken over the one robbed ("Stolen: Potion"); a
+  thief knocked out first shows the item taken back over it ("Recovered:
+  Potion").

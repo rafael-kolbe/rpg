@@ -7,14 +7,14 @@
 //! `equipment-<id>`); dialogue lines are `dialogue-<id>-<n>` (from 1) and
 //! choices `dialogue-<id>-choice-<n>`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use engine::{ActionId, AiProfile, CombatantSetup, ItemId};
+use engine::{ActionId, CombatantSetup, Gambit, ItemId};
 use serde::{Deserialize, Serialize};
 
 use crate::ids::{
     ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, MonsterId, NodeId, Position,
-    QuestId, RegionId, ShopId,
+    QuestId, QuestItemId, RegionId, ShopId, ToolId,
 };
 
 /// Everything in `content/world/`.
@@ -40,6 +40,11 @@ pub struct WorldDef {
     pub equipment: BTreeMap<EquipmentId, EquipmentDef>,
     /// Missions (`content/world/quests.json`).
     pub quests: BTreeMap<QuestId, QuestDef>,
+    /// Tools that open secret trails (`content/world/tools.json`).
+    pub tools: BTreeSet<ToolId>,
+    /// Items the story asks the party to carry
+    /// (`content/world/quest-items.json`).
+    pub quest_items: BTreeSet<QuestItemId>,
 }
 
 /// A Guild rank: of an adventurer, a mission, a monster or an area
@@ -62,6 +67,32 @@ pub enum Rank {
     Orichalcum,
     /// Level 100 and above: whoever has slain a legendary monster.
     Dracite,
+}
+
+impl Rank {
+    /// The rank of a monster or an area of `level`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use world::def::Rank;
+    ///
+    /// assert_eq!(Rank::of_level(15), Rank::Bronze);
+    /// assert_eq!(Rank::of_level(33), Rank::Gold);
+    /// assert_eq!(Rank::of_level(120), Rank::Dracite);
+    /// ```
+    #[must_use]
+    pub fn of_level(level: u8) -> Self {
+        match level {
+            0..=15 => Self::Bronze,
+            16..=30 => Self::Silver,
+            31..=45 => Self::Gold,
+            46..=60 => Self::Platinum,
+            61..=80 => Self::Diamond,
+            81..=99 => Self::Orichalcum,
+            _ => Self::Dracite,
+        }
+    }
 }
 
 /// A mission (name: `quest-<id>`, e.g. "Kill 20 rats").
@@ -96,6 +127,12 @@ pub enum QuestGoal {
         /// How many.
         count: u16,
     },
+    /// Gather `count` of something at the places that yield it
+    /// ([`NodeKind::Gather`]).
+    Gather {
+        /// How many.
+        count: u16,
+    },
 }
 
 impl QuestGoal {
@@ -103,7 +140,7 @@ impl QuestGoal {
     #[must_use]
     pub fn count(&self) -> u16 {
         match self {
-            Self::Kill { count, .. } => *count,
+            Self::Kill { count, .. } | Self::Gather { count } => *count,
         }
     }
 }
@@ -163,6 +200,28 @@ pub enum Terrain {
     Crypt,
 }
 
+/// The sky over the map: weather and time of day, set by the story.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Sky {
+    /// Daylight, no rain.
+    #[default]
+    Clear,
+    /// Rain.
+    Rain,
+    /// Night and rain.
+    NightRain,
+}
+
+impl Sky {
+    /// Plain daylight.
+    #[must_use]
+    pub fn is_clear(&self) -> bool {
+        *self == Self::Clear
+    }
+}
+
 /// A close-up map: nodes joined by trails.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -171,6 +230,10 @@ pub struct InstanceDef {
     pub region: RegionId,
     /// Background style.
     pub terrain: Terrain,
+    /// A town's main point (Valcrest's Guild): where a save left in a place
+    /// that no longer exists comes back to, for the last town visited.
+    #[serde(default)]
+    pub hub: Option<NodeId>,
     /// Its points.
     pub nodes: BTreeMap<NodeId, NodeDef>,
     /// Paths between two nodes, usable both ways.
@@ -178,7 +241,8 @@ pub struct InstanceDef {
 }
 
 /// Flags a node, trail, event or talk needs (`requires`) or must not have
-/// (`forbids`) to be available; written as its `when` field.
+/// (`forbids`), tools the party must carry (`tools`) and heroes who must be
+/// in it (`party`), to be available; written as its `when` field.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields, default)]
 pub struct Condition {
@@ -186,6 +250,10 @@ pub struct Condition {
     pub requires: Vec<Flag>,
     /// None of these may be set.
     pub forbids: Vec<Flag>,
+    /// The party must carry all of these (a secret trail).
+    pub tools: Vec<ToolId>,
+    /// These heroes must be in the party (a conversation between them).
+    pub party: Vec<HeroId>,
 }
 
 /// A point of an instance.
@@ -201,12 +269,38 @@ pub struct NodeDef {
     pub label: Option<String>,
     /// What it is.
     pub kind: NodeKind,
-    /// When it exists at all (a hidden camp).
+    /// When it can be entered (a closed one shows on the map, its way in
+    /// drawn red).
     #[serde(default)]
     pub when: Condition,
-    /// A story scene played on arrival while its condition holds.
+    /// Story scenes played on arrival: the first whose condition holds (the
+    /// night before the gate's other reasons).
     #[serde(default)]
-    pub event: Option<EventDef>,
+    pub events: Vec<EventDef>,
+    /// What Tauryen thinks here when Enter finds nothing else to do: the
+    /// first set whose condition holds. Its description is always
+    /// `place-<instance>-<node>`.
+    #[serde(default)]
+    pub thoughts: Vec<ThoughtsDef>,
+    /// Conversations of the party here, when Enter finds nothing else to do:
+    /// the first one not seen yet whose condition holds plays, once per save,
+    /// before any thought. Never announced; never part of the plot.
+    #[serde(default)]
+    pub banter: Vec<TalkDef>,
+}
+
+/// Thoughts of Tauryen at a node, read one per Enter; the last repeats.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ThoughtsDef {
+    /// Names the set: its lines are `thought-<instance>-<node>-<key>-<n>`,
+    /// `n` from 1 to `count`.
+    pub key: String,
+    /// How many lines.
+    pub count: u8,
+    /// When this set is the one (after the Lich, with Lyra along…).
+    #[serde(default)]
+    pub when: Condition,
 }
 
 /// A scene a node plays when the player arrives.
@@ -243,6 +337,10 @@ pub enum NodeKind {
         monsters: Vec<MonsterId>,
         /// Set when won; the fight is gone afterwards.
         flag: Flag,
+        /// When the foes are there at all (the Silver Harpy only during its
+        /// hunt); the place itself stays open.
+        #[serde(default)]
+        when: Condition,
         /// A boss: no ambush, its own music later.
         #[serde(default)]
         boss: bool,
@@ -263,6 +361,9 @@ pub enum NodeKind {
         /// Money inside.
         #[serde(default)]
         kalds: u32,
+        /// Tools inside.
+        #[serde(default)]
+        tools: Vec<ToolId>,
     },
     /// Someone to talk to; the first talk whose condition holds plays.
     Npc {
@@ -270,6 +371,10 @@ pub enum NodeKind {
         name: String,
         /// The talks, in priority order.
         talks: Vec<TalkDef>,
+        /// Missions posted here, those the player's rank allows (the
+        /// Guild's board, at the Guild itself).
+        #[serde(default)]
+        quests: Vec<QuestId>,
     },
     /// Buy and sell.
     Shop {
@@ -283,14 +388,22 @@ pub enum NodeKind {
         /// Kalds per night.
         price: u32,
     },
-    /// Missions to take, those the player's rank allows.
-    Board {
-        /// The missions posted.
-        quests: Vec<QuestId>,
-    },
     /// A place that does not open yet (a locked door, a shop for later);
     /// its label says what it is (or "???").
     Sealed,
+    /// Something to gather for a mission under way (herbs on a river
+    /// bank): each try yields `min..=max` of it and draws a fight from
+    /// `encounters` (never an ambush); the yield counts once it is won.
+    Gather {
+        /// The mission it counts for ([`QuestGoal::Gather`]).
+        quest: QuestId,
+        /// Fewest per try.
+        min: u16,
+        /// Most per try.
+        max: u16,
+        /// The fights a try draws, by weight.
+        encounters: Vec<EncounterGroup>,
+    },
 }
 
 /// One possible talk of an NPC.
@@ -322,6 +435,15 @@ pub struct TrailDef {
     /// When it is open.
     #[serde(default)]
     pub when: Condition,
+    /// Shown (a Fluent message id) when the party, carrying its tools, tries
+    /// it while the story keeps it closed: a reminder of what comes first,
+    /// rather than a plain refusal.
+    #[serde(default)]
+    pub closed_notice: Option<String>,
+    /// Like `closed_notice`, as a scene: someone tells the party why not yet
+    /// (Lyra and her report, the guards at the sewer).
+    #[serde(default)]
+    pub closed_scene: Option<DialogueId>,
 }
 
 /// Monsters met together on a trail: a combination chosen by hand, so a
@@ -382,6 +504,14 @@ pub enum StoryEffect {
     StartQuest {
         /// The mission.
         quest: QuestId,
+        /// Progress it starts with (a hunt others had begun).
+        #[serde(default)]
+        progress: u16,
+    },
+    /// The sky over the map from now on (rain, night).
+    Sky {
+        /// The weather and time of day.
+        sky: Sky,
     },
     /// Items into the bag.
     Give {
@@ -412,9 +542,18 @@ pub enum StoryEffect {
         /// Effects of winning.
         #[serde(default)]
         on_win: Vec<StoryEffect>,
+        /// Effects of running away when a foe offers an escape
+        /// ([`engine::CombatantSetup::escape_offer`]): no rewards, then these.
+        #[serde(default)]
+        on_escape: Vec<StoryEffect>,
     },
     /// The Campaign saves here: a defeat comes back to this moment.
     Autosave,
+    /// A scene takes a quest item from the party (handed over).
+    TakeQuestItem {
+        /// The item.
+        item: QuestItemId,
+    },
     /// Moves the party to another place without walking (a cut to the next
     /// scene of the story).
     Travel {
@@ -463,9 +602,10 @@ pub struct ClassDef {
     pub attack: ActionId,
     /// Technics and spells, by the level they come at.
     pub learns: Vec<Learn>,
-    /// How the class fights when the engine plays it (auto-battle,
-    /// simulator).
-    pub ai: AiProfile,
+    /// The gambits a hero of the class starts with: how it fights when the
+    /// engine plays it (auto-battle, guests, simulator). A hero follows the
+    /// ones whose actions it knows.
+    pub gambits: Vec<Gambit>,
 }
 
 /// An action a class learns at a level.
@@ -490,6 +630,13 @@ pub struct HeroDef {
     /// Armor on joining.
     #[serde(default)]
     pub armor: Option<EquipmentId>,
+    /// Accessory on joining.
+    #[serde(default)]
+    pub accessory: Option<EquipmentId>,
+    /// What it carries as a guest, renewed for every battle: a guest never
+    /// draws on the player's bag.
+    #[serde(default)]
+    pub guest_items: BTreeMap<ItemId, u16>,
 }
 
 /// A monster kind.
@@ -505,16 +652,103 @@ pub struct MonsterDef {
     /// Items it may drop.
     #[serde(default)]
     pub drops: Vec<Drop>,
+    /// Weapons and armor it may drop.
+    #[serde(default)]
+    pub equipment_drops: Vec<EquipmentDrop>,
+    /// Quest items it always leaves when it falls (Grosk's Healing Pills).
+    #[serde(default)]
+    pub quest_items: Vec<QuestItemId>,
 }
 
-/// An item a monster may drop.
+/// An item a monster may drop. Every drop of a monster rolls on its own: all
+/// of them may come at once.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Drop {
     /// The item.
     pub item: ItemId,
-    /// Chance, in percent.
-    pub percent: u8,
+    /// Its chance.
+    pub chance: Chance,
+    /// How many come when it drops, drawn between the two (1 by default).
+    #[serde(default)]
+    pub count: DropCount,
+}
+
+/// A weapon, armor or accessory a monster may drop (rolled like a [`Drop`]).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EquipmentDrop {
+    /// The piece.
+    pub id: EquipmentId,
+    /// Its chance.
+    pub chance: Chance,
+    /// How many come when it drops (1 by default).
+    #[serde(default)]
+    pub count: DropCount,
+}
+
+/// How many of a drop come: `[min, max]`, drawn evenly.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DropCount(pub u16, pub u16);
+
+impl Default for DropCount {
+    fn default() -> Self {
+        Self(1, 1)
+    }
+}
+
+/// A drop chance in hundredths of a percent (1 = 0.01%, 10 000 = 100%),
+/// written as text in the content: `"25%"`, `"0.05%"`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub struct Chance(u16);
+
+impl Chance {
+    /// The chance of a Unique item: 0.01%.
+    pub const UNIQUE: Self = Self(1);
+
+    /// In hundredths of a percent.
+    #[must_use]
+    pub fn basis_points(self) -> u16 {
+        self.0
+    }
+}
+
+impl TryFrom<String> for Chance {
+    type Error = String;
+
+    /// Reads `"25%"` or `"0.05%"`: up to two decimals, from 0.01% to 100%.
+    fn try_from(text: String) -> Result<Self, Self::Error> {
+        let invalid = || format!("a chance is written like \"25%\" or \"0.05%\", not {text:?}");
+        let number = text.strip_suffix('%').ok_or_else(invalid)?;
+        let (whole, fraction) = number.split_once('.').unwrap_or((number, ""));
+        if fraction.len() > 2 {
+            return Err(invalid());
+        }
+        let whole: u32 = whole.parse().map_err(|_| invalid())?;
+        let fraction: u32 = if fraction.is_empty() {
+            0
+        } else {
+            format!("{fraction:0<2}").parse().map_err(|_| invalid())?
+        };
+        let points = whole * 100 + fraction;
+        if (1..=10_000).contains(&points) {
+            u16::try_from(points).map(Self).map_err(|_| invalid())
+        } else {
+            Err(format!("a chance goes from 0.01% to 100%, not {text}"))
+        }
+    }
+}
+
+impl From<Chance> for String {
+    fn from(chance: Chance) -> Self {
+        let (whole, fraction) = (chance.0 / 100, chance.0 % 100);
+        match fraction {
+            0 => format!("{whole}%"),
+            f if f % 10 == 0 => format!("{whole}.{}%", f / 10),
+            f => format!("{whole}.{f:02}%"),
+        }
+    }
 }
 
 /// A dialogue scene.
@@ -552,6 +786,9 @@ pub struct ShopDef {
     /// Weapons and armor.
     #[serde(default)]
     pub equipment: Vec<Priced<EquipmentId>>,
+    /// Tools (sold once: the party never needs two).
+    #[serde(default)]
+    pub tools: Vec<Priced<ToolId>>,
 }
 
 /// A shop entry. Selling gives back half the price.
@@ -573,6 +810,8 @@ pub enum Slot {
     Weapon,
     /// Adds defenses.
     Armor,
+    /// An amulet, a ring, a cape: what it adds varies (an element's damage).
+    Accessory,
 }
 
 /// A weapon or armor.
@@ -601,4 +840,38 @@ pub struct EquipmentDef {
     /// Armor evasion in percent.
     #[serde(default)]
     pub evasion: u8,
+    /// Extra damage dealt with an element, in percent (a cape that
+    /// strengthens lightning).
+    #[serde(default)]
+    pub element_boost: BTreeMap<engine::Element, u8>,
+    /// How rare it is (its color).
+    #[serde(default)]
+    pub rarity: engine::Rarity,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Chance;
+
+    fn chance(text: &str) -> Result<Chance, String> {
+        Chance::try_from(text.to_owned())
+    }
+
+    #[test]
+    fn a_chance_reads_whole_and_hundredth_percents_and_writes_them_back() {
+        assert_eq!(chance("25%").map(Chance::basis_points), Ok(2_500));
+        assert_eq!(chance("0.05%").map(Chance::basis_points), Ok(5));
+        assert_eq!(chance("0.5%").map(Chance::basis_points), Ok(50));
+        assert_eq!(chance("100%").map(Chance::basis_points), Ok(10_000));
+        for text in ["25%", "0.05%", "0.5%", "100%", "12.34%"] {
+            assert_eq!(chance(text).map(String::from).as_deref(), Ok(text));
+        }
+    }
+
+    #[test]
+    fn a_chance_outside_0_01_to_100_percent_or_too_precise_is_refused() {
+        for text in ["0%", "101%", "0.001%", "25", "a%"] {
+            assert!(chance(text).is_err(), "{text}");
+        }
+    }
 }

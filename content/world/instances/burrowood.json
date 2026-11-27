@@ -6,45 +6,130 @@
       "x": 500,
       "y": 940,
       "label": "label-to-brookhollow",
-      "kind": {"type": "exit", "to": {"instance": "brookhollow", "node": "north-road"}}
+      "kind": {"type": "exit", "to": {"instance": "brookhollow", "node": "north-road"}},
+      "when": {"requires": ["brookhollow-open"]},
+      "thoughts": [{"key": "default", "count": 1}]
     },
-    "road-1": {"x": 500, "y": 800, "kind": {"type": "path"}},
+    "road-1": {
+      "x": 500,
+      "y": 800,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "with-lyra", "count": 1, "when": {"party": ["lyra"]}}, {"key": "first-trip", "count": 2, "when": {"forbids": ["lyra-met"]}}, {"key": "default", "count": 1}]
+    },
     "hollow": {
       "x": 250,
       "y": 760,
       "label": "label-hollow",
-      "kind": {"type": "chest", "flag": "hollow-chest", "items": {"potion": 2}, "kalds": 40}
+      "kind": {"type": "chest", "flag": "hollow-chest", "items": {"potion": 2}, "kalds": 40},
+      "thoughts": [{"key": "default", "count": 2}]
     },
-    "road-2": {"x": 520, "y": 650, "kind": {"type": "path"}},
-    "spring": {"x": 770, "y": 620, "label": "label-spring", "kind": {"type": "temple"}},
+    "road-2": {
+      "x": 520,
+      "y": 650,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "with-lyra", "count": 1, "when": {"party": ["lyra"]}}, {"key": "default", "count": 2}],
+      "banter": [{"dialogue": "banter-burrowood-training", "when": {"party": ["lyra"], "forbids": ["camp-destroyed"]}}]
+    },
+    "spring": {
+      "x": 770,
+      "y": 620,
+      "label": "label-spring",
+      "kind": {"type": "temple"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
     "clearing": {
       "x": 520,
       "y": 520,
       "label": "label-clearing",
       "kind": {"type": "path"},
-      "event": {"dialogue": "meet-lyra", "when": {"forbids": ["lyra-met"]}}
+      "events": [{"dialogue": "meet-lyra", "when": {"forbids": ["lyra-met"]}}],
+      "thoughts": [{"key": "with-lyra", "count": 1, "when": {"party": ["lyra"]}}, {"key": "default", "count": 1}],
+      "banter": [{"dialogue": "banter-burrowood-wellmere", "when": {"party": ["aldren", "rain"], "requires": ["silver-harpy-slain"]}}]
     },
-    "fork": {"x": 520, "y": 390, "kind": {"type": "path"}},
-    "camp-path": {"x": 290, "y": 350, "kind": {"type": "path"}, "when": {"requires": ["lyra-met"]}},
+    "fork": {
+      "x": 520,
+      "y": 390,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "lyra-to-camp", "count": 1, "when": {"party": ["lyra"], "forbids": ["camp-destroyed"]}}, {"key": "with-lyra", "count": 1, "when": {"party": ["lyra"]}}, {"key": "default", "count": 1}]
+    },
+    "camp-path": {
+      "x": 290,
+      "y": 350,
+      "kind": {"type": "path"},
+      "when": {"requires": ["lyra-met"]},
+      "thoughts": [{"key": "lyra-to-camp", "count": 2, "when": {"party": ["lyra"], "forbids": ["camp-destroyed"]}}, {"key": "default", "count": 1}]
+    },
     "camp": {
       "x": 170,
       "y": 210,
       "label": "label-goblin-camp",
-      "kind": {
-        "type": "battle",
-        "monsters": ["goblin", "hobgoblin", "goblin"],
-        "flag": "camp-destroyed",
-        "boss": true,
-        "onWin": [{"type": "scene", "dialogue": "camp-after"}]
-      },
-      "when": {"requires": ["lyra-met"]}
+      "kind": {"type": "battle", "monsters": ["goblin", "grosk", "goblin"], "flag": "camp-destroyed", "boss": true, "onWin": [{"type": "scene", "dialogue": "camp-after"}]},
+      "when": {"requires": ["lyra-met"]},
+      "thoughts": [{"key": "with-lyra", "count": 2, "when": {"party": ["lyra"]}}, {"key": "default", "count": 1}]
     },
-    "road-north": {"x": 570, "y": 220, "kind": {"type": "path"}},
+    "road-north": {
+      "x": 570,
+      "y": 220,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "with-lyra", "count": 1, "when": {"party": ["lyra"]}}, {"key": "default", "count": 1}],
+      "banter": [{"dialogue": "banter-burrowood-dream", "when": {"party": ["lyra"], "requires": ["camp-destroyed"], "forbids": ["report-done"]}}]
+    },
     "north-edge": {
       "x": 570,
       "y": 70,
       "label": "label-to-valcrest",
-      "kind": {"type": "exit", "to": {"instance": "valcrest", "node": "south-gate"}}
+      "kind": {"type": "exit", "to": {"instance": "valcrest", "node": "south-gate"}},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "brook-bank": {
+      "x": 800,
+      "y": 820,
+      "label": "label-brook-bank",
+      "kind": {"type": "chest", "flag": "brook-bank-chest", "items": {"antidote": 2}, "kalds": 30},
+      "thoughts": [{"key": "with-lyra", "count": 1, "when": {"party": ["lyra"]}}, {"key": "default", "count": 2}]
+    },
+    "old-stump": {
+      "x": 330,
+      "y": 580,
+      "label": "label-old-stump",
+      "kind": {"type": "chest", "flag": "old-stump-chest", "items": {"potion": 1}, "kalds": 60},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "fallen-oak": {
+      "x": 110,
+      "y": 620,
+      "label": "label-fallen-oak",
+      "kind": {"type": "chest", "flag": "fallen-oak-chest", "items": {"potion": 1}},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "ravine": {
+      "x": 80,
+      "y": 420,
+      "label": "label-ravine",
+      "kind": {"type": "exit", "to": {"instance": "burrowood-ravines", "node": "rope-descent"}},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "thicket": {
+      "x": 780,
+      "y": 470,
+      "label": "label-thicket",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "with-lyra", "count": 1, "when": {"party": ["lyra"]}}, {"key": "with-lantern", "count": 1, "when": {"tools": ["lantern"]}}, {"key": "default", "count": 1}],
+      "banter": [{"dialogue": "banter-burrowood-webs", "when": {"party": ["lyra"]}}]
+    },
+    "lookout": {
+      "x": 800,
+      "y": 170,
+      "label": "label-lookout",
+      "kind": {"type": "chest", "flag": "lookout-chest", "items": {"hi-potion": 1}, "kalds": 80},
+      "thoughts": [{"key": "with-lyra", "count": 1, "when": {"party": ["lyra"]}}, {"key": "default", "count": 2}]
+    },
+    "den-entrance": {
+      "x": 900,
+      "y": 320,
+      "label": "label-dark-den",
+      "kind": {"type": "exit", "to": {"instance": "burrowood-den", "node": "mouth"}},
+      "thoughts": [{"key": "default", "count": 1}]
     }
   },
   "trails": [
@@ -60,7 +145,8 @@
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
         {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
-      ]
+      ],
+      "closedNotice": "notice-not-time-home"
     },
     {
       "a": "road-1",
@@ -163,6 +249,89 @@
       "a": "road-north",
       "b": "north-edge",
       "chance": 20,
+      "encounters": [
+        {"weight": 4, "monsters": ["goblin"]},
+        {"weight": 2, "monsters": ["goblin-archer"]},
+        {"weight": 2, "monsters": ["forest-wolf"]},
+        {"weight": 3, "monsters": ["goblin", "goblin"]},
+        {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
+        {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
+        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
+      ]
+    },
+    {
+      "a": "road-1",
+      "b": "brook-bank",
+      "chance": 30,
+      "encounters": [
+        {"weight": 3, "monsters": ["forest-wolf", "forest-wolf"]},
+        {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
+        {"weight": 2, "monsters": ["bandit"]},
+        {"weight": 1, "monsters": ["bandit", "goblin"]},
+        {"weight": 1, "monsters": ["forest-wolf", "forest-wolf", "goblin"]},
+        {"weight": 1, "monsters": ["goblin-archer", "goblin", "goblin"]}
+      ]
+    },
+    {
+      "a": "road-2",
+      "b": "old-stump",
+      "chance": 25,
+      "encounters": [
+        {"weight": 4, "monsters": ["goblin"]},
+        {"weight": 2, "monsters": ["goblin-archer"]},
+        {"weight": 2, "monsters": ["forest-wolf"]},
+        {"weight": 3, "monsters": ["goblin", "goblin"]},
+        {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
+        {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
+        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
+      ]
+    },
+    {
+      "a": "hollow",
+      "b": "fallen-oak",
+      "chance": 30,
+      "encounters": [
+        {"weight": 3, "monsters": ["forest-wolf", "forest-wolf"]},
+        {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
+        {"weight": 2, "monsters": ["bandit"]},
+        {"weight": 1, "monsters": ["bandit", "goblin"]},
+        {"weight": 1, "monsters": ["forest-wolf", "forest-wolf", "goblin"]},
+        {"weight": 1, "monsters": ["goblin-archer", "goblin", "goblin"]}
+      ]
+    },
+    {
+      "a": "fallen-oak",
+      "b": "ravine",
+      "chance": 35,
+      "encounters": [
+        {"weight": 3, "monsters": ["forest-wolf", "forest-wolf"]},
+        {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
+        {"weight": 2, "monsters": ["bandit"]},
+        {"weight": 1, "monsters": ["bandit", "goblin"]},
+        {"weight": 1, "monsters": ["forest-wolf", "forest-wolf", "goblin"]},
+        {"weight": 1, "monsters": ["goblin-archer", "goblin", "goblin"]}
+      ],
+      "when": {"tools": ["rope"]}
+    },
+    {
+      "a": "clearing",
+      "b": "thicket",
+      "chance": 25,
+      "encounters": [
+        {"weight": 4, "monsters": ["goblin"]},
+        {"weight": 2, "monsters": ["goblin-archer"]},
+        {"weight": 2, "monsters": ["forest-wolf"]},
+        {"weight": 3, "monsters": ["goblin", "goblin"]},
+        {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
+        {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
+        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
+      ]
+    },
+    {"a": "thicket", "b": "den-entrance", "when": {"tools": ["lantern"]}},
+    {
+      "a": "road-north",
+      "b": "lookout",
+      "chance": 25,
       "encounters": [
         {"weight": 4, "monsters": ["goblin"]},
         {"weight": 2, "monsters": ["goblin-archer"]},

@@ -37,18 +37,21 @@ const bundles: Record<Locale, FluentBundle> = {
 }
 
 /**
- * Formats message `id` in `locale`. A missing message renders as its id, so it
- * is visible on screen instead of silently blank.
+ * Formats message `id` in `locale`; `id.attribute` formats one of its
+ * attributes (`action-fire.description`). A missing message renders as its
+ * id, so it is visible on screen instead of silently blank.
  */
 export function translate(locale: Locale, id: string, args?: TranslationArgs): string {
   const bundle = bundles[locale]
-  const message = bundle.getMessage(id)
-  if (message?.value == null) {
+  const [messageId = id, attribute] = id.split('.', 2)
+  const message = bundle.getMessage(messageId)
+  const pattern = attribute === undefined ? message?.value : message?.attributes[attribute]
+  if (pattern == null) {
     console.error(`[i18n] missing message "${id}" for ${locale}`)
     return id
   }
   const errors: Error[] = []
-  const text = bundle.formatPattern(message.value, args ?? null, errors)
+  const text = bundle.formatPattern(pattern, args ?? null, errors)
   for (const error of errors) console.error(`[i18n] "${id}" (${locale}): ${error.message}`)
   return text
 }

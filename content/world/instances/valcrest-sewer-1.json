@@ -4,34 +4,135 @@
   "nodes": {
     "ladder": {
       "x": 500,
-      "y": 970,
+      "y": 960,
       "label": "label-sewer-ladder",
-      "kind": {"type": "exit", "to": {"instance": "valcrest", "node": "sewer-gate"}}
+      "kind": {"type": "exit", "to": {"instance": "valcrest", "node": "sewer-gate"}},
+      "thoughts": [{"key": "default", "count": 1}]
     },
-    "landing": {"x": 500, "y": 850, "kind": {"type": "path"}},
-    "tunnel-a": {"x": 280, "y": 720, "kind": {"type": "path"}},
-    "tunnel-b": {"x": 720, "y": 720, "kind": {"type": "path"}},
-    "junction": {"x": 500, "y": 560, "kind": {"type": "path"}},
-    "maintenance": {"x": 820, "y": 560, "label": "label-maintenance-room", "kind": {"type": "temple"}},
-    "slime-trail": {
-      "x": 250,
-      "y": 410,
+    "landing": {
+      "x": 500,
+      "y": 860,
       "kind": {"type": "path"},
-      "event": {"dialogue": "clue-slime", "when": {"requires": ["squad-formed"], "forbids": ["clue-1"]}}
+      "thoughts": [{"key": "hunt", "count": 2, "when": {"requires": ["sewer-hunt"], "forbids": ["squad-formed"]}}, {"key": "squad", "count": 1, "when": {"requires": ["squad-formed"], "forbids": ["lich-fought"]}}, {"key": "after-lich", "count": 1, "when": {"requires": ["lich-fought"]}}, {"key": "default", "count": 2}]
+    },
+    "tunnel-a": {
+      "x": 300,
+      "y": 760,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "squad", "count": 1, "when": {"requires": ["squad-formed"], "forbids": ["lich-fought"]}}, {"key": "default", "count": 2}],
+      "banter": [{"dialogue": "banter-sewer-1-letter-of-the-rule", "when": {"party": ["lyra", "merrick"], "requires": ["squad-formed"], "forbids": ["lich-fought"]}}]
+    },
+    "tunnel-b": {
+      "x": 700,
+      "y": 760,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "squad", "count": 1, "when": {"requires": ["squad-formed"], "forbids": ["lich-fought"]}}, {"key": "default", "count": 2}]
+    },
+    "junction": {
+      "x": 500,
+      "y": 540,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "hunt", "count": 2, "when": {"requires": ["sewer-hunt"], "forbids": ["squad-formed"]}}, {"key": "squad", "count": 2, "when": {"requires": ["squad-formed"], "forbids": ["lich-fought"]}}, {"key": "after-lich", "count": 1, "when": {"requires": ["lich-fought"]}}, {"key": "default", "count": 1}],
+      "banter": [{"dialogue": "banter-sewer-1-roach", "when": {"party": ["lyra", "merrick", "tobin"], "requires": ["squad-formed"], "forbids": ["lich-fought"]}}]
+    },
+    "maintenance": {
+      "x": 890,
+      "y": 520,
+      "label": "label-maintenance-room",
+      "kind": {"type": "temple"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "slime-trail": {
+      "x": 280,
+      "y": 400,
+      "kind": {"type": "path"},
+      "events": [{"dialogue": "clue-slime", "when": {"requires": ["squad-formed"], "forbids": ["clue-1"]}}],
+      "thoughts": [{"key": "clue", "count": 2, "when": {"requires": ["clue-1"], "forbids": ["lich-fought"]}}, {"key": "hunt", "count": 1, "when": {"requires": ["sewer-hunt"], "forbids": ["squad-formed"]}}, {"key": "after-lich", "count": 1, "when": {"requires": ["lich-fought"]}}, {"key": "default", "count": 1}]
     },
     "torn-grate": {
-      "x": 740,
-      "y": 380,
+      "x": 720,
+      "y": 400,
       "label": "label-torn-grate",
       "kind": {"type": "path"},
-      "event": {"dialogue": "clue-grate", "when": {"requires": ["clue-1"], "forbids": ["clue-2"]}}
+      "events": [{"dialogue": "clue-grate", "when": {"requires": ["clue-1"], "forbids": ["clue-2"]}}],
+      "thoughts": [{"key": "clue", "count": 2, "when": {"requires": ["clue-2"], "forbids": ["lich-fought"]}}, {"key": "hunt", "count": 1, "when": {"requires": ["sewer-hunt"], "forbids": ["squad-formed"]}}, {"key": "after-lich", "count": 1, "when": {"requires": ["lich-fought"]}}, {"key": "default", "count": 1}]
     },
     "stairs-down": {
       "x": 500,
-      "y": 150,
+      "y": 110,
       "label": "label-stairs-down",
       "kind": {"type": "exit", "to": {"instance": "valcrest-sewer-2", "node": "stairs-up"}},
-      "when": {"requires": ["clue-2"]}
+      "when": {"requires": ["clue-2"]},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "storage": {
+      "x": 100,
+      "y": 860,
+      "label": "label-storage-room",
+      "kind": {"type": "chest", "flag": "storage-chest", "items": {"antidote": 2}, "tools": ["crowbar"]},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "overflow": {
+      "x": 900,
+      "y": 860,
+      "label": "label-overflow",
+      "kind": {"type": "chest", "flag": "overflow-chest", "items": {"potion": 2}, "kalds": 50},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "old-pipe": {
+      "x": 90,
+      "y": 540,
+      "label": "label-old-pipe",
+      "kind": {"type": "chest", "flag": "old-pipe-chest", "items": {"ether": 1}, "equipment": ["chain-mail"]},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "drip-room": {
+      "x": 900,
+      "y": 280,
+      "label": "label-drip-room",
+      "kind": {"type": "chest", "flag": "drip-room-chest", "items": {"hi-potion": 1}, "kalds": 60},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "rat-run": {
+      "x": 300,
+      "y": 630,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "sluice-gate": {
+      "x": 690,
+      "y": 640,
+      "label": "label-sluice-gate",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "east-culvert": {
+      "x": 900,
+      "y": 690,
+      "label": "label-east-culvert",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "collapsed-tunnel": {
+      "x": 100,
+      "y": 370,
+      "label": "label-collapsed-tunnel",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "vermin-den": {
+      "x": 300,
+      "y": 230,
+      "label": "label-vermin-den",
+      "kind": {"type": "chest", "flag": "vermin-den-chest", "items": {"potion": 2, "antidote": 1}, "kalds": 40},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "high-channel": {
+      "x": 700,
+      "y": 240,
+      "label": "label-high-channel",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
     }
   },
   "trails": [
@@ -42,17 +143,15 @@
       "chance": 40,
       "encounters": [
         {"weight": 3, "monsters": ["sewer-rat"]},
-        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat"]},
         {"weight": 2, "monsters": ["giant-rat"]},
         {"weight": 2, "monsters": ["sewer-slime"]},
-        {"weight": 2, "monsters": ["sewer-rat", "sewer-slime"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-roach"]},
-        {"weight": 1, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]},
-        {"weight": 1, "monsters": ["giant-roach", "sewer-rat", "sewer-rat", "giant-rat"]},
-        {"weight": 1, "monsters": ["sewer-slime", "sewer-slime", "sewer-rat", "sewer-rat"]}
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
       ]
     },
     {
@@ -61,17 +160,15 @@
       "chance": 40,
       "encounters": [
         {"weight": 3, "monsters": ["sewer-rat"]},
-        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat"]},
         {"weight": 2, "monsters": ["giant-rat"]},
         {"weight": 2, "monsters": ["sewer-slime"]},
-        {"weight": 2, "monsters": ["sewer-rat", "sewer-slime"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-roach"]},
-        {"weight": 1, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]},
-        {"weight": 1, "monsters": ["giant-roach", "sewer-rat", "sewer-rat", "giant-rat"]},
-        {"weight": 1, "monsters": ["sewer-slime", "sewer-slime", "sewer-rat", "sewer-rat"]}
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
       ]
     },
     {
@@ -80,17 +177,15 @@
       "chance": 40,
       "encounters": [
         {"weight": 3, "monsters": ["sewer-rat"]},
-        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat"]},
         {"weight": 2, "monsters": ["giant-rat"]},
         {"weight": 2, "monsters": ["sewer-slime"]},
-        {"weight": 2, "monsters": ["sewer-rat", "sewer-slime"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-roach"]},
-        {"weight": 1, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]},
-        {"weight": 1, "monsters": ["giant-roach", "sewer-rat", "sewer-rat", "giant-rat"]},
-        {"weight": 1, "monsters": ["sewer-slime", "sewer-slime", "sewer-rat", "sewer-rat"]}
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
       ]
     },
     {
@@ -99,17 +194,15 @@
       "chance": 40,
       "encounters": [
         {"weight": 3, "monsters": ["sewer-rat"]},
-        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat"]},
         {"weight": 2, "monsters": ["giant-rat"]},
         {"weight": 2, "monsters": ["sewer-slime"]},
-        {"weight": 2, "monsters": ["sewer-rat", "sewer-slime"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-roach"]},
-        {"weight": 1, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]},
-        {"weight": 1, "monsters": ["giant-roach", "sewer-rat", "sewer-rat", "giant-rat"]},
-        {"weight": 1, "monsters": ["sewer-slime", "sewer-slime", "sewer-rat", "sewer-rat"]}
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
       ]
     },
     {
@@ -118,17 +211,15 @@
       "chance": 40,
       "encounters": [
         {"weight": 3, "monsters": ["sewer-rat"]},
-        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat"]},
         {"weight": 2, "monsters": ["giant-rat"]},
         {"weight": 2, "monsters": ["sewer-slime"]},
-        {"weight": 2, "monsters": ["sewer-rat", "sewer-slime"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-roach"]},
-        {"weight": 1, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]},
-        {"weight": 1, "monsters": ["giant-roach", "sewer-rat", "sewer-rat", "giant-rat"]},
-        {"weight": 1, "monsters": ["sewer-slime", "sewer-slime", "sewer-rat", "sewer-rat"]}
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
       ]
     },
     {
@@ -137,17 +228,15 @@
       "chance": 40,
       "encounters": [
         {"weight": 3, "monsters": ["sewer-rat"]},
-        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat"]},
         {"weight": 2, "monsters": ["giant-rat"]},
         {"weight": 2, "monsters": ["sewer-slime"]},
-        {"weight": 2, "monsters": ["sewer-rat", "sewer-slime"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-roach"]},
-        {"weight": 1, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]},
-        {"weight": 1, "monsters": ["giant-roach", "sewer-rat", "sewer-rat", "giant-rat"]},
-        {"weight": 1, "monsters": ["sewer-slime", "sewer-slime", "sewer-rat", "sewer-rat"]}
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
       ]
     },
     {
@@ -156,20 +245,225 @@
       "chance": 40,
       "encounters": [
         {"weight": 3, "monsters": ["sewer-rat"]},
-        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat"]},
         {"weight": 2, "monsters": ["giant-rat"]},
         {"weight": 2, "monsters": ["sewer-slime"]},
-        {"weight": 2, "monsters": ["sewer-rat", "sewer-slime"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-roach"]},
-        {"weight": 1, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
-        {"weight": 1, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
-        {"weight": 2, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]},
-        {"weight": 1, "monsters": ["giant-roach", "sewer-rat", "sewer-rat", "giant-rat"]},
-        {"weight": 1, "monsters": ["sewer-slime", "sewer-slime", "sewer-rat", "sewer-rat"]}
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
       ]
     },
     {"a": "junction", "b": "stairs-down", "when": {"requires": ["clue-2"]}},
-    {"a": "junction", "b": "maintenance"}
+    {"a": "junction", "b": "maintenance"},
+    {
+      "a": "tunnel-a",
+      "b": "storage",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat"]},
+        {"weight": 2, "monsters": ["sewer-slime"]},
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
+      ]
+    },
+    {
+      "a": "tunnel-b",
+      "b": "overflow",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat"]},
+        {"weight": 2, "monsters": ["sewer-slime"]},
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
+      ]
+    },
+    {"a": "storage", "b": "old-pipe", "when": {"tools": ["crowbar"]}},
+    {"a": "old-pipe", "b": "slime-trail", "when": {"tools": ["crowbar"]}},
+    {
+      "a": "torn-grate",
+      "b": "drip-room",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat"]},
+        {"weight": 2, "monsters": ["sewer-slime"]},
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
+      ]
+    },
+    {
+      "a": "tunnel-a",
+      "b": "rat-run",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat"]},
+        {"weight": 2, "monsters": ["sewer-slime"]},
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
+      ]
+    },
+    {
+      "a": "rat-run",
+      "b": "junction",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat"]},
+        {"weight": 2, "monsters": ["sewer-slime"]},
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
+      ]
+    },
+    {
+      "a": "tunnel-b",
+      "b": "sluice-gate",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat"]},
+        {"weight": 2, "monsters": ["sewer-slime"]},
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
+      ]
+    },
+    {"a": "sluice-gate", "b": "maintenance"},
+    {
+      "a": "sluice-gate",
+      "b": "east-culvert",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat"]},
+        {"weight": 2, "monsters": ["sewer-slime"]},
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
+      ]
+    },
+    {
+      "a": "east-culvert",
+      "b": "overflow",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat"]},
+        {"weight": 2, "monsters": ["sewer-slime"]},
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
+      ]
+    },
+    {
+      "a": "slime-trail",
+      "b": "collapsed-tunnel",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat"]},
+        {"weight": 2, "monsters": ["sewer-slime"]},
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
+      ]
+    },
+    {
+      "a": "slime-trail",
+      "b": "vermin-den",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat"]},
+        {"weight": 2, "monsters": ["sewer-slime"]},
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
+      ]
+    },
+    {
+      "a": "torn-grate",
+      "b": "high-channel",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat"]},
+        {"weight": 2, "monsters": ["sewer-slime"]},
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
+      ]
+    },
+    {
+      "a": "high-channel",
+      "b": "drip-room",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat"]},
+        {"weight": 2, "monsters": ["sewer-slime"]},
+        {"weight": 2, "monsters": ["giant-roach"]},
+        {"weight": 4, "monsters": ["sewer-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-slime"]},
+        {"weight": 3, "monsters": ["giant-rat", "sewer-rat"]},
+        {"weight": 3, "monsters": ["sewer-rat", "sewer-rat", "sewer-rat"]},
+        {"weight": 2, "monsters": ["giant-rat", "sewer-slime", "sewer-rat"]},
+        {"weight": 1, "monsters": ["giant-rat", "sewer-rat", "sewer-rat", "sewer-slime"]}
+      ]
+    }
   ]
 }

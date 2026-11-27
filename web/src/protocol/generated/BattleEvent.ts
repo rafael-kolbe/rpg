@@ -13,11 +13,19 @@ import type { StatusKind } from "./StatusKind";
  * One change in a battle. The client animates these; it never recomputes
  * rules from them.
  */
-export type BattleEvent = { "type": "turn_ready", 
+export type BattleEvent = { "type": "command_chosen", 
 /**
  * Who.
  */
-combatant: CombatantId, } | { "type": "action_queued", 
+actor: CombatantId, 
+/**
+ * The action that will run.
+ */
+action: ActionId, 
+/**
+ * The item it will use, already taken from the inventory.
+ */
+item: ItemId | null, } | { "type": "action_queued", 
 /**
  * Who.
  */
@@ -29,11 +37,7 @@ action: ActionId,
 /**
  * The item being used, already taken from the inventory.
  */
-item: ItemId | null, } | { "type": "defending", 
-/**
- * Who.
- */
-combatant: CombatantId, } | { "type": "action_started", 
+item: ItemId | null, } | { "type": "action_started", 
 /**
  * Who.
  */
@@ -103,6 +107,10 @@ critical: boolean,
  */
 distracted: boolean, 
 /**
+ * Whether the target guarded the hit (Guard), halving it.
+ */
+guarded: boolean, 
+/**
  * Elemental affinity that changed the damage, if any.
  */
 affinity: Affinity | null, } | { "type": "healed", 
@@ -129,7 +137,47 @@ target: CombatantId,
 /**
  * HP after revival.
  */
-hp: number, } | { "type": "poison_damaged", 
+hp: number, } | { "type": "escape_offered", 
+/**
+ * Fluent message id of what is said.
+ */
+message: string, 
+/**
+ * How long the offer stays open.
+ */
+seconds: number, } | { "type": "dexterity_lost", 
+/**
+ * Who lost it.
+ */
+target: CombatantId, 
+/**
+ * Points lost.
+ */
+amount: number, } | { "type": "max_mp_lost", 
+/**
+ * Who lost it.
+ */
+target: CombatantId, 
+/**
+ * Points lost (of both).
+ */
+amount: number, } | { "type": "escape_closed" } | { "type": "line_said", 
+/**
+ * Who says it.
+ */
+speaker: CombatantId, 
+/**
+ * Fluent message id of the line.
+ */
+message: string, } | { "type": "summoned", 
+/**
+ * Who called it.
+ */
+actor: CombatantId, 
+/**
+ * The creature, standing where it now fights.
+ */
+combatant: CombatantId, } | { "type": "poison_damaged", 
 /**
  * Who.
  */

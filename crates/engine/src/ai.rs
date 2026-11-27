@@ -1,4 +1,5 @@
-//! Rule-based behavior for engine-controlled combatants.
+//! How engine-controlled combatants decide: a monster follows its script
+//! ([`AiProfile`]), a hero its gambits ([`crate::gambit`]).
 //!
 //! An AI combatant decides as soon as its gauge starts charging, so the screen
 //! can announce its target (its [`Intent`]); the choice is made again whenever
@@ -9,16 +10,30 @@
 //!    can be carried out wins;
 //! 2. otherwise one `always` rule is drawn at random, by weight;
 //! 3. if nothing applies, it attacks a random opponent.
+//!
+//! A hero with gambits takes the first one that finds a worthwhile target,
+//! or attacks the foe it hurts the most.
 
 use serde::{Deserialize, Serialize};
 
 use crate::action::{ActionDef, TargetRule};
 use crate::battle::{Battle, CommandKind};
-use crate::combatant::Combatant;
+use crate::combatant::{Combatant, TurnState};
+use crate::gambit::Gambit;
 use crate::ids::{ActionId, CombatantId, ItemId, Side};
 use crate::status::StatusKind;
 
 /// How an engine-controlled combatant chooses its actions.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum Ai {
+    /// A monster's script: phases of rules, some drawn at random.
+    Script(AiProfile),
+    /// A hero's gambits, in priority order.
+    Gambits(Vec<Gambit>),
+}
+
+/// A monster's script.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AiProfile {
@@ -60,7 +75,7 @@ fn default_weight() -> u16 {
 }
 
 /// When an AI rule applies.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -93,6 +108,79 @@ pub enum Condition {
         /// The status.
         status: StatusKind,
     },
+    /// An ally with this name fell to the other side (not devoured). Read
+    /// again the moment an ally falls: the reaction can be its next action.
+    AllyNamedFell {
+        /// Fluent message id of the name.
+        name: String,
+    },
+    /// Every ally with this name (at least one) is knocked out. Read again
+    /// the moment an ally falls.
+    AlliesNamedAllDown {
+        /// Fluent message id of the name.
+        name: String,
+    },
+    /// Once every few of its own actions: after the rule's action (and at
+    /// the start), it waits a random `min..=max` actions, counting the one
+    /// that uses it, before the rule holds again.
+    EveryFewActions {
+        /// Fewest actions in a cycle.
+        min: u8,
+        /// Most actions in a cycle.
+        max: u8,
+    },
+    /// No other ally stands: the combatant fights alone.
+    Alone,
+    /// It holds something it stole (time to run away with it).
+    HoldsLoot,
+    /// It used the rule's action fewer than `times` times in this battle
+    /// (1: once per battle).
+    UsedFewerThan {
+        /// Uses allowed.
+        times: u8,
+    },
+    /// It has the status.
+    UserHasStatus {
+        /// The status.
+        status: StatusKind,
+    },
+    /// It has been without the status for at least `actions` of its own
+    /// actions (a barrier renewed some turns after it fades). Holds from
+    /// the start.
+    LacksStatusFor {
+        /// The status.
+        status: StatusKind,
+        /// Own actions without it.
+        actions: u8,
+    },
+    /// Every condition holds (a boss's sweep: alone, and its cycle is due).
+    AllOf {
+        /// The conditions.
+        conditions: Vec<Condition>,
+    },
+}
+
+impl Condition {
+    /// The condition and every condition nested in it.
+    pub(crate) fn parts(&self) -> Vec<&Condition> {
+        match self {
+            Self::AllOf { conditions } => std::iter::once(self)
+                .chain(conditions.iter().flat_map(Condition::parts))
+                .collect(),
+            _ => vec![self],
+        }
+    }
+}
+
+/// How long an [`Condition::EveryFewActions`] rule still waits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Wait {
+    /// Own actions left before the rule holds.
+    pub(crate) left: u8,
+    /// The rule's range, to draw the next wait.
+    pub(crate) min: u8,
+    /// The rule's range, to draw the next wait.
+    pub(crate) max: u8,
 }
 
 /// What an AI rule does.
@@ -106,11 +194,23 @@ pub enum AiAct {
         /// The action.
         id: ActionId,
     },
-    /// An item from the inventory.
+    /// An item: from the party's bag for a hero, from its own items for a
+    /// monster.
     Item {
         /// The item.
         id: ItemId,
     },
+}
+
+impl AiAct {
+    /// The command it gives.
+    pub(crate) fn command(&self) -> CommandKind {
+        match self {
+            Self::Attack => CommandKind::Attack,
+            Self::Action { id } => CommandKind::Action { id: id.clone() },
+            Self::Item { id } => CommandKind::Item { id: id.clone() },
+        }
+    }
 }
 
 /// Who an AI rule aims at.
@@ -192,8 +292,6 @@ pub enum IntentCommand {
         /// Which.
         id: ItemId,
     },
-    /// Defend.
-    Defend,
 }
 
 /// Who an announced action will hit.
@@ -234,24 +332,19 @@ impl Battle {
         }
     }
 
-    /// What `id` announced it will do and to whom; `None` while it has no
-    /// intent (player-controlled, knocked out, acting).
+    /// What `id` will do on its coming turn and to whom: the AI's intent or
+    /// the player's command. `None` while it has neither (nothing chosen yet,
+    /// knocked out, acting).
     #[must_use]
     pub fn announced_intent(&self, id: CombatantId) -> Option<AnnouncedIntent> {
         let combatant = self.combatant(id)?;
         let intent = combatant.intent.as_ref()?;
-        if intent.kind == CommandKind::Defend {
-            return Some(AnnouncedIntent {
-                command: IntentCommand::Defend,
-                target: IntentTarget::User,
-            });
-        }
-        let (action, item) = self.resolve_command(id, &intent.kind).ok()?;
+        let (action, item) = self.action_of(id, &intent.kind);
         let target = match self.actions.get(&action)?.target {
             TargetRule::SingleEnemy | TargetRule::SingleAlly => IntentTarget::One {
                 target: intent.target?,
             },
-            TargetRule::AllEnemies => IntentTarget::Side {
+            TargetRule::AllEnemies | TargetRule::RandomEnemies => IntentTarget::Side {
                 side: combatant.side.opponent(),
             },
             TargetRule::AllAllies => IntentTarget::Side {
@@ -270,25 +363,29 @@ impl Battle {
     pub(crate) fn decide(&mut self, actor: CombatantId) -> (CommandKind, Option<CombatantId>) {
         let combatant = &self.combatants[usize::from(actor.0)];
         let hp_percent = combatant.hp_percent();
-        let phase = combatant.ai.as_ref().and_then(|profile| {
-            profile
+        let phase = match &combatant.ai {
+            Some(Ai::Script(profile)) => profile
                 .phases
                 .iter()
                 .rev()
                 .find(|phase| hp_percent <= u16::from(phase.from_hp_percent))
-                .cloned()
-        });
+                .cloned(),
+            Some(Ai::Gambits(gambits)) => {
+                let choice = self.follow_gambits(actor, gambits).or_else(|| {
+                    self.best_attack(actor)
+                        .map(|target| (CommandKind::Attack, Some(target)))
+                });
+                return choice.unwrap_or_else(|| self.basic_attack(actor));
+            }
+            None => None,
+        };
 
         let mut always = Vec::new();
         for rule in phase.iter().flat_map(|phase| &phase.rules) {
-            if !self.holds(actor, rule.when) {
+            if !self.holds(actor, &rule.when, &rule.act) {
                 continue;
             }
-            let kind = match &rule.act {
-                AiAct::Attack => CommandKind::Attack,
-                AiAct::Action { id } => CommandKind::Action { id: id.clone() },
-                AiAct::Item { id } => CommandKind::Item { id: id.clone() },
-            };
+            let kind = rule.act.command();
             let Ok((action, _)) = self.resolve_command(actor, &kind) else {
                 continue;
             };
@@ -296,8 +393,7 @@ impl Battle {
             if self.check_usable(actor, &def).is_err() {
                 continue;
             }
-            let candidates = self.candidates(actor, &rule.target, &def);
-            if def.target.needs_target() && candidates.is_empty() {
+            if !self.reaches_anyone(actor, &rule.target, &def) {
                 continue;
             }
 
@@ -321,13 +417,146 @@ impl Battle {
             }
         }
 
+        self.basic_attack(actor)
+    }
+
+    /// Starts the waits of every `EveryFewActions` rule of the scripts.
+    pub(crate) fn start_waits(&mut self) {
+        for index in 0..self.combatants.len() {
+            self.start_waits_of(self.combatants[index].id);
+        }
+    }
+
+    /// Starts the waits of one combatant's `EveryFewActions` rules (at the
+    /// start, or as it enters the battle).
+    pub(crate) fn start_waits_of(&mut self, id: CombatantId) {
+        let index = usize::from(id.0);
+        let Some(Ai::Script(profile)) = self.combatants[index].ai.clone() else {
+            return;
+        };
+        for rule in profile.phases.iter().flat_map(|phase| &phase.rules) {
+            for condition in rule.when.parts() {
+                if let Condition::LacksStatusFor { status, actions } = *condition {
+                    self.combatants[index].without.insert(status, actions);
+                }
+                if let Condition::EveryFewActions { min, max } = *condition {
+                    let (action, _) = self.action_of(id, &rule.act.command());
+                    let left = self.draw_wait(min, max);
+                    self.combatants[index]
+                        .waits
+                        .insert(action, Wait { left, min, max });
+                }
+            }
+        }
+    }
+
+    /// When `fallen` is knocked out, every scripted ally still charging reads
+    /// its rules about fallen allies again: a reaction becomes its next
+    /// action at once (a Lich devouring the last Zombie standing).
+    pub(crate) fn react_to_fall(&mut self, fallen: CombatantId) {
+        let side = self.combatants[usize::from(fallen.0)].side;
+        let watchers: Vec<CombatantId> = self
+            .combatants
+            .iter()
+            .filter(|c| {
+                c.side == side
+                    && c.id != fallen
+                    && c.state == TurnState::Charging
+                    && !c.is_out()
+                    && matches!(c.ai, Some(Ai::Script(_)))
+            })
+            .map(|c| c.id)
+            .collect();
+        for actor in watchers {
+            if let Some((kind, target)) = self.reaction(actor) {
+                self.combatant_mut(actor).intent = Some(Intent { kind, target });
+            }
+        }
+    }
+
+    /// The first rule about fallen allies that holds and can be carried out.
+    fn reaction(&mut self, actor: CombatantId) -> Option<(CommandKind, Option<CombatantId>)> {
+        let Some(Ai::Script(profile)) = self.combatants[usize::from(actor.0)].ai.clone() else {
+            return None;
+        };
+        let hp_percent = self.combatants[usize::from(actor.0)].hp_percent();
+        let phase = profile
+            .phases
+            .iter()
+            .rev()
+            .find(|phase| hp_percent <= u16::from(phase.from_hp_percent))?;
+        for rule in &phase.rules {
+            let about_the_fallen = rule.when.parts().into_iter().any(|condition| {
+                matches!(
+                    condition,
+                    Condition::AllyNamedFell { .. } | Condition::AlliesNamedAllDown { .. }
+                )
+            });
+            if !about_the_fallen || !self.holds(actor, &rule.when, &rule.act) {
+                continue;
+            }
+            let kind = rule.act.command();
+            let Ok((action, _)) = self.resolve_command(actor, &kind) else {
+                continue;
+            };
+            let def = self.actions[&action].clone();
+            if self.check_usable(actor, &def).is_err() {
+                continue;
+            }
+            if !self.reaches_anyone(actor, &rule.target, &def) {
+                continue;
+            }
+            let target = self.pick(actor, &rule.target, &def);
+            return Some((kind, target));
+        }
+        None
+    }
+
+    /// Counts one action of `actor`: every wait goes down; the action just
+    /// used starts its wait over and is marked used.
+    pub(crate) fn count_action(&mut self, actor: CombatantId, action: &ActionId) {
+        let index = usize::from(actor.0);
+        let combatant = &mut self.combatants[index];
+        *combatant.used.entry(action.clone()).or_insert(0) += 1;
+        let held: Vec<StatusKind> = combatant.statuses.iter().map(|s| s.kind).collect();
+        for (status, without) in &mut combatant.without {
+            *without = if held.contains(status) {
+                0
+            } else {
+                without.saturating_add(1)
+            };
+        }
+        for wait in self.combatants[index].waits.values_mut() {
+            wait.left = wait.left.saturating_sub(1);
+        }
+        if let Some(&Wait { min, max, .. }) = self.combatants[index].waits.get(action) {
+            let left = self.draw_wait(min, max);
+            self.combatants[index]
+                .waits
+                .insert(action.clone(), Wait { left, min, max });
+        }
+    }
+
+    /// Actions left in a fresh cycle of `min..=max` actions, the one that
+    /// uses the rule included.
+    fn draw_wait(&mut self, min: u8, max: u8) -> u8 {
+        let span = u64::from(max.saturating_sub(min)) + 1;
+        let drawn = u64::from(min) + self.rng.below(span);
+        u8::try_from(drawn).unwrap_or(u8::MAX).saturating_sub(1)
+    }
+
+    /// The basic attack on a random opponent.
+    pub(crate) fn basic_attack(
+        &mut self,
+        actor: CombatantId,
+    ) -> (CommandKind, Option<CombatantId>) {
         let attack = self.combatants[usize::from(actor.0)].attack.clone();
         let def = self.actions[&attack].clone();
         let target = self.pick(actor, &TargetPick::RandomOpponent, &def);
         (CommandKind::Attack, target)
     }
 
-    fn holds(&self, actor: CombatantId, condition: Condition) -> bool {
+    fn holds(&self, actor: CombatantId, condition: &Condition, act: &AiAct) -> bool {
         let me = &self.combatants[usize::from(actor.0)];
         let allies = || self.combatants.iter().filter(|c| c.side == me.side);
         let opponents = || {
@@ -337,13 +566,50 @@ impl Battle {
         };
         match condition {
             Condition::Always => true,
-            Condition::UserHpBelow { percent } => me.hp_percent() < u16::from(percent),
+            Condition::UserHpBelow { percent } => me.hp_percent() < u16::from(*percent),
             Condition::AllyHpBelow { percent } => allies()
                 .filter(|c| !c.is_out())
-                .any(|c| c.hp_percent() < u16::from(percent)),
+                .any(|c| c.hp_percent() < u16::from(*percent)),
             Condition::AllyKnockedOut => allies().any(|c| c.is_knocked_out() && !c.has_fled()),
-            Condition::OpponentHasStatus { status } => opponents().any(|c| c.has_status(status)),
-            Condition::UserLacksStatus { status } => !me.has_status(status),
+            Condition::OpponentHasStatus { status } => opponents().any(|c| c.has_status(*status)),
+            Condition::UserLacksStatus { status } => !me.has_status(*status),
+            Condition::AllyNamedFell { name } => allies()
+                .any(|c| c.id != actor && &c.name == name && c.is_knocked_out() && !c.devoured),
+            Condition::AlliesNamedAllDown { name } => {
+                let mut named = allies()
+                    .filter(|c| c.id != actor && &c.name == name)
+                    .peekable();
+                named.peek().is_some() && named.all(Combatant::is_knocked_out)
+            }
+            Condition::EveryFewActions { .. } => {
+                let (action, _) = self.action_of(actor, &act.command());
+                me.waits.get(&action).is_some_and(|wait| wait.left == 0)
+            }
+            Condition::Alone => !allies().any(|c| c.id != actor && !c.is_out()),
+            Condition::HoldsLoot => !me.stolen.is_empty(),
+            Condition::UsedFewerThan { times } => {
+                let (action, _) = self.action_of(actor, &act.command());
+                me.used.get(&action).copied().unwrap_or(0) < *times
+            }
+            Condition::UserHasStatus { status } => me.has_status(*status),
+            Condition::LacksStatusFor { status, actions } => {
+                !me.has_status(*status) && me.without.get(status).copied().unwrap_or(0) >= *actions
+            }
+            Condition::AllOf { conditions } => conditions
+                .iter()
+                .all(|condition| self.holds(actor, condition, act)),
+        }
+    }
+
+    /// Whether the rule's action would reach anyone: its pick finds a target,
+    /// or (for a whole side or the user) someone is eligible.
+    fn reaches_anyone(&self, actor: CombatantId, pick: &TargetPick, def: &ActionDef) -> bool {
+        if def.target.needs_target() {
+            !self.candidates(actor, pick, def).is_empty()
+        } else {
+            self.combatants
+                .iter()
+                .any(|c| self.is_eligible(actor, def, c.id))
         }
     }
 
@@ -401,12 +667,12 @@ mod tests {
 
     fn mage_with(rules: Vec<AiRule>) -> crate::setup::CombatantSetup {
         let mut mage = fighter("mage");
-        mage.ai = Some(AiProfile {
+        mage.ai = Some(Ai::Script(AiProfile {
             phases: vec![AiPhase {
                 from_hp_percent: 100,
                 rules,
             }],
-        });
+        }));
         mage
     }
 
@@ -524,9 +790,134 @@ mod tests {
     }
 
     #[test]
+    fn a_ready_every_few_actions_rule_never_splits_devour_from_raise() {
+        let action = |id: &str| AiAct::Action {
+            id: ActionId::new(id),
+        };
+        let zombie = |pick: fn(String) -> TargetPick| pick("zombie".to_owned());
+        let mut lich = mage_with(vec![
+            rule(
+                Condition::UserHpBelow { percent: 50 },
+                action("devour"),
+                zombie(|name| TargetPick::AllyNamed { name }),
+            ),
+            rule(
+                Condition::UserHpBelow { percent: 50 },
+                action("raise"),
+                zombie(|name| TargetPick::KnockedOutAllyNamed { name }),
+            ),
+            rule(
+                Condition::EveryFewActions { min: 1, max: 1 },
+                action("fire"),
+                TargetPick::RandomOpponent,
+            ),
+        ]);
+        lich.actions
+            .extend([ActionId::new("devour"), ActionId::new("raise")]);
+        lich.hp = Some(100);
+        let setup = catalog_setup(vec![fighter("hero")], vec![lich, fighter("zombie")]);
+        let mut battle = Battle::new(setup, 7, PartyControl::Player).unwrap();
+        let (lich, zombie) = (CombatantId(1), CombatantId(2));
+
+        assert_eq!(
+            battle.decide(lich),
+            (action("devour").command(), Some(zombie))
+        );
+        battle.knock_out(zombie, &mut Vec::new());
+        battle.count_action(lich, &ActionId::new("devour"));
+
+        assert_eq!(battle.decide(lich), (action("raise").command(), None));
+        // Raised as another creature; then the waiting rule gets its turn.
+        let raised = battle.combatant_mut(zombie);
+        raised.hp = 300;
+        raised.name = "skeleton".to_owned();
+        battle.count_action(lich, &ActionId::new("raise"));
+        assert_eq!(battle.decide(lich).0, action("fire").command());
+    }
+
+    /// A lich with two zombies: raises them all once none stands, devours
+    /// the other when one falls to the heroes, attacks otherwise.
+    fn lich_and_zombies() -> Battle {
+        let zombie = || "zombie".to_owned();
+        let action = |id: &str| AiAct::Action {
+            id: ActionId::new(id),
+        };
+        let mut lich = mage_with(vec![
+            rule(
+                Condition::AlliesNamedAllDown { name: zombie() },
+                action("raise"),
+                TargetPick::KnockedOutAllyNamed { name: zombie() },
+            ),
+            rule(
+                Condition::AllyNamedFell { name: zombie() },
+                action("devour"),
+                TargetPick::AllyNamed { name: zombie() },
+            ),
+            rule(Condition::Always, AiAct::Attack, TargetPick::RandomOpponent),
+        ]);
+        lich.actions
+            .extend([ActionId::new("devour"), ActionId::new("raise")]);
+        let enemies = vec![lich, fighter("zombie"), fighter("zombie")];
+        Battle::new(
+            catalog_setup(vec![fighter("hero")], enemies),
+            7,
+            PartyControl::Player,
+        )
+        .unwrap()
+    }
+
+    fn intent_of(battle: &Battle, id: CombatantId) -> Option<(CommandKind, Option<CombatantId>)> {
+        let intent = battle.combatants[usize::from(id.0)].intent.as_ref()?;
+        Some((intent.kind.clone(), intent.target))
+    }
+
+    #[test]
+    fn a_zombie_falling_makes_the_lich_devour_the_other_next() {
+        let mut battle = lich_and_zombies();
+        let devour = CommandKind::Action {
+            id: ActionId::new("devour"),
+        };
+
+        battle.knock_out(CombatantId(2), &mut Vec::new());
+
+        assert_eq!(
+            intent_of(&battle, CombatantId(1)),
+            Some((devour, Some(CombatantId(3))))
+        );
+    }
+
+    #[test]
+    fn a_devoured_zombie_is_no_cue_but_the_last_one_down_raises_them_all() {
+        let mut battle = lich_and_zombies();
+        let before = intent_of(&battle, CombatantId(1));
+        battle.combatant_mut(CombatantId(2)).devoured = true;
+        battle.knock_out(CombatantId(2), &mut Vec::new());
+        assert_eq!(intent_of(&battle, CombatantId(1)), before);
+
+        battle.knock_out(CombatantId(3), &mut Vec::new());
+        let raise = CommandKind::Action {
+            id: ActionId::new("raise"),
+        };
+        assert_eq!(intent_of(&battle, CombatantId(1)), Some((raise, None)));
+
+        let events = crate::test_support::run_until(
+            &mut battle,
+            |e| matches!(e, BattleEvent::ActionStarted { action, .. } if action.as_str() == "raise"),
+        );
+        let raised: Vec<_> = events
+            .iter()
+            .filter_map(|e| match e {
+                BattleEvent::Revived { target, .. } => Some(*target),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(raised, vec![CombatantId(2), CombatantId(3)]);
+    }
+
+    #[test]
     fn a_deeper_phase_takes_over_at_low_hp() {
         let mut boss = fighter("boss");
-        boss.ai = Some(AiProfile {
+        boss.ai = Some(Ai::Script(AiProfile {
             phases: vec![
                 AiPhase {
                     from_hp_percent: 100,
@@ -547,7 +938,7 @@ mod tests {
                     )],
                 },
             ],
-        });
+        }));
         let setup = catalog_setup(vec![fighter("hero")], vec![boss]);
         let mut battle = Battle::new(setup, 5, PartyControl::Player).unwrap();
         battle.combatant_mut(CombatantId(1)).hp = 150;
@@ -560,5 +951,69 @@ mod tests {
                 id: ActionId::new("fire")
             }
         );
+    }
+
+    #[test]
+    fn an_all_of_rule_waits_for_every_part_a_sweep_only_once_alone() {
+        let fire = AiAct::Action {
+            id: ActionId::new("fire"),
+        };
+        let sweeper = mage_with(vec![rule(
+            Condition::AllOf {
+                conditions: vec![
+                    Condition::Alone,
+                    Condition::EveryFewActions { min: 1, max: 1 },
+                ],
+            },
+            fire.clone(),
+            TargetPick::RandomOpponent,
+        )]);
+        let setup = catalog_setup(vec![fighter("hero")], vec![sweeper, fighter("goblin")]);
+        let mut battle = Battle::new(setup, 5, PartyControl::Player).unwrap();
+        let sweeper = CombatantId(1);
+
+        assert_eq!(battle.decide(sweeper).0, CommandKind::Attack);
+        let mut ignored = Vec::new();
+        battle.knock_out(CombatantId(2), &mut ignored);
+
+        assert_eq!(battle.decide(sweeper).0, fire.command());
+    }
+
+    #[test]
+    fn a_shield_comes_back_only_some_turns_after_it_fades() {
+        let cover = AiAct::Action {
+            id: ActionId::new("cover"),
+        };
+        let mut guard = mage_with(vec![rule(
+            Condition::LacksStatusFor {
+                status: StatusKind::Cover,
+                actions: 2,
+            },
+            cover.clone(),
+            TargetPick::User,
+        )]);
+        guard.actions.push(ActionId::new("cover"));
+        let setup = catalog_setup(vec![fighter("hero")], vec![guard]);
+        let mut battle = Battle::new(setup, 5, PartyControl::Player).unwrap();
+        let guard = CombatantId(1);
+        let attack = ActionId::new("attack");
+        assert_eq!(
+            battle.decide(guard).0,
+            cover.command(),
+            "ready from the start"
+        );
+
+        battle.apply_status(guard, StatusKind::Cover, Some(600), &mut Vec::new());
+        battle.count_action(guard, &attack);
+        battle.combatant_mut(guard).remove_status(StatusKind::Cover);
+        battle.count_action(guard, &attack);
+        assert_eq!(
+            battle.decide(guard).0,
+            CommandKind::Attack,
+            "one turn without it"
+        );
+
+        battle.count_action(guard, &attack);
+        assert_eq!(battle.decide(guard).0, cover.command());
     }
 }

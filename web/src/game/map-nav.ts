@@ -15,10 +15,12 @@ const VECTORS: Record<Direction, [number, number]> = {
 /** Least alignment (cosine) between a direction and a trail to follow it. */
 const MIN_ALIGNMENT = 0.35
 
-/** Nodes one open trail away from `from`. */
+/**
+ * Nodes one trail away from `from`. Closed trails count: trying one shows
+ * why it is closed (the server answers with a notice or a scene).
+ */
 export function neighborsOf(instance: InstanceView, from: NodeId): NodeView[] {
   const ids = instance.trails.flatMap((trail) => {
-    if (!trail.open) return []
     if (trail.a === from) return [trail.b]
     if (trail.b === from) return [trail.a]
     return []
@@ -50,4 +52,41 @@ export function neighborToward(
     }
   }
   return best?.node ?? null
+}
+
+/** Arrows for the eight directions, clockwise from up. */
+const ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'] as const
+
+/** Clockwise angle from up, in turns (0 to 1), of the way from `a` to `b`. */
+function turnsFrom(a: NodeView, b: NodeView): number {
+  const turns = Math.atan2(b.x - a.x, a.y - b.y) / (2 * Math.PI)
+  return (turns + 1) % 1
+}
+
+/** The arrow pointing from `a` to `b` on screen. */
+export function arrowBetween(a: NodeView, b: NodeView): string {
+  return ARROWS[Math.round(turnsFrom(a, b) * 8) % 8] ?? '↑'
+}
+
+/**
+ * Where the party can try to walk from `from` in one step: neighbors (a
+ * closed trail answers why when tried), not behind a barrier, clockwise from
+ * up (the order a compass reads them).
+ */
+export function walkableFrom(instance: InstanceView, from: NodeId): NodeView[] {
+  const origin = instance.nodes.find((node) => node.id === from)
+  if (!origin) return []
+  return neighborsOf(instance, from)
+    .filter((node) => node.fog !== 'barrier')
+    .toSorted((a, b) => turnsFrom(origin, a) - turnsFrom(origin, b))
+}
+
+/**
+ * Whether monsters roam an open trail touching `at`: Ambush can find them
+ * there without walking.
+ */
+export function monstersAround(instance: InstanceView, at: NodeId): boolean {
+  return instance.trails.some(
+    (trail) => trail.open && trail.wild && (trail.a === at || trail.b === at),
+  )
 }

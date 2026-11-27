@@ -17,14 +17,17 @@ change.
 
 | Concept | Location |
 | --- | --- |
-| Battle loop: ticks, commands, action queue, end of battle | `crates/engine/src/battle.rs` |
+| Battle loop: ticks, commands given while charging, withdrawing, action queue, lines said in battle (time stops until read), end of battle | `crates/engine/src/battle.rs` |
 | Applying action effects (damage rolls, healing, statuses) | `crates/engine/src/effects.rs` |
 | Damage and healing formulas (pure math) | `crates/engine/src/damage.rs` |
+| The elemental table: elements, tiers, levels, defense element, what an elemental blow does (pure math) | `crates/engine/src/element.rs` |
 | ATB gauge speed | `crates/engine/src/atb.rs` |
-| Status kinds and timers | `crates/engine/src/status.rs` |
-| Enemy / auto-battle AI rules and intents (announced targets) | `crates/engine/src/ai.rs` |
+| Status kinds and timers, passives (Guard) | `crates/engine/src/status.rs` |
+| Monster AI scripts, the AI choice (script or gambits) and intents (announced targets) | `crates/engine/src/ai.rs` |
+| Hero gambits (auto-battle, guests): conditions, judging what an action is worth | `crates/engine/src/gambit.rs` |
+| What an action would do as its user sees it (target preview, what identifying reveals) | `crates/engine/src/preview.rs` |
 | Attributes and derived stats | `crates/engine/src/stats.rs` |
-| Action, effect, element, item definitions | `crates/engine/src/action.rs` |
+| Action, effect, element, item definitions, menu order type | `crates/engine/src/action.rs` |
 | Battle setup and its validation | `crates/engine/src/setup.rs` |
 | Battle events | `crates/engine/src/event.rs` |
 | Deterministic RNG | `crates/engine/src/rng.rs` |
@@ -35,15 +38,16 @@ change.
 | Content validation (`content-check`) | `crates/content/src/validation.rs` |
 | Battle simulator CLI | `crates/sim/src/main.rs` |
 | Campaign bot (plays chapter 1, trains before bosses; balancing and the arc test) | `crates/sim/src/campaign.rs` |
-| Campaign content types (regions, instances, nodes, trails, heroes, monsters, dialogues, shops, equipment, missions, Guild ranks, story effects) | `crates/world/src/def.rs` |
-| A game in progress: commands, scenes, story effects, battles ordered, rewards, missions, auto saves and Game Over | `crates/world/src/game.rs` |
+| The bot's gambit sets by fight (Common, Boss, Survival; `sim --gambits`) | `crates/sim/src/gambit_sets.rs` |
+| Campaign content types (regions, instances, nodes, trails, heroes, monsters, dialogues, shops, equipment, tools, quest items, missions, Guild ranks, story effects) | `crates/world/src/def.rs` |
+| A game in progress: commands, scenes, story effects, battles ordered (and escaped), rewards, missions (kill, gather), looking around (banter, thoughts), the sky, auto saves and Game Over | `crates/world/src/game.rs` |
 | Levels, experience, hero stats and gear | `crates/world/src/progression.rs` |
 | What is saved: shared progress, per-mode save, modes, checkpoints, content epoch | `crates/world/src/save.rs` |
 | What the player sees of a game (fog of war, party, scene) | `crates/world/src/view.rs` |
 | World content checks and needed messages | `crates/world/src/validate.rs` |
 | World unit-test fixture | `crates/world/src/test_world.rs` |
-| Actions and items (data) | `content/actions.json`, `content/items.json` |
-| Campaign world (data; `start.json` holds the content epoch) | `content/world/*.json`, `content/world/instances/<id>.json` |
+| Actions and items (data); where they sit in the battle menus | `content/actions.json`, `content/items.json`; `content/menus.json` |
+| Campaign world (data; `start.json` holds the content epoch, `tools.json` the tools that open secret trails, `quest-items.json` what the story asks the party to carry) | `content/world/*.json`, `content/world/instances/<id>.json` |
 | Sandbox scenarios (data) | `sandbox/*.json` |
 | Sandbox-only engine tools (KO, apply status, fill gauge) | `crates/engine/src/debug.rs` |
 | Generic Rust helpers (numbers, text…) | `crates/utils/src/` |
@@ -61,23 +65,24 @@ change.
 | Database schema (SQLx migrations, applied at server startup) | `migrations/` |
 | Checked query metadata for offline builds (generated, committed) | `.sqlx/` |
 | Game and battle session per WebSocket connection (`/ws`), handshake origin check, message limits | `crates/server/src/ws.rs` |
-| Sandbox scenarios loaded by the server | `crates/server/src/sandbox.rs` |
+| Sandbox scenarios loaded by the server, the setup screen's lists and custom battles | `crates/server/src/sandbox.rs` |
 | Generated TS types of the protocol (never edit) | `web/src/protocol/generated/` |
 | Server entry point, CLI commands | `crates/server/src/main.rs` |
 | Server configuration (env vars) | `crates/server/src/config.rs` |
 | HTTP routes (`/api/*`, static client) | `crates/server/src/http.rs` |
 | Docker healthcheck command | `crates/server/src/healthcheck.rs` |
-| UI text and game text, per language (story lines in `story.ftl`) | `locales/<locale>/*.ftl` |
+| UI text and game text, per language (story lines in `story.ftl`, place descriptions and Tauryen's thoughts in `places.ftl`, party banter in `banter.ftl`) | `locales/<locale>/*.ftl` |
 | i18n runtime in the client | `web/src/i18n/` |
 | API calls from the client | `web/src/api/` |
 | Sign-up, login and recovery pages, recovery key notice, account status | `web/src/account/` |
-| Mode choice, game screen, instance map, dialogue, shop, party, world map and mission board windows, mission tracker | `web/src/game/` |
+| Mode choice, game screen, instance map and the Move list (keyboard walking to any neighbor), dialogue, shop, party, world map and mission board windows, mission tracker | `web/src/game/` |
 | Generic TypeScript helpers (classNames, percentOf, fetchJson…) | `web/src/utils/` |
-| Shared UI components (Window, MenuList, Gauge, Button, Select…) and menu keyboard keys (`useMenuKeys`) | `web/src/ui/` |
+| Shared UI components (Window, MenuList as a list or a grid, Gauge, Button, Select…), menu keyboard keys (`useMenuKeys`) and grid cursor moves | `web/src/ui/` |
 | App-level components (language picker) | `web/src/components/` |
-| Battle screen, command menu, party panel, HP/MP bars, enemy intents and target lines, which sound each event plays, WebSocket hook | `web/src/battle/` |
+| Battle screen, command panel (Action and Description windows, fixed-place grids), HP/MP/ATB bars under the avatars, intents, chosen commands and target lines, the preview over the aimed target, the withdraw (C) flow, the line box, which sound each event plays, WebSocket hook | `web/src/battle/` |
 | Sound synthesizer and the sound definitions | `web/src/audio/` |
-| Sandbox page and debug panel | `web/src/sandbox/` |
+| Sandbox page, battle setup screen and debug panel | `web/src/sandbox/` |
+| Game wiki: the player's (`/wiki`, what the account knows, `GET /api/wiki`) and the whole one (`/sandbox/wiki`, sandbox builds, `GET /api/sandbox/wiki`); monsters (a table, and a page each), actions, items, equipment, battle rules | `web/src/wiki/`; data from `crates/protocol/src/wiki.rs`; what the account knows: `world::Known` in `crates/world/src/save.rs`, noted in `crates/world/src/game.rs` |
 | Pages and routing | `web/src/pages/`, `web/src/App.tsx` |
 | Browser tests (Playwright) | `web/e2e/` |
 | Quality scripts used by `make check` | `scripts/`, `web/scripts/` |
@@ -102,7 +107,7 @@ nothing and anyone may use it.
 | `make sim` / `make sim RUNS=1000` | AI-vs-AI battle log / balancing summary (`SEED`, `SCENARIO`, `LEVEL` for campaign scenarios) |
 | `make sim-campaign` / `RUNS=8` | A bot plays the campaign's first arc: full log / levels, defeats and battle time per seed |
 | `make e2e` | Build the client and run the Playwright browser tests (starts its own sandbox server) |
-| Sandbox in the browser | `make dev-server` + `make dev-web`, open `/sandbox/battle-basic` (`?seed=42&auto=1&speed=400`) |
+| Sandbox in the browser | `make dev-server` + `make dev-web`, open `/sandbox` (setup screen) or `/sandbox/battle-basic` (`?seed=42&auto=1&speed=400&time=active`) |
 | Play the campaign | `make dev-db` + `make dev-server` + `make dev-web`, open `/signup` (or `/play` when logged in) |
 
 Builds use `SQLX_OFFLINE=true` (set by the Makefile, Playwright and the
@@ -229,9 +234,11 @@ Generic helpers live in **`crates/utils`** (Rust) and **`web/src/utils/`**
   testing a mechanic.
 - Two kinds (`crates/content/src/scenario.rs`): written out (an engine
   `Encounter`), or `{"campaign": …}` with campaign heroes and monsters by id,
-  so balance changes show at once. `?level=N` in the browser (`--level` in
-  `sim`) sets the heroes' level; guests keep theirs. `sandbox/ch1-*.json` cover
-  every chapter 1 fight.
+  so balance changes show at once. A campaign scenario (and `/sandbox`) opens
+  the setup screen: heroes and their levels, monsters, bag and opening;
+  `?level=N` presets the heroes' level (`--level` in `sim`); guests keep
+  theirs. `sandbox/ch1-*.json` cover every chapter 1 fight. Wait is the
+  sandbox's default time mode (`?time=active` for Active).
 
 ## Content rules
 
@@ -244,9 +251,14 @@ Generic helpers live in **`crates/utils`** (Rust) and **`web/src/utils/`**
 - Every date, age or "X years ago" is checked against the timeline in
   `STORY.md`; a line never reveals a fact before its "when the player finds
   out" moment.
-- A content change that leaves old saves pointing at places or flags that no
-  longer exist raises `epoch` in `content/world/start.json`: saves of another
-  epoch start over.
+- A save left in a place that no longer exists is moved to the main point
+  (`hub`) of the last town it visited when loaded, so moving or dropping
+  nodes is safe. Raise `epoch` in `content/world/start.json` (saves of
+  another epoch start over) only when the story itself no longer fits old
+  saves (flags that changed meaning).
+- Nothing disappears from the map: a node or trail the story keeps closed
+  shows in red, and trying it answers (the lacking tool, the trail's
+  `closedScene`/`closedNotice`, or `notice-way-closed`).
 - Lines follow the speaker's sheet in `STORY.md` (personality, values, voice),
   never the mood of the day; a character or region without a filled sheet gets
   one before its lines. A line that contradicts a sheet is flagged: it is

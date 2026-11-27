@@ -13,7 +13,10 @@ export function canTarget(
   const ownSide = action.target === 'single_ally' || action.target === 'all_allies'
   const side = ownSide ? actor.side : actor.side === 'party' ? 'enemies' : 'party'
   const knockedOut = target.hp === 0
-  return target.side === side && !target.fled && knockedOut === action.targetsKnockedOut
+  const outOfReach = action.melee && target.statuses.some((s) => s.kind === 'flight')
+  return (
+    target.side === side && !target.fled && knockedOut === action.targetsKnockedOut && !outOfReach
+  )
 }
 
 /** Whether the command must name a target before it is sent. */

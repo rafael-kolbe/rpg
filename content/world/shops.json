@@ -20,6 +20,7 @@
     ]
   },
   "valcrest-market": {
-    "items": [{"id": "potion", "price": 32}, {"id": "antidote", "price": 22}, {"id": "ether", "price": 160}]
+    "items": [{"id": "potion", "price": 32}, {"id": "antidote", "price": 22}, {"id": "ether", "price": 160}],
+    "tools": [{"id": "rope", "price": 50}, {"id": "lantern", "price": 150}, {"id": "crowbar", "price": 250}]
   }
 }

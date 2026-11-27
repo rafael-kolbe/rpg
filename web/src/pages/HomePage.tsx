@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { AccountStatus } from '../account/AccountStatus.tsx'
 import { fetchHealth } from '../api/fetch-health.ts'
-import { fetchSandboxScenarios } from '../api/fetch-sandbox.ts'
+import { fetchSandbox } from '../api/fetch-sandbox.ts'
 import { LanguageSelect } from '../components/LanguageSelect.tsx'
 import { useTranslation } from '../i18n/use-translation.ts'
 
@@ -21,8 +21,8 @@ export function HomePage() {
       .catch(() => {
         // Aborted on unmount: nothing to update.
       })
-    fetchSandboxScenarios(controller.signal)
-      .then(setScenarios)
+    fetchSandbox(controller.signal)
+      .then((sandbox) => setScenarios(sandbox?.scenarios ?? []))
       .catch(() => {
         // Aborted on unmount: nothing to update.
       })
@@ -39,6 +39,12 @@ export function HomePage() {
       {scenarios.length > 0 && (
         <section>
           <h2>{t('ui-sandbox-scenarios')}</h2>
+          <p>
+            <a href="/sandbox">{t('ui-setup-title')}</a> ·{' '}
+            <a href="/sandbox/wiki" data-testid="wiki-link">
+              {t('ui-wiki-link')}
+            </a>
+          </p>
           <ul>
             {scenarios.map((scenario) => (
               <li key={scenario}>

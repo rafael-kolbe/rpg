@@ -1,0 +1,22 @@
+{
+  "campaign": {
+    "party": [
+      {
+        "hero": "tauryen",
+        "level": 6
+      },
+      {
+        "hero": "lyra",
+        "level": 6
+      }
+    ],
+    "enemies": [
+      "hobgoblin",
+      "hobgoblin",
+      "cave-bat"
+    ],
+    "inventory": {
+      "potion": 3
+    }
+  }
+}

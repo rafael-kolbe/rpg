@@ -1,0 +1,26 @@
+{
+  "campaign": {
+    "party": [
+      {
+        "hero": "tauryen",
+        "level": 20
+      },
+      {
+        "hero": "lyra",
+        "level": 20
+      },
+      {
+        "hero": "merrick",
+        "level": 20
+      }
+    ],
+    "enemies": [
+      "cliff-vulture",
+      "crag-ram"
+    ],
+    "inventory": {
+      "potion": 4,
+      "hi-potion": 2
+    }
+  }
+}

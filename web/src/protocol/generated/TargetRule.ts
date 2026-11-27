@@ -3,4 +3,4 @@
 /**
  * Who an action can be aimed at, relative to the user.
  */
-export type TargetRule = "single_enemy" | "all_enemies" | "single_ally" | "all_allies" | "user";
+export type TargetRule = "single_enemy" | "all_enemies" | "random_enemies" | "single_ally" | "all_allies" | "user";

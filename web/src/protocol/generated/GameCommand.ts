@@ -17,7 +17,7 @@ node: NodeId, } | { "type": "interact",
 /**
  * On a fixed fight: try to ambush it.
  */
-ambush: boolean, } | { "type": "next" } | { "type": "choose", 
+ambush: boolean, } | { "type": "look" } | { "type": "board" } | { "type": "ambush" } | { "type": "next" } | { "type": "choose", 
 /**
  * Index of the answer.
  */

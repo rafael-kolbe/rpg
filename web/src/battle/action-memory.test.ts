@@ -12,6 +12,9 @@ const catalog: Catalog = {
       target: 'single_enemy',
       mpCost: 0,
       targetsKnockedOut: false,
+      mpPerTarget: false,
+      melee: false,
+      numbers: {},
       element: null,
     },
     fire: {
@@ -19,6 +22,9 @@ const catalog: Catalog = {
       target: 'single_enemy',
       mpCost: 8,
       targetsKnockedOut: false,
+      mpPerTarget: false,
+      melee: false,
+      numbers: {},
       element: null,
     },
     'twin-cleave': {
@@ -26,6 +32,9 @@ const catalog: Catalog = {
       target: 'single_enemy',
       mpCost: 6,
       targetsKnockedOut: false,
+      mpPerTarget: false,
+      melee: false,
+      numbers: {},
       element: null,
     },
     potion: {
@@ -33,10 +42,14 @@ const catalog: Catalog = {
       target: 'single_ally',
       mpCost: 0,
       targetsKnockedOut: false,
+      mpPerTarget: false,
+      melee: false,
+      numbers: {},
       element: null,
     },
   },
   items: { potion: { action: 'potion' } },
+  menu: { magic: ['fire'], technic: ['twin-cleave'], items: ['potion'] },
 }
 
 function combatant(id: number, side: 'party' | 'enemies', hp = 100): CombatantState {
@@ -53,7 +66,6 @@ function combatant(id: number, side: 'party' | 'enemies', hp = 100): CombatantSt
     atbFull: 10_000,
     turn: 'charging',
     statuses: [],
-    defending: false,
     fled: false,
     playerControlled: side === 'party',
     intent: null,
@@ -68,11 +80,14 @@ function battle(enemies: CombatantState[], potions = 1): BattleState {
   return {
     tick: 0,
     outcome: null,
+    opening: 'normal',
     combatants: [hero, ...enemies],
     inventory: [{ item: 'potion', count: potions }],
     timeMode: 'active',
     speedPercent: 100,
     paused: false,
+    escape: null,
+    line: null,
   }
 }
 
@@ -90,11 +105,8 @@ describe('rememberedEntry', () => {
     expect(rememberedEntry(potion, 'item', catalog)).toBe('potion')
   })
 
-  test('keeps the default cursor without memory or after Defend', () => {
+  test('keeps the default cursor without memory', () => {
     expect(rememberedEntry(null, 'root', catalog)).toBeUndefined()
-    expect(rememberedEntry({ kind: { type: 'defend' }, target: null }, 'root', catalog)).toBe(
-      undefined,
-    )
   })
 })
 

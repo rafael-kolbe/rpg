@@ -63,6 +63,12 @@
       "hero-lyra",
       "npc-garrick",
       "hero-lyra",
+      "hero-lyra",
+      "npc-garrick",
+      "hero-lyra",
+      "npc-garrick",
+      "npc-garrick",
+      "hero-lyra",
       "npc-garrick",
       "npc-garrick",
       "hero-tauryen",
@@ -70,6 +76,7 @@
       null
     ],
     "effects": [
+      {"type": "take_quest_item", "item": "healing-pills"},
       {"type": "leave", "hero": "lyra"},
       {"type": "set_flag", "flag": "report-done"},
       {"type": "objective", "message": "objective-guild"},
@@ -77,6 +84,8 @@
     ]
   },
   "garrick-later": {"lines": ["npc-garrick"]},
+  "lyra-report-first": {"lines": ["hero-lyra"]},
+  "sewer-guards": {"lines": [null, "npc-sewer-guard"]},
   "guild-register": {
     "lines": [
       null,
@@ -171,7 +180,7 @@
       {"type": "set_flag", "flag": "lich-fought"},
       {
         "type": "battle",
-        "monsters": ["injured-lich", "zombie"],
+        "monsters": ["injured-lich", "zombie", "zombie"],
         "boss": true,
         "onWin": [{"type": "scene", "dialogue": "lich-final"}]
       }
@@ -204,10 +213,45 @@
       {"type": "leave", "hero": "tobin"},
       {"type": "leave", "hero": "lyra"},
       {"type": "set_flag", "flag": "sewer-closed"},
-      {"type": "objective", "message": "objective-continued"},
+      {"type": "objective", "message": "objective-thank-delia"},
       {"type": "travel", "to": {"instance": "valcrest", "node": "plaza"}},
       {"type": "autosave"}
     ]
   },
-  "delia-later": {"lines": ["npc-delia"]}
+  "delia-later": {"lines": ["npc-delia"]},
+  "banter-burrowood-training": {"lines": ["hero-tauryen", "hero-lyra", "hero-tauryen", "hero-lyra", "hero-tauryen", "hero-lyra", "hero-lyra", "hero-tauryen"]},
+  "banter-burrowood-webs": {"lines": [null, "hero-lyra", "hero-tauryen", null, "hero-tauryen", "hero-lyra", "hero-tauryen", "hero-lyra"]},
+  "banter-burrowood-dream": {"lines": ["hero-lyra", "hero-tauryen", "hero-tauryen", "hero-lyra", "hero-tauryen", "hero-lyra", "hero-tauryen", "hero-lyra"]},
+  "banter-valcrest-big-city": {"lines": ["hero-tauryen", "hero-lyra", "hero-tauryen", "hero-lyra", "hero-tauryen", "hero-lyra", "hero-tauryen", "hero-lyra"]},
+  "banter-sewer-1-roach": {"lines": ["hero-tauryen", "hero-lyra", "hero-tobin", "hero-lyra", "hero-merrick", "hero-tobin", "hero-tauryen", "hero-lyra"]},
+  "banter-sewer-1-letter-of-the-rule": {"lines": ["hero-merrick", "hero-tauryen", "hero-merrick", "hero-tauryen", "hero-merrick", "hero-merrick", "hero-tauryen", "hero-lyra"]},
+  "banter-sewer2-rations": {"lines": [null, "hero-tauryen", "hero-merrick", "hero-lyra", "hero-merrick", "hero-tauryen", "hero-tobin", "hero-lyra", "hero-tauryen", "hero-merrick"]},
+  "banter-sewer2-the-rule": {"lines": ["hero-lyra", "hero-tauryen", "hero-lyra", "hero-tauryen", "hero-merrick", "hero-lyra", "hero-merrick", "hero-tauryen"]},
+  "banter-sewer2-debts": {"lines": ["hero-lyra", "hero-tauryen", "hero-lyra", "hero-tauryen", "hero-lyra", "hero-tauryen", "hero-lyra"]},
+  "west-gate-guards": {"lines": [null, "npc-gate-guard"]},
+  "delia-advice": {"lines": [null, "hero-tauryen", "npc-delia", "npc-delia", "hero-tauryen", "npc-delia", "npc-delia", "hero-tauryen", "npc-delia", null, "npc-delia", "npc-delia", "npc-delia", "npc-delia", "hero-tauryen", null, "hero-tauryen"], "effects": [{"type": "start_quest", "quest": "herb-gathering"}, {"type": "set_flag", "flag": "herb-quest"}, {"type": "objective", "message": "objective-herbs"}, {"type": "autosave"}]},
+  "ashby-meeting": {"lines": [null, null, "hero-tauryen", "hero-aldren", "hero-rain", "hero-tauryen", null, "hero-aldren", "hero-rain"], "effects": [{"type": "join", "hero": "aldren", "level": 15}, {"type": "join", "hero": "rain", "level": 14}, {"type": "start_quest", "quest": "crocodile-hunt", "progress": 5}, {"type": "set_flag", "flag": "ashby-met"}, {"type": "objective", "message": "objective-river-missions"}, {"type": "autosave"}]},
+  "herbs-rain": {"lines": [null, "hero-rain"], "effects": [{"type": "sky", "sky": "rain"}, {"type": "set_flag", "flag": "raining"}]},
+  "herbs-done": {"lines": [null, "hero-tauryen"], "effects": [{"type": "set_flag", "flag": "herb-quest-done"}]},
+  "crocodiles-done": {"lines": ["hero-aldren"], "effects": [{"type": "set_flag", "flag": "crocodile-hunt-done"}]},
+  "elemental-ambush": {"lines": [null, "hero-aldren", "hero-tauryen", null, "hero-rain", null, "hero-tauryen", "hero-aldren", null, "hero-rain", null, "hero-rain", null, "hero-rain", null], "effects": [{"type": "set_flag", "flag": "elemental-met"}, {"type": "battle", "monsters": ["water-elemental"], "onWin": [{"type": "set_flag", "flag": "elemental-beaten"}, {"type": "give_equipment", "id": "water-amulet"}, {"type": "scene", "dialogue": "elemental-won"}], "onEscape": [{"type": "scene", "dialogue": "elemental-escaped"}]}]},
+  "elemental-won": {"lines": [null, "hero-aldren"]},
+  "elemental-escaped": {"lines": [null], "effects": [{"type": "travel", "to": {"instance": "valcrest-plains", "node": "city-gate"}}]},
+  "plains-gate-closing": {"lines": [null, "hero-aldren", "npc-gate-guard", "npc-gate-guard", null], "effects": [{"type": "set_flag", "flag": "plains-closed"}, {"type": "objective", "message": "objective-back-to-guild"}, {"type": "travel", "to": {"instance": "valcrest", "node": "old-quarter"}}, {"type": "autosave"}]},
+  "west-gate-closed": {"lines": ["npc-gate-guard"], "effects": [{"type": "travel", "to": {"instance": "valcrest", "node": "old-quarter"}}]},
+  "delia-report": {"lines": [null, "npc-delia", "npc-delia", "npc-delia", "hero-tauryen", "hero-rain", "hero-aldren", "npc-delia", "hero-aldren", "hero-tauryen", "hero-rain", null], "effects": [{"type": "leave", "hero": "aldren"}, {"type": "leave", "hero": "rain"}, {"type": "sky", "sky": "night_rain"}, {"type": "set_flag", "flag": "night"}, {"type": "objective", "message": "objective-sleep"}, {"type": "autosave"}]},
+  "delia-sleep": {"lines": ["npc-delia"], "choices": [{"effects": [{"type": "scene", "dialogue": "nightmare"}]}, {"effects": []}]},
+  "nightmare": {"lines": [null, null, null, null, null, null, null, null, "hero-tauryen", null, "hero-tauryen", null], "effects": [{"type": "sky", "sky": "clear"}, {"type": "set_flag", "flag": "morning"}, {"type": "scene", "dialogue": "harpy-briefing"}]},
+  "harpy-briefing": {"lines": [null, "hero-tauryen", "npc-delia", "hero-tauryen", "npc-delia", null, "hero-aldren", "hero-rain", "npc-delia", "npc-delia", "npc-delia", "npc-delia", "npc-delia", "npc-delia", "hero-tauryen", null], "effects": [{"type": "join", "hero": "aldren"}, {"type": "join", "hero": "rain"}, {"type": "start_quest", "quest": "silver-harpy-hunt"}, {"type": "set_flag", "flag": "harpy-hunt"}, {"type": "objective", "message": "objective-silver-harpy"}, {"type": "autosave"}]},
+  "night-stay": {"lines": [null, "hero-tauryen"], "effects": [{"type": "travel", "to": {"instance": "valcrest", "node": "plaza"}}]},
+  "night-stay-west": {"lines": [null, "hero-tauryen"], "effects": [{"type": "travel", "to": {"instance": "valcrest", "node": "old-quarter"}}]},
+  "banter-plains-parents": {"lines": ["hero-tauryen", "hero-aldren", "hero-rain", "hero-aldren", "hero-tauryen", "hero-rain", "hero-aldren", "hero-tauryen"]},
+  "banter-plains-shield": {"lines": [null, "hero-rain", "hero-aldren", "hero-rain", "hero-aldren", "hero-tauryen", "hero-rain", "hero-aldren"]},
+  "banter-ravines-rope": {"lines": ["hero-aldren", "hero-rain", "hero-aldren", "hero-tauryen", "hero-rain", "hero-aldren"]},
+  "banter-ravines-stronger": {"lines": ["hero-rain", "hero-tauryen", "hero-aldren", "hero-tauryen", "hero-rain", "hero-tauryen", "hero-rain", "hero-aldren"]},
+  "banter-ravines-ranks": {"lines": ["hero-tauryen", "hero-aldren", "hero-rain", "hero-tauryen", "hero-aldren", "hero-tauryen", "hero-rain", "hero-aldren", "hero-tauryen"]},
+  "banter-ravines-training": {"lines": ["hero-aldren", "hero-tauryen", "hero-rain", "hero-tauryen", "hero-aldren", "hero-tauryen", "hero-aldren", "hero-rain"]},
+  "banter-ravines-together": {"lines": ["hero-rain", "hero-aldren", "hero-tauryen", "hero-tauryen", "hero-aldren", "hero-rain", "hero-aldren", "hero-rain", "hero-aldren", "hero-tauryen"]},
+  "banter-ravines-bread": {"lines": [null, "hero-tauryen", "hero-rain", "hero-tauryen", "hero-rain", "hero-aldren", "hero-tauryen"]},
+  "banter-burrowood-wellmere": {"lines": ["hero-tauryen", "hero-aldren", "hero-rain", "hero-tauryen", "hero-aldren", "hero-tauryen", "hero-tauryen", "hero-rain"]}
 }

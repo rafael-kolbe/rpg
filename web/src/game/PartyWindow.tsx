@@ -2,6 +2,8 @@ import type { BagEntry } from '../protocol/generated/BagEntry.ts'
 import type { EquipmentId } from '../protocol/generated/EquipmentId.ts'
 import type { HeroView } from '../protocol/generated/HeroView.ts'
 import type { ItemId } from '../protocol/generated/ItemId.ts'
+import type { QuestItemId } from '../protocol/generated/QuestItemId.ts'
+import type { ToolId } from '../protocol/generated/ToolId.ts'
 import type { Slot } from '../protocol/generated/Slot.ts'
 import { StatBar } from '../battle/StatBar.tsx'
 import { useTranslation } from '../i18n/use-translation.ts'
@@ -14,6 +16,10 @@ interface Props {
   party: HeroView[]
   bag: BagEntry[]
   inventory: Partial<Record<ItemId, number>>
+  /** Tools carried for good. */
+  tools: ToolId[]
+  /** Quest items carried until a scene takes them. */
+  questItems: QuestItemId[]
   kalds: number
   onEquip: (hero: number, slot: Slot, id: EquipmentId | null) => void
   onUse: (item: ItemId, hero: number) => void
@@ -26,7 +32,17 @@ const FIELD_ITEMS: ItemId[] = ['potion', 'hi-potion', 'ether']
 const NONE = ''
 
 /** Heroes, their stats and gear, and the items usable on the map. Esc closes. */
-export function PartyWindow({ party, bag, inventory, kalds, onEquip, onUse, onClose }: Props) {
+export function PartyWindow({
+  party,
+  bag,
+  inventory,
+  tools,
+  questItems,
+  kalds,
+  onEquip,
+  onUse,
+  onClose,
+}: Props) {
   const { t } = useTranslation()
   useMenuKeys((key) => {
     if (key !== 'cancel') return false
@@ -35,7 +51,7 @@ export function PartyWindow({ party, bag, inventory, kalds, onEquip, onUse, onCl
   })
 
   const gearSelect = (hero: HeroView, index: number, slot: Slot) => {
-    const worn = slot === 'weapon' ? hero.weapon : hero.armor
+    const worn = { weapon: hero.weapon, armor: hero.armor, accessory: hero.accessory }[slot]
     const fitting = bag.filter((entry) => entry.slot === slot && entry.classes.includes(hero.class))
     const options = [
       { value: NONE, label: t('ui-party-none') },
@@ -93,6 +109,7 @@ export function PartyWindow({ party, bag, inventory, kalds, onEquip, onUse, onCl
             </dl>
             {gearSelect(hero, index, 'weapon')}
             {gearSelect(hero, index, 'armor')}
+            {gearSelect(hero, index, 'accessory')}
             <p className="hero-card__actions">
               {hero.actions.map((action) => t(`action-${action}`)).join(' · ') ||
                 t('ui-party-no-actions')}
@@ -111,6 +128,23 @@ export function PartyWindow({ party, bag, inventory, kalds, onEquip, onUse, onCl
           </section>
         ))}
       </div>
+      {(
+        [
+          ['party-tools', 'ui-party-tools', tools.map((tool) => t(`tool-${tool}`))],
+          [
+            'party-quest-items',
+            'ui-party-quest-items',
+            questItems.map((item) => t(`quest-item-${item}`)),
+          ],
+        ] as const
+      ).map(
+        ([testId, message, names]) =>
+          names.length > 0 && (
+            <p key={testId} className="party__tools" data-testid={testId}>
+              {t(message, { names: names.join(' · ') })}
+            </p>
+          ),
+      )}
       <Button onClick={onClose} testId="party-close">
         {t('ui-close')}
       </Button>

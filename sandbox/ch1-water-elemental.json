@@ -1,0 +1,26 @@
+{
+  "campaign": {
+    "party": [
+      {
+        "hero": "tauryen",
+        "level": 16
+      },
+      {
+        "hero": "aldren",
+        "level": 16
+      },
+      {
+        "hero": "rain",
+        "level": 16
+      }
+    ],
+    "enemies": [
+      "water-elemental"
+    ],
+    "inventory": {
+      "potion": 5,
+      "hi-potion": 2,
+      "ether": 2
+    }
+  }
+}

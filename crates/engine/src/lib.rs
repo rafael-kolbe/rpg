@@ -3,7 +3,8 @@
 //!
 //! The engine is deterministic and does no I/O: a [`Battle`] is built from a
 //! [`BattleSetup`] and a seed, advanced one tick (100 ms) at a time with
-//! [`Battle::step`], and driven by player [`Command`]s. Every change is reported
+//! [`Battle::step`], and driven by player [`Command`]s (given while a hero's
+//! gauge charges, run when it fills). Every change is reported
 //! as a [`BattleEvent`]. Given the same setup, seed and commands on the same
 //! ticks, the same events come out, on any machine.
 //!
@@ -15,7 +16,7 @@
 //! use std::collections::BTreeMap;
 //!
 //! use engine::{
-//!     ActionCategory, ActionDef, ActionId, AiAct, AiPhase, AiProfile, AiRule, Attributes, Battle,
+//!     ActionCategory, ActionDef, ActionId, Ai, AiAct, AiPhase, AiProfile, AiRule, Attributes, Battle,
 //!     BattleSetup, CombatantSetup, Condition, Effect, Encounter, Equipment, Opening, PartyControl,
 //!     Stats, TargetPick, TargetRule,
 //! };
@@ -26,7 +27,7 @@
 //!     stats: Stats {
 //!         level: 10,
 //!         max_hp: 300,
-//!         max_mp: 0,
+//!         max_mp: 10,
 //!         attributes: Attributes {
 //!             strength: 20,
 //!             dexterity: 50,
@@ -39,10 +40,16 @@
 //!     },
 //!     attack: attack.clone(),
 //!     actions: Vec::new(),
-//!     affinities: BTreeMap::new(),
+//!     element: engine::Attunement::default(),
+//!     items: BTreeMap::new(),
+//!     immune_to: Vec::new(),
+//!     element_boost: BTreeMap::new(),
+//!     lines: Vec::new(),
+//!     escape_offer: None,
 //!     status_immunities: Vec::new(),
+//!     passives: Vec::new(),
 //!     // Enemies are always engine-controlled, so they need an AI.
-//!     ai: Some(AiProfile {
+//!     ai: Some(Ai::Script(AiProfile {
 //!         phases: vec![AiPhase {
 //!             from_hp_percent: 100,
 //!             rules: vec![AiRule {
@@ -52,7 +59,7 @@
 //!                 target: TargetPick::RandomOpponent,
 //!             }],
 //!         }],
-//!     }),
+//!     })),
 //!     hp: None,
 //!     mp: None,
 //!     guest: false,
@@ -73,8 +80,12 @@
 //!             category: ActionCategory::Attack,
 //!             target: TargetRule::SingleEnemy,
 //!             mp_cost: 0,
+//!             mp_per_target: false,
 //!             duration_ticks: 8,
 //!             effect: Effect::PhysicalDamage { power: 16, element: None },
+//!             also: None,
+//!             melee: true,
+//!             hits: 1,
 //!         },
 //!     )]),
 //!     items: BTreeMap::new(),
@@ -95,8 +106,11 @@ mod damage;
 #[cfg(feature = "sandbox")]
 mod debug;
 mod effects;
+pub mod element;
 mod event;
+mod gambit;
 mod ids;
+mod preview;
 mod record;
 mod rng;
 mod setup;
@@ -106,18 +120,28 @@ mod status;
 #[cfg(test)]
 mod test_support;
 
-pub use action::{ActionCategory, ActionDef, Affinity, Effect, Element, ItemDef, TargetRule};
+pub use action::{
+    ActionCategory, ActionDef, Affinity, Effect, ItemDef, MenuOrder, Rarity, TargetRule,
+};
 pub use ai::{
-    AiAct, AiPhase, AiProfile, AiRule, AnnouncedIntent, Condition, IntentCommand, IntentTarget,
+    Ai, AiAct, AiPhase, AiProfile, AiRule, AnnouncedIntent, Condition, IntentCommand, IntentTarget,
     TargetPick,
 };
 pub use atb::{ATB_FULL, TICK_MS};
-pub use battle::{Battle, Command, CommandError, CommandKind, Outcome, PartyControl};
+pub use battle::{
+    Battle, Command, CommandError, CommandKind, EscapeWindow, Outcome, PartyControl, SpokenLine,
+};
 pub use combatant::{Combatant, TurnState};
+pub use element::{Attunement, Element, ElementLevel, Elemental};
 pub use event::{BattleEvent, CancelReason, FailReason, StatusEndReason};
+pub use gambit::{Gambit, GambitCondition, GambitSubject};
 pub use ids::{ActionId, CombatantId, ItemId, Side};
-pub use record::{BattleRecord, RecordedCommand, ReplayError};
+pub use preview::{Preview, TargetPreview};
+pub use record::{BattleRecord, PlayerInput, RecordedInput, ReplayError};
 pub use rng::Rng;
-pub use setup::{BattleSetup, CombatantSetup, Encounter, Opening, SetupError};
+pub use setup::{
+    BattleSetup, CombatantSetup, Encounter, EscapeOffer, FoeLine, LineTrigger, MAX_PER_SIDE,
+    Opening, SetupError,
+};
 pub use stats::{Attributes, Equipment, Stats};
-pub use status::{StatusKind, StatusTimer};
+pub use status::{Passive, StatusKind, StatusTimer};

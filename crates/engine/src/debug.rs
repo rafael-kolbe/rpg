@@ -52,7 +52,7 @@ mod tests {
     use crate::battle::{Battle, PartyControl};
     use crate::ids::CombatantId;
     use crate::status::StatusKind;
-    use crate::test_support::{catalog_setup, fighter, until_turn};
+    use crate::test_support::{catalog_setup, fighter, until_queued};
 
     #[test]
     fn debug_tools_change_the_battle() {
@@ -66,7 +66,7 @@ mod tests {
         battle.debug_knock_out(wolf);
         battle.debug_apply_status(hero, StatusKind::Haste, 100);
         battle.debug_fill_gauge(hero);
-        until_turn(&mut battle, hero);
+        until_queued(&mut battle, hero);
 
         assert!(battle.combatant(wolf).unwrap().is_knocked_out());
         assert!(

@@ -41,3 +41,21 @@ pub fn clamp_to_u8(value: i32, min: u8, max: u8) -> u8 {
 pub fn saturating_u16(value: u64) -> u16 {
     u16::try_from(value).unwrap_or(u16::MAX)
 }
+
+/// Converts a `u64` to `u32`, saturating at `u32::MAX`.
+///
+/// For values computed in a wider type that must fit a `u32` field, where
+/// anything too large means "as much as possible".
+///
+/// # Examples
+///
+/// ```
+/// use utils::numbers::saturating_u32;
+///
+/// assert_eq!(saturating_u32(42), 42);
+/// assert_eq!(saturating_u32(10_000_000_000), u32::MAX);
+/// ```
+#[must_use]
+pub fn saturating_u32(value: u64) -> u32 {
+    u32::try_from(value).unwrap_or(u32::MAX)
+}

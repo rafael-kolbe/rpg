@@ -10,12 +10,17 @@ import type { GameView } from '../protocol/generated/GameView.ts'
 import type { RejectReason } from '../protocol/generated/RejectReason.ts'
 import type { ServerMessage } from '../protocol/generated/ServerMessage.ts'
 
+/** The server's answer to a preview request. */
+type PreviewAnswer = Extract<ServerMessage, { type: 'preview' }>
+
 export interface Battle {
   /** Sandbox scenario; `null` for a battle of the game. */
   scenario: string | null
   seed: number
   catalog: Catalog
   state: BattleState
+  /** The latest preview: what the command being aimed would do. */
+  preview: PreviewAnswer | null
 }
 
 /** Events of one server update, numbered so effects run once per batch. */
@@ -87,6 +92,7 @@ export function useBattle(start: ClientMessage, extra: ClientMessage[] = []): Ba
             seed: message.seed,
             catalog: message.catalog,
             state: message.state,
+            preview: null,
           })
           setRejection(null)
           setError(null)
@@ -98,6 +104,9 @@ export function useBattle(start: ClientMessage, extra: ClientMessage[] = []): Ba
             const batch = { id: batchId.current, tick: message.state.tick, events: message.events }
             for (const listener of listeners.current) listener(batch)
           }
+          break
+        case 'preview':
+          setBattle((current) => (current ? { ...current, preview: message } : current))
           break
         case 'game_update':
           setGame(message.view)

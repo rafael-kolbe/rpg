@@ -5,10 +5,13 @@ import type { HeroView } from "./HeroView";
 import type { InstanceView } from "./InstanceView";
 import type { ItemId } from "./ItemId";
 import type { NodeId } from "./NodeId";
+import type { QuestItemId } from "./QuestItemId";
 import type { QuestView } from "./QuestView";
 import type { Rank } from "./Rank";
 import type { RegionView } from "./RegionView";
 import type { SceneView } from "./SceneView";
+import type { Sky } from "./Sky";
+import type { ToolId } from "./ToolId";
 
 /**
  * Everything the game screen shows.
@@ -50,6 +53,18 @@ inventory: { [key in ItemId]: number },
  * Weapons and armor not worn.
  */
 bag: Array<BagEntry>, 
+/**
+ * Tools carried (name: `tool-<id>`).
+ */
+tools: Array<ToolId>, 
+/**
+ * Quest items carried (name: `quest-item-<id>`).
+ */
+questItems: Array<QuestItemId>, 
+/**
+ * The sky over the map.
+ */
+sky: Sky, 
 /**
  * Guild rank, once registered.
  */

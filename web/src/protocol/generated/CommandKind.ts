@@ -5,7 +5,7 @@ import type { ItemId } from "./ItemId";
 /**
  * The battle menu commands.
  */
-export type CommandKind = { "type": "attack" } | { "type": "defend" } | { "type": "action", 
+export type CommandKind = { "type": "attack" } | { "type": "action", 
 /**
  * The action.
  */

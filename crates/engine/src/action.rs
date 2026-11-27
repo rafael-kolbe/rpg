@@ -3,7 +3,8 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::ids::ActionId;
+use crate::element::Elemental;
+use crate::ids::{ActionId, ItemId};
 use crate::status::StatusKind;
 
 /// Definition of an action, loaded from `content/actions.json`.
@@ -17,11 +18,30 @@ pub struct ActionDef {
     /// MP spent when it executes.
     #[serde(default)]
     pub mp_cost: u16,
+    /// Whether `mp_cost` is paid once per target reached (a spell on every
+    /// foe costing more the more foes stand).
+    #[serde(default)]
+    pub mp_per_target: bool,
     /// Ticks the action occupies the battle's action queue (the time the
     /// client has to animate it). Other ATB gauges keep filling meanwhile.
     pub duration_ticks: u16,
     /// What happens to each target.
     pub effect: Effect,
+    /// A second effect on each target, right after the first (a strike that
+    /// also paralyzes; a barrier that also shields from magic).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub also: Option<Box<Effect>>,
+    /// A close-range blow (a sword, a claw): it cannot reach a flying
+    /// target ([`crate::StatusKind::Flight`]).
+    #[serde(default)]
+    pub melee: bool,
+    /// How many foes a [`TargetRule::RandomEnemies`] action strikes.
+    #[serde(default = "one_hit")]
+    pub hits: u8,
+}
+
+fn one_hit() -> u8 {
+    1
 }
 
 /// The command family an action belongs to.
@@ -49,6 +69,8 @@ pub enum TargetRule {
     SingleEnemy,
     /// Every combatant on the other side.
     AllEnemies,
+    /// Some foes drawn at random, `hits` of them (a sweep that catches two).
+    RandomEnemies,
     /// One combatant on the user's side (the user included).
     SingleAlly,
     /// Every combatant on the user's side.
@@ -67,7 +89,10 @@ impl TargetRule {
     /// Whether the targets are on the user's own side.
     #[must_use]
     pub fn on_own_side(self) -> bool {
-        !matches!(self, Self::SingleEnemy | Self::AllEnemies)
+        !matches!(
+            self,
+            Self::SingleEnemy | Self::AllEnemies | Self::RandomEnemies
+        )
     }
 }
 
@@ -84,25 +109,17 @@ pub enum Effect {
     PhysicalDamage {
         /// Strength of the action; a basic attack is 16.
         power: u16,
-        /// Element, if any.
+        /// Element and its level, if any.
         #[serde(default)]
-        element: Option<Element>,
+        element: Option<Elemental>,
     },
     /// Magical damage (Magic Attack against Magic Defense).
     MagicalDamage {
         /// Strength of the spell.
         power: u16,
-        /// Element, if any.
+        /// Element and its level, if any.
         #[serde(default)]
-        element: Option<Element>,
-    },
-    /// Damage equal to a share of the target's current HP (Gravity spells).
-    PercentCurrentHp {
-        /// Share of current HP, `1..=100`.
-        percent: u8,
-        /// Element, usually Gravity.
-        #[serde(default)]
-        element: Option<Element>,
+        element: Option<Elemental>,
     },
     /// Healing scaled by the user's Magic and level.
     Heal {
@@ -137,6 +154,10 @@ pub enum Effect {
         #[serde(default = "full_accuracy")]
         accuracy: u8,
     },
+    /// Reveals the target's attributes, weaknesses, resistances and
+    /// immunities for the rest of the battle ([`StatusKind::Analyzed`]).
+    /// Always works.
+    Identify,
     /// Removes statuses (antidotes, Esuna).
     RemoveStatus {
         /// Statuses removed, when present.
@@ -151,14 +172,35 @@ pub enum Effect {
         /// Key of the form in [`crate::Encounter::forms`].
         into: String,
     },
+    /// Calls new allies into the battle: `count` of the encounter's form
+    /// `form` join the user's side, as long as fewer than `upTo` of that side
+    /// stand. Each takes the place of a fallen ally when there is one (the
+    /// formation keeps its shape), or a new place otherwise.
+    Summon {
+        /// Key of the form in [`crate::Encounter::forms`].
+        form: String,
+        /// Most combatants standing on the side, the user included.
+        up_to: u8,
+        /// How many at once.
+        #[serde(default = "one")]
+        count: u8,
+    },
     /// Takes one random item from the party's bag. Chance: 40% + (user
     /// Dexterity − target Dexterity) + 3 × (user level − target level),
-    /// within 5–80%. A thief flees on its next turn with what it took.
+    /// within 5–80%. The thief keeps it until it flees ([`Effect::Flee`]) or
+    /// falls (then the party gets it back).
     Steal,
+    /// The user leaves the battle, with whatever it stole (a bandit's Run
+    /// Away).
+    Flee,
 }
 
 fn full_accuracy() -> u8 {
     100
+}
+
+fn one() -> u8 {
+    1
 }
 
 impl Effect {
@@ -168,51 +210,48 @@ impl Effect {
         matches!(self, Self::Revive { .. } | Self::Reanimate { .. })
     }
 
+    /// Whether it deals damage.
+    #[must_use]
+    pub fn deals_damage(&self) -> bool {
+        matches!(
+            self,
+            Self::PhysicalDamage { .. } | Self::MagicalDamage { .. }
+        )
+    }
+
     /// The element of a damaging effect, if any.
     #[must_use]
-    pub fn element(&self) -> Option<Element> {
+    pub fn element(&self) -> Option<Elemental> {
         match self {
-            Self::PhysicalDamage { element, .. }
-            | Self::MagicalDamage { element, .. }
-            | Self::PercentCurrentHp { element, .. } => *element,
+            Self::PhysicalDamage { element, .. } | Self::MagicalDamage { element, .. } => *element,
             Self::Heal { .. }
             | Self::RestoreHp { .. }
             | Self::RestoreMp { .. }
             | Self::Revive { .. }
             | Self::ApplyStatus { .. }
             | Self::RemoveStatus { .. }
+            | Self::Identify
             | Self::Devour
             | Self::Reanimate { .. }
-            | Self::Steal => None,
+            | Self::Summon { .. }
+            | Self::Steal
+            | Self::Flee => None,
         }
     }
 }
 
-/// Elemental property of an attack.
-#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Element {
-    /// Fire.
-    Fire,
-    /// Ice.
-    Ice,
-    /// Lightning.
-    Lightning,
-    /// Gravity: damage based on the target's current HP.
-    Gravity,
-}
-
-/// How a combatant reacts to an element.
+/// How the target's element changed a hit ([`crate::element::outcome`]),
+/// shown over it.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Affinity {
-    /// Takes double damage.
+    /// Took more than the plain damage.
     Weak,
-    /// Takes half damage.
+    /// Took less than the plain damage.
     Resist,
-    /// Takes no damage.
+    /// Took none: its element beats the attack's, or it shrugs off the
+    /// action's category.
     Immune,
 }
 
@@ -223,4 +262,43 @@ pub struct ItemDef {
     /// The action performed when the item is used; its category must be
     /// [`ActionCategory::Item`].
     pub action: ActionId,
+    /// How rare the item is (its color); the battle ignores it.
+    #[serde(default)]
+    pub rarity: Rarity,
+}
+
+/// How rare an item or a piece of equipment is, shown by its color (`PLAN.md`,
+/// Raridade de itens). A Unique one exists once per account.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Rarity {
+    /// Gray.
+    #[default]
+    Common,
+    /// Blue.
+    Rare,
+    /// Purple.
+    Epic,
+    /// Orange.
+    Legendary,
+    /// Red: one per account, dropped once at most.
+    Unique,
+}
+
+/// Where actions and items sit in the battle menus, loaded from
+/// `content/menus.json`. Each list is read row by row into a grid three
+/// wide, offensive first, then support, then ailments. A spell or technic
+/// keeps its place for every hero: one not learned yet leaves a gap, so a
+/// player always finds the same spell in the same spot.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MenuOrder {
+    /// Spells of the Magic menu.
+    pub magic: Vec<ActionId>,
+    /// Technics of the Technic menu.
+    pub technic: Vec<ActionId>,
+    /// Items of the Item menu.
+    pub items: Vec<ItemId>,
 }

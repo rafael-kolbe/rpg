@@ -2,6 +2,6 @@
 
 /**
  * How time flows around the player's choices (see `PLAN.md` §3 "Modos de
- * tempo"). Wait and Turn are single-player only.
+ * tempo"). Wait is single-player only.
  */
-export type TimeMode = "active" | "wait" | "turn";
+export type TimeMode = "active" | "wait";

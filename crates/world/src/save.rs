@@ -3,14 +3,16 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::def::Rank;
+use crate::def::{Rank, Sky};
 
 use engine::{BattleRecord, ItemId, Opening};
 use serde::{Deserialize, Serialize};
 
 use crate::World;
 use crate::def::StoryEffect;
-use crate::ids::{DialogueId, EquipmentId, Flag, HeroId, MonsterId, Position, QuestId};
+use crate::ids::{
+    DialogueId, EquipmentId, Flag, HeroId, MonsterId, Position, QuestId, QuestItemId, ToolId,
+};
 use crate::progression;
 
 /// Campaign (Story Mode) or Multiplayer (Online Mode).
@@ -36,6 +38,44 @@ pub struct Progress {
     pub flags: BTreeSet<Flag>,
     /// Nodes the player has stood on.
     pub explored: BTreeSet<Position>,
+    /// What the player's wiki shows. A Game Over does not take it back.
+    #[serde(default)]
+    pub known: Known,
+    /// Unique items and equipment that already dropped for this account: they
+    /// never drop again.
+    #[serde(default)]
+    pub uniques: Uniques,
+}
+
+/// Unique pieces that dropped for an account ([`Progress::uniques`]).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Uniques {
+    /// Items.
+    #[serde(default)]
+    pub items: BTreeSet<ItemId>,
+    /// Equipment.
+    #[serde(default)]
+    pub equipment: BTreeSet<EquipmentId>,
+}
+
+/// What the player has come to know ([`Progress::known`]): the player's
+/// wiki lists only these (battle rules show from the start).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Known {
+    /// Monsters fought at least once, won or lost.
+    #[serde(default)]
+    pub monsters: BTreeSet<MonsterId>,
+    /// Items held or seen in a shop.
+    #[serde(default)]
+    pub items: BTreeSet<ItemId>,
+    /// Weapons, armor and accessories held, worn or seen in a shop.
+    #[serde(default)]
+    pub equipment: BTreeSet<EquipmentId>,
+    /// Spells and technics a party member has known.
+    #[serde(default)]
+    pub actions: BTreeSet<engine::ActionId>,
 }
 
 /// The story flag that opens the Multiplayer; a later arc sets it.
@@ -81,6 +121,9 @@ pub struct Save {
     pub position: Position,
     /// Where a defeat sends the party back (the last Temple).
     pub temple: Position,
+    /// The main point of the last town visited ([`crate::def::InstanceDef::hub`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_town: Option<Position>,
     /// The heroes, in battle order.
     pub party: Vec<HeroState>,
     /// Heroes who left the party, as they were, for when they come back.
@@ -90,6 +133,18 @@ pub struct Save {
     pub inventory: BTreeMap<ItemId, u16>,
     /// Weapons and armor not worn, by id (never zero).
     pub bag: BTreeMap<EquipmentId, u16>,
+    /// Tools carried for good.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub tools: BTreeSet<ToolId>,
+    /// Conversations of the party already seen (each plays once).
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub banter_seen: BTreeSet<DialogueId>,
+    /// The sky over the map (rain, night), as the story last set it.
+    #[serde(default, skip_serializing_if = "Sky::is_clear")]
+    pub sky: Sky,
+    /// Quest items carried until a scene takes them.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub quest_items: BTreeSet<QuestItemId>,
     /// Money.
     pub kalds: u32,
     /// State of the random generator for encounters and drops.
@@ -142,13 +197,35 @@ pub struct SavedBattle {
     pub flag: Option<Flag>,
     /// Story effects of winning.
     pub on_win: Vec<StoryEffect>,
+    /// Story effects of running away (an escape on offer).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub on_escape: Vec<StoryEffect>,
+    /// What winning lets the party gather for a mission, and how much.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gathered: Option<(QuestId, u16)>,
     /// How it opens.
     pub opening: Opening,
     /// Seed of the battle.
     pub seed: u64,
-    /// What happened so far.
-    #[serde(default)]
+    /// What happened so far. A record the engine no longer reads leaves
+    /// the battle to start over, never the save unreadable.
+    #[serde(default, deserialize_with = "record_or_fresh")]
     pub record: BattleRecord,
+}
+
+fn record_or_fresh<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<BattleRecord, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Stored {
+        Readable(BattleRecord),
+        Outdated(serde::de::IgnoredAny),
+    }
+    Ok(match Stored::deserialize(deserializer)? {
+        Stored::Readable(record) => record,
+        Stored::Outdated(_) => BattleRecord::default(),
+    })
 }
 
 /// A hero's growth and condition.
@@ -162,13 +239,16 @@ pub struct HeroState {
     /// Experience toward the next level.
     pub xp: u32,
     /// Current HP (at least 1 outside battle).
-    pub hp: u16,
+    pub hp: u32,
     /// Current MP.
     pub mp: u16,
     /// Worn weapon.
     pub weapon: Option<EquipmentId>,
     /// Worn armor.
     pub armor: Option<EquipmentId>,
+    /// Worn accessory.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accessory: Option<EquipmentId>,
     /// A guest: fights on its own AI; the player does not command it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub guest: bool,
@@ -190,10 +270,15 @@ impl Save {
             epoch: start.epoch,
             position: start.position.clone(),
             temple: start.position.clone(),
+            last_town: None,
             party: Vec::new(),
             benched: BTreeMap::new(),
             inventory: start.inventory.clone(),
             bag: BTreeMap::new(),
+            tools: BTreeSet::new(),
+            quest_items: BTreeSet::new(),
+            banter_seen: BTreeSet::new(),
+            sky: Sky::Clear,
             kalds: start.kalds,
             rng: seed,
             battle: None,
@@ -224,6 +309,7 @@ impl HeroState {
             mp: 0,
             weapon: def.and_then(|def| def.weapon.clone()),
             armor: def.and_then(|def| def.armor.clone()),
+            accessory: def.and_then(|def| def.accessory.clone()),
             guest: false,
         };
         if let Some(stats) = world.hero_stats(&state) {
@@ -258,5 +344,26 @@ impl HeroState {
                 .saturating_add(after.max_mp.saturating_sub(before.max_mp));
         }
         gained
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_battle_record_the_engine_no_longer_reads_starts_the_battle_over() {
+        let json = serde_json::json!({
+            "monsters": ["goblin"],
+            "flag": null,
+            "onWin": [],
+            "opening": "normal",
+            "seed": 7,
+            "record": {"ticks": 40, "commands": [{"tick": 3}]}
+        });
+
+        let battle: SavedBattle = serde_json::from_value(json).unwrap();
+
+        assert_eq!(battle.record, BattleRecord::default());
     }
 }

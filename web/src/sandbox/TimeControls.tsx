@@ -12,10 +12,10 @@ interface Props {
   send: (message: ClientMessage) => void
 }
 
-/** Pause, step, speed and time mode (Active, Wait, Turn). */
+/** Pause, step, speed and time mode (Active, Wait). */
 export function TimeControls({ state, send }: Props) {
   const { t } = useTranslation()
-  const modes: TimeMode[] = ['active', 'wait', 'turn']
+  const modes: TimeMode[] = ['active', 'wait']
   return (
     <div className="debug-panel__row">
       <Button
@@ -41,6 +41,7 @@ export function TimeControls({ state, send }: Props) {
         value={state.timeMode}
         options={modes.map((mode) => ({ value: mode, label: t(`ui-time-${mode}`) }))}
         onChange={(mode) => send({ type: 'set_time_mode', mode })}
+        testId="time-mode"
       />
     </div>
   )

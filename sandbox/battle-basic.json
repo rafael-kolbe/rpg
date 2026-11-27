@@ -14,14 +14,10 @@
       "attack": "attack",
       "actions": ["twin-cleave"],
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [
-              { "when": { "type": "user_hp_below", "percent": 30 }, "act": { "type": "item", "id": "potion" }, "target": { "type": "user" } },
-              { "act": { "type": "attack" }, "target": { "type": "lowest_hp_opponent" } }
-            ]
-          }
+        "gambits": [
+          { "who": "user", "when": { "type": "hp_below", "percent": 30 }, "act": { "type": "item", "id": "potion" } },
+          { "who": "foe", "act": { "type": "action", "id": "twin-cleave" } },
+          { "who": "foe", "act": { "type": "attack" } }
         ]
       }
     },
@@ -35,18 +31,15 @@
         "equipment": { "weaponAttack": 6, "armorDefense": 6, "armorMagicDefense": 10 }
       },
       "attack": "attack",
-      "actions": ["fire", "ice", "thunder", "gravity-crush", "sleep"],
+      "actions": ["fire", "ice", "thunder", "sleep"],
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [
-              { "weight": 3, "act": { "type": "action", "id": "fire" }, "target": { "type": "random_opponent" } },
-              { "weight": 3, "act": { "type": "action", "id": "ice" }, "target": { "type": "random_opponent" } },
-              { "weight": 1, "act": { "type": "action", "id": "sleep" }, "target": { "type": "random_opponent" } },
-              { "weight": 1, "act": { "type": "attack" }, "target": { "type": "random_opponent" } }
-            ]
-          }
+        "gambits": [
+          { "who": "foe", "when": { "type": "weak_to", "element": "fire" }, "act": { "type": "action", "id": "fire" } },
+          { "who": "foe", "when": { "type": "weak_to", "element": "ice" }, "act": { "type": "action", "id": "ice" } },
+          { "who": "foe", "when": { "type": "weak_to", "element": "lightning" }, "act": { "type": "action", "id": "thunder" } },
+          { "who": "foe", "when": { "type": "hp_at_least", "percent": 60 }, "act": { "type": "action", "id": "sleep" } },
+          { "who": "foe", "act": { "type": "action", "id": "fire" } },
+          { "who": "foe", "act": { "type": "attack" } }
         ]
       }
     },
@@ -62,16 +55,12 @@
       "attack": "attack",
       "actions": ["cure", "barrier", "haste"],
       "ai": {
-        "phases": [
-          {
-            "fromHpPercent": 100,
-            "rules": [
-              { "when": { "type": "ally_knocked_out" }, "act": { "type": "item", "id": "revive-feather" }, "target": { "type": "knocked_out_ally" } },
-              { "when": { "type": "ally_hp_below", "percent": 50 }, "act": { "type": "action", "id": "cure" }, "target": { "type": "lowest_hp_ally" } },
-              { "weight": 1, "act": { "type": "action", "id": "barrier" }, "target": { "type": "random_ally" } },
-              { "weight": 3, "act": { "type": "attack" }, "target": { "type": "random_opponent" } }
-            ]
-          }
+        "gambits": [
+          { "who": "ally", "when": { "type": "knocked_out" }, "act": { "type": "item", "id": "revive-feather" } },
+          { "who": "ally", "when": { "type": "hp_below", "percent": 50 }, "act": { "type": "action", "id": "cure" } },
+          { "who": "ally", "when": { "type": "has_status", "status": "poison" }, "act": { "type": "item", "id": "antidote" } },
+          { "who": "ally", "when": { "type": "lacks_status", "status": "barrier" }, "act": { "type": "action", "id": "barrier" } },
+          { "who": "foe", "act": { "type": "attack" } }
         ]
       }
     }
@@ -82,41 +71,41 @@
       "stats": {
         "level": 8,
         "maxHp": 260,
-        "maxMp": 0,
+        "maxMp": 1,
         "attributes": { "strength": 22, "dexterity": 55, "vitality": 12, "magic": 5, "spirit": 8, "luck": 10 },
         "equipment": { "weaponAttack": 10, "evasion": 5 }
       },
       "attack": "bite",
-      "affinities": { "fire": "weak" },
-      "ai": { "phases": [{ "fromHpPercent": 100, "rules": [{ "act": { "type": "attack" }, "target": { "type": "random_opponent" } }] }] }
+      "element": { "kind": "wind" },
+      "ai": { "script": { "phases": [{ "fromHpPercent": 100, "rules": [{ "act": { "type": "attack" }, "target": { "type": "random_opponent" } }] }] } }
     },
     {
       "name": "monster-forest-wolf",
       "stats": {
         "level": 8,
         "maxHp": 260,
-        "maxMp": 0,
+        "maxMp": 1,
         "attributes": { "strength": 22, "dexterity": 55, "vitality": 12, "magic": 5, "spirit": 8, "luck": 10 },
         "equipment": { "weaponAttack": 10, "evasion": 5 }
       },
       "attack": "bite",
-      "affinities": { "fire": "weak" },
-      "ai": { "phases": [{ "fromHpPercent": 100, "rules": [{ "act": { "type": "attack" }, "target": { "type": "random_opponent" } }] }] }
+      "element": { "kind": "wind" },
+      "ai": { "script": { "phases": [{ "fromHpPercent": 100, "rules": [{ "act": { "type": "attack" }, "target": { "type": "random_opponent" } }] }] } }
     },
     {
       "name": "monster-venom-serpent",
       "stats": {
         "level": 9,
         "maxHp": 340,
-        "maxMp": 0,
+        "maxMp": 1,
         "attributes": { "strength": 24, "dexterity": 40, "vitality": 16, "magic": 6, "spirit": 10, "luck": 12 },
         "equipment": { "weaponAttack": 8 }
       },
       "attack": "bite",
       "actions": ["poison-fang"],
-      "affinities": { "ice": "weak" },
+      "element": { "kind": "earth" },
       "statusImmunities": ["poison"],
-      "ai": {
+      "ai": { "script": {
         "phases": [
           {
             "fromHpPercent": 100,
@@ -126,7 +115,7 @@
             ]
           }
         ]
-      }
+      } }
     }
   ]
 }

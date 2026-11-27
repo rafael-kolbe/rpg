@@ -14,5 +14,22 @@
     "rank": "bronze",
     "goal": {"type": "kill", "monsters": ["forest-wolf"], "count": 6},
     "kalds": 120
+  },
+  "herb-gathering": {
+    "rank": "bronze",
+    "goal": {"type": "gather", "count": 10},
+    "kalds": 180,
+    "events": [{"at": 6, "dialogue": "herbs-rain"}, {"at": 10, "dialogue": "herbs-done"}]
+  },
+  "crocodile-hunt": {
+    "rank": "bronze",
+    "goal": {"type": "kill", "monsters": ["river-crocodile"], "count": 15},
+    "kalds": 220,
+    "events": [{"at": 15, "dialogue": "crocodiles-done"}]
+  },
+  "silver-harpy-hunt": {
+    "rank": "silver",
+    "goal": {"type": "kill", "monsters": ["silver-harpy"], "count": 1},
+    "kalds": 600
   }
 }

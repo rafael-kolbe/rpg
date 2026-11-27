@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use engine::{Battle, PartyControl};
+use engine::{ActionCategory, Battle, ItemId, PartyControl};
 use fluent_syntax::ast::Entry;
 
 use utils::text::is_kebab_case;
@@ -53,6 +53,7 @@ pub fn check(root: &Path) -> Result<Summary, Vec<String>> {
     for id in content.actions.keys() {
         check_id("action", id.as_str(), &mut problems);
         needed.insert(format!("action-{id}"));
+        needed.insert(format!("action-{id}.description"));
     }
     for id in content.items.keys() {
         check_id("item", id.as_str(), &mut problems);
@@ -66,8 +67,10 @@ pub fn check(root: &Path) -> Result<Summary, Vec<String>> {
             None
         }
     };
+    check_menu(&content, &mut problems);
     if let Some(world) = &world {
         check_world_ids(world, &mut problems);
+        check_learned_in_menu(world, &mut problems);
         problems.extend(world::validate::problems(world));
         needed.extend(world::validate::message_ids(world));
     }
@@ -127,6 +130,58 @@ pub fn check(root: &Path) -> Result<Summary, Vec<String>> {
         })
     } else {
         Err(problems)
+    }
+}
+
+/// The battle menus list each spell, technic and item once, each in its
+/// own menu, and leave out nothing a hero or the bag can hold: every
+/// item, and every spell and technic a class learns.
+fn check_menu(content: &Content, problems: &mut Vec<String>) {
+    let menu = &content.menu;
+    let mut listed = BTreeSet::new();
+    for (list, category) in [
+        (&menu.magic, ActionCategory::Magic),
+        (&menu.technic, ActionCategory::Technic),
+    ] {
+        for id in list {
+            if !listed.insert(id.as_str()) {
+                problems.push(format!("menus.json: `{id}` is listed twice"));
+            }
+            match content.actions.get(id) {
+                Some(def) if def.category == category => {}
+                Some(_) => {
+                    problems.push(format!("menus.json: `{id}` is not a {category:?} action"));
+                }
+                None => problems.push(format!("menus.json: unknown action `{id}`")),
+            }
+        }
+    }
+    let items: BTreeSet<&ItemId> = menu.items.iter().collect();
+    if items.len() != menu.items.len() {
+        problems.push("menus.json: an item is listed twice".to_owned());
+    }
+    for id in &menu.items {
+        if !content.items.contains_key(id) {
+            problems.push(format!("menus.json: unknown item `{id}`"));
+        }
+    }
+    for id in content.items.keys().filter(|id| !items.contains(id)) {
+        problems.push(format!("menus.json: item `{id}` is missing"));
+    }
+}
+
+/// Every spell and technic a class learns has its place in the menus.
+fn check_learned_in_menu(world: &world::World, problems: &mut Vec<String>) {
+    let menu = &world.menu;
+    for (class, def) in &world.map.classes {
+        for learn in &def.learns {
+            let action = &learn.action;
+            if !menu.magic.contains(action) && !menu.technic.contains(action) {
+                problems.push(format!(
+                    "menus.json: `{action}` (learned by class `{class}`) is missing"
+                ));
+            }
+        }
     }
 }
 
@@ -204,6 +259,9 @@ fn load_locales(dir: &Path) -> Result<Vec<(String, BTreeSet<String>)>, String> {
                 })?;
             for entry in resource.body {
                 if let Entry::Message(message) = entry {
+                    for attribute in &message.attributes {
+                        ids.insert(format!("{}.{}", message.id.name, attribute.id.name));
+                    }
                     ids.insert(message.id.name.to_owned());
                 }
             }

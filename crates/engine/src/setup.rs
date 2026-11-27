@@ -5,15 +5,17 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::action::{ActionCategory, ActionDef, Affinity, Effect, Element, ItemDef, TargetRule};
-use crate::ai::{AiAct, AiProfile, TargetPick};
+use crate::action::{ActionCategory, ActionDef, Effect, ItemDef, TargetRule};
+use crate::ai::{Ai, AiAct, AiProfile, Condition, TargetPick};
 use crate::battle::PartyControl;
+use crate::element::{Attunement, Element};
+use crate::gambit::{Gambit, GambitSubject};
 use crate::ids::{ActionId, ItemId, Side};
-use crate::stats::Stats;
-use crate::status::StatusKind;
+use crate::stats::{MAX_HERO_HP, MAX_MONSTER_HP, Stats};
+use crate::status::{Passive, StatusKind};
 
 /// Largest number of combatants on one side (raids allow up to 8).
-pub(crate) const MAX_PER_SIDE: usize = 8;
+pub const MAX_PER_SIDE: usize = 8;
 
 /// Everything needed to start a battle: who fights, and the definitions of
 /// every action and item they may use.
@@ -42,13 +44,14 @@ pub struct Encounter {
     pub party: Vec<CombatantSetup>,
     /// The monsters, in display order.
     pub enemies: Vec<CombatantSetup>,
-    /// Creatures an enemy can raise a fallen ally into ([`Effect::Reanimate`]),
-    /// by key.
+    /// Creatures an enemy can raise a fallen ally into ([`Effect::Reanimate`])
+    /// or call into the battle ([`Effect::Summon`]), by key.
     #[serde(default)]
     pub forms: BTreeMap<String, CombatantSetup>,
 }
 
 /// How a battle opens.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Opening {
@@ -74,20 +77,46 @@ pub struct CombatantSetup {
     /// Spells and technics it knows (categories `magic` and `technic`).
     #[serde(default)]
     pub actions: Vec<ActionId>,
-    /// Elemental weaknesses and resistances.
+    /// The element it defends with (Neutral 1 by default).
     #[serde(default)]
-    pub affinities: BTreeMap<Element, Affinity>,
+    pub element: Attunement,
+    /// Items carried for its own use: an enemy's (Grosk's one dose of Healing
+    /// Pills) or a guest's. The party's own heroes share the encounter's
+    /// `inventory` instead.
+    #[serde(default)]
+    pub items: BTreeMap<ItemId, u16>,
+    /// Action categories that cannot hurt it (a Water Elemental shrugs off
+    /// plain attacks: only technics and spells, made with mana, reach it).
+    #[serde(default)]
+    pub immune_to: Vec<ActionCategory>,
+    /// What someone says in battle about this foe, once each (Rain warning
+    /// that only mana hurts the Water Elemental).
+    #[serde(default)]
+    pub lines: Vec<FoeLine>,
+    /// A moment the party may run from this foe: once its HP drops to
+    /// `atHpPercent`, for `seconds` (the Water Elemental, too strong to beat
+    /// for sure).
+    #[serde(default)]
+    pub escape_offer: Option<EscapeOffer>,
+    /// Extra damage it deals with an element, in percent (a cape that
+    /// strengthens lightning; a hero's gear sets it).
+    #[serde(default)]
+    pub element_boost: BTreeMap<Element, u8>,
     /// Statuses that never take hold.
     #[serde(default)]
     pub status_immunities: Vec<StatusKind>,
-    /// Behavior when the engine controls it. Required for enemies, and for
-    /// party members when the party is AI-controlled.
+    /// Techniques it always has (a hero's mastery).
     #[serde(default)]
-    pub ai: Option<AiProfile>,
+    pub passives: Vec<Passive>,
+    /// Behavior when the engine controls it: a script (monsters) or gambits
+    /// (heroes). Required for enemies, and for party members when the party
+    /// is AI-controlled.
+    #[serde(default)]
+    pub ai: Option<Ai>,
     /// HP it enters with, when not full (a hero carrying damage from the
     /// previous battle). `1..=maxHp`.
     #[serde(default)]
-    pub hp: Option<u16>,
+    pub hp: Option<u32>,
     /// MP it enters with, when not full. `0..=maxMp`.
     #[serde(default)]
     pub mp: Option<u16>,
@@ -99,6 +128,44 @@ pub struct CombatantSetup {
     /// out, the enemies it commands fall with it.
     #[serde(default)]
     pub leader: bool,
+}
+
+/// A line said in battle about a foe ([`CombatantSetup::lines`]): when it
+/// happens, the battle stops until the player reads it.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FoeLine {
+    /// What makes it said.
+    pub when: LineTrigger,
+    /// Fluent message id of the name of who says it (`hero-rain`): only said
+    /// while that combatant stands in the battle.
+    pub speaker: String,
+    /// Fluent message id of the line.
+    pub message: String,
+}
+
+/// What makes a [`FoeLine`] said.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LineTrigger {
+    /// A blow it cannot be hurt by lands on it
+    /// ([`CombatantSetup::immune_to`]).
+    ShrugsOff,
+}
+
+/// A chance to run from a foe ([`CombatantSetup::escape_offer`]).
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EscapeOffer {
+    /// The foe's HP share, in percent, that opens it.
+    pub at_hp_percent: u8,
+    /// How long it stays open.
+    pub seconds: u16,
+    /// Fluent message id of what is said ("It's our chance to escape!").
+    pub message: String,
 }
 
 /// Why a [`BattleSetup`] was rejected.
@@ -227,6 +294,9 @@ impl BattleSetup {
                 let misplaced = match side {
                     Side::Party if member.leader => Some("only enemies can be leaders"),
                     Side::Enemies if member.guest => Some("only party members can be guests"),
+                    Side::Party if !member.guest && !member.items.is_empty() => {
+                        Some("heroes use the party's bag; only guests carry items of their own")
+                    }
                     _ => None,
                 };
                 if let Some(reason) = misplaced {
@@ -237,11 +307,16 @@ impl BattleSetup {
                 }
                 let engine_controlled =
                     side == Side::Enemies || party_control == PartyControl::Ai || member.guest;
-                self.validate_combatant(member, engine_controlled)?;
+                let max_hp = match side {
+                    Side::Party => MAX_HERO_HP,
+                    Side::Enemies => MAX_MONSTER_HP,
+                };
+                self.validate_combatant(member, engine_controlled, max_hp)?;
             }
         }
         for form in self.encounter.forms.values() {
-            self.validate_combatant(form, true)?;
+            // Forms are what monsters turn into.
+            self.validate_combatant(form, true, MAX_MONSTER_HP)?;
         }
         Ok(())
     }
@@ -250,9 +325,10 @@ impl BattleSetup {
         &self,
         member: &CombatantSetup,
         engine_controlled: bool,
+        max_hp: u32,
     ) -> Result<(), SetupError> {
         let name = member.name.as_str();
-        if let Some(reason) = member.stats.violation() {
+        if let Some(reason) = member.stats.violation(max_hp) {
             return Err(SetupError::InvalidStats {
                 name: name.to_owned(),
                 reason,
@@ -291,23 +367,91 @@ impl BattleSetup {
                 &[ActionCategory::Magic, ActionCategory::Technic],
                 "a spell or technic",
             )?;
-            if let Effect::Reanimate { into } = &action.effect
-                && !self.encounter.forms.contains_key(into)
+            let form = match &action.effect {
+                Effect::Reanimate { into } => Some(into),
+                Effect::Summon { form, .. } => Some(form),
+                _ => None,
+            };
+            if let Some(form) = form
+                && !self.encounter.forms.contains_key(form)
             {
                 return Err(SetupError::UnknownForm {
                     owner: name.to_owned(),
-                    form: into.clone(),
+                    form: form.clone(),
+                });
+            }
+        }
+        for id in member.items.keys() {
+            if !self.items.contains_key(id) {
+                return Err(SetupError::UnknownItem {
+                    owner: name.to_owned(),
+                    item: id.clone(),
                 });
             }
         }
 
         match &member.ai {
-            Some(profile) => self.validate_ai(member, profile),
+            Some(Ai::Script(profile)) => self.validate_ai(member, profile),
+            Some(Ai::Gambits(gambits)) => self.validate_gambits(member, gambits),
             None if engine_controlled => Err(SetupError::MissingAi {
                 name: name.to_owned(),
             }),
             None => Ok(()),
         }
+    }
+
+    /// The action an AI act runs: a known action, the attack, or an item of
+    /// the catalog.
+    fn act_action(&self, member: &CombatantSetup, act: &AiAct) -> Result<&ActionDef, SetupError> {
+        let action_id = match act {
+            AiAct::Attack => &member.attack,
+            AiAct::Action { id } => {
+                if !member.actions.contains(id) {
+                    return Err(SetupError::InvalidAi {
+                        name: member.name.clone(),
+                        reason: format!("uses `{id}`, which it does not know"),
+                    });
+                }
+                id
+            }
+            AiAct::Item { id } => match self.items.get(id) {
+                Some(item) => &item.action,
+                None => {
+                    return Err(SetupError::UnknownItem {
+                        owner: member.name.clone(),
+                        item: id.clone(),
+                    });
+                }
+            },
+        };
+        self.action(&member.name, action_id)
+    }
+
+    /// Each gambit's action exists and fits whom it looks at: foes for
+    /// actions on the other side, the hero for actions on itself, knocked-out
+    /// allies for revivals.
+    fn validate_gambits(
+        &self,
+        member: &CombatantSetup,
+        gambits: &[Gambit],
+    ) -> Result<(), SetupError> {
+        for gambit in gambits {
+            let action = self.act_action(member, &gambit.act)?;
+            let fits = match action.target {
+                TargetRule::SingleEnemy | TargetRule::AllEnemies | TargetRule::RandomEnemies => {
+                    gambit.who == GambitSubject::Foe
+                }
+                TargetRule::User => gambit.who == GambitSubject::User,
+                TargetRule::SingleAlly | TargetRule::AllAllies => gambit.who != GambitSubject::Foe,
+            } && action.effect.targets_knocked_out() == gambit.when.wants_knocked_out();
+            if !fits {
+                return Err(SetupError::InvalidAi {
+                    name: member.name.clone(),
+                    reason: format!("gambit {gambit:?} does not fit its action"),
+                });
+            }
+        }
+        Ok(())
     }
 
     fn validate_ai(&self, member: &CombatantSetup, profile: &AiProfile) -> Result<(), SetupError> {
@@ -339,29 +483,20 @@ impl BattleSetup {
                 )));
             }
             for rule in &phase.rules {
-                let action_id = match &rule.act {
-                    AiAct::Attack => &member.attack,
-                    AiAct::Action { id } => {
-                        if !member.actions.contains(id) {
-                            return Err(invalid(format!("uses `{id}`, which it does not know")));
-                        }
-                        id
+                for condition in rule.when.parts() {
+                    if let Condition::EveryFewActions { min, max } = *condition
+                        && (min == 0 || min > max)
+                    {
+                        return Err(invalid(format!(
+                            "everyFewActions needs 1 <= min <= max, got {min}..={max}"
+                        )));
                     }
-                    AiAct::Item { id } => match self.items.get(id) {
-                        Some(item) => &item.action,
-                        None => {
-                            return Err(SetupError::UnknownItem {
-                                owner: member.name.clone(),
-                                item: id.clone(),
-                            });
-                        }
-                    },
-                };
-                let action = self.action(&member.name, action_id)?;
+                }
+                let action = self.act_action(member, &rule.act)?;
                 if !pick_fits(&rule.target, action) {
                     return Err(invalid(format!(
-                        "target {:?} does not fit action `{action_id}`",
-                        rule.target
+                        "target {:?} does not fit action {:?}",
+                        rule.target, rule.act
                     )));
                 }
             }
@@ -388,18 +523,33 @@ fn validate_action(id: &ActionId, action: &ActionDef) -> Result<(), SetupError> 
     };
 
     match &action.effect {
-        Effect::PercentCurrentHp { percent, .. } if !(1..=100).contains(percent) => {
-            invalid("percent must be 1..=100")
-        }
         Effect::Revive { hp_percent } if !(1..=100).contains(hp_percent) => {
             invalid("hpPercent must be 1..=100")
         }
         Effect::Revive { .. } if !action.target.on_own_side() => {
             invalid("revive must target the user's side")
         }
-        Effect::Devour | Effect::Reanimate { .. } if action.target != TargetRule::SingleAlly => {
-            invalid("devour and reanimate target a single ally")
+        Effect::Devour if action.target != TargetRule::SingleAlly => {
+            invalid("devour targets a single ally")
         }
+        Effect::Reanimate { .. }
+            if !matches!(
+                action.target,
+                TargetRule::SingleAlly | TargetRule::AllAllies
+            ) =>
+        {
+            invalid("reanimate targets the user's side")
+        }
+        Effect::Summon { .. } if action.target != TargetRule::User => {
+            invalid("summon targets the user")
+        }
+        Effect::Summon { up_to, count, .. }
+            if !(1..=MAX_PER_SIDE).contains(&usize::from(*up_to))
+                || !(1..=MAX_PER_SIDE).contains(&usize::from(*count)) =>
+        {
+            invalid("upTo and count must be 1..=8")
+        }
+        Effect::Flee if action.target != TargetRule::User => invalid("flee targets the user"),
         Effect::Steal if action.target != TargetRule::SingleEnemy => {
             invalid("steal targets a single enemy")
         }
@@ -459,7 +609,10 @@ fn pick_fits(pick: &TargetPick, action: &ActionDef) -> bool {
                 | TargetPick::LowestHpAlly
                 | TargetPick::AllyNamed { .. }
         ),
-        TargetRule::AllEnemies | TargetRule::AllAllies | TargetRule::User => true,
+        TargetRule::AllEnemies
+        | TargetRule::AllAllies
+        | TargetRule::RandomEnemies
+        | TargetRule::User => true,
     }
 }
 
@@ -510,6 +663,22 @@ mod tests {
                 form: "skeleton".to_owned(),
             })
         );
+    }
+
+    #[test]
+    fn only_monsters_may_pass_9999_max_hp() {
+        let mut boss = fighter("lich");
+        boss.stats.max_hp = 14_000;
+        let mut hero = fighter("hero");
+        hero.stats.max_hp = 10_000;
+
+        let setup = catalog_setup(vec![fighter("hero")], vec![boss.clone()]);
+        assert_eq!(setup.validate(PartyControl::Player), Ok(()));
+        let setup = catalog_setup(vec![hero], vec![boss]);
+        assert!(matches!(
+            setup.validate(PartyControl::Player),
+            Err(SetupError::InvalidStats { .. })
+        ));
     }
 
     #[test]

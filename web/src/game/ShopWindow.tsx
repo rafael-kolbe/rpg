@@ -28,7 +28,9 @@ export function ShopWindow({ goods, kalds, onBuy, onSell, onLeave }: Props) {
     setMode((current) => (current === 'buy' ? 'sell' : 'buy'))
     return true
   })
-  const shown = mode === 'buy' ? goods : goods.filter((entry) => entry.owned > 0)
+  // Tools are kept for good: never sold, bought once.
+  const shown =
+    mode === 'buy' ? goods : goods.filter((entry) => entry.owned > 0 && entry.good.type !== 'tool')
   const price = (entry: ShopEntry) => (mode === 'buy' ? entry.price : Math.floor(entry.price / 2))
 
   return (
@@ -56,7 +58,9 @@ export function ShopWindow({ goods, kalds, onBuy, onSell, onLeave }: Props) {
             key: `${entry.good.type}-${entry.good.id}`,
             label: t(goodName(entry.good)),
             detail: t('ui-shop-line', { price: price(entry), owned: entry.owned }),
-            disabled: mode === 'buy' && entry.price > kalds,
+            disabled:
+              mode === 'buy' &&
+              (entry.price > kalds || (entry.good.type === 'tool' && entry.owned > 0)),
             onSelect: () => (mode === 'buy' ? onBuy(entry.good) : onSell(entry.good)),
           }))}
         />

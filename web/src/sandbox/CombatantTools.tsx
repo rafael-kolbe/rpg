@@ -45,7 +45,10 @@ export function CombatantTools({ combatants, name, send }: Props) {
               </td>
               <td>{(c.atb / 100).toFixed(1)}%</td>
               <td>
-                <Button onClick={() => debug({ type: 'fill_gauge', target: c.id })}>
+                <Button
+                  onClick={() => debug({ type: 'fill_gauge', target: c.id })}
+                  testId={`fill-gauge-${c.id}`}
+                >
                   {t('ui-debug-fill')}
                 </Button>
                 <Button onClick={() => debug({ type: 'knock_out', target: c.id })}>

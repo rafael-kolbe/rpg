@@ -22,6 +22,7 @@
     ],
     "enemies": [
       "injured-lich",
+      "zombie",
       "zombie"
     ],
     "inventory": {

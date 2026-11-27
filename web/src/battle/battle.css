@@ -9,10 +9,10 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
-  /* Follows the screen's height, never shorter than two combatants per
-     column (each about 210px) need, so the battle keeps its size whatever
-     the number of enemies. */
-  height: clamp(440px, 58vh, 640px);
+  /* Follows the screen's height, never shorter than five rows of
+     combatants need, so the battle keeps its size whatever the number of
+     enemies. */
+  height: clamp(480px, 60vh, 680px);
   padding: 16px 24px;
   border-radius: var(--radius);
   background: linear-gradient(180deg, #1d2a3a 0%, #22331f 100%);
@@ -23,10 +23,105 @@
   z-index: 1;
 }
 
-/* A formation slot (`formation.ts`): the combatant is centered on it. */
+/* A cell of the side's 5×3 grid (`formation.ts`), the combatant centered on
+   it. Columns keep fixed places, C by the middle and A outermost, at a
+   compact pitch (never wider than the side allows) instead of spread over
+   the field, so who faces whom reads at a glance. The pitch does not grow
+   with the cards: a small fight's larger cards still fit in column A. */
 .battle__slot {
+  --pitch-x: min(170px, 30%);
+  --pitch-y: calc(80px * var(--scale));
+  --inner: calc(70px * var(--scale));
+
   position: absolute;
-  transform: translate(-50%, -50%);
+  top: calc(50% + (var(--row) - 2) * var(--pitch-y));
+  transform: translate(-50%, -50%) scale(var(--scale));
+}
+
+.battle__side--party .battle__slot {
+  left: calc(100% - var(--inner) - (2 - var(--column)) * var(--pitch-x));
+}
+
+.battle__side--enemies .battle__slot {
+  left: calc(var(--inner) + (2 - var(--column)) * var(--pitch-x));
+}
+
+/* An ambush, announced over the field while the first seconds run. */
+.battle__banner {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 18px;
+  border-radius: 6px;
+  font-size: 1.4rem;
+  font-weight: 900;
+  pointer-events: none;
+  background: rgb(10 12 20 / 85%);
+}
+
+.battle__line {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 25%);
+  cursor: pointer;
+}
+
+.battle__line-window {
+  max-width: 560px;
+  width: 100%;
+}
+
+.battle__line-window p {
+  margin: 0 0 8px;
+}
+
+.battle__line-speaker {
+  color: var(--color-warning);
+  font-weight: 700;
+}
+
+.battle__escape {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 4;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border: 2px solid var(--color-warning);
+  border-radius: 6px;
+  text-align: center;
+  background: rgb(10 12 20 / 90%);
+}
+
+.battle__escape p {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.battle__escape-time {
+  color: var(--color-warning);
+}
+
+.battle__escape-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.battle__banner--enemy_ambush {
+  color: #ff7b6b;
+}
+
+.battle__banner--party_ambush {
+  color: #8fdcff;
 }
 
 .battle__outcome {
@@ -52,11 +147,11 @@
 
 .battle__hud {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) 2fr;
+  grid-template-columns: minmax(240px, 3fr) minmax(180px, 2fr);
   gap: 12px;
-  /* Fixed: a long spell list scrolls inside its window instead of pushing
-     the screen around. Fits the root menu (4 entries) and 3 party rows. */
-  height: 11.5rem;
+  /* Fixed: a long spell grid scrolls inside its window instead of pushing
+     the screen around. Fits the name and the root menu (4 entries). */
+  height: 12rem;
 }
 
 .battle__hud > .window {
@@ -75,13 +170,20 @@
 
 /* --- combatant ------------------------------------------------------------ */
 
+/* Compact, avatar beside its details, so one fits a row of the 5×3 grid. */
 .combatant {
   position: relative;
   display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: 120px;
-  padding: 6px;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'avatar name'
+    'avatar vitals'
+    'avatar statuses';
+  align-items: center;
+  justify-items: start;
+  column-gap: 6px;
+  width: 164px;
+  padding: 3px;
   border: 2px solid transparent;
   border-radius: var(--radius);
   background: none;
@@ -97,9 +199,10 @@
 }
 
 .combatant__avatar {
+  grid-area: avatar;
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: 40px;
+  height: 40px;
   transition: transform 200ms;
 }
 
@@ -143,22 +246,52 @@
   visibility: hidden;
 }
 
+/* The whole name, never cut: a long one runs past the card on the outer
+   side of the field (away from the avatar and the middle). */
 .combatant__name {
-  font-size: 0.85rem;
+  grid-area: name;
+  width: max-content;
+  font-size: 0.8rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+}
+
+.combatant--party .combatant__name {
+  justify-self: end;
 }
 
 .combatant__statuses {
+  grid-area: statuses;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 2px;
-  min-height: 1.1em;
+}
+
+.combatant__statuses:empty {
+  display: none;
 }
 
 .status-icon {
   display: inline-block;
   width: 20px;
   height: 20px;
+}
+
+/* Analyzed lasts the whole battle: an endless clock. */
+.status-icon--analyzed {
+  position: relative;
+}
+
+.status-icon--analyzed::after {
+  content: '∞';
+  position: absolute;
+  right: -3px;
+  bottom: -5px;
+  color: #cfe3ff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .status-icon svg {
@@ -207,13 +340,46 @@
   stroke: #e0675a;
 }
 
+/* What the command being aimed would do: over the avatar, on the field side. */
+.combatant__preview {
+  position: absolute;
+  top: -10px;
+  right: calc(100% - 52px);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgb(10 12 20 / 85%);
+  color: #ffe9a8;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.combatant--party .combatant__preview {
+  right: auto;
+  left: calc(100% - 52px);
+}
+
 /* --- effects -------------------------------------------------------------- */
+
+.combatant__popups {
+  grid-area: avatar;
+  position: relative;
+  align-self: center;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+}
 
 .popup {
   position: absolute;
-  /* Born at the avatar's center, then rises. */
-  top: 26px;
-  left: 50%;
+  /*
+   * Born beside the avatar, on the side facing the middle of the field, then
+   * rises a little: the initials and the cards above stay clear.
+   */
+  top: 50%;
+  right: calc(100% + 4px);
+  white-space: nowrap;
   font-weight: 900;
   font-size: 1.4rem;
   color: #fff;
@@ -229,20 +395,85 @@
   font-size: 1.75rem;
 }
 
-.popup--fire {
-  color: #ff8a1f;
+/* Damage and Immune in their element's color (`index.css`). */
+.popup--fire,
+.popup--text.popup--fire {
+  color: var(--element-fire);
 }
 
-.popup--ice {
-  color: #8fdcff;
+.popup--water,
+.popup--text.popup--water {
+  color: var(--element-water);
 }
 
-.popup--lightning {
-  color: #ffe23d;
+.popup--wind,
+.popup--text.popup--wind {
+  color: var(--element-wind);
 }
 
-.popup--gravity {
-  color: #8a3ffc;
+.popup--earth,
+.popup--text.popup--earth {
+  color: var(--element-earth);
+}
+
+.popup--lava,
+.popup--text.popup--lava {
+  color: var(--element-lava);
+}
+
+.popup--ice,
+.popup--text.popup--ice {
+  color: var(--element-ice);
+}
+
+.popup--lightning,
+.popup--text.popup--lightning {
+  color: var(--element-lightning);
+}
+
+.popup--shadow,
+.popup--text.popup--shadow {
+  color: var(--element-shadow);
+}
+
+.popup--holy,
+.popup--text.popup--holy {
+  color: var(--element-holy);
+}
+
+.popup--dark,
+.popup--text.popup--dark {
+  color: var(--element-dark);
+}
+
+.popup--life,
+.popup--text.popup--life {
+  color: var(--element-life);
+}
+
+.popup--gravity,
+.popup--text.popup--gravity {
+  color: var(--element-gravity);
+}
+
+.popup--plasma,
+.popup--text.popup--plasma {
+  color: var(--element-plasma);
+}
+
+.popup--death,
+.popup--text.popup--death {
+  color: var(--element-death);
+}
+
+.popup--ghost,
+.popup--text.popup--ghost {
+  color: var(--element-ghost);
+}
+
+.popup--neutral,
+.popup--text.popup--neutral {
+  color: var(--element-neutral);
 }
 
 .popup--poison {
@@ -250,22 +481,18 @@
 }
 
 .popup--heal {
-  color: #4cff7a;
+  color: var(--element-wind);
 }
 
 .popup--mp {
-  color: #4f8dff;
+  color: var(--element-water);
 }
 
-.popup--miss,
-.popup--resist,
-.popup--immune,
-.popup--cover,
-.popup--stolen,
-.popup--fled,
-.popup--recovered {
+/* Words (Miss, Resist, Immune, a status applied): lighter, shown a bit shorter. */
+.popup--text {
   color: #d9dce6;
   font-size: 1.05rem;
+  animation-duration: 1000ms;
 }
 
 .strike {
@@ -294,11 +521,11 @@
 /* Rises fast, holds at full color, then is removed at once (no fade). */
 @keyframes float-up {
   from {
-    transform: translate(-50%, 0);
+    transform: translateY(-50%);
   }
   60%,
   to {
-    transform: translate(-50%, -48px);
+    transform: translateY(calc(-50% - 18px));
   }
 }
 
@@ -336,32 +563,36 @@
   color: var(--color-muted);
 }
 
-.party-panel {
-  display: grid;
-  gap: 4px;
-}
-
-.party-row {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1.6fr;
-  gap: 8px;
+.command-menu__title,
+.command-help__title {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  padding: 2px 8px;
-  border: none;
-  border-radius: 4px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.party-row:not(:disabled) {
-  cursor: pointer;
-}
-
-.party-row--active .party-row__name {
+  margin: 0 0 6px;
   color: var(--color-warning);
+  font-weight: 700;
+}
+
+.command-help__title {
+  color: var(--color-muted);
+}
+
+.command-help__text,
+.command-help__cost {
+  margin: 0 0 6px;
+}
+
+.command-help__cost {
+  color: #9cc0ff;
+}
+
+/* The hero the menu serves. */
+.combatant--choosing .combatant__name {
+  color: var(--color-warning);
+}
+
+.combatant--choosing .combatant__avatar {
+  filter: drop-shadow(0 0 6px var(--color-warning));
 }
 
 .combatant--cursor::before {
@@ -373,22 +604,57 @@
 }
 
 .combatant__vitals {
+  grid-area: vitals;
   display: grid;
   width: 100%;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
+  line-height: 1;
   text-align: left;
 }
 
+/* The ATB gauge matches the HP and MP bars: one height for every bar. */
+.combatant__vitals > .gauge {
+  height: calc(1em + 4px);
+  margin: 1px 0;
+  border-radius: 3px;
+  background: #565b6b;
+}
+
+/* The text sits inside the bar: white, bold and outlined in black, readable
+   over the green, the red, the blue and the empty grey alike. */
 .stat-bar {
-  display: grid;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 1px 0;
+  /* Digits and capitals sit high in the line box (room is kept for
+     descenders): more room above centers them. */
+  padding: 3px 4px 1px;
+  border-radius: 3px;
+  overflow: hidden;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  text-shadow:
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000;
 }
 
-.stat-bar__text {
-  line-height: 1.1;
+.stat-bar > .gauge {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  background: #565b6b;
 }
 
-.stat-bar__label {
-  color: var(--color-muted);
+.stat-bar__label,
+.stat-bar__value {
+  position: relative;
 }
 
 .battle__options {
@@ -405,7 +671,7 @@
 }
 
 .combatant__intent {
-  margin-top: 2px;
+  margin-top: 1px;
   color: #ff9a8a;
   font-weight: 700;
   white-space: nowrap;
@@ -423,23 +689,66 @@
   pointer-events: none;
 }
 
-.target-lines line {
-  stroke: #ff3b30;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 12 8;
-  opacity: 0.85;
-  filter: drop-shadow(0 0 3px rgb(255 59 48 / 70%));
-  /* Dashes run from the enemy toward its target. */
-  animation: target-line-run 0.6s linear infinite;
+.target-line {
+  --line-color: #ff3b30;
 }
 
-@keyframes target-line-run {
-  from {
-    stroke-dashoffset: 20;
-  }
+.target-line--party {
+  --line-color: #3fa9ff;
+}
 
-  to {
-    stroke-dashoffset: 0;
+.target-line__path {
+  fill: none;
+  stroke: var(--line-color);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+/* Small chevrons along the line show which way it goes. */
+.target-line__arrows path {
+  fill: none;
+  stroke: var(--line-color);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+  animation: target-line-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes target-line-pulse {
+  50% {
+    opacity: 0.45;
   }
+}
+
+.combatant--party .combatant__intent {
+  color: #8ccaff;
+}
+
+/* Mirrored: the details sit away from the enemies, so target lines leave the
+   avatar without crossing its own bars. */
+.combatant--party {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name avatar'
+    'vitals avatar'
+    'statuses avatar';
+  justify-items: end;
+}
+
+.combatant--party .combatant__vitals {
+  text-align: right;
+}
+
+.combatant--party.combatant--cursor::before {
+  content: '◀';
+  right: -14px;
+  left: auto;
+}
+
+/* The party faces the field on its right. */
+.combatant--party .popup {
+  right: auto;
+  left: calc(100% + 4px);
 }

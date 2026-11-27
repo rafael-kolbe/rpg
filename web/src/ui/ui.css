@@ -15,6 +15,11 @@
   list-style: none;
 }
 
+.menu-list--grid {
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 4px 8px;
+}
+
 .menu-list__entry {
   display: flex;
   justify-content: space-between;
@@ -61,6 +66,10 @@
 
 .gauge--hp > span {
   background: #5fc46a;
+}
+
+.gauge--low > span {
+  background: #e0524a;
 }
 
 .gauge--mp > span {

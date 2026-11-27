@@ -86,12 +86,11 @@ export function NodeIcon({ node }: Props) {
           <path d="M-10 8 V-6 M-10 2 H10 V8 M-6 -2 a3 3 0 1 1 0.1 0 M-2 -2 H8 V2" />
         </g>
       )
-    case 'board':
+    case 'gather':
       return (
-        <g className="node-icon node-icon--board">
+        <g className="node-icon node-icon--gather">
           <circle r="18" />
-          <rect x="-9" y="-10" width="18" height="20" rx="1" />
-          <path d="M-5 -4 H5 M-5 1 H5 M-5 6 H2" />
+          <path d="M0 10 V-2 M0 2 C-6 0 -8 -6 -7 -9 C-2 -8 0 -4 0 2 M0 -2 C5 -4 8 -8 7 -11 C2 -10 0 -6 0 -2" />
         </g>
       )
     case 'sealed':

@@ -1,0 +1,27 @@
+{
+  "campaign": {
+    "party": [
+      {
+        "hero": "tauryen",
+        "level": 21
+      },
+      {
+        "hero": "lyra",
+        "level": 21
+      },
+      {
+        "hero": "merrick",
+        "level": 21
+      }
+    ],
+    "enemies": [
+      "stone-gargoyle",
+      "gale-wisp"
+    ],
+    "inventory": {
+      "potion": 4,
+      "hi-potion": 2,
+      "ether": 1
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "region": "burrowood",
+  "terrain": "crypt",
+  "nodes": {
+    "mouth": {
+      "x": 500,
+      "y": 940,
+      "label": "label-to-burrowood",
+      "kind": {"type": "exit", "to": {"instance": "burrowood", "node": "den-entrance"}},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "tunnel": {
+      "x": 500,
+      "y": 790,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "bat-roost": {
+      "x": 230,
+      "y": 700,
+      "label": "label-bat-roost",
+      "kind": {"type": "chest", "flag": "bat-roost-chest", "items": {"potion": 2}, "equipment": ["leather-vest"]},
+      "thoughts": [{"key": "with-lyra", "count": 1, "when": {"party": ["lyra"]}}, {"key": "default", "count": 2}]
+    },
+    "crossing": {
+      "x": 520,
+      "y": 610,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "bone-pile": {
+      "x": 820,
+      "y": 660,
+      "label": "label-bone-pile",
+      "kind": {"type": "chest", "flag": "bone-pile-chest", "items": {"ether": 1}, "kalds": 120},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "still-pool": {
+      "x": 220,
+      "y": 460,
+      "label": "label-still-pool",
+      "kind": {"type": "temple"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "hobgoblin-hall": {
+      "x": 520,
+      "y": 440,
+      "label": "label-hobgoblin-hall",
+      "kind": {"type": "battle", "monsters": ["hobgoblin", "hobgoblin", "cave-bat"], "flag": "den-hall-won"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "troll-lair": {
+      "x": 520,
+      "y": 260,
+      "label": "label-troll-lair",
+      "kind": {"type": "battle", "monsters": ["cave-troll", "hobgoblin"], "flag": "den-troll-won"},
+      "thoughts": [{"key": "after-lich", "count": 2, "when": {"requires": ["lich-fought"]}}, {"key": "default", "count": 2}]
+    },
+    "hoard": {
+      "x": 520,
+      "y": 90,
+      "label": "label-hoard",
+      "kind": {"type": "chest", "flag": "den-hoard-chest", "items": {"hi-potion": 2}, "equipment": ["iron-sword"], "kalds": 300},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "river-bank": {
+      "x": 860,
+      "y": 240,
+      "label": "label-river-bank",
+      "kind": {"type": "exit", "to": {"instance": "underground-river", "node": "den-end"}},
+      "thoughts": [{"key": "default", "count": 1}]
+    }
+  },
+  "trails": [
+    {
+      "a": "mouth",
+      "b": "tunnel",
+      "chance": 35,
+      "encounters": [
+        {"weight": 4, "monsters": ["cave-bat"]},
+        {"weight": 3, "monsters": ["cave-bat", "cave-bat"]},
+        {"weight": 3, "monsters": ["hobgoblin"]},
+        {"weight": 3, "monsters": ["hobgoblin", "cave-bat"]},
+        {"weight": 1, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
+        {"weight": 1, "monsters": ["hobgoblin", "goblin-archer", "goblin"]}
+      ]
+    },
+    {
+      "a": "tunnel",
+      "b": "bat-roost",
+      "chance": 35,
+      "encounters": [
+        {"weight": 4, "monsters": ["cave-bat"]},
+        {"weight": 3, "monsters": ["cave-bat", "cave-bat"]},
+        {"weight": 3, "monsters": ["hobgoblin"]},
+        {"weight": 3, "monsters": ["hobgoblin", "cave-bat"]},
+        {"weight": 1, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
+        {"weight": 1, "monsters": ["hobgoblin", "goblin-archer", "goblin"]}
+      ]
+    },
+    {
+      "a": "tunnel",
+      "b": "crossing",
+      "chance": 35,
+      "encounters": [
+        {"weight": 4, "monsters": ["cave-bat"]},
+        {"weight": 3, "monsters": ["cave-bat", "cave-bat"]},
+        {"weight": 3, "monsters": ["hobgoblin"]},
+        {"weight": 3, "monsters": ["hobgoblin", "cave-bat"]},
+        {"weight": 1, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
+        {"weight": 1, "monsters": ["hobgoblin", "goblin-archer", "goblin"]}
+      ]
+    },
+    {
+      "a": "crossing",
+      "b": "bone-pile",
+      "chance": 40,
+      "encounters": [
+        {"weight": 4, "monsters": ["cave-bat"]},
+        {"weight": 3, "monsters": ["cave-bat", "cave-bat"]},
+        {"weight": 3, "monsters": ["hobgoblin"]},
+        {"weight": 3, "monsters": ["hobgoblin", "cave-bat"]},
+        {"weight": 1, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
+        {"weight": 1, "monsters": ["hobgoblin", "goblin-archer", "goblin"]}
+      ]
+    },
+    {"a": "crossing", "b": "still-pool"},
+    {
+      "a": "crossing",
+      "b": "hobgoblin-hall",
+      "chance": 40,
+      "encounters": [
+        {"weight": 4, "monsters": ["cave-bat"]},
+        {"weight": 3, "monsters": ["cave-bat", "cave-bat"]},
+        {"weight": 3, "monsters": ["hobgoblin"]},
+        {"weight": 3, "monsters": ["hobgoblin", "cave-bat"]},
+        {"weight": 1, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
+        {"weight": 1, "monsters": ["hobgoblin", "goblin-archer", "goblin"]}
+      ]
+    },
+    {
+      "a": "hobgoblin-hall",
+      "b": "troll-lair",
+      "chance": 45,
+      "encounters": [
+        {"weight": 2, "monsters": ["hobgoblin", "hobgoblin"]},
+        {"weight": 2, "monsters": ["hobgoblin", "cave-bat"]},
+        {"weight": 1, "monsters": ["cave-troll"]},
+        {"weight": 2, "monsters": ["cave-bat", "cave-bat"]}
+      ],
+      "when": {"requires": ["den-hall-won"]}
+    },
+    {"a": "troll-lair", "b": "hoard", "when": {"requires": ["den-troll-won"]}},
+    {
+      "a": "troll-lair",
+      "b": "river-bank",
+      "chance": 40,
+      "encounters": [
+        {"weight": 2, "monsters": ["hobgoblin", "hobgoblin"]},
+        {"weight": 2, "monsters": ["hobgoblin", "cave-bat"]},
+        {"weight": 1, "monsters": ["cave-troll"]},
+        {"weight": 2, "monsters": ["cave-bat", "cave-bat"]}
+      ],
+      "when": {"requires": ["lich-fought", "den-passage-quest"]},
+      "closedNotice": "notice-river-current"
+    }
+  ]
+}

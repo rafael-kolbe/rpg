@@ -3,6 +3,7 @@ import type { ActionId } from "./ActionId";
 import type { ActionInfo } from "./ActionInfo";
 import type { ItemId } from "./ItemId";
 import type { ItemInfo } from "./ItemInfo";
+import type { MenuOrder } from "./MenuOrder";
 
 /**
  * What the command menu needs to know about actions and items. Sent once
@@ -16,4 +17,8 @@ actions: { [key in ActionId]: ActionInfo },
 /**
  * Items in the inventory.
  */
-items: { [key in ItemId]: ItemInfo }, };
+items: { [key in ItemId]: ItemInfo }, 
+/**
+ * Where spells, technics and items sit in the menus.
+ */
+menu: MenuOrder, };

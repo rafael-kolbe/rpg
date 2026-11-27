@@ -6,11 +6,12 @@ use std::collections::{BTreeMap, VecDeque};
 use serde::{Deserialize, Serialize};
 
 use crate::action::{ActionCategory, ActionDef, Effect, ItemDef, TargetRule};
-use crate::atb::{ATB_FULL, Speed, gain_per_tick};
+use crate::ai::Intent;
+use crate::atb::{ATB_FULL, gain_per_tick, speed_percent};
 use crate::combatant::{Combatant, TurnState};
 use crate::event::{BattleEvent, CancelReason, FailReason, StatusEndReason};
 use crate::ids::{ActionId, CombatantId, ItemId, Side};
-use crate::record::RecordedCommand;
+use crate::record::{PlayerInput, RecordedInput};
 use crate::rng::Rng;
 use crate::setup::{BattleSetup, CombatantSetup, Opening, SetupError};
 use crate::status::{ActiveStatus, COVER_PERCENT, StatusKind};
@@ -33,9 +34,12 @@ pub enum Outcome {
     Victory,
     /// Every party member was knocked out.
     Defeat,
+    /// The party ran while an escape was offered ([`Battle::escape`]).
+    Escaped,
 }
 
-/// A player's choice for a combatant whose turn is ready.
+/// A player's choice for a hero's coming turn, given while its gauge
+/// charges; it runs when the gauge fills.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -56,8 +60,6 @@ pub struct Command {
 pub enum CommandKind {
     /// Basic attack.
     Attack,
-    /// Halve damage taken until the next action; spends the turn at once.
-    Defend,
     /// A known spell or technic.
     Action {
         /// The action.
@@ -82,9 +84,13 @@ pub enum CommandError {
     /// The engine controls this combatant.
     #[error("{0} is not controlled by the player")]
     NotPlayerControlled(CombatantId),
-    /// The combatant's gauge is not full, or it already has a command queued.
-    #[error("{0} is not waiting for a command")]
-    NotAwaitingCommand(CombatantId),
+    /// Knocked out, acting (its gauge is full), or already commanded: a
+    /// command must be withdrawn before another is given.
+    #[error("{0} cannot take a command now")]
+    CannotCommand(CombatantId),
+    /// No command to withdraw: none was given, or it already runs.
+    #[error("{0} has no command to withdraw")]
+    NothingToWithdraw(CombatantId),
     /// The combatant does not know this spell or technic.
     #[error("{actor} does not know `{action}`")]
     UnknownAction {
@@ -109,6 +115,12 @@ pub enum CommandError {
     /// The inventory has none of this item.
     #[error("no `{0}` left")]
     OutOfItem(ItemId),
+    /// No escape is on offer.
+    #[error("no escape on offer")]
+    NoEscape,
+    /// No line waits to be read.
+    #[error("no line to read")]
+    NoLine,
     /// A single-target action needs a target.
     #[error("this action needs a target")]
     MissingTarget,
@@ -142,10 +154,34 @@ pub struct Battle {
     pub(crate) busy_ticks: u16,
     pub(crate) rng: Rng,
     pub(crate) outcome: Option<Outcome>,
-    /// The player's accepted commands, for [`Battle::record`].
-    pub(crate) commands: Vec<RecordedCommand>,
+    pub(crate) opening: Opening,
+    /// The player's accepted inputs, for [`Battle::record`].
+    pub(crate) inputs: Vec<RecordedInput>,
     /// What [`crate::Effect::Reanimate`] can raise a fallen ally into.
     pub(crate) forms: BTreeMap<String, CombatantSetup>,
+    /// An escape on offer right now.
+    pub(crate) escape: Option<EscapeWindow>,
+    /// A line said in battle, waiting for the player to read it: time stands
+    /// still until [`Battle::continue_after_line`].
+    pub(crate) line: Option<SpokenLine>,
+}
+
+/// A line said in battle ([`crate::setup::FoeLine`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpokenLine {
+    /// Who says it.
+    pub speaker: CombatantId,
+    /// Fluent message id of the line.
+    pub message: String,
+}
+
+/// An escape on offer ([`crate::setup::EscapeOffer`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EscapeWindow {
+    /// Fluent message id of what is said.
+    pub message: String,
+    /// The tick it closes at.
+    pub until_tick: u32,
 }
 
 impl Battle {
@@ -195,25 +231,34 @@ impl Battle {
             busy_ticks: 0,
             rng: Rng::new(seed),
             outcome: None,
-            commands: Vec::new(),
+            opening: encounter.opening,
+            inputs: Vec::new(),
             forms: encounter.forms,
+            escape: None,
+            line: None,
         };
-        battle.open(encounter.opening);
+        battle.start_waits();
+        battle.open();
         Ok(battle)
     }
 
-    fn open(&mut self, opening: Opening) {
-        let ambushed = match opening {
+    /// Opening gauges: anywhere up to 90% in a normal battle; in an ambush,
+    /// the ambushers start at 60–90% and their victims empty and Distracted.
+    /// Then every engine-controlled combatant chooses, so its intent shows
+    /// before the player gives the first command.
+    fn open(&mut self) {
+        let ambushed = match self.opening {
             Opening::Normal => None,
             Opening::PartyAmbush => Some(Side::Enemies),
             Opening::EnemyAmbush => Some(Side::Party),
         };
+        let percent = |points: u32| ATB_FULL / 100 * points;
         for index in 0..self.combatants.len() {
             let side = self.combatants[index].side;
             let atb = match ambushed {
-                None => u32::try_from(self.rng.below(3001)).unwrap_or(0),
+                None => self.roll_up_to(percent(90)),
                 Some(victims) if side == victims => 0,
-                Some(_) => ATB_FULL,
+                Some(_) => percent(60) + self.roll_up_to(percent(30)),
             };
             let combatant = &mut self.combatants[index];
             combatant.atb = atb;
@@ -223,12 +268,28 @@ impl Battle {
                     .push(ActiveStatus::new(StatusKind::Distracted, None));
             }
         }
+        for index in 0..self.combatants.len() {
+            if !self.combatants[index].player_controlled {
+                self.refresh_intent(self.combatants[index].id);
+            }
+        }
+    }
+
+    /// A random value in `0..=max`.
+    fn roll_up_to(&mut self, max: u32) -> u32 {
+        u32::try_from(self.rng.below(u64::from(max) + 1)).unwrap_or(0)
     }
 
     /// Ticks elapsed (100 ms each).
     #[must_use]
     pub fn tick(&self) -> u32 {
         self.tick
+    }
+
+    /// How the battle opened: normally or with an ambush.
+    #[must_use]
+    pub fn opening(&self) -> Opening {
+        self.opening
     }
 
     /// How the battle ended, once it has.
@@ -280,48 +341,271 @@ impl Battle {
         &self.inventory
     }
 
-    /// Player-controlled combatants whose turn is waiting for a command.
+    /// Heroes the player commands that have no command for their coming
+    /// turn (standing, gauge charging).
     pub fn awaiting_command(&self) -> impl Iterator<Item = CombatantId> + '_ {
         self.combatants
             .iter()
-            .filter(|c| c.player_controlled && c.state == TurnState::AwaitingCommand)
+            .filter(|c| Self::commandable(c) && c.intent.is_none())
             .map(|c| c.id)
     }
 
-    /// Gives a command to a player-controlled combatant whose turn is ready.
+    /// Whether time must stop for the player's first commands: after the
+    /// party ambushes, until every hero has one.
+    #[must_use]
+    pub fn holds_for_ambush(&self) -> bool {
+        self.opening == Opening::PartyAmbush
+            && self.tick == 0
+            && self.awaiting_command().next().is_some()
+    }
+
+    fn commandable(combatant: &Combatant) -> bool {
+        // Out of time: frozen mid-move, its command stays as it was.
+        combatant.player_controlled
+            && !combatant.is_out()
+            && combatant.state == TurnState::Charging
+            && !combatant.has_status(StatusKind::Timeless)
+    }
+
+    /// Gives a hero the command for its coming turn, any time while its
+    /// gauge charges; it runs when the gauge fills. An item is reserved at
+    /// once.
     ///
     /// # Errors
     ///
     /// [`CommandError`] when the command is not allowed right now; the battle
     /// is left untouched.
     pub fn submit(&mut self, command: &Command) -> Result<Vec<BattleEvent>, CommandError> {
+        let actor = self.commanded(command.actor)?;
+        if actor.intent.is_some() {
+            return Err(CommandError::CannotCommand(command.actor));
+        }
+
+        let (action, item) = self.validate(command.actor, &command.kind, command.target)?;
+        self.reserve(command.actor, item.as_ref());
+        self.combatant_mut(command.actor).intent = Some(Intent {
+            kind: command.kind.clone(),
+            target: command.target,
+        });
+        self.inputs.push(RecordedInput {
+            tick: self.tick,
+            input: PlayerInput::Command {
+                command: command.clone(),
+            },
+        });
+        Ok(vec![BattleEvent::CommandChosen {
+            actor: command.actor,
+            action,
+            item,
+        }])
+    }
+
+    /// Runs from the battle while an escape is on offer: it ends at once,
+    /// [`Outcome::Escaped`].
+    ///
+    /// # Errors
+    ///
+    /// [`CommandError::BattleOver`] after the end, [`CommandError::NoEscape`]
+    /// when no escape is on offer.
+    pub fn escape(&mut self) -> Result<Vec<BattleEvent>, CommandError> {
+        if self.outcome.is_some() {
+            return Err(CommandError::BattleOver);
+        }
+        if self.escape.take().is_none() {
+            return Err(CommandError::NoEscape);
+        }
+        self.outcome = Some(Outcome::Escaped);
+        self.inputs.push(RecordedInput {
+            tick: self.tick,
+            input: PlayerInput::Escape,
+        });
+        Ok(vec![BattleEvent::BattleEnded {
+            outcome: Outcome::Escaped,
+        }])
+    }
+
+    /// Lets the battle go on after the player read a line said in it.
+    ///
+    /// # Errors
+    ///
+    /// [`CommandError::NoLine`] when no line waits.
+    pub fn continue_after_line(&mut self) -> Result<Vec<BattleEvent>, CommandError> {
+        if self.line.take().is_none() {
+            return Err(CommandError::NoLine);
+        }
+        self.inputs.push(RecordedInput {
+            tick: self.tick,
+            input: PlayerInput::ContinueAfterLine,
+        });
+        Ok(Vec::new())
+    }
+
+    /// The line waiting to be read, if any.
+    #[must_use]
+    pub fn line(&self) -> Option<&SpokenLine> {
+        self.line.as_ref()
+    }
+
+    /// A foe's line for `trigger` is said, once, if its speaker stands in
+    /// the battle. It stops time only when the player commands the party
+    /// (the engine playing both sides never waits).
+    pub(crate) fn say_line(
+        &mut self,
+        foe: CombatantId,
+        trigger: crate::setup::LineTrigger,
+        events: &mut Vec<BattleEvent>,
+    ) {
+        let foe_index = usize::from(foe.0);
+        let Some(position) = self.combatants[foe_index].lines.iter().position(|line| {
+            line.when == trigger
+                && self
+                    .combatants
+                    .iter()
+                    .any(|c| c.name == line.speaker && !c.is_out())
+        }) else {
+            return;
+        };
+        let line = self.combatants[foe_index].lines.remove(position);
+        let Some(speaker) = self
+            .combatants
+            .iter()
+            .find(|c| c.name == line.speaker && !c.is_out())
+            .map(|c| c.id)
+        else {
+            return;
+        };
+        events.push(BattleEvent::LineSaid {
+            speaker,
+            message: line.message.clone(),
+        });
+        if self.combatants.iter().any(|c| c.player_controlled) {
+            self.line = Some(SpokenLine {
+                speaker,
+                message: line.message,
+            });
+        }
+    }
+
+    /// The escape on offer, if any.
+    #[must_use]
+    pub fn escape_window(&self) -> Option<&EscapeWindow> {
+        self.escape.as_ref()
+    }
+
+    /// Opens a foe's escape offer once its HP falls to the offer's share.
+    pub(crate) fn offer_escape(&mut self, foe: CombatantId, events: &mut Vec<BattleEvent>) {
+        let combatant = &mut self.combatants[usize::from(foe.0)];
+        let due = combatant
+            .escape_offer
+            .as_ref()
+            .is_some_and(|offer| combatant.hp_percent() <= u16::from(offer.at_hp_percent));
+        if !due || combatant.is_out() {
+            return;
+        }
+        let Some(offer) = combatant.escape_offer.take() else {
+            return;
+        };
+        self.escape = Some(EscapeWindow {
+            message: offer.message.clone(),
+            until_tick: self.tick + u32::from(offer.seconds) * 1000 / crate::atb::TICK_MS,
+        });
+        events.push(BattleEvent::EscapeOffered {
+            message: offer.message,
+            seconds: offer.seconds,
+        });
+    }
+
+    /// Takes back a hero's command before its gauge fills. The gauge starts
+    /// over and a reserved item returns to the bag.
+    ///
+    /// # Errors
+    ///
+    /// [`CommandError`] when the hero has no command waiting; the battle is
+    /// left untouched.
+    pub fn withdraw(&mut self, actor: CombatantId) -> Result<Vec<BattleEvent>, CommandError> {
+        let waiting = match self.commanded(actor) {
+            Ok(hero) => hero.intent.is_some(),
+            Err(CommandError::CannotCommand(_)) => false,
+            Err(error) => return Err(error),
+        };
+        if !waiting {
+            return Err(CommandError::NothingToWithdraw(actor));
+        }
+        let mut events = Vec::new();
+        self.drop_command(actor, CancelReason::Withdrawn, &mut events);
+        self.combatant_mut(actor).reset_turn();
+        self.inputs.push(RecordedInput {
+            tick: self.tick,
+            input: PlayerInput::Withdraw { actor },
+        });
+        Ok(events)
+    }
+
+    /// The hero a player input is for, if the player may command it now.
+    fn commanded(&self, id: CombatantId) -> Result<&Combatant, CommandError> {
         if self.outcome.is_some() {
             return Err(CommandError::BattleOver);
         }
         let actor = self
-            .combatant(command.actor)
-            .ok_or(CommandError::UnknownCombatant(command.actor))?;
+            .combatant(id)
+            .ok_or(CommandError::UnknownCombatant(id))?;
         if !actor.player_controlled {
-            return Err(CommandError::NotPlayerControlled(command.actor));
+            return Err(CommandError::NotPlayerControlled(id));
         }
-        if actor.state != TurnState::AwaitingCommand {
-            return Err(CommandError::NotAwaitingCommand(command.actor));
+        if !Self::commandable(actor) {
+            return Err(CommandError::CannotCommand(id));
         }
+        Ok(actor)
+    }
 
-        let mut events = Vec::new();
-        self.perform(command.actor, &command.kind, command.target, &mut events)?;
-        self.commands.push(RecordedCommand {
-            tick: self.tick,
-            command: command.clone(),
-        });
-        Ok(events)
+    /// Drops a hero's chosen command (withdrawn, knocked out), returning its
+    /// reserved item. Engine-controlled combatants reserve nothing before
+    /// acting: their intent is just forgotten.
+    fn drop_command(
+        &mut self,
+        id: CombatantId,
+        reason: CancelReason,
+        events: &mut Vec<BattleEvent>,
+    ) {
+        let combatant = self.combatant_mut(id);
+        let player = combatant.player_controlled;
+        let Some(intent) = combatant.intent.take() else {
+            return;
+        };
+        if !player {
+            return;
+        }
+        let (action, item) = self.action_of(id, &intent.kind);
+        self.cancel(id, action, item, reason, events);
+    }
+
+    /// The action a command runs and the item it uses, without checking
+    /// stock (the item of a chosen command is already reserved).
+    pub(crate) fn action_of(
+        &self,
+        actor: CombatantId,
+        kind: &CommandKind,
+    ) -> (ActionId, Option<ItemId>) {
+        match kind {
+            CommandKind::Attack => (self.combatants[usize::from(actor.0)].attack.clone(), None),
+            CommandKind::Action { id } => (id.clone(), None),
+            CommandKind::Item { id } => (self.items[id].action.clone(), Some(id.clone())),
+        }
+    }
+
+    fn reserve(&mut self, actor: CombatantId, item: Option<&ItemId>) {
+        if let Some(item) = item
+            && let Some(count) = self.bag_mut(actor).get_mut(item)
+        {
+            *count -= 1;
+        }
     }
 
     /// Advances the battle by one tick (100 ms), in a fixed order:
     /// 1. status timers and Poison/Regen pulses;
     /// 2. ATB gauges fill; the AI keeps its intent for the coming turn
-    ///    current while charging; full gauges become turns (the AI acts on its
-    ///    intent, the player is asked through [`BattleEvent::TurnReady`]);
+    ///    current while charging; a full gauge sends the combatant's command
+    ///    to the action queue (a hero with none attacks a random enemy);
     /// 3. the action queue runs: one action at a time, each occupying the
     ///    queue for its `durationTicks` while every gauge keeps filling;
     /// 4. the battle ends when one side has no combatant standing.
@@ -329,10 +613,18 @@ impl Battle {
     /// Does nothing once the battle is over.
     pub fn step(&mut self) -> Vec<BattleEvent> {
         let mut events = Vec::new();
-        if self.outcome.is_some() {
+        if self.outcome.is_some() || self.line.is_some() {
             return events;
         }
         self.tick += 1;
+        if self
+            .escape
+            .as_ref()
+            .is_some_and(|window| self.tick >= window.until_tick)
+        {
+            self.escape = None;
+            events.push(BattleEvent::EscapeClosed);
+        }
 
         self.tick_statuses(&mut events);
         if self.settle(&mut events) {
@@ -344,43 +636,37 @@ impl Battle {
         events
     }
 
-    /// Validates a command and either applies Defend or queues the action.
-    /// Shared by the player ([`Battle::submit`]) and the AI.
-    pub(crate) fn perform(
+    /// Validates an engine-controlled combatant's command, reserves its item
+    /// and queues it.
+    fn perform(
         &mut self,
         actor: CombatantId,
         kind: &CommandKind,
         target: Option<CombatantId>,
         events: &mut Vec<BattleEvent>,
     ) -> Result<(), CommandError> {
-        if *kind == CommandKind::Defend {
-            let combatant = self.combatant_mut(actor);
-            combatant.defending = true;
-            combatant.reset_turn();
-            events.push(BattleEvent::Defending { combatant: actor });
-            return Ok(());
-        }
-
         let (action, item) = self.validate(actor, kind, target)?;
-
-        if let Some(item) = &item
-            && let Some(count) = self.inventory.get_mut(item)
-        {
-            *count -= 1;
-        }
-        self.combatant_mut(actor).state = TurnState::Queued;
-        events.push(BattleEvent::ActionQueued {
-            actor,
-            action: action.clone(),
-            item: item.clone(),
-        });
-        self.queue.push_back(QueuedAction {
-            actor,
-            action,
-            item,
-            target,
-        });
+        self.reserve(actor, item.as_ref());
+        self.enqueue(
+            QueuedAction {
+                actor,
+                action,
+                item,
+                target,
+            },
+            events,
+        );
         Ok(())
+    }
+
+    fn enqueue(&mut self, queued: QueuedAction, events: &mut Vec<BattleEvent>) {
+        self.combatant_mut(queued.actor).state = TurnState::Queued;
+        events.push(BattleEvent::ActionQueued {
+            actor: queued.actor,
+            action: queued.action.clone(),
+            item: queued.item.clone(),
+        });
+        self.queue.push_back(queued);
     }
 
     /// Whether the command would be accepted right now.
@@ -390,7 +676,7 @@ impl Battle {
         kind: &CommandKind,
         target: Option<CombatantId>,
     ) -> bool {
-        *kind == CommandKind::Defend || self.validate(actor, kind, target).is_ok()
+        self.validate(actor, kind, target).is_ok()
     }
 
     /// Every check of a queued command: known action, item in stock, MP,
@@ -428,13 +714,12 @@ impl Battle {
                 }
             }
             CommandKind::Item { id } => {
-                let in_stock = self.inventory.get(id).copied().unwrap_or(0) > 0;
+                let in_stock = self.bag(actor).get(id).copied().unwrap_or(0) > 0;
                 match self.items.get(id) {
                     Some(item) if in_stock => Ok((item.action.clone(), Some(id.clone()))),
                     _ => Err(CommandError::OutOfItem(id.clone())),
                 }
             }
-            CommandKind::Defend => unreachable!("Defend never reaches the queue"),
         }
     }
 
@@ -448,10 +733,11 @@ impl Battle {
         if def.category == ActionCategory::Magic && combatant.has_status(StatusKind::Silence) {
             return Err(CommandError::Silenced(actor));
         }
-        if combatant.mp < def.mp_cost {
+        let needed = self.mp_cost_of(actor, def);
+        if combatant.mp < needed {
             return Err(CommandError::NotEnoughMp {
                 actor,
-                needed: def.mp_cost,
+                needed,
                 available: combatant.mp,
             });
         }
@@ -478,6 +764,25 @@ impl Battle {
         }
     }
 
+    /// MP `def` costs `actor` right now: once, or once per target it would
+    /// reach.
+    pub(crate) fn mp_cost_of(&self, actor: CombatantId, def: &ActionDef) -> u16 {
+        if !def.mp_per_target {
+            return def.mp_cost;
+        }
+        let reached = self
+            .combatants
+            .iter()
+            .filter(|c| self.is_eligible(actor, def, c.id))
+            .count();
+        let reached = match def.target {
+            TargetRule::AllEnemies | TargetRule::AllAllies => reached,
+            _ => reached.min(1),
+        };
+        def.mp_cost
+            .saturating_mul(u16::try_from(reached).unwrap_or(u16::MAX))
+    }
+
     /// Whether `target` can receive `def` from `actor` right now.
     pub(crate) fn is_eligible(
         &self,
@@ -498,11 +803,16 @@ impl Battle {
             && !target.has_fled()
             && target.is_knocked_out() == def.effect.targets_knocked_out()
             && !(def.effect == Effect::Devour && target.id == actor)
+            && !(def.melee && target.has_status(StatusKind::Flight))
+            && match def.effect {
+                Effect::Summon { up_to, .. } => self.summon_place(actor, up_to).is_some(),
+                _ => true,
+            }
     }
 
     /// Final targets of an action about to execute. A single target that is
     /// no longer eligible is replaced by a random eligible one on the same side.
-    fn resolve_targets(
+    pub(crate) fn resolve_targets(
         &mut self,
         actor: CombatantId,
         def: &ActionDef,
@@ -517,6 +827,18 @@ impl Battle {
 
         match def.target {
             TargetRule::AllEnemies | TargetRule::AllAllies => eligible,
+            TargetRule::RandomEnemies => {
+                let mut pool = eligible;
+                let mut drawn = Vec::new();
+                for _ in 0..def.hits {
+                    let Some(id) = self.rng.pick(&pool) else {
+                        break;
+                    };
+                    pool.retain(|&other| other != id);
+                    drawn.push(id);
+                }
+                drawn
+            }
             TargetRule::User => eligible.into_iter().filter(|&id| id == actor).collect(),
             TargetRule::SingleEnemy | TargetRule::SingleAlly => match requested {
                 Some(id) if eligible.contains(&id) => vec![id],
@@ -580,7 +902,8 @@ impl Battle {
         if combatant.is_knocked_out() {
             return;
         }
-        let amount = (combatant.stats.max_hp * crate::status::PULSE_PERCENT / 100).max(1);
+        let amount =
+            (combatant.stats.max_hp * u32::from(crate::status::PULSE_PERCENT) / 100).max(1);
         if poison {
             let lost = amount.min(combatant.hp);
             combatant.hp -= lost;
@@ -604,7 +927,10 @@ impl Battle {
     fn fill_gauges(&mut self, events: &mut Vec<BattleEvent>) {
         for index in 0..self.combatants.len() {
             let combatant = &self.combatants[index];
-            if combatant.is_out() || combatant.state != TurnState::Charging {
+            if combatant.is_out()
+                || combatant.state != TurnState::Charging
+                || combatant.has_status(StatusKind::Timeless)
+            {
                 continue;
             }
             if !combatant.player_controlled {
@@ -612,15 +938,7 @@ impl Battle {
             }
             let combatant = &mut self.combatants[index];
 
-            let speed = if combatant.has_status(StatusKind::Sleep) {
-                Speed::Stopped
-            } else if combatant.has_status(StatusKind::Haste) {
-                Speed::Haste
-            } else if combatant.has_status(StatusKind::Slow) {
-                Speed::Slow
-            } else {
-                Speed::Normal
-            };
+            let speed = speed_percent(|status| combatant.has_status(status));
             let gain = gain_per_tick(combatant.stats.attributes.dexterity, speed);
             combatant.atb = (combatant.atb + gain).min(ATB_FULL);
             if combatant.atb < ATB_FULL {
@@ -635,30 +953,43 @@ impl Battle {
                     reason: StatusEndReason::GaugeFull,
                 });
             }
-            // A thief's next turn is its escape.
-            if !combatant.stolen.is_empty() {
-                combatant.reset_turn();
-                combatant.state = TurnState::Fled;
-                combatant.intent = None;
-                combatant.statuses.clear();
-                events.push(BattleEvent::Fled { combatant: id });
-                continue;
-            }
-            combatant.state = TurnState::AwaitingCommand;
             let player_controlled = combatant.player_controlled;
-            events.push(BattleEvent::TurnReady { combatant: id });
-
-            if !player_controlled {
-                let (kind, target) = match self.combatants[index].intent.take() {
-                    Some(intent) => (intent.kind, intent.target),
-                    None => self.decide(id),
-                };
-                if self.perform(id, &kind, target, events).is_err() {
-                    // The AI only proposes validated choices; if one still
-                    // fails, defending is always legal and keeps the battle moving.
-                    let _ = self.perform(id, &CommandKind::Defend, None, events);
+            let intent = combatant.intent.take();
+            match intent {
+                // A hero's command was checked and its item reserved when
+                // given; whatever changed since is settled when it runs.
+                Some(intent) if player_controlled => {
+                    let (action, item) = self.action_of(id, &intent.kind);
+                    self.enqueue(
+                        QueuedAction {
+                            actor: id,
+                            action,
+                            item,
+                            target: intent.target,
+                        },
+                        events,
+                    );
                 }
+                Some(intent) => {
+                    if self
+                        .perform(id, &intent.kind, intent.target, events)
+                        .is_err()
+                    {
+                        self.attack_at_random(id, events);
+                    }
+                }
+                // Nothing chosen in time: the basic attack on anyone.
+                None => self.attack_at_random(id, events),
             }
+        }
+    }
+
+    /// The basic attack on a random enemy. Should no target be left, the
+    /// turn passes.
+    fn attack_at_random(&mut self, id: CombatantId, events: &mut Vec<BattleEvent>) {
+        let (kind, target) = self.basic_attack(id);
+        if self.perform(id, &kind, target, events).is_err() {
+            self.combatant_mut(id).reset_turn();
         }
     }
 
@@ -667,7 +998,11 @@ impl Battle {
             self.busy_ticks -= 1;
         }
         while self.busy_ticks == 0 && !self.side_defeated() {
-            let Some(queued) = self.queue.pop_front() else {
+            // An action of someone out of time waits where it is.
+            let next = self.queue.iter().position(|queued| {
+                !self.combatants[usize::from(queued.actor.0)].has_status(StatusKind::Timeless)
+            });
+            let Some(queued) = next.and_then(|index| self.queue.remove(index)) else {
                 break;
             };
             self.execute(queued, events);
@@ -696,6 +1031,13 @@ impl Battle {
             Err(_) => Some(FailReason::NotEnoughMp),
             Ok(()) => None,
         };
+        let failure = failure.or_else(|| {
+            let combatant = &self.combatants[usize::from(actor.0)];
+            let chance_bp = combatant
+                .has_status(StatusKind::Paralyze)
+                .then(|| crate::damage::paralysis_fail_bp(combatant.stats.attributes.vitality))?;
+            (self.rng.below(10_000) < chance_bp).then_some(FailReason::Paralyzed)
+        });
         let mut targets = if failure.is_none() {
             self.resolve_targets(actor, &def, target)
         } else {
@@ -716,10 +1058,9 @@ impl Battle {
 
         let combatant = self.combatant_mut(actor);
         combatant.reset_turn();
-        combatant.defending = false;
 
         if let Some(reason) = failure {
-            self.refund(item.as_ref());
+            self.refund(actor, item.as_ref());
             events.push(BattleEvent::ActionFailed {
                 actor,
                 action,
@@ -729,16 +1070,48 @@ impl Battle {
             return;
         }
 
-        combatant.mp -= def.mp_cost;
+        let mp_spent = if def.mp_per_target {
+            def.mp_cost
+                .saturating_mul(u16::try_from(targets.len()).unwrap_or(u16::MAX))
+        } else {
+            def.mp_cost
+        };
+        let combatant = self.combatant_mut(actor);
+        combatant.mp = combatant.mp.saturating_sub(mp_spent);
+        self.count_action(actor, &action);
         events.push(BattleEvent::ActionStarted {
             actor,
             action,
             item,
             targets: targets.clone(),
-            mp_spent: def.mp_cost,
+            mp_spent,
         });
         for target in targets {
+            if def.effect.deals_damage()
+                && self.combatants[usize::from(target.0)]
+                    .immune_to
+                    .contains(&def.category)
+            {
+                events.push(BattleEvent::Damaged {
+                    target,
+                    amount: 0,
+                    critical: false,
+                    distracted: false,
+                    guarded: false,
+                    affinity: Some(crate::action::Affinity::Immune),
+                });
+                self.say_line(target, crate::setup::LineTrigger::ShrugsOff, events);
+                continue;
+            }
+            let before = events.len();
             self.apply_effect(actor, target, &def.effect, events);
+            let missed = events[before..].contains(&BattleEvent::Missed { target });
+            if let Some(also) = def.also.as_deref()
+                && !missed
+                && self.combatant(target).is_some_and(|c| !c.is_out())
+            {
+                self.apply_effect(actor, target, also, events);
+            }
         }
         self.busy_ticks = def.duration_ticks;
     }
@@ -751,7 +1124,7 @@ impl Battle {
         reason: CancelReason,
         events: &mut Vec<BattleEvent>,
     ) {
-        self.refund(item.as_ref());
+        self.refund(actor, item.as_ref());
         events.push(BattleEvent::ActionCancelled {
             actor,
             action,
@@ -760,9 +1133,25 @@ impl Battle {
         });
     }
 
-    fn refund(&mut self, item: Option<&ItemId>) {
+    fn refund(&mut self, actor: CombatantId, item: Option<&ItemId>) {
         if let Some(item) = item {
-            *self.inventory.entry(item.clone()).or_insert(0) += 1;
+            *self.bag_mut(actor).entry(item.clone()).or_insert(0) += 1;
+        }
+    }
+
+    /// Where `actor` takes its items from: the party's bag, or its own items
+    /// (a monster's, or a guest's, filled anew for each battle).
+    pub(crate) fn bag(&self, actor: CombatantId) -> &BTreeMap<ItemId, u16> {
+        self.combatants[usize::from(actor.0)]
+            .items
+            .as_ref()
+            .unwrap_or(&self.inventory)
+    }
+
+    fn bag_mut(&mut self, actor: CombatantId) -> &mut BTreeMap<ItemId, u16> {
+        match self.combatants[usize::from(actor.0)].items.as_mut() {
+            Some(own) => own,
+            None => &mut self.inventory,
         }
     }
 
@@ -783,12 +1172,27 @@ impl Battle {
         }
     }
 
+    /// `id` leaves the battle for good, with whatever it stole.
+    pub(crate) fn flee(&mut self, id: CombatantId, events: &mut Vec<BattleEvent>) {
+        let combatant = self.combatant_mut(id);
+        combatant.reset_turn();
+        combatant.state = TurnState::Fled;
+        combatant.intent = None;
+        combatant.statuses.clear();
+        events.push(BattleEvent::Fled { combatant: id });
+    }
+
     pub(crate) fn knock_out(&mut self, id: CombatantId, events: &mut Vec<BattleEvent>) {
         let combatant = self.combatant_mut(id);
         combatant.hp = 0;
-        combatant.statuses.clear();
-        combatant.defending = false;
-        combatant.intent = None;
+        // What the other side learned about it outlives the knockout, and so
+        // do a spent spirit and a stopped clock.
+        combatant.statuses.retain(|status| {
+            matches!(
+                status.kind,
+                StatusKind::Analyzed | StatusKind::Timeless | StatusKind::Death
+            )
+        });
         combatant.reset_turn();
         let dropped = std::mem::take(&mut combatant.stolen);
         events.push(BattleEvent::KnockedOut { combatant: id });
@@ -800,6 +1204,8 @@ impl Battle {
             });
         }
         self.cancel_queued(id, CancelReason::ActorKnockedOut, events);
+        self.drop_command(id, CancelReason::ActorKnockedOut, events);
+        self.react_to_fall(id);
     }
 
     /// A standing ally of `protected` whose Cover can take a hit for it.
@@ -819,12 +1225,15 @@ impl Battle {
 
     /// Whether a side can no longer fight: everyone is down, or, for a side
     /// with leaders, every leader is.
+    /// Whether `side` can no longer fight: every member (every leader, if
+    /// it has any) knocked out or out of time.
     fn side_out(&self, side: Side) -> bool {
         let members = || self.combatants.iter().filter(move |c| c.side == side);
+        let done = |c: &Combatant| c.is_out() || c.has_status(StatusKind::Timeless);
         if members().any(|c| c.leader) {
-            members().filter(|c| c.leader).all(Combatant::is_out)
+            members().filter(|c| c.leader).all(done)
         } else {
-            members().all(Combatant::is_out)
+            members().all(done)
         }
     }
 
@@ -871,9 +1280,11 @@ impl Battle {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ai::{AiAct, AiPhase, AiProfile, AiRule, Condition, TargetPick};
+    use crate::action::Affinity;
+    use crate::ai::{Ai, AiAct, AiPhase, AiProfile, AiRule, Condition, IntentCommand, TargetPick};
+    use crate::element::Element;
     use crate::status::StatusTimer;
-    use crate::test_support::{catalog_setup, fighter, run_until, until_turn};
+    use crate::test_support::{catalog_setup, fighter, run_until, until_queued};
 
     fn player_battle(seed: u64) -> Battle {
         let setup = catalog_setup(vec![fighter("hero")], vec![fighter("wolf")]);
@@ -917,22 +1328,64 @@ mod tests {
     }
 
     #[test]
-    fn a_full_gauge_waits_for_the_player() {
+    fn a_hero_without_a_command_attacks_when_its_gauge_fills() {
         let mut battle = player_battle(1);
-
-        until_turn(&mut battle, HERO);
-
         assert_eq!(battle.awaiting_command().collect::<Vec<_>>(), vec![HERO]);
-        assert_eq!(battle.combatant(HERO).unwrap().atb(), ATB_FULL);
+
+        let events = until_queued(&mut battle, HERO);
+
+        assert!(events.contains(&BattleEvent::ActionQueued {
+            actor: HERO,
+            action: ActionId::new("attack"),
+            item: None,
+        }));
+    }
+
+    #[test]
+    fn opening_gauges_start_anywhere_up_to_90_percent() {
+        for seed in 0..50 {
+            let battle = player_battle(seed);
+            for combatant in battle.combatants() {
+                assert!(combatant.atb() <= ATB_FULL / 100 * 90);
+            }
+        }
+    }
+
+    #[test]
+    fn enemies_choose_before_the_first_tick() {
+        let battle = player_battle(1);
+
+        assert!(battle.announced_intent(WOLF).is_some());
+        assert!(battle.announced_intent(HERO).is_none());
+    }
+
+    #[test]
+    fn a_party_ambush_holds_time_until_every_hero_has_a_command() {
+        let mut setup = catalog_setup(vec![fighter("hero")], vec![fighter("wolf")]);
+        setup.encounter.opening = Opening::PartyAmbush;
+        let mut battle = Battle::new(setup, 1, PartyControl::Player).unwrap();
+        let hero = battle.combatant(HERO).unwrap().atb();
+        assert!((ATB_FULL / 100 * 60..=ATB_FULL / 100 * 90).contains(&hero));
+        assert_eq!(battle.combatant(WOLF).unwrap().atb(), 0);
+        assert!(battle.holds_for_ambush());
+
+        battle
+            .submit(&Command {
+                actor: HERO,
+                kind: CommandKind::Attack,
+                target: Some(WOLF),
+            })
+            .unwrap();
+
+        assert!(!battle.holds_for_ambush());
     }
 
     #[test]
     fn an_attack_is_queued_then_executed() {
         let mut battle = player_battle(1);
         put_to_sleep(&mut battle, WOLF);
-        until_turn(&mut battle, HERO);
 
-        let queued = battle
+        let chosen = battle
             .submit(&Command {
                 actor: HERO,
                 kind: CommandKind::Attack,
@@ -941,7 +1394,7 @@ mod tests {
             .unwrap();
         let events = run_until(&mut battle, |e| matches!(e, BattleEvent::Damaged { .. }));
 
-        assert!(matches!(queued[..], [BattleEvent::ActionQueued { .. }]));
+        assert!(matches!(chosen[..], [BattleEvent::CommandChosen { .. }]));
         assert!(events.iter().any(|e| matches!(
             e,
             BattleEvent::ActionStarted { actor: HERO, targets, .. } if targets == &[WOLF]
@@ -950,17 +1403,18 @@ mod tests {
     }
 
     #[test]
-    fn commands_are_refused_outside_the_players_turn() {
+    fn a_second_command_needs_the_first_withdrawn() {
         let mut battle = player_battle(1);
         let attack = |actor| Command {
             actor,
             kind: CommandKind::Attack,
             target: Some(WOLF),
         };
+        battle.submit(&attack(HERO)).unwrap();
 
         assert_eq!(
             battle.submit(&attack(HERO)),
-            Err(CommandError::NotAwaitingCommand(HERO))
+            Err(CommandError::CannotCommand(HERO))
         );
         assert_eq!(
             battle.submit(&attack(WOLF)),
@@ -971,7 +1425,6 @@ mod tests {
     #[test]
     fn targets_must_match_the_action() {
         let mut battle = player_battle(1);
-        until_turn(&mut battle, HERO);
 
         let at_self = battle.submit(&Command {
             actor: HERO,
@@ -991,7 +1444,6 @@ mod tests {
     #[test]
     fn spells_need_mp_and_no_silence() {
         let mut battle = player_battle(1);
-        until_turn(&mut battle, HERO);
         let fire = Command {
             actor: HERO,
             kind: CommandKind::Action {
@@ -1017,7 +1469,6 @@ mod tests {
     #[test]
     fn items_are_reserved_when_queued() {
         let mut battle = player_battle(1);
-        until_turn(&mut battle, HERO);
         let potion = ItemId::new("potion");
 
         battle
@@ -1036,7 +1487,6 @@ mod tests {
         let mut battle = player_battle(1);
         let potion = ItemId::new("potion");
         battle.inventory.insert(potion.clone(), 1);
-        until_turn(&mut battle, HERO);
 
         battle
             .submit(&Command {
@@ -1085,7 +1535,6 @@ mod tests {
     #[test]
     fn a_knockout_cancels_queued_actions_and_returns_items() {
         let mut battle = player_battle(1);
-        until_turn(&mut battle, HERO);
         let potion = ItemId::new("potion");
         battle.busy_ticks = 50; // keep the action waiting in the queue
         battle
@@ -1111,23 +1560,109 @@ mod tests {
     }
 
     #[test]
-    fn defend_spends_the_turn_at_once() {
+    fn withdrawing_empties_the_gauge_and_returns_the_item() {
         let mut battle = player_battle(1);
-        until_turn(&mut battle, HERO);
-
-        let events = battle
+        let potion = ItemId::new("potion");
+        battle.combatant_mut(HERO).atb = 5000;
+        battle
             .submit(&Command {
                 actor: HERO,
-                kind: CommandKind::Defend,
-                target: None,
+                kind: CommandKind::Item { id: potion.clone() },
+                target: Some(HERO),
             })
             .unwrap();
 
-        let hero = battle.combatant(HERO).unwrap();
-        assert_eq!(events, vec![BattleEvent::Defending { combatant: HERO }]);
-        assert!(hero.is_defending());
-        assert_eq!(hero.atb(), 0);
-        assert_eq!(hero.state(), TurnState::Charging);
+        let events = battle.withdraw(HERO).unwrap();
+
+        assert_eq!(
+            events,
+            vec![BattleEvent::ActionCancelled {
+                actor: HERO,
+                action: ActionId::new("potion"),
+                item: Some(potion.clone()),
+                reason: CancelReason::Withdrawn,
+            }]
+        );
+        assert_eq!(battle.inventory()[&potion], 2);
+        assert_eq!(battle.combatant(HERO).unwrap().atb(), 0);
+        assert_eq!(battle.announced_intent(HERO), None);
+        assert_eq!(
+            battle.withdraw(HERO),
+            Err(CommandError::NothingToWithdraw(HERO))
+        );
+    }
+
+    #[test]
+    fn a_command_that_already_runs_cannot_be_withdrawn() {
+        let mut battle = player_battle(1);
+        battle
+            .submit(&Command {
+                actor: HERO,
+                kind: CommandKind::Attack,
+                target: Some(WOLF),
+            })
+            .unwrap();
+        battle.busy_ticks = 50;
+        until_queued(&mut battle, HERO);
+
+        assert_eq!(
+            battle.withdraw(HERO),
+            Err(CommandError::NothingToWithdraw(HERO))
+        );
+    }
+
+    #[test]
+    fn a_chosen_command_is_announced_like_an_intent() {
+        let mut battle = player_battle(1);
+        battle
+            .submit(&Command {
+                actor: HERO,
+                kind: CommandKind::Attack,
+                target: Some(WOLF),
+            })
+            .unwrap();
+
+        assert_eq!(
+            battle.announced_intent(HERO),
+            Some(crate::AnnouncedIntent {
+                command: crate::IntentCommand::Action {
+                    id: ActionId::new("attack")
+                },
+                target: crate::IntentTarget::One { target: WOLF },
+            })
+        );
+    }
+
+    #[test]
+    fn guard_halves_some_physical_hits() {
+        let mut hero = fighter("hero");
+        hero.passives = vec![crate::Passive::Guard];
+        hero.stats.max_hp = 9999;
+        let setup = catalog_setup(vec![hero], vec![fighter("wolf")]);
+        let mut battle = Battle::new(setup, 9, PartyControl::Player).unwrap();
+        put_to_sleep(&mut battle, HERO);
+
+        let (mut guarded, mut hits) = (0, 0);
+        for _ in 0..20_000 {
+            for event in battle.step() {
+                if let BattleEvent::Damaged {
+                    target: HERO,
+                    guarded: was_guarded,
+                    ..
+                } = event
+                {
+                    hits += 1;
+                    guarded += u32::from(was_guarded);
+                }
+            }
+            // Asleep, the hero could not guard; keep it awake and idle.
+            battle.combatant_mut(HERO).remove_status(StatusKind::Sleep);
+            battle.combatant_mut(HERO).atb = 0;
+        }
+
+        assert!(hits > 100, "only {hits} hits");
+        let percent = guarded * 100 / hits;
+        assert!((10..=22).contains(&percent), "guarded {percent}%");
     }
 
     #[test]
@@ -1143,9 +1678,9 @@ mod tests {
                 .has_status(StatusKind::Distracted)
         );
         assert_eq!(battle.combatant(HERO).unwrap().atb(), 0);
-        assert_eq!(battle.combatant(WOLF).unwrap().atb(), ATB_FULL);
+        assert!(battle.combatant(WOLF).unwrap().atb() >= ATB_FULL / 100 * 60);
 
-        // The wolf acts at once; its first hit lands on a Distracted hero.
+        // The wolf acts first; its first hit lands on a Distracted hero.
         let events = run_until(&mut battle, |e| matches!(e, BattleEvent::Damaged { .. }));
         assert!(events.iter().any(|e| matches!(
             e,
@@ -1172,7 +1707,7 @@ mod tests {
             .statuses
             .push(ActiveStatus::new(StatusKind::Distracted, None));
 
-        let events = until_turn(&mut battle, HERO);
+        let events = until_queued(&mut battle, HERO);
 
         assert!(events.contains(&BattleEvent::StatusRemoved {
             target: HERO,
@@ -1246,8 +1781,6 @@ mod tests {
             vec![fighter("wolf"), fighter("wolf")],
         );
         let mut battle = Battle::new(setup, 3, PartyControl::Player).unwrap();
-        until_turn(&mut battle, HERO);
-        battle.busy_ticks = 2;
         battle
             .submit(&Command {
                 actor: HERO,
@@ -1288,7 +1821,7 @@ mod tests {
     fn with_rule(name: &str, when: Condition, id: &str, target: TargetPick) -> CombatantSetup {
         let mut setup = fighter(name);
         setup.actions.push(ActionId::new(id));
-        setup.ai = Some(AiProfile {
+        setup.ai = Some(Ai::Script(AiProfile {
             phases: vec![AiPhase {
                 from_hp_percent: 100,
                 rules: vec![
@@ -1308,7 +1841,7 @@ mod tests {
                     },
                 ],
             }],
-        });
+        }));
         setup
     }
 
@@ -1363,6 +1896,8 @@ mod tests {
                     _ => {}
                 }
             }
+            // The hero only stands there to be protected.
+            battle.combatant_mut(HERO).atb = 0;
         }
 
         assert!(covered > 0, "Cover never took a hit");
@@ -1443,7 +1978,392 @@ mod tests {
         assert_eq!(raised.hp(), 300);
     }
 
+    #[test]
+    fn a_called_creature_takes_the_place_of_a_fallen_ally() {
+        let chief = with_rule("chief", Condition::Always, "call", TargetPick::User);
+        let setup = catalog_setup(vec![fighter("hero")], vec![chief, fighter("goblin")]);
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let goblin = CombatantId(2);
+        let mut ignored = Vec::new();
+        battle.knock_out(goblin, &mut ignored);
+
+        run_until(&mut battle, |e| matches!(e, BattleEvent::Summoned { .. }));
+
+        assert_eq!(battle.combatants().len(), 3);
+        let called = battle.combatant(goblin).unwrap();
+        assert_eq!(called.name(), "skeleton");
+        assert!(!called.is_out());
+    }
+
+    #[test]
+    fn a_once_per_battle_call_brings_several_at_once_and_never_again() {
+        let chief = with_rule(
+            "chief",
+            Condition::UsedFewerThan { times: 1 },
+            "call",
+            TargetPick::User,
+        );
+        let mut setup = catalog_setup(vec![fighter("hero")], vec![chief]);
+        if let Some(call) = setup.actions.get_mut(&ActionId::new("call")) {
+            call.effect = Effect::Summon {
+                form: "skeleton".to_owned(),
+                up_to: 3,
+                count: 3,
+            };
+        }
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let chief = CombatantId(1);
+
+        let events = run_until(&mut battle, |e| matches!(e, BattleEvent::Summoned { .. }));
+
+        let called = events
+            .iter()
+            .filter(|e| matches!(e, BattleEvent::Summoned { .. }))
+            .count();
+        assert_eq!(called, 2, "up to 3 standing: the chief and two more");
+        assert_eq!(battle.decide(chief).0, CommandKind::Attack);
+    }
+
+    #[test]
+    fn calls_stop_once_enough_of_the_side_stand() {
+        let chief = with_rule("chief", Condition::Always, "call", TargetPick::User);
+        let setup = catalog_setup(vec![fighter("hero")], vec![chief]);
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let call = battle.actions[&ActionId::new("call")].clone();
+        let chief = CombatantId(1);
+
+        for joined in [2, 3] {
+            run_until(
+                &mut battle,
+                |e| matches!(e, BattleEvent::Summoned { combatant, .. } if combatant.0 == joined),
+            );
+        }
+
+        assert_eq!(battle.combatants().len(), 4);
+        assert!(!battle.is_eligible(chief, &call, chief));
+    }
+
+    #[test]
+    fn a_foe_immune_to_plain_attacks_still_takes_spells() {
+        let mut spirit = fighter("spirit");
+        spirit.immune_to = vec![ActionCategory::Attack];
+        let setup = catalog_setup(vec![fighter("hero")], vec![spirit]);
+        let mut battle = Battle::new(setup, 3, PartyControl::Player).unwrap();
+        let spirit = CombatantId(1);
+        let mut events = Vec::new();
+        let attack = battle.actions[&ActionId::new("attack")].clone();
+        battle.queue.push_back(QueuedAction {
+            actor: HERO,
+            action: ActionId::new("attack"),
+            item: None,
+            target: Some(spirit),
+        });
+        let queued = battle.queue.pop_front().unwrap();
+        battle.execute(queued, &mut events);
+
+        assert!(events.iter().any(|e| matches!(
+            e,
+            BattleEvent::Damaged { target, amount: 0, affinity: Some(Affinity::Immune), .. } if *target == spirit
+        )));
+        assert_eq!(battle.combatant(spirit).unwrap().hp(), 300);
+        assert_eq!(attack.category, ActionCategory::Attack);
+
+        battle.apply_effect(
+            HERO,
+            spirit,
+            &battle.actions[&ActionId::new("fire")].effect.clone(),
+            &mut Vec::new(),
+        );
+        assert!(battle.combatant(spirit).unwrap().hp() < 300);
+    }
+
+    #[test]
+    fn out_of_time_the_gauge_stands_still_and_a_whole_party_loses() {
+        let mut battle = player_battle(3);
+        let mut events = Vec::new();
+        battle
+            .submit(&Command {
+                actor: HERO,
+                kind: CommandKind::Attack,
+                target: Some(WOLF),
+            })
+            .unwrap();
+        battle.apply_status(HERO, StatusKind::Timeless, None, &mut events);
+
+        assert_eq!(
+            battle.withdraw(HERO),
+            Err(CommandError::NothingToWithdraw(HERO))
+        );
+        let atb = battle.combatant(HERO).unwrap().atb;
+        let _ = battle.step();
+        assert_eq!(battle.combatant(HERO).unwrap().atb, atb, "frozen");
+        assert_eq!(battle.outcome(), Some(Outcome::Defeat));
+    }
+
+    #[test]
+    fn a_line_said_once_stops_time_until_the_player_reads_it() {
+        let mut spirit = fighter("spirit");
+        spirit.immune_to = vec![ActionCategory::Attack];
+        spirit.lines = vec![crate::setup::FoeLine {
+            when: crate::setup::LineTrigger::ShrugsOff,
+            speaker: "sage".to_owned(),
+            message: "battle-mana-only".to_owned(),
+        }];
+        let setup = catalog_setup(vec![fighter("hero"), fighter("sage")], vec![spirit]);
+        let mut battle = Battle::new(setup, 3, PartyControl::Player).unwrap();
+        let spirit = CombatantId(2);
+        let hit = |battle: &mut Battle| {
+            let mut events = Vec::new();
+            battle.execute(
+                QueuedAction {
+                    actor: HERO,
+                    action: ActionId::new("attack"),
+                    item: None,
+                    target: Some(spirit),
+                },
+                &mut events,
+            );
+            events
+        };
+
+        let events = hit(&mut battle);
+        assert!(events.iter().any(|e| matches!(
+            e,
+            BattleEvent::LineSaid { speaker, .. } if *speaker == CombatantId(1)
+        )));
+        let tick = battle.tick();
+        assert_eq!(battle.step(), Vec::new());
+        assert_eq!(battle.tick(), tick, "time stands still");
+
+        assert!(battle.continue_after_line().is_ok());
+        assert!(battle.line().is_none());
+        assert!(
+            !hit(&mut battle)
+                .iter()
+                .any(|e| matches!(e, BattleEvent::LineSaid { .. })),
+            "once per battle"
+        );
+        assert_eq!(battle.continue_after_line(), Err(CommandError::NoLine));
+    }
+
+    #[test]
+    fn focus_and_an_element_boost_raise_the_damage_dealt() {
+        let hit = |focus: bool, boost: u8| {
+            let mut hero = fighter("hero");
+            hero.element_boost = BTreeMap::from([(Element::Fire, boost)]);
+            let setup = catalog_setup(vec![hero], vec![fighter("wolf")]);
+            let mut battle = Battle::new(setup, 9, PartyControl::Player).unwrap();
+            if focus {
+                battle.apply_status(HERO, StatusKind::Focus, Some(600), &mut Vec::new());
+            }
+            let fire = battle.actions[&ActionId::new("fire")].effect.clone();
+            battle.apply_effect(HERO, CombatantId(1), &fire, &mut Vec::new());
+            300 - battle.combatant(CombatantId(1)).unwrap().hp()
+        };
+
+        let plain = hit(false, 0);
+        assert!(hit(true, 0) > plain, "Focus");
+        assert!(hit(false, 20) > plain, "a fire boost");
+    }
+
+    #[test]
+    fn a_foe_falling_low_offers_an_escape_for_a_while() {
+        let mut elemental = fighter("elemental");
+        elemental.escape_offer = Some(crate::setup::EscapeOffer {
+            at_hp_percent: 70,
+            seconds: 2,
+            message: "battle-run".to_owned(),
+        });
+        let setup = catalog_setup(vec![fighter("hero")], vec![elemental]);
+        let mut battle = Battle::new(setup, 3, PartyControl::Player).unwrap();
+        assert_eq!(battle.escape(), Err(CommandError::NoEscape));
+        let mut events = Vec::new();
+
+        battle.combatant_mut(CombatantId(1)).hp = 200;
+        battle.offer_escape(CombatantId(1), &mut events);
+
+        assert!(
+            events
+                .iter()
+                .any(|e| matches!(e, BattleEvent::EscapeOffered { seconds: 2, .. }))
+        );
+        let mut ran = battle.clone();
+        assert!(ran.escape().is_ok());
+        assert_eq!(ran.outcome(), Some(Outcome::Escaped));
+        assert!(matches!(
+            ran.record().inputs.last().map(|i| &i.input),
+            Some(PlayerInput::Escape)
+        ));
+
+        run_until(&mut battle, |e| *e == BattleEvent::EscapeClosed);
+        assert_eq!(battle.escape(), Err(CommandError::NoEscape));
+    }
+
+    #[test]
+    fn a_close_range_blow_cannot_reach_a_flying_foe() {
+        let setup = catalog_setup(vec![fighter("hero")], vec![fighter("harpy")]);
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let slash = battle.actions[&ActionId::new("slash")].clone();
+        let fire = battle.actions[&ActionId::new("fire")].clone();
+        let harpy = CombatantId(1);
+        assert!(battle.is_eligible(HERO, &slash, harpy));
+
+        battle.apply_status(harpy, StatusKind::Flight, Some(1200), &mut Vec::new());
+
+        assert!(!battle.is_eligible(HERO, &slash, harpy));
+        assert!(
+            battle.is_eligible(HERO, &fire, harpy),
+            "spells still reach it"
+        );
+    }
+
+    #[test]
+    fn a_sweep_strikes_as_many_different_foes_as_its_hits() {
+        let setup = catalog_setup(
+            vec![fighter("hero")],
+            vec![fighter("a"), fighter("b"), fighter("c")],
+        );
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let sweep = battle.actions[&ActionId::new("sweep")].clone();
+
+        let targets = battle.resolve_targets(HERO, &sweep, None);
+
+        assert_eq!(targets.len(), 2);
+        assert_ne!(targets[0], targets[1]);
+    }
+
+    #[test]
+    fn paralysis_empties_the_gauge_and_makes_actions_fail_often() {
+        let setup = catalog_setup(vec![fighter("hero")], vec![fighter("wolf")]);
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let wolf = CombatantId(1);
+        battle.combatant_mut(wolf).atb = 5_000;
+
+        battle.apply_status(wolf, StatusKind::Paralyze, Some(60_000), &mut Vec::new());
+        assert_eq!(battle.combatant(wolf).unwrap().atb, 0);
+
+        let mut failed = 0;
+        let mut acted = 0;
+        while acted < 40 {
+            for event in battle.step() {
+                match event {
+                    BattleEvent::ActionFailed {
+                        actor,
+                        reason: FailReason::Paralyzed,
+                        ..
+                    } if actor == wolf => failed += 1,
+                    BattleEvent::ActionStarted { actor, .. } if actor == wolf => acted += 1,
+                    _ => {}
+                }
+            }
+            if battle.outcome().is_some() {
+                break;
+            }
+        }
+        // Vitality 15: 70% − 3% = 67% of the tries fail.
+        let tries = failed + acted;
+        assert!(
+            (55..=80).contains(&(failed * 100 / tries)),
+            "{failed}/{tries}"
+        );
+    }
+
+    #[test]
+    fn a_strike_with_a_second_effect_paralyzes_whom_it_hits() {
+        let wolf = with_rule(
+            "wolf",
+            Condition::Always,
+            "jolt",
+            TargetPick::RandomOpponent,
+        );
+        let setup = catalog_setup(vec![fighter("hero")], vec![wolf]);
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+
+        let events = run_until(
+            &mut battle,
+            |e| matches!(e, BattleEvent::StatusApplied { target, status: StatusKind::Paralyze } if *target == HERO),
+        );
+
+        assert!(events.iter().any(|e| matches!(
+            e,
+            BattleEvent::Damaged { target, .. } if *target == HERO
+        )));
+    }
+
+    #[test]
+    fn a_guest_uses_its_own_items_and_leaves_the_party_bag_alone() {
+        let mut guest = fighter("guard");
+        guest.guest = true;
+        guest.hp = Some(30);
+        guest.items = BTreeMap::from([(ItemId::new("potion"), 1)]);
+        guest.ai = Some(Ai::Script(AiProfile {
+            phases: vec![AiPhase {
+                from_hp_percent: 100,
+                rules: vec![AiRule {
+                    when: Condition::UserHpBelow { percent: 30 },
+                    weight: 1,
+                    act: AiAct::Item {
+                        id: ItemId::new("potion"),
+                    },
+                    target: TargetPick::User,
+                }],
+            }],
+        }));
+        let setup = catalog_setup(vec![fighter("hero"), guest], vec![fighter("wolf")]);
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let guest = CombatantId(1);
+
+        run_until(
+            &mut battle,
+            |e| matches!(e, BattleEvent::ActionStarted { actor, item: Some(_), .. } if *actor == guest),
+        );
+
+        assert_eq!(battle.inventory()[&ItemId::new("potion")], 2);
+        assert_eq!(
+            battle.combatant(guest).unwrap().items.as_ref().unwrap()[&ItemId::new("potion")],
+            0
+        );
+    }
+
+    #[test]
+    fn a_monster_drinks_from_its_own_items_never_the_party_bag() {
+        let mut brute = fighter("brute");
+        brute.hp = Some(30);
+        brute.items = BTreeMap::from([(ItemId::new("potion"), 1)]);
+        brute.ai = Some(Ai::Script(AiProfile {
+            phases: vec![AiPhase {
+                from_hp_percent: 100,
+                rules: vec![AiRule {
+                    when: Condition::UserHpBelow { percent: 30 },
+                    weight: 1,
+                    act: AiAct::Item {
+                        id: ItemId::new("potion"),
+                    },
+                    target: TargetPick::User,
+                }],
+            }],
+        }));
+        let setup = catalog_setup(vec![fighter("hero")], vec![brute]);
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let brute = CombatantId(1);
+
+        run_until(
+            &mut battle,
+            |e| matches!(e, BattleEvent::ActionStarted { actor, item: Some(_), .. } if *actor == brute),
+        );
+        battle.combatant_mut(brute).hp = 30;
+        let (kind, _) = battle.decide(brute);
+
+        assert_eq!(battle.inventory()[&ItemId::new("potion")], 2);
+        assert_eq!(
+            battle.combatant(brute).unwrap().items.as_ref().unwrap()[&ItemId::new("potion")],
+            0
+        );
+        assert_eq!(kind, CommandKind::Attack);
+    }
+
     /// A nimble thief that steals on every turn.
+    /// Steals on every turn, and runs away once it holds something.
     fn thief() -> CombatantSetup {
         let mut thief = with_rule(
             "thief",
@@ -1453,14 +2373,26 @@ mod tests {
         );
         thief.stats.attributes.dexterity = 200;
         thief.stats.level = 60;
-        if let Some(ai) = thief.ai.as_mut() {
+        thief.actions.push(ActionId::new("run-away"));
+        if let Some(Ai::Script(ai)) = thief.ai.as_mut() {
             ai.phases[0].rules.truncate(1);
+            ai.phases[0].rules.insert(
+                0,
+                AiRule {
+                    when: Condition::HoldsLoot,
+                    weight: 1,
+                    act: AiAct::Action {
+                        id: ActionId::new("run-away"),
+                    },
+                    target: TargetPick::User,
+                },
+            );
         }
         thief
     }
 
     #[test]
-    fn a_thief_runs_off_with_an_item_on_its_next_turn() {
+    fn a_thief_announces_its_run_away_and_leaves_with_the_item() {
         let setup = catalog_setup(vec![fighter("hero")], vec![thief()]);
         let mut battle = Battle::new(setup, 4, PartyControl::Player).unwrap();
         let thief = CombatantId(1);
@@ -1472,6 +2404,11 @@ mod tests {
             item: ItemId::new("potion"),
         }));
         assert_eq!(battle.inventory()[&ItemId::new("potion")], 1);
+        battle.step();
+        assert!(matches!(
+            battle.announced_intent(thief).map(|intent| intent.command),
+            Some(IntentCommand::Action { id }) if id.as_str() == "run-away"
+        ));
 
         run_until(&mut battle, |e| {
             *e == BattleEvent::Fled { combatant: thief }

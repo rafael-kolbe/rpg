@@ -25,7 +25,7 @@ use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum_extra::extract::cookie::CookieJar;
-use engine::{Battle, PartyControl, ReplayError, Side, TICK_MS};
+use engine::{Battle, CombatantId, CommandKind, PartyControl, ReplayError, Side, TICK_MS};
 use protocol::{
     BattleState, Catalog, ClientMessage, ErrorCode, RejectReason, ServerMessage, TimeMode,
 };
@@ -150,8 +150,6 @@ pub(crate) struct Session {
     pub(crate) battle: Battle,
     pub(crate) time_mode: TimeMode,
     pub(crate) speed_percent: u16,
-    /// Wait mode: the player is in a submenu.
-    pub(crate) held: bool,
     /// Sandbox pause.
     pub(crate) paused: bool,
     /// Ordered by the game: its end goes back to it.
@@ -164,19 +162,18 @@ impl Session {
             battle,
             time_mode: settings.time_mode,
             speed_percent: settings.speed_percent,
-            held: false,
             paused: false,
             of_game,
         }
     }
 
-    /// Whether time flows on this tick.
+    /// Whether time flows on this tick. Wait stops it while a hero has no
+    /// command; a party ambush stops it, in any mode, until the first
+    /// commands are given.
     pub(crate) fn running(&self) -> bool {
-        let waiting_for_player = match self.time_mode {
-            TimeMode::Active => false,
-            TimeMode::Wait => self.held,
-            TimeMode::Turn => self.battle.awaiting_command().next().is_some(),
-        };
+        let waiting_for_player = self.battle.holds_for_ambush()
+            || (self.time_mode == TimeMode::Wait
+                && self.battle.awaiting_command().next().is_some());
         self.battle.outcome().is_none() && !self.paused && !waiting_for_player
     }
 
@@ -255,22 +252,20 @@ impl Connection {
                 auto,
                 level,
             } => self.start_sandbox(state, scenario, seed, auto, level),
-            ClientMessage::Command { command } => {
-                let Some(session) = self.session.as_mut() else {
-                    return vec![reject(RejectReason::NoBattle)];
-                };
-                match session.battle.submit(&command) {
-                    Ok(events) => {
-                        self.unsaved |= session.of_game;
-                        vec![session.update(events)]
-                    }
-                    Err(error) => vec![reject(RejectReason::from(&error))],
-                }
+            ClientMessage::StartCustom { battle, seed, auto } => {
+                self.start_custom(state, &battle, seed, auto)
             }
-            ClientMessage::Hold { held } => self.with_session(|session| {
-                session.held = held;
-                Vec::new()
-            }),
+            ClientMessage::Command { command } => {
+                self.player_input(|battle| battle.submit(&command))
+            }
+            ClientMessage::Withdraw { actor } => self.player_input(|battle| battle.withdraw(actor)),
+            ClientMessage::Escape => self.player_input(Battle::escape),
+            ClientMessage::ContinueAfterLine => self.player_input(Battle::continue_after_line),
+            ClientMessage::Preview {
+                actor,
+                command,
+                target,
+            } => self.preview(actor, command, target),
             ClientMessage::SetTimeMode { mode } => {
                 self.time_mode = mode;
                 self.session.as_mut().map_or_else(Vec::new, |session| {
@@ -463,16 +458,69 @@ impl Connection {
             }
         };
         let session = Session::new(battle, self, true);
+        let menu = self
+            .game
+            .as_ref()
+            .map_or_else(engine::MenuOrder::default, |game| game.menu().clone());
         let message = ServerMessage::BattleStarted {
             scenario: None,
             seed: u32::try_from(order.seed & u64::from(u32::MAX)).unwrap_or(0),
-            catalog: Catalog::of(&session.battle),
+            catalog: Catalog::of(&session.battle, &menu),
             state: session.state(),
         };
         self.session = Some(session);
         message
     }
 
+    /// A command given or withdrawn: the battle's answer, or why it refused.
+    fn player_input(
+        &mut self,
+        input: impl FnOnce(&mut Battle) -> Result<Vec<engine::BattleEvent>, engine::CommandError>,
+    ) -> Vec<ServerMessage> {
+        let Some(session) = self.session.as_mut() else {
+            return vec![reject(RejectReason::NoBattle)];
+        };
+        match input(&mut session.battle) {
+            Ok(events) => {
+                self.unsaved |= session.of_game;
+                let mut replies = vec![session.update(events)];
+                // Running away ends the battle at once.
+                replies.extend(self.settle());
+                replies
+            }
+            Err(error) => vec![reject(RejectReason::from(&error))],
+        }
+    }
+
+    /// What a hero's command would do; nothing for combatants the player
+    /// does not command.
+    fn preview(
+        &self,
+        actor: CombatantId,
+        command: CommandKind,
+        target: Option<CombatantId>,
+    ) -> Vec<ServerMessage> {
+        let Some(session) = self.session.as_ref() else {
+            return vec![reject(RejectReason::NoBattle)];
+        };
+        let battle = &session.battle;
+        let previews = if battle
+            .combatant(actor)
+            .is_some_and(engine::Combatant::is_player_controlled)
+        {
+            battle.preview(actor, &command, target)
+        } else {
+            Vec::new()
+        };
+        vec![ServerMessage::Preview {
+            actor,
+            command,
+            target,
+            previews,
+        }]
+    }
+
+    #[cfg(feature = "sandbox")]
     fn with_session(
         &mut self,
         f: impl FnOnce(&mut Session) -> Vec<ServerMessage>,
@@ -503,6 +551,47 @@ impl Connection {
                 return vec![error(ErrorCode::UnknownScenario)];
             }
         };
+        self.run_sandbox(state, Some(scenario), encounter, seed, auto)
+    }
+
+    #[cfg(feature = "sandbox")]
+    fn start_custom(
+        &mut self,
+        state: &AppState,
+        battle: &protocol::CustomBattle,
+        seed: Option<u32>,
+        auto: bool,
+    ) -> Vec<ServerMessage> {
+        match crate::sandbox::custom_encounter(&state.world, battle) {
+            Ok(encounter) => self.run_sandbox(state, None, encounter, seed, auto),
+            Err(problem) => {
+                tracing::debug!(%problem, "refused a custom sandbox battle");
+                vec![error(ErrorCode::UnknownScenario)]
+            }
+        }
+    }
+
+    #[cfg(not(feature = "sandbox"))]
+    #[allow(clippy::unused_self)] // same signature as the sandbox build
+    fn start_custom(
+        &mut self,
+        _state: &AppState,
+        _battle: &protocol::CustomBattle,
+        _seed: Option<u32>,
+        _auto: bool,
+    ) -> Vec<ServerMessage> {
+        vec![error(ErrorCode::SandboxDisabled)]
+    }
+
+    #[cfg(feature = "sandbox")]
+    fn run_sandbox(
+        &mut self,
+        state: &AppState,
+        scenario: Option<String>,
+        encounter: engine::Encounter,
+        seed: Option<u32>,
+        auto: bool,
+    ) -> Vec<ServerMessage> {
         let seed = seed.unwrap_or_else(random_seed);
         let control = if auto {
             PartyControl::Ai
@@ -513,18 +602,19 @@ impl Connection {
         let battle = match Battle::new(setup, u64::from(seed), control) {
             Ok(battle) => battle,
             Err(setup_error) => {
-                // Auto-battle on a scenario whose party has no AI.
-                tracing::warn!(%setup_error, %scenario, "cannot start sandbox battle");
+                // Auto-battle on a scenario whose party has no AI, or a
+                // setup screen asking for too many combatants.
+                tracing::warn!(%setup_error, ?scenario, "cannot start sandbox battle");
                 return vec![error(ErrorCode::UnknownScenario)];
             }
         };
 
         let session = Session::new(battle, self, false);
-        tracing::debug!(%scenario, seed, auto, "sandbox battle started");
+        tracing::debug!(?scenario, seed, auto, "sandbox battle started");
         let message = ServerMessage::BattleStarted {
-            scenario: Some(scenario),
+            scenario,
             seed,
-            catalog: Catalog::of(&session.battle),
+            catalog: Catalog::of(&session.battle, &state.sandbox.content.menu),
             state: session.state(),
         };
         self.session = Some(session);
@@ -667,7 +757,7 @@ fn error(code: ErrorCode) -> ServerMessage {
 
 #[cfg(all(test, feature = "sandbox"))]
 mod tests {
-    use engine::{CombatantId, Command, CommandKind, TurnState};
+    use engine::{CombatantId, Command, CommandKind};
     use protocol::DebugAction;
 
     use super::*;
@@ -701,6 +791,40 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn the_setup_screen_puts_heroes_at_chosen_levels_against_monsters() {
+        let state = sandbox_state();
+        let mut connection = Connection::new(None);
+        let battle = protocol::CustomBattle {
+            party: vec![protocol::CustomHero {
+                hero: world::HeroId::new("tauryen"),
+                level: 7,
+                guest: false,
+            }],
+            enemies: vec![world::MonsterId::new("goblin"); 2],
+            inventory: std::collections::BTreeMap::new(),
+            opening: engine::Opening::Normal,
+        };
+
+        let replies = connection
+            .handle(
+                &state,
+                ClientMessage::StartCustom {
+                    battle,
+                    seed: Some(1),
+                    auto: false,
+                },
+            )
+            .await;
+
+        let [ServerMessage::BattleStarted { state: battle, .. }] = &replies[..] else {
+            panic!("expected a battle, got {replies:?}");
+        };
+        let levels: Vec<u8> = battle.combatants.iter().map(|c| c.level).collect();
+        assert_eq!(levels[0], 7);
+        assert_eq!(levels.len(), 3);
+    }
+
+    #[tokio::test]
     async fn an_unknown_scenario_is_an_error() {
         let state = sandbox_state();
         let mut connection = Connection::new(None);
@@ -720,33 +844,81 @@ mod tests {
         assert_eq!(replies, vec![error(ErrorCode::UnknownScenario)]);
     }
 
-    #[tokio::test]
-    async fn commands_before_the_turn_is_ready_are_rejected() {
-        let state = sandbox_state();
-        let mut connection = Connection::new(None);
-        start(&mut connection, &state).await;
-
-        let replies = connection
-            .handle(
-                &state,
-                ClientMessage::Command {
-                    command: Command {
-                        actor: CombatantId(0),
-                        kind: CommandKind::Attack,
-                        target: Some(CombatantId(3)),
-                    },
-                },
-            )
-            .await;
-
-        assert_eq!(replies, vec![reject(RejectReason::NotAwaitingCommand)]);
+    fn attack(actor: u8) -> ClientMessage {
+        ClientMessage::Command {
+            command: Command {
+                actor: CombatantId(actor),
+                kind: CommandKind::Attack,
+                target: Some(CombatantId(3)),
+            },
+        }
     }
 
     #[tokio::test]
-    async fn a_full_gauge_lets_the_player_attack() {
+    async fn a_preview_answers_for_the_player_heroes_only() {
         let state = sandbox_state();
         let mut connection = Connection::new(None);
         start(&mut connection, &state).await;
+        let cure = |actor| ClientMessage::Preview {
+            actor: CombatantId(actor),
+            command: CommandKind::Action {
+                id: engine::ActionId::new("cure"),
+            },
+            target: Some(CombatantId(0)),
+        };
+
+        // The cleric heals the warrior; the wolf is the engine's.
+        let hero = connection.handle(&state, cure(2)).await;
+        let wolf = connection.handle(&state, cure(3)).await;
+
+        let [ServerMessage::Preview { previews, .. }] = &hero[..] else {
+            panic!("expected a preview, got {hero:?}");
+        };
+        assert!(matches!(
+            previews[..],
+            [engine::TargetPreview {
+                preview: engine::Preview::Heal { .. },
+                ..
+            }]
+        ));
+        let [ServerMessage::Preview { previews, .. }] = &wolf[..] else {
+            panic!("expected a preview, got {wolf:?}");
+        };
+        assert_eq!(previews, &Vec::<engine::TargetPreview>::new());
+    }
+
+    #[tokio::test]
+    async fn a_command_can_be_given_and_withdrawn_while_the_gauge_charges() {
+        let state = sandbox_state();
+        let mut connection = Connection::new(None);
+        start(&mut connection, &state).await;
+
+        let given = connection.handle(&state, attack(0)).await;
+        let again = connection.handle(&state, attack(0)).await;
+        let withdraw = ClientMessage::Withdraw {
+            actor: CombatantId(0),
+        };
+        let withdrawn = connection.handle(&state, withdraw.clone()).await;
+        let nothing_left = connection.handle(&state, withdraw).await;
+
+        let Some(ServerMessage::BattleUpdate { state: battle, .. }) = given.first() else {
+            panic!("expected an update, got {given:?}");
+        };
+        assert!(battle.combatants[0].intent.is_some());
+        assert_eq!(again, vec![reject(RejectReason::CannotCommand)]);
+        let Some(ServerMessage::BattleUpdate { state: battle, .. }) = withdrawn.first() else {
+            panic!("expected an update, got {withdrawn:?}");
+        };
+        assert_eq!(battle.combatants[0].atb, 0);
+        assert_eq!(nothing_left, vec![reject(RejectReason::NothingToWithdraw)]);
+    }
+
+    #[tokio::test]
+    async fn a_command_runs_when_the_gauge_fills() {
+        let state = sandbox_state();
+        let mut connection = Connection::new(None);
+        start(&mut connection, &state).await;
+        connection.handle(&state, attack(0)).await;
         connection
             .handle(
                 &state,
@@ -757,33 +929,23 @@ mod tests {
                 },
             )
             .await;
-        connection.tick();
 
-        let replies = connection
-            .handle(
-                &state,
-                ClientMessage::Command {
-                    command: Command {
-                        actor: CombatantId(0),
-                        kind: CommandKind::Attack,
-                        target: Some(CombatantId(3)),
-                    },
-                },
-            )
-            .await;
+        let replies = connection.tick();
 
-        let Some(ServerMessage::BattleUpdate { state: battle, .. }) = replies.first() else {
+        let Some(ServerMessage::BattleUpdate { events, .. }) = replies.first() else {
             panic!("expected an update, got {replies:?}");
         };
-        assert_eq!(battle.combatants[0].turn, TurnState::Queued);
+        assert!(events.iter().any(|e| matches!(
+            e,
+            engine::BattleEvent::ActionQueued { actor, .. } if *actor == CombatantId(0)
+        )));
     }
 
     #[tokio::test]
-    async fn wait_mode_stops_time_while_a_submenu_is_open() {
+    async fn wait_mode_stops_time_while_a_hero_has_no_command() {
         let state = sandbox_state();
         let mut connection = Connection::new(None);
         start(&mut connection, &state).await;
-
         connection
             .handle(
                 &state,
@@ -792,36 +954,20 @@ mod tests {
                 },
             )
             .await;
-        connection
-            .handle(&state, ClientMessage::Hold { held: true })
-            .await;
         assert_eq!(connection.tick(), Vec::new());
 
-        connection
-            .handle(&state, ClientMessage::Hold { held: false })
-            .await;
-        assert_ne!(connection.tick(), Vec::new());
-    }
-
-    #[tokio::test]
-    async fn turn_mode_stops_time_while_a_hero_waits_for_a_command() {
-        let state = sandbox_state();
-        let mut connection = Connection::new(None);
-        start(&mut connection, &state).await;
-        connection
-            .handle(
-                &state,
-                ClientMessage::SetTimeMode {
-                    mode: TimeMode::Turn,
-                },
-            )
-            .await;
-
-        let session = connection.session.as_mut().unwrap();
-        while session.battle.awaiting_command().next().is_none() {
-            session.battle.step();
+        let heroes: Vec<CombatantId> = connection
+            .session
+            .as_ref()
+            .unwrap()
+            .battle
+            .awaiting_command()
+            .collect();
+        for hero in heroes {
+            connection.handle(&state, attack(hero.0)).await;
         }
-        assert_eq!(connection.tick(), Vec::new());
+
+        assert_ne!(connection.tick(), Vec::new());
     }
 
     #[tokio::test]

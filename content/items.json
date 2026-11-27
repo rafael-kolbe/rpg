@@ -3,5 +3,6 @@
   "ether": { "action": "ether" },
   "antidote": { "action": "antidote" },
   "revive-feather": { "action": "revive-feather" },
-  "hi-potion": { "action": "hi-potion" }
+  "hi-potion": { "action": "hi-potion" },
+  "healing-pills": { "action": "healing-pills" }
 }

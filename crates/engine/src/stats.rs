@@ -6,8 +6,11 @@ use serde::{Deserialize, Serialize};
 pub(crate) const MAX_LEVEL: u8 = 99;
 /// Highest value of a primary attribute.
 pub(crate) const MAX_ATTRIBUTE: u16 = 255;
-/// Highest max HP.
-pub(crate) const MAX_HP: u16 = 9999;
+/// Highest max HP of a hero.
+pub(crate) const MAX_HERO_HP: u32 = 9999;
+/// Highest max HP of a monster: bosses may pass the heroes' cap, so a
+/// fight against one lasts beyond a few 9999 hits.
+pub(crate) const MAX_MONSTER_HP: u32 = 999_999;
 /// Highest max MP.
 pub(crate) const MAX_MP: u16 = 999;
 /// Highest Defense / Magic Defense. 512 would mean immunity in the damage
@@ -77,8 +80,8 @@ impl Default for Equipment {
 pub struct Stats {
     /// Level, `1..=99`. Enters the damage formulas.
     pub level: u8,
-    /// Maximum HP, `1..=9999`.
-    pub max_hp: u16,
+    /// Maximum HP: `1..=9999` for a hero, up to `999_999` for a monster.
+    pub max_hp: u32,
     /// Maximum MP, `0..=999`.
     pub max_mp: u16,
     /// Primary attributes.
@@ -121,8 +124,9 @@ impl Stats {
             .min(MAX_DEFENSE)
     }
 
-    /// The first rule these stats break, if any.
-    pub(crate) fn violation(&self) -> Option<String> {
+    /// The first rule these stats break, if any, with `max_hp` as the
+    /// highest max HP allowed.
+    pub(crate) fn violation(&self, max_hp: u32) -> Option<String> {
         let a = &self.attributes;
         let attributes = [
             ("strength", a.strength),
@@ -136,11 +140,12 @@ impl Stats {
         if !(1..=MAX_LEVEL).contains(&self.level) {
             return Some(format!("level must be 1..={MAX_LEVEL}, got {}", self.level));
         }
-        if !(1..=MAX_HP).contains(&self.max_hp) {
-            return Some(format!("maxHp must be 1..={MAX_HP}, got {}", self.max_hp));
+        if !(1..=max_hp).contains(&self.max_hp) {
+            return Some(format!("maxHp must be 1..={max_hp}, got {}", self.max_hp));
         }
-        if self.max_mp > MAX_MP {
-            return Some(format!("maxMp must be 0..={MAX_MP}, got {}", self.max_mp));
+        // MP is the spirit's strength: a being whose max MP reaches 0 dies.
+        if !(1..=MAX_MP).contains(&self.max_mp) {
+            return Some(format!("maxMp must be 1..={MAX_MP}, got {}", self.max_mp));
         }
         let gear = &self.equipment;
         if !(1..=100).contains(&gear.weapon_accuracy) {
@@ -191,7 +196,10 @@ mod tests {
         let mut s = stats(10, 50);
         s.attributes.luck = 0;
 
-        assert_eq!(s.violation().unwrap(), "luck must be 1..=255, got 0");
+        assert_eq!(
+            s.violation(MAX_HERO_HP).unwrap(),
+            "luck must be 1..=255, got 0"
+        );
     }
 
     #[test]
@@ -199,6 +207,6 @@ mod tests {
         let mut s = stats(10, 50);
         s.level = 100;
 
-        assert!(s.violation().unwrap().starts_with("level"));
+        assert!(s.violation(MAX_HERO_HP).unwrap().starts_with("level"));
     }
 }

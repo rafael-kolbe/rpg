@@ -4,12 +4,12 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::action::{Affinity, Element};
-use crate::ai::{AiProfile, Intent};
+use crate::ai::{Ai, Intent, Wait};
+use crate::element::{Attunement, Element};
 use crate::ids::{ActionId, CombatantId, ItemId, Side};
 use crate::setup::CombatantSetup;
 use crate::stats::Stats;
-use crate::status::{ActiveStatus, StatusKind, StatusTimer};
+use crate::status::{ActiveStatus, Passive, StatusKind, StatusTimer};
 use utils::numbers::saturating_u16;
 
 /// Where a combatant is in its turn cycle.
@@ -17,11 +17,10 @@ use utils::numbers::saturating_u16;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TurnState {
-    /// The ATB gauge is filling (or stopped by Sleep or a knockout).
+    /// The ATB gauge is filling (or stopped by Sleep or a knockout). Its
+    /// command for the coming turn may already be chosen.
     Charging,
-    /// The gauge is full and the player has not chosen a command yet.
-    AwaitingCommand,
-    /// A command was chosen and waits in the action queue.
+    /// The gauge filled: its command waits in the action queue.
     Queued,
     /// Left the battle (a thief running off with its loot): out of reach,
     /// no more turns, and no reward.
@@ -37,25 +36,53 @@ pub struct Combatant {
     pub(crate) stats: Stats,
     pub(crate) attack: ActionId,
     pub(crate) actions: Vec<ActionId>,
-    pub(crate) affinities: BTreeMap<Element, Affinity>,
+    /// The element it defends with ([`CombatantSetup::element`]).
+    pub(crate) element: Attunement,
     pub(crate) status_immunities: Vec<StatusKind>,
-    pub(crate) ai: Option<AiProfile>,
+    pub(crate) passives: Vec<Passive>,
+    pub(crate) ai: Option<Ai>,
     pub(crate) player_controlled: bool,
     /// Its fall ends the battle for its side ([`CombatantSetup::leader`]).
     pub(crate) leader: bool,
 
-    pub(crate) hp: u16,
+    pub(crate) hp: u32,
     pub(crate) mp: u16,
     /// ATB gauge, `0..=ATB_FULL`.
     pub(crate) atb: u32,
     pub(crate) state: TurnState,
     pub(crate) statuses: Vec<ActiveStatus>,
-    pub(crate) defending: bool,
-    /// Engine-controlled only: the command chosen for its next turn.
+    /// The command for its next turn, run when the gauge fills: the AI's
+    /// choice, or the player's order (whose item is already reserved).
     pub(crate) intent: Option<Intent>,
     /// Items it stole: it flees with them on its next turn, or drops them
     /// when knocked out first.
     pub(crate) stolen: Vec<ItemId>,
+    /// Knocked out by an ally's Devour rather than by the other side.
+    pub(crate) devoured: bool,
+    /// Waits of its script's once-every-few-actions rules, by action.
+    pub(crate) waits: BTreeMap<ActionId, Wait>,
+    /// Its lines not said yet ([`CombatantSetup::lines`]).
+    pub(crate) lines: Vec<crate::setup::FoeLine>,
+    /// Its escape offer, until made ([`CombatantSetup::escape_offer`]).
+    pub(crate) escape_offer: Option<crate::setup::EscapeOffer>,
+    /// Action categories that cannot hurt it ([`CombatantSetup::immune_to`]).
+    pub(crate) immune_to: Vec<crate::action::ActionCategory>,
+    /// Extra damage by element, in percent ([`CombatantSetup::element_boost`]).
+    pub(crate) element_boost: BTreeMap<Element, u8>,
+    /// Its own items ([`CombatantSetup::items`]), for a monster or a guest;
+    /// `None` for the party's own heroes, who draw on the party's bag.
+    pub(crate) items: Option<BTreeMap<ItemId, u16>>,
+    /// Gravity damage taken, weighted by level: every
+    /// [`crate::damage::GRAVITY_UNIT`] of it takes a point of Dexterity.
+    pub(crate) gravity_taken: u64,
+    /// Death damage taken, weighted by level: every
+    /// [`crate::damage::DEATH_UNIT`] of it takes a point of MP and max MP.
+    pub(crate) death_taken: u64,
+    /// How many times it used each action in this battle.
+    pub(crate) used: BTreeMap<ActionId, u8>,
+    /// Own actions taken without each status its script watches
+    /// ([`crate::ai::Condition::LacksStatusFor`]).
+    pub(crate) without: BTreeMap<StatusKind, u8>,
 }
 
 impl Combatant {
@@ -74,17 +101,28 @@ impl Combatant {
             stats: setup.stats,
             attack: setup.attack,
             actions: setup.actions,
-            affinities: setup.affinities,
+            element: setup.element,
             status_immunities: setup.status_immunities,
+            passives: setup.passives,
             ai: setup.ai,
             leader: setup.leader,
             player_controlled,
             atb: 0,
             state: TurnState::Charging,
             statuses: Vec::new(),
-            defending: false,
             intent: None,
             stolen: Vec::new(),
+            devoured: false,
+            waits: BTreeMap::new(),
+            lines: setup.lines,
+            escape_offer: setup.escape_offer,
+            immune_to: setup.immune_to,
+            element_boost: setup.element_boost,
+            items: (side == Side::Enemies || setup.guest).then_some(setup.items),
+            used: BTreeMap::new(),
+            gravity_taken: 0,
+            death_taken: 0,
+            without: BTreeMap::new(),
         }
     }
 
@@ -126,7 +164,7 @@ impl Combatant {
 
     /// Current HP.
     #[must_use]
-    pub fn hp(&self) -> u16 {
+    pub fn hp(&self) -> u32 {
         self.hp
     }
 
@@ -148,10 +186,18 @@ impl Combatant {
         self.state
     }
 
-    /// Whether Defend is halving the damage it takes.
+    /// Techniques it always has.
     #[must_use]
-    pub fn is_defending(&self) -> bool {
-        self.defending
+    pub fn passives(&self) -> &[Passive] {
+        &self.passives
+    }
+
+    /// Whether a physical hit may be guarded: the Guard passive or status,
+    /// and awake to raise the guard.
+    pub(crate) fn can_guard(&self) -> bool {
+        (self.passives.contains(&Passive::Guard) || self.has_status(StatusKind::Guard))
+            && !self.has_status(StatusKind::Sleep)
+            && !self.has_status(StatusKind::Distracted)
     }
 
     /// Statuses currently on it, with the time left on timed ones.
@@ -194,11 +240,11 @@ impl Combatant {
     /// Current HP as a percentage of max HP, rounded up so that a living
     /// combatant is never at 0%.
     pub(crate) fn hp_percent(&self) -> u16 {
-        let percent = u32::from(self.hp) * 100;
-        saturating_u16(u64::from(percent.div_ceil(u32::from(self.stats.max_hp))))
+        let percent = u64::from(self.hp) * 100;
+        saturating_u16(percent.div_ceil(u64::from(self.stats.max_hp)))
     }
 
-    /// Back to an empty gauge after acting, defending or falling asleep.
+    /// Back to an empty gauge after acting, cancelling or falling asleep.
     pub(crate) fn reset_turn(&mut self) {
         self.atb = 0;
         self.state = TurnState::Charging;

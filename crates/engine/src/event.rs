@@ -17,12 +17,17 @@ use crate::status::StatusKind;
     rename_all_fields = "camelCase"
 )]
 pub enum BattleEvent {
-    /// A gauge filled: the combatant can act.
-    TurnReady {
+    /// The player chose a hero's command for its coming turn; it runs when
+    /// the gauge fills. An item is reserved at once.
+    CommandChosen {
         /// Who.
-        combatant: CombatantId,
+        actor: CombatantId,
+        /// The action that will run.
+        action: ActionId,
+        /// The item it will use, already taken from the inventory.
+        item: Option<ItemId>,
     },
-    /// A command was chosen and joined the action queue.
+    /// A gauge filled and its command joined the action queue.
     ActionQueued {
         /// Who.
         actor: CombatantId,
@@ -30,12 +35,6 @@ pub enum BattleEvent {
         action: ActionId,
         /// The item being used, already taken from the inventory.
         item: Option<ItemId>,
-    },
-    /// The combatant chose Defend: damage taken is halved until its next
-    /// action, and its gauge starts over.
-    Defending {
-        /// Who.
-        combatant: CombatantId,
     },
     /// A queued action began executing; the queue is busy for the action's
     /// `durationTicks`.
@@ -51,8 +50,8 @@ pub enum BattleEvent {
         /// MP spent.
         mp_spent: u16,
     },
-    /// A queued action was dropped before executing. A reserved item went
-    /// back to the inventory.
+    /// A chosen or queued action was dropped before executing. A reserved
+    /// item went back to the inventory.
     ActionCancelled {
         /// Who.
         actor: CombatantId,
@@ -80,11 +79,13 @@ pub enum BattleEvent {
         /// Who took it.
         target: CombatantId,
         /// HP lost (0 when an elemental immunity cancels it, shown as "0").
-        amount: u16,
+        amount: u32,
         /// Whether it was a critical hit.
         critical: bool,
         /// Whether the 150% Distracted multiplier applied.
         distracted: bool,
+        /// Whether the target guarded the hit (Guard), halving it.
+        guarded: bool,
         /// Elemental affinity that changed the damage, if any.
         affinity: Option<Affinity>,
     },
@@ -93,7 +94,7 @@ pub enum BattleEvent {
         /// Who.
         target: CombatantId,
         /// HP actually restored (capped at max HP).
-        amount: u16,
+        amount: u32,
     },
     /// MP restored by an action.
     MpRestored {
@@ -107,21 +108,59 @@ pub enum BattleEvent {
         /// Who.
         target: CombatantId,
         /// HP after revival.
-        hp: u16,
+        hp: u32,
+    },
+    /// The party may run from the battle for `seconds` ([`crate::Battle::escape`]).
+    EscapeOffered {
+        /// Fluent message id of what is said.
+        message: String,
+        /// How long the offer stays open.
+        seconds: u16,
+    },
+    /// A Gravity blow took Dexterity, for the rest of the battle.
+    DexterityLost {
+        /// Who lost it.
+        target: CombatantId,
+        /// Points lost.
+        amount: u16,
+    },
+    /// A Death blow took MP and max MP, for the rest of the battle.
+    MaxMpLost {
+        /// Who lost it.
+        target: CombatantId,
+        /// Points lost (of both).
+        amount: u16,
+    },
+    /// The escape offer closed unused.
+    EscapeClosed,
+    /// Someone says a line in battle ([`crate::setup::FoeLine`]).
+    LineSaid {
+        /// Who says it.
+        speaker: CombatantId,
+        /// Fluent message id of the line.
+        message: String,
+    },
+    /// A creature called by `actor` joined the battle at full HP, in the
+    /// place of a fallen ally or in a new one.
+    Summoned {
+        /// Who called it.
+        actor: CombatantId,
+        /// The creature, standing where it now fights.
+        combatant: CombatantId,
     },
     /// Poison pulse.
     PoisonDamaged {
         /// Who.
         target: CombatantId,
         /// HP lost.
-        amount: u16,
+        amount: u32,
     },
     /// Regen pulse.
     Regenerated {
         /// Who.
         target: CombatantId,
         /// HP restored.
-        amount: u16,
+        amount: u32,
     },
     /// A status took hold (or was refreshed).
     StatusApplied {
@@ -207,6 +246,9 @@ pub enum CancelReason {
     ActorKnockedOut,
     /// The actor fell asleep.
     ActorAsleep,
+    /// The player took the command back before the gauge filled; the gauge
+    /// starts over.
+    Withdrawn,
 }
 
 /// Why a queued action could not run.
@@ -220,6 +262,8 @@ pub enum FailReason {
     Silenced,
     /// No valid target was left on the targeted side.
     NoValidTarget,
+    /// Paralysis made it fail.
+    Paralyzed,
 }
 
 /// Why a status ended.

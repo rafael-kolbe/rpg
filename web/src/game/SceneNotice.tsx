@@ -6,14 +6,20 @@ import { Button } from '../ui/Button.tsx'
 import { useMenuKeys } from '../ui/use-menu-keys.ts'
 import { Window } from '../ui/Window.tsx'
 
-type Notice = Extract<SceneView, { type: 'victory' | 'defeat' | 'rested' | 'found' | 'game_over' }>
+type Notice = Extract<
+  SceneView,
+  { type: 'victory' | 'defeat' | 'rested' | 'found' | 'game_over' | 'notice' | 'thought' }
+>
 
 interface Props {
   scene: Notice
   onContinue: () => void
 }
 
-/** Rewards, a defeat, a Game Over, a rest or a chest's loot; confirm closes it. */
+/**
+ * Rewards, a defeat, a Game Over, a rest, a chest's loot, why a way is
+ * closed or a thought of Tauryen (in italics); confirm closes it.
+ */
 export function SceneNotice({ scene, onContinue }: Props) {
   const { t } = useTranslation()
   useMenuKeys((key) => {
@@ -33,6 +39,13 @@ export function SceneNotice({ scene, onContinue }: Props) {
         t('ui-victory-kalds', { amount: rewards.kalds }),
         ...Object.entries(rewards.items).map(([item, count]) =>
           t('ui-found-item', { name: t(`item-${item}`), count: count ?? 0 }),
+        ),
+        ...rewards.questItems.map((item) =>
+          t('ui-found-item', { name: t(`quest-item-${item}`), count: 1 }),
+        ),
+        ...rewards.equipment.map((piece) => t(`equipment-${piece}`)),
+        ...rewards.gathered.map(([quest, count]) =>
+          t('ui-gathered', { quest: t(`quest-${quest}`), count }),
         ),
         ...rewards.levelUps.flatMap((up) => [
           t('ui-level-up', { name: t(`hero-${up.hero}`), level: up.level }),
@@ -54,6 +67,19 @@ export function SceneNotice({ scene, onContinue }: Props) {
       title = t('ui-rested-title')
       lines = [t('ui-rested-text')]
       break
+    case 'notice':
+      title = t('ui-notice-title')
+      lines = [t(scene.message)]
+      break
+    case 'thought':
+      title = t('hero-tauryen')
+      lines = [
+        <em key="thought">
+          {t(scene.message)}
+          {scene.more && ' ▼'}
+        </em>,
+      ]
+      break
     case 'found': {
       const { loot } = scene
       title = t('ui-found-title')
@@ -62,6 +88,7 @@ export function SceneNotice({ scene, onContinue }: Props) {
           t('ui-found-item', { name: t(`item-${item}`), count: count ?? 0 }),
         ),
         ...loot.equipment.map((piece) => t(`equipment-${piece}`)),
+        ...loot.tools.map((tool) => t(`tool-${tool}`)),
         ...(loot.kalds > 0 ? [t('ui-kalds', { amount: loot.kalds })] : []),
       ]
       break

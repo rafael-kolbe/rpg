@@ -30,4 +30,8 @@ kind: NodeKindView | null,
 /**
  * Fluent message id of its name, when explored and named.
  */
-label: string | null, };
+label: string | null, 
+/**
+ * Cannot be entered yet (its way in shows in red).
+ */
+closed: boolean, };

@@ -1,0 +1,324 @@
+{
+  "region": "burrowood",
+  "terrain": "forest",
+  "nodes": {
+    "rope-descent": {
+      "x": 500,
+      "y": 940,
+      "label": "label-to-burrowood",
+      "kind": {"type": "exit", "to": {"instance": "burrowood", "node": "ravine"}},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "ravine-floor": {
+      "x": 500,
+      "y": 820,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}],
+      "banter": [{"dialogue": "banter-ravines-rope", "when": {"party": ["aldren", "rain"], "requires": ["harpy-hunt"], "forbids": ["silver-harpy-slain"]}}]
+    },
+    "east-scree": {
+      "x": 720,
+      "y": 760,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "sunken-hollow": {
+      "x": 880,
+      "y": 640,
+      "label": "label-sunken-hollow",
+      "kind": {"type": "chest", "flag": "ravine-hollow-chest", "items": {"ether": 1}, "equipment": ["hunting-bow"]},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "thorn-gully": {
+      "x": 860,
+      "y": 870,
+      "label": "label-thorn-gully",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "west-ledge": {
+      "x": 290,
+      "y": 760,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}],
+      "banter": [{"dialogue": "banter-ravines-ranks", "when": {"party": ["aldren", "rain"], "requires": ["harpy-hunt"], "forbids": ["silver-harpy-slain"]}}]
+    },
+    "old-camp": {
+      "x": 110,
+      "y": 640,
+      "label": "label-old-camp",
+      "kind": {"type": "chest", "flag": "ravine-camp-chest", "items": {"hi-potion": 2, "potion": 2}, "kalds": 250},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "boulder-path": {
+      "x": 420,
+      "y": 650,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "windbreak": {
+      "x": 220,
+      "y": 520,
+      "label": "label-windbreak",
+      "kind": {"type": "temple"},
+      "thoughts": [{"key": "default", "count": 2}],
+      "banter": [{"dialogue": "banter-ravines-training", "when": {"party": ["aldren", "rain"], "requires": ["harpy-hunt"], "forbids": ["silver-harpy-slain"]}}, {"dialogue": "banter-ravines-bread", "when": {"party": ["aldren", "rain"], "requires": ["silver-harpy-slain"]}}]
+    },
+    "switchback": {
+      "x": 360,
+      "y": 420,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}],
+      "banter": [{"dialogue": "banter-ravines-stronger", "when": {"party": ["aldren", "rain"], "requires": ["harpy-hunt"], "forbids": ["silver-harpy-slain"]}}]
+    },
+    "high-ledge": {
+      "x": 200,
+      "y": 320,
+      "label": "label-high-ledge",
+      "kind": {"type": "chest", "flag": "ravine-ledge-chest", "items": {"ether": 2, "revive-feather": 1}, "kalds": 400},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "summit-path": {
+      "x": 470,
+      "y": 250,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}],
+      "banter": [{"dialogue": "banter-ravines-together", "when": {"party": ["aldren", "rain"], "requires": ["silver-harpy-slain"]}}]
+    },
+    "harpy-nest": {
+      "x": 500,
+      "y": 80,
+      "label": "label-harpy-nest",
+      "kind": {"type": "battle", "monsters": ["silver-harpy"], "flag": "silver-harpy-slain", "when": {"requires": ["harpy-hunt"]}, "boss": true},
+      "thoughts": [{"key": "before-hunt", "count": 2, "when": {"forbids": ["harpy-hunt"]}}, {"key": "default", "count": 2}]
+    },
+    "eyrie-rim": {
+      "x": 690,
+      "y": 190,
+      "label": "label-eyrie-rim",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "east-ridge": {
+      "x": 780,
+      "y": 330,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "bone-shelf": {
+      "x": 910,
+      "y": 450,
+      "label": "label-bone-shelf",
+      "kind": {"type": "chest", "flag": "ravine-bones-chest", "items": {"hi-potion": 3}, "equipment": ["scout-coat"], "kalds": 600},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "crumbling-ledge": {
+      "x": 700,
+      "y": 480,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "echo-gorge": {
+      "x": 560,
+      "y": 570,
+      "label": "label-echo-gorge",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}]
+    }
+  },
+  "trails": [
+    {"a": "rope-descent", "b": "ravine-floor"},
+    {
+      "a": "ravine-floor",
+      "b": "east-scree",
+      "chance": 35,
+      "encounters": [
+        {"weight": 4, "monsters": ["ravine-harpy"]},
+        {"weight": 3, "monsters": ["cliff-lizard"]},
+        {"weight": 4, "monsters": ["ravine-harpy", "ravine-harpy"]},
+        {"weight": 3, "monsters": ["cliff-lizard", "ravine-harpy"]},
+        {"weight": 1, "monsters": ["ravine-harpy", "ravine-harpy", "cliff-lizard"]}
+      ]
+    },
+    {
+      "a": "east-scree",
+      "b": "sunken-hollow",
+      "chance": 35,
+      "encounters": [
+        {"weight": 4, "monsters": ["ravine-harpy"]},
+        {"weight": 3, "monsters": ["cliff-lizard"]},
+        {"weight": 4, "monsters": ["ravine-harpy", "ravine-harpy"]},
+        {"weight": 3, "monsters": ["cliff-lizard", "ravine-harpy"]},
+        {"weight": 1, "monsters": ["ravine-harpy", "ravine-harpy", "cliff-lizard"]}
+      ]
+    },
+    {
+      "a": "east-scree",
+      "b": "thorn-gully",
+      "chance": 35,
+      "encounters": [
+        {"weight": 4, "monsters": ["ravine-harpy"]},
+        {"weight": 3, "monsters": ["cliff-lizard"]},
+        {"weight": 4, "monsters": ["ravine-harpy", "ravine-harpy"]},
+        {"weight": 3, "monsters": ["cliff-lizard", "ravine-harpy"]},
+        {"weight": 1, "monsters": ["ravine-harpy", "ravine-harpy", "cliff-lizard"]}
+      ]
+    },
+    {
+      "a": "ravine-floor",
+      "b": "west-ledge",
+      "chance": 35,
+      "encounters": [
+        {"weight": 4, "monsters": ["ravine-harpy"]},
+        {"weight": 3, "monsters": ["cliff-lizard"]},
+        {"weight": 4, "monsters": ["ravine-harpy", "ravine-harpy"]},
+        {"weight": 3, "monsters": ["cliff-lizard", "ravine-harpy"]},
+        {"weight": 1, "monsters": ["ravine-harpy", "ravine-harpy", "cliff-lizard"]}
+      ]
+    },
+    {
+      "a": "west-ledge",
+      "b": "old-camp",
+      "chance": 40,
+      "encounters": [
+        {"weight": 4, "monsters": ["ravine-harpy"]},
+        {"weight": 3, "monsters": ["cliff-lizard"]},
+        {"weight": 4, "monsters": ["ravine-harpy", "ravine-harpy"]},
+        {"weight": 3, "monsters": ["cliff-lizard", "ravine-harpy"]},
+        {"weight": 1, "monsters": ["ravine-harpy", "ravine-harpy", "cliff-lizard"]}
+      ]
+    },
+    {
+      "a": "west-ledge",
+      "b": "boulder-path",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["cliff-vulture"]},
+        {"weight": 2, "monsters": ["crag-ram"]},
+        {"weight": 3, "monsters": ["cliff-vulture", "ravine-harpy"]},
+        {"weight": 3, "monsters": ["crag-ram", "cliff-lizard"]},
+        {"weight": 2, "monsters": ["cliff-vulture", "cliff-vulture"]},
+        {"weight": 1, "monsters": ["crag-ram", "cliff-vulture", "ravine-harpy"]}
+      ]
+    },
+    {"a": "boulder-path", "b": "windbreak"},
+    {
+      "a": "windbreak",
+      "b": "switchback",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["cliff-vulture"]},
+        {"weight": 2, "monsters": ["crag-ram"]},
+        {"weight": 3, "monsters": ["cliff-vulture", "ravine-harpy"]},
+        {"weight": 3, "monsters": ["crag-ram", "cliff-lizard"]},
+        {"weight": 2, "monsters": ["cliff-vulture", "cliff-vulture"]},
+        {"weight": 1, "monsters": ["crag-ram", "cliff-vulture", "ravine-harpy"]}
+      ]
+    },
+    {
+      "a": "switchback",
+      "b": "high-ledge",
+      "chance": 45,
+      "encounters": [
+        {"weight": 3, "monsters": ["stone-gargoyle"]},
+        {"weight": 3, "monsters": ["gale-wisp"]},
+        {"weight": 3, "monsters": ["gale-wisp", "cliff-vulture"]},
+        {"weight": 2, "monsters": ["stone-gargoyle", "crag-ram"]},
+        {"weight": 2, "monsters": ["gale-wisp", "gale-wisp"]},
+        {"weight": 1, "monsters": ["stone-gargoyle", "gale-wisp", "cliff-vulture"]}
+      ]
+    },
+    {
+      "a": "switchback",
+      "b": "summit-path",
+      "chance": 45,
+      "encounters": [
+        {"weight": 3, "monsters": ["stone-gargoyle"]},
+        {"weight": 3, "monsters": ["gale-wisp"]},
+        {"weight": 3, "monsters": ["gale-wisp", "cliff-vulture"]},
+        {"weight": 2, "monsters": ["stone-gargoyle", "crag-ram"]},
+        {"weight": 2, "monsters": ["gale-wisp", "gale-wisp"]},
+        {"weight": 1, "monsters": ["stone-gargoyle", "gale-wisp", "cliff-vulture"]}
+      ]
+    },
+    {"a": "summit-path", "b": "harpy-nest"},
+    {
+      "a": "summit-path",
+      "b": "eyrie-rim",
+      "chance": 45,
+      "encounters": [
+        {"weight": 3, "monsters": ["stone-gargoyle"]},
+        {"weight": 3, "monsters": ["gale-wisp"]},
+        {"weight": 3, "monsters": ["gale-wisp", "cliff-vulture"]},
+        {"weight": 2, "monsters": ["stone-gargoyle", "crag-ram"]},
+        {"weight": 2, "monsters": ["gale-wisp", "gale-wisp"]},
+        {"weight": 1, "monsters": ["stone-gargoyle", "gale-wisp", "cliff-vulture"]}
+      ]
+    },
+    {
+      "a": "eyrie-rim",
+      "b": "east-ridge",
+      "chance": 45,
+      "encounters": [
+        {"weight": 3, "monsters": ["stone-gargoyle"]},
+        {"weight": 3, "monsters": ["gale-wisp"]},
+        {"weight": 3, "monsters": ["gale-wisp", "cliff-vulture"]},
+        {"weight": 2, "monsters": ["stone-gargoyle", "crag-ram"]},
+        {"weight": 2, "monsters": ["gale-wisp", "gale-wisp"]},
+        {"weight": 1, "monsters": ["stone-gargoyle", "gale-wisp", "cliff-vulture"]}
+      ]
+    },
+    {
+      "a": "east-ridge",
+      "b": "bone-shelf",
+      "chance": 45,
+      "encounters": [
+        {"weight": 3, "monsters": ["stone-gargoyle"]},
+        {"weight": 3, "monsters": ["gale-wisp"]},
+        {"weight": 3, "monsters": ["gale-wisp", "cliff-vulture"]},
+        {"weight": 2, "monsters": ["stone-gargoyle", "crag-ram"]},
+        {"weight": 2, "monsters": ["gale-wisp", "gale-wisp"]},
+        {"weight": 1, "monsters": ["stone-gargoyle", "gale-wisp", "cliff-vulture"]}
+      ]
+    },
+    {
+      "a": "east-ridge",
+      "b": "crumbling-ledge",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["cliff-vulture"]},
+        {"weight": 2, "monsters": ["crag-ram"]},
+        {"weight": 3, "monsters": ["cliff-vulture", "ravine-harpy"]},
+        {"weight": 3, "monsters": ["crag-ram", "cliff-lizard"]},
+        {"weight": 2, "monsters": ["cliff-vulture", "cliff-vulture"]},
+        {"weight": 1, "monsters": ["crag-ram", "cliff-vulture", "ravine-harpy"]}
+      ]
+    },
+    {
+      "a": "crumbling-ledge",
+      "b": "echo-gorge",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["cliff-vulture"]},
+        {"weight": 2, "monsters": ["crag-ram"]},
+        {"weight": 3, "monsters": ["cliff-vulture", "ravine-harpy"]},
+        {"weight": 3, "monsters": ["crag-ram", "cliff-lizard"]},
+        {"weight": 2, "monsters": ["cliff-vulture", "cliff-vulture"]},
+        {"weight": 1, "monsters": ["crag-ram", "cliff-vulture", "ravine-harpy"]}
+      ]
+    },
+    {
+      "a": "echo-gorge",
+      "b": "boulder-path",
+      "chance": 40,
+      "encounters": [
+        {"weight": 3, "monsters": ["cliff-vulture"]},
+        {"weight": 2, "monsters": ["crag-ram"]},
+        {"weight": 3, "monsters": ["cliff-vulture", "ravine-harpy"]},
+        {"weight": 3, "monsters": ["crag-ram", "cliff-lizard"]},
+        {"weight": 2, "monsters": ["cliff-vulture", "cliff-vulture"]},
+        {"weight": 1, "monsters": ["crag-ram", "cliff-vulture", "ravine-harpy"]}
+      ]
+    }
+  ]
+}

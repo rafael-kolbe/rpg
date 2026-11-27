@@ -1,0 +1,27 @@
+{
+  "campaign": {
+    "party": [
+      {
+        "hero": "tauryen",
+        "level": 21
+      },
+      {
+        "hero": "lyra",
+        "level": 21
+      },
+      {
+        "hero": "merrick",
+        "level": 21
+      }
+    ],
+    "enemies": [
+      "silver-harpy"
+    ],
+    "inventory": {
+      "potion": 5,
+      "hi-potion": 3,
+      "ether": 2,
+      "revive-feather": 2
+    }
+  }
+}

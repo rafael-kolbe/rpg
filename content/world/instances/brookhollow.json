@@ -1,39 +1,91 @@
 {
   "region": "brookhollow",
   "terrain": "fields",
+  "hub": "square",
   "nodes": {
     "home": {
       "x": 260,
       "y": 640,
       "label": "label-tauryen-home",
       "kind": {"type": "npc", "name": "npc-brenna", "talks": [{"dialogue": "brenna-later"}]},
-      "event": {"dialogue": "farewell", "when": {"forbids": ["farewell-done"]}}
+      "events": [{"dialogue": "farewell", "when": {"forbids": ["farewell-done"]}}],
+      "thoughts": [{"key": "default", "count": 2}]
     },
     "hilda": {
       "x": 140,
       "y": 540,
       "label": "label-hilda-home",
-      "kind": {"type": "npc", "name": "npc-hilda", "talks": [{"dialogue": "hilda-later"}]}
+      "kind": {"type": "npc", "name": "npc-hilda", "talks": [{"dialogue": "hilda-later"}]},
+      "thoughts": [{"key": "default", "count": 2}]
     },
     "square": {
       "x": 470,
       "y": 560,
       "label": "label-well-square",
-      "kind": {"type": "npc", "name": "npc-jory", "talks": [{"dialogue": "jory-later"}]}
+      "kind": {"type": "npc", "name": "npc-jory", "talks": [{"dialogue": "jory-later"}]},
+      "thoughts": [{"key": "default", "count": 2}]
     },
-    "bertram": {"x": 600, "y": 440, "label": "label-bertram-home", "kind": {"type": "path"}},
-    "barn": {"x": 680, "y": 600, "label": "label-barn", "kind": {"type": "path"}},
-    "mill": {"x": 580, "y": 740, "label": "label-mill", "kind": {"type": "path"}},
-    "river-mouth": {"x": 560, "y": 920, "label": "label-river-mouth", "kind": {"type": "path"}},
-    "fields": {"x": 300, "y": 420, "label": "label-wheat-fields", "kind": {"type": "path"}},
-    "oak": {"x": 130, "y": 330, "label": "label-old-oak", "kind": {"type": "path"}},
-    "cemetery": {"x": 800, "y": 300, "label": "label-hill-cemetery", "kind": {"type": "path"}},
-    "village-gate": {"x": 470, "y": 280, "kind": {"type": "path"}},
+    "bertram": {
+      "x": 600,
+      "y": 440,
+      "label": "label-bertram-home",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "barn": {
+      "x": 680,
+      "y": 600,
+      "label": "label-barn",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "mill": {
+      "x": 580,
+      "y": 740,
+      "label": "label-mill",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "river-mouth": {
+      "x": 560,
+      "y": 920,
+      "label": "label-river-mouth",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "fields": {
+      "x": 300,
+      "y": 420,
+      "label": "label-wheat-fields",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "first-trip", "count": 2, "when": {"forbids": ["lyra-met"]}}, {"key": "default", "count": 1}]
+    },
+    "oak": {
+      "x": 130,
+      "y": 330,
+      "label": "label-old-oak",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "first-trip", "count": 2, "when": {"forbids": ["lyra-met"]}}, {"key": "default", "count": 1}]
+    },
+    "cemetery": {
+      "x": 800,
+      "y": 300,
+      "label": "label-hill-cemetery",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "default", "count": 2}]
+    },
+    "village-gate": {
+      "x": 470,
+      "y": 280,
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "first-trip", "count": 2, "when": {"forbids": ["lyra-met"]}}, {"key": "default", "count": 1}]
+    },
     "north-road": {
       "x": 470,
       "y": 90,
       "label": "label-north-road",
-      "kind": {"type": "exit", "to": {"instance": "burrowood", "node": "south-edge"}}
+      "kind": {"type": "exit", "to": {"instance": "burrowood", "node": "road-1"}},
+      "thoughts": [{"key": "default", "count": 1}]
     }
   },
   "trails": [

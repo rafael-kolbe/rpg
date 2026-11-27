@@ -1,5 +1,7 @@
 //! ATB gauge timing.
 
+use crate::status::StatusKind;
+
 /// Duration of one battle tick, in milliseconds.
 pub const TICK_MS: u32 = 100;
 
@@ -13,73 +15,87 @@ const BASE_GAIN: u32 = 125;
 /// Highest Dexterity that still speeds the gauge up: a full gauge every 4 s.
 const MAX_DEXTERITY: u32 = 255;
 
-/// How statuses change the gauge speed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Speed {
-    Normal,
-    Haste,
-    Slow,
-    Stopped,
+/// Gauge gained in one tick: `BASE × (Dexterity + 155) / 205 × speed%`,
+/// with Dexterity capped at 255. The line goes through 8 s at Dexterity 50
+/// and 4 s at 255, so speed grows with Dexterity but never past twice the
+/// base. `speed_percent` is what the statuses leave of it ([`speed_percent`]).
+pub(crate) fn gain_per_tick(dexterity: u16, speed_percent: u32) -> u32 {
+    let dexterity = u32::from(dexterity).min(MAX_DEXTERITY);
+    BASE_GAIN * (dexterity + 155) / 205 * speed_percent / 100
 }
 
-/// Gauge gained in one tick: `BASE × (Dexterity + 155) / 205 × speed`, with
-/// Dexterity capped at 255. The line goes through 8 s at Dexterity 50 and
-/// 4 s at 255, so speed grows with Dexterity but never past twice the base.
-pub(crate) fn gain_per_tick(dexterity: u16, speed: Speed) -> u32 {
-    let dexterity = u32::from(dexterity).min(MAX_DEXTERITY);
-    let normal = BASE_GAIN * (dexterity + 155) / 205;
-    match speed {
-        Speed::Normal => normal,
-        Speed::Haste => normal * 2,
-        Speed::Slow => normal / 2,
-        Speed::Stopped => 0,
+/// The gauge speed the statuses a combatant `has` leave, in percent: Haste
+/// doubles it, Slow takes half of the normal speed away and Paralysis a
+/// quarter (the two add up), Sleep stops it.
+pub(crate) fn speed_percent(has: impl Fn(StatusKind) -> bool) -> u32 {
+    if has(StatusKind::Sleep) {
+        return 0;
     }
+    let mut percent: u32 = if has(StatusKind::Haste) { 200 } else { 100 };
+    if has(StatusKind::Slow) {
+        percent -= 50;
+    }
+    if has(StatusKind::Paralyze) {
+        percent -= 25;
+    }
+    percent
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn ticks_to_fill(dexterity: u16, speed: Speed) -> u32 {
+    fn ticks_to_fill(dexterity: u16, speed: u32) -> u32 {
         ATB_FULL.div_ceil(gain_per_tick(dexterity, speed))
     }
 
     #[test]
     fn dexterity_50_fills_the_gauge_in_8_seconds() {
-        assert_eq!(ticks_to_fill(50, Speed::Normal) * TICK_MS, 8000);
+        assert_eq!(ticks_to_fill(50, 100) * TICK_MS, 8000);
     }
 
     #[test]
     fn dexterity_255_fills_the_gauge_in_4_seconds() {
-        assert_eq!(ticks_to_fill(255, Speed::Normal) * TICK_MS, 4000);
+        assert_eq!(ticks_to_fill(255, 100) * TICK_MS, 4000);
     }
 
     #[test]
     fn dexterity_above_255_is_no_faster() {
-        assert_eq!(
-            gain_per_tick(999, Speed::Normal),
-            gain_per_tick(255, Speed::Normal)
-        );
+        assert_eq!(gain_per_tick(999, 100), gain_per_tick(255, 100));
     }
 
     #[test]
     fn dexterity_100_fills_the_gauge_in_about_6_5_seconds() {
-        assert_eq!(ticks_to_fill(100, Speed::Normal), 65);
+        assert_eq!(ticks_to_fill(100, 100), 65);
     }
 
     #[test]
     fn dexterity_1_fills_the_gauge_in_about_10_6_seconds() {
-        assert_eq!(ticks_to_fill(1, Speed::Normal), 106);
+        assert_eq!(ticks_to_fill(1, 100), 106);
     }
 
     #[test]
     fn haste_doubles_and_slow_halves_the_speed() {
-        assert_eq!(ticks_to_fill(50, Speed::Haste), 40);
-        assert_eq!(ticks_to_fill(50, Speed::Slow), 162); // 62.5 per tick, truncated
+        assert_eq!(ticks_to_fill(50, 200), 40);
+        assert_eq!(ticks_to_fill(50, 50), 162); // 62.5 per tick, truncated
+    }
+
+    #[test]
+    fn paralysis_slows_by_a_quarter_and_adds_up_with_slow() {
+        let with = |held: &'static [StatusKind]| move |status| held.contains(&status);
+        assert_eq!(speed_percent(with(&[StatusKind::Paralyze])), 75);
+        assert_eq!(
+            speed_percent(with(&[StatusKind::Slow, StatusKind::Paralyze])),
+            25
+        );
+        assert_eq!(
+            speed_percent(with(&[StatusKind::Sleep, StatusKind::Haste])),
+            0
+        );
     }
 
     #[test]
     fn a_stopped_gauge_does_not_move() {
-        assert_eq!(gain_per_tick(255, Speed::Stopped), 0);
+        assert_eq!(gain_per_tick(255, 0), 0);
     }
 }

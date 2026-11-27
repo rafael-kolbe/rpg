@@ -46,4 +46,16 @@ loot: Loot, } | { "type": "board",
 /**
  * Its missions.
  */
-entries: Array<BoardEntry>, } | { "type": "game_over" };
+entries: Array<BoardEntry>, } | { "type": "game_over" } | { "type": "notice", 
+/**
+ * Fluent message id.
+ */
+message: string, } | { "type": "thought", 
+/**
+ * Fluent message id.
+ */
+message: string, 
+/**
+ * Another thought comes after this one.
+ */
+more: boolean, };

@@ -24,7 +24,7 @@ export function rememberedEntry(
   catalog: Catalog,
 ): string | undefined {
   const kind = remembered?.kind
-  if (kind === undefined || kind.type === 'defend') return undefined
+  if (kind === undefined) return undefined
   if (kind.type === 'attack') return level === 'root' ? 'attack' : undefined
   if (kind.type === 'item')
     return level === 'root' ? 'item' : level === 'item' ? kind.id : undefined
@@ -45,7 +45,6 @@ export function repeatCommand(
   catalog: Catalog,
 ): RememberedCommand | null {
   const { kind } = remembered
-  if (kind.type === 'defend') return { kind, target: null }
   const action = usableAction(kind, actor, state, catalog)
   if (action === null) return null
   if (!needsTarget(action)) return { kind, target: null }

@@ -6,8 +6,10 @@ use std::fs;
 use std::path::Path;
 
 use anyhow::{Context, bail};
-use content::{Content, Scenario, load_scenario};
-use engine::{Battle, PartyControl};
+use content::{CampaignBattle, Content, Member, Scenario, load_scenario};
+use engine::{Battle, Encounter, PartyControl};
+use protocol::{CustomBattle, CustomHero, SandboxList, SandboxMonster};
+use world::World;
 
 /// Content definitions plus every scenario in the sandbox directory.
 #[derive(Debug)]
@@ -44,6 +46,76 @@ impl Sandbox {
 
         Ok(Self { content, scenarios })
     }
+
+    /// The scenarios, and the heroes, monsters and items a battle can be put
+    /// together from.
+    pub(crate) fn list(&self, world: &World) -> SandboxList {
+        let campaign = self
+            .scenarios
+            .iter()
+            .filter_map(|(name, scenario)| match scenario {
+                Scenario::Campaign(battle) => Some((name.clone(), custom_of(battle))),
+                Scenario::Written(_) => None,
+            })
+            .collect();
+        SandboxList {
+            scenarios: self.scenarios.keys().cloned().collect(),
+            campaign,
+            heroes: world.map.heroes.keys().cloned().collect(),
+            monsters: world
+                .map
+                .monsters
+                .iter()
+                .map(|(id, monster)| SandboxMonster {
+                    id: id.clone(),
+                    level: monster.battle.stats.level,
+                })
+                .collect(),
+            items: self.content.items.keys().cloned().collect(),
+            max_per_side: u8::try_from(engine::MAX_PER_SIDE).unwrap_or(u8::MAX),
+        }
+    }
+}
+
+/// A campaign scenario as the setup screen shows it.
+fn custom_of(battle: &CampaignBattle) -> CustomBattle {
+    CustomBattle {
+        party: battle
+            .party
+            .iter()
+            .map(|member| CustomHero {
+                hero: member.hero.clone(),
+                level: member.level,
+                guest: member.guest,
+            })
+            .collect(),
+        enemies: battle.enemies.clone(),
+        inventory: battle.inventory.clone(),
+        opening: battle.opening,
+    }
+}
+
+/// The battle a setup screen asked for.
+///
+/// # Errors
+///
+/// A message when a hero or monster does not exist.
+pub(crate) fn custom_encounter(world: &World, battle: &CustomBattle) -> Result<Encounter, String> {
+    let campaign = CampaignBattle {
+        party: battle
+            .party
+            .iter()
+            .map(|hero| Member {
+                hero: hero.hero.clone(),
+                level: hero.level,
+                guest: hero.guest,
+            })
+            .collect(),
+        enemies: battle.enemies.clone(),
+        inventory: battle.inventory.clone(),
+        opening: battle.opening,
+    };
+    Scenario::Campaign(campaign).encounter(world, None)
 }
 
 #[cfg(test)]
@@ -57,5 +129,53 @@ mod tests {
         let sandbox = Sandbox::load(&root.join("content"), &root.join("sandbox")).unwrap();
 
         assert!(sandbox.scenarios.contains_key("battle-basic"));
+    }
+
+    #[test]
+    fn the_wiki_lists_every_monster_and_where_it_is_met() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let content = Content::load(&root.join("content")).unwrap();
+        let world = content.load_world(&root.join("content")).unwrap();
+
+        let wiki = protocol::Wiki::of(&world);
+
+        assert_eq!(wiki.monsters.len(), world.map.monsters.len());
+        let harpy = wiki
+            .monsters
+            .iter()
+            .find(|m| m.id.as_str() == "silver-harpy")
+            .unwrap();
+        assert!(harpy.boss);
+        assert_eq!(
+            harpy.found_in,
+            vec![world::InstanceId::new("burrowood-ravines")]
+        );
+    }
+    #[test]
+    fn a_players_wiki_shows_only_what_the_account_knows_and_every_battle_rule() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let content = Content::load(&root.join("content")).unwrap();
+        let world = content.load_world(&root.join("content")).unwrap();
+        let mut known = world::Known::default();
+        known.monsters.insert(world::MonsterId::new("goblin"));
+        known.items.insert(engine::ItemId::new("potion"));
+
+        let wiki = protocol::Wiki::known_to(&world, &known);
+
+        let monsters: Vec<_> = wiki.monsters.iter().map(|m| m.id.as_str()).collect();
+        assert_eq!(monsters, ["goblin"]);
+        assert_eq!(wiki.items.len(), 1);
+        assert_eq!(wiki.equipment, Vec::new());
+        let goblin = &wiki.monsters[0];
+        assert!(
+            wiki.actions.iter().any(|a| a.id == goblin.attack),
+            "its actions show"
+        );
+        assert!(
+            wiki.actions
+                .iter()
+                .all(|a| a.known_by.iter().all(|m| m.as_str() == "goblin"))
+        );
+        assert_eq!(wiki.statuses.len(), engine::StatusKind::ALL.len());
     }
 }

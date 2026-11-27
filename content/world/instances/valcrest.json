@@ -1,94 +1,159 @@
 {
   "region": "valcrest",
   "terrain": "town",
+  "hub": "guild",
   "nodes": {
     "south-gate": {
       "x": 500,
       "y": 940,
       "label": "label-south-gate",
-      "kind": {"type": "exit", "to": {"instance": "burrowood", "node": "north-edge"}}
+      "kind": {"type": "exit", "to": {"instance": "burrowood", "node": "north-edge"}},
+      "thoughts": [{"key": "night", "count": 1, "when": {"requires": ["night"], "forbids": ["morning"]}}, {"key": "with-lyra", "count": 1, "when": {"party": ["lyra"], "forbids": ["report-done"]}}, {"key": "after-lich", "count": 1, "when": {"requires": ["lich-fought"]}}, {"key": "default", "count": 2}],
+      "events": [{"dialogue": "night-stay", "when": {"requires": ["night"], "forbids": ["morning"]}}]
     },
-    "plaza": {"x": 500, "y": 720, "label": "label-plaza", "kind": {"type": "path"}},
+    "plaza": {
+      "x": 500,
+      "y": 650,
+      "label": "label-plaza",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "night", "count": 2, "when": {"requires": ["night"], "forbids": ["morning"]}}, {"key": "night", "count": 1, "when": {"requires": ["night"], "forbids": ["morning"]}}, {"key": "with-lyra", "count": 1, "when": {"party": ["lyra"], "forbids": ["report-done"]}}, {"key": "before-guild", "count": 2, "when": {"requires": ["report-done"], "forbids": ["registered"]}}, {"key": "after-lich", "count": 2, "when": {"requires": ["lich-fought"]}}, {"key": "default", "count": 1}],
+      "banter": [{"dialogue": "banter-valcrest-big-city", "when": {"party": ["lyra"], "requires": ["camp-destroyed"], "forbids": ["report-done"]}}]
+    },
     "army-post": {
       "x": 780,
-      "y": 800,
+      "y": 790,
       "label": "label-army-post",
-      "kind": {
-        "type": "npc",
-        "name": "npc-garrick",
-        "talks": [{"dialogue": "garrick-later", "when": {"requires": ["report-done"]}}]
-      },
-      "event": {
-        "dialogue": "the-report",
-        "when": {"requires": ["camp-destroyed"], "forbids": ["report-done"]}
-      }
+      "kind": {"type": "npc", "name": "npc-garrick", "talks": [{"dialogue": "garrick-later", "when": {"requires": ["report-done"]}}]},
+      "events": [{"dialogue": "the-report", "when": {"requires": ["camp-destroyed"], "forbids": ["report-done"]}}],
+      "thoughts": [{"key": "default", "count": 1}]
     },
     "guild": {
       "x": 500,
-      "y": 540,
+      "y": 420,
       "label": "label-guild",
-      "kind": {
-        "type": "npc",
-        "name": "npc-delia",
-        "talks": [{"dialogue": "delia-later", "when": {"requires": ["registered"]}}]
-      },
-      "event": {
-        "dialogue": "guild-register",
-        "when": {"requires": ["report-done"], "forbids": ["registered"]}
-      }
-    },
-    "guild-board": {
-      "x": 320,
-      "y": 500,
-      "label": "label-guild-board",
-      "kind": {"type": "board", "quests": ["sewer-rats", "burrowood-goblins", "burrowood-wolves"]}
+      "kind": {"type": "npc", "name": "npc-delia", "talks": [{"dialogue": "delia-advice", "when": {"requires": ["sewer-closed"], "forbids": ["herb-quest"]}}, {"dialogue": "delia-report", "when": {"requires": ["plains-closed"], "forbids": ["night"]}}, {"dialogue": "delia-sleep", "when": {"requires": ["night"], "forbids": ["morning"]}}, {"dialogue": "delia-later", "when": {"requires": ["registered"]}}], "quests": ["sewer-rats", "burrowood-goblins", "burrowood-wolves"]},
+      "events": [{"dialogue": "guild-register", "when": {"requires": ["report-done"], "forbids": ["registered"]}}],
+      "thoughts": [{"key": "night", "count": 1, "when": {"requires": ["night"], "forbids": ["morning"]}}, {"key": "with-lyra", "count": 2, "when": {"party": ["lyra"], "forbids": ["report-done"]}}, {"key": "default", "count": 1}]
     },
     "arsenal": {
-      "x": 230,
-      "y": 650,
+      "x": 260,
+      "y": 620,
       "label": "label-arsenal",
-      "kind": {"type": "shop", "shop": "valcrest-arsenal"}
+      "kind": {"type": "shop", "shop": "valcrest-arsenal"},
+      "thoughts": [{"key": "default", "count": 1}]
     },
     "apothecary": {
-      "x": 240,
-      "y": 800,
+      "x": 230,
+      "y": 790,
       "label": "label-apothecary",
-      "kind": {"type": "shop", "shop": "valcrest-apothecary"}
+      "kind": {"type": "shop", "shop": "valcrest-apothecary"},
+      "thoughts": [{"key": "default", "count": 1}]
     },
     "market": {
       "x": 740,
-      "y": 620,
+      "y": 560,
       "label": "label-market",
-      "kind": {"type": "shop", "shop": "valcrest-market"}
+      "kind": {"type": "shop", "shop": "valcrest-market"},
+      "thoughts": [{"key": "default", "count": 1}]
     },
-    "magic-shop": {"x": 330, "y": 330, "label": "label-magic-shop", "kind": {"type": "sealed"}},
-    "technique-shop": {"x": 670, "y": 330, "label": "label-technique-shop", "kind": {"type": "sealed"}},
-    "inn": {"x": 800, "y": 470, "label": "label-inn", "kind": {"type": "inn", "price": 20}},
-    "temple": {"x": 500, "y": 330, "label": "label-temple", "kind": {"type": "temple"}},
-    "tavern": {"x": 860, "y": 640, "label": "label-tavern", "kind": {"type": "sealed"}},
-    "castle": {"x": 500, "y": 110, "label": "label-castle", "kind": {"type": "sealed"}},
+    "magic-shop": {
+      "x": 290,
+      "y": 250,
+      "label": "label-magic-shop",
+      "kind": {"type": "sealed"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "technique-shop": {
+      "x": 710,
+      "y": 250,
+      "label": "label-technique-shop",
+      "kind": {"type": "sealed"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "inn": {
+      "x": 820,
+      "y": 400,
+      "label": "label-inn",
+      "kind": {"type": "inn", "price": 20},
+      "thoughts": [{"key": "night", "count": 1, "when": {"requires": ["night"], "forbids": ["morning"]}}, {"key": "default", "count": 1}]
+    },
+    "temple": {
+      "x": 500,
+      "y": 240,
+      "label": "label-temple",
+      "kind": {"type": "temple"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "tavern": {
+      "x": 910,
+      "y": 660,
+      "label": "label-tavern",
+      "kind": {"type": "sealed"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "castle": {
+      "x": 500,
+      "y": 80,
+      "label": "label-castle",
+      "kind": {"type": "sealed"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
     "sewer-gate": {
-      "x": 120,
+      "x": 110,
       "y": 900,
       "label": "label-sewer-gate",
       "kind": {"type": "exit", "to": {"instance": "valcrest-sewer-1", "node": "ladder"}},
-      "when": {"forbids": ["sewer-closed"]}
+      "when": {"forbids": ["sewer-closed"]},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "fountain": {
+      "x": 230,
+      "y": 450,
+      "label": "label-fountain",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "night", "count": 1, "when": {"requires": ["night"], "forbids": ["morning"]}}, {"key": "default", "count": 2}]
+    },
+    "old-quarter": {
+      "x": 150,
+      "y": 340,
+      "label": "label-old-quarter",
+      "kind": {"type": "path"},
+      "thoughts": [{"key": "night", "count": 2, "when": {"requires": ["night"], "forbids": ["morning"]}}, {"key": "default", "count": 2}]
+    },
+    "watchtower": {
+      "x": 110,
+      "y": 160,
+      "label": "label-watchtower",
+      "kind": {"type": "sealed"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "west-gate": {
+      "x": 60,
+      "y": 560,
+      "label": "label-west-gate",
+      "kind": {"type": "exit", "to": {"instance": "valcrest-plains", "node": "city-gate"}},
+      "thoughts": [{"key": "night", "count": 1, "when": {"requires": ["night"], "forbids": ["morning"]}}, {"key": "default", "count": 1}],
+      "events": [{"dialogue": "night-stay-west", "when": {"requires": ["night"], "forbids": ["morning"]}}, {"dialogue": "west-gate-closed", "when": {"requires": ["plains-closed"]}}]
     }
   },
   "trails": [
     {"a": "south-gate", "b": "plaza"},
     {"a": "plaza", "b": "army-post"},
-    {"a": "plaza", "b": "guild"},
-    {"a": "guild", "b": "guild-board"},
-    {"a": "plaza", "b": "arsenal"},
+    {"a": "plaza", "b": "guild", "when": {"requires": ["report-done"]}, "closedScene": "lyra-report-first"},
+    {"a": "plaza", "b": "arsenal", "when": {"requires": ["report-done"]}, "closedScene": "lyra-report-first"},
     {"a": "arsenal", "b": "apothecary"},
-    {"a": "plaza", "b": "market"},
+    {"a": "plaza", "b": "market", "when": {"requires": ["report-done"]}, "closedScene": "lyra-report-first"},
     {"a": "market", "b": "tavern"},
     {"a": "guild", "b": "magic-shop"},
     {"a": "guild", "b": "technique-shop"},
     {"a": "market", "b": "inn"},
     {"a": "guild", "b": "temple"},
     {"a": "temple", "b": "castle"},
-    {"a": "apothecary", "b": "sewer-gate"}
+    {"a": "apothecary", "b": "sewer-gate", "when": {"requires": ["sewer-hunt"]}, "closedScene": "sewer-guards"},
+    {"a": "guild", "b": "fountain"},
+    {"a": "fountain", "b": "arsenal"},
+    {"a": "fountain", "b": "old-quarter"},
+    {"a": "old-quarter", "b": "watchtower"},
+    {"a": "old-quarter", "b": "west-gate", "when": {"requires": ["herb-quest"]}, "closedScene": "west-gate-guards"}
   ]
 }

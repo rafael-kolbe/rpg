@@ -4,7 +4,7 @@ import type { NodeView } from '../protocol/generated/NodeView.ts'
 import { nodeAction } from './node-action.ts'
 
 function node(kind: NodeView['kind']): NodeView {
-  return { id: 'n', x: 0, y: 0, fog: 'explored', kind, label: null }
+  return { id: 'n', x: 0, y: 0, fog: 'explored', kind, label: null, closed: false }
 }
 
 describe('nodeAction', () => {

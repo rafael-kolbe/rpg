@@ -21,6 +21,7 @@ export function describeEvent(
       const tags = [
         event.critical ? t('ui-log-tag-critical') : null,
         event.distracted ? t('ui-log-tag-distracted') : null,
+        event.guarded ? t('ui-log-tag-guarded') : null,
         event.affinity ? t(`ui-log-tag-${event.affinity}`) : null,
       ].filter((tag) => tag !== null)
       return t('ui-log-damage', {
@@ -35,6 +36,14 @@ export function describeEvent(
       return t('ui-log-mp', { target: name(event.target), amount: event.amount })
     case 'revived':
       return t('ui-log-revive', { target: name(event.target), hp: event.hp })
+    case 'escape_offered':
+      return t('ui-log-escape-offered', { seconds: event.seconds })
+    case 'escape_closed':
+      return t('ui-log-escape-closed')
+    case 'line_said':
+      return t('ui-log-line', { actor: name(event.speaker), line: t(event.message) })
+    case 'summoned':
+      return t('ui-log-summon', { actor: name(event.actor), target: name(event.combatant) })
     case 'poison_damaged':
       return t('ui-log-poison', { target: name(event.target), amount: event.amount })
     case 'regenerated':
@@ -73,8 +82,10 @@ export function describeEvent(
         target: name(event.target),
         status: t(`ui-status-${event.status}`),
       })
-    case 'defending':
-      return t('ui-log-defend', { actor: name(event.combatant) })
+    case 'dexterity_lost':
+      return t('ui-log-dexterity-lost', { target: name(event.target), amount: event.amount })
+    case 'max_mp_lost':
+      return t('ui-log-max-mp-lost', { target: name(event.target), amount: event.amount })
     case 'knocked_out':
       return t('ui-log-knocked-out', { target: name(event.combatant) })
     case 'action_failed':
@@ -86,7 +97,7 @@ export function describeEvent(
       })
     case 'battle_ended':
       return t(`ui-outcome-${event.outcome}`)
-    case 'turn_ready':
+    case 'command_chosen':
     case 'action_queued':
       return null
   }

@@ -15,6 +15,7 @@
 //! ```
 
 mod campaign;
+mod gambit_sets;
 
 use std::path::PathBuf;
 
@@ -47,6 +48,9 @@ struct Args {
     /// Level of the heroes (not guests) in a campaign scenario.
     #[arg(long)]
     level: Option<u8>,
+    /// The heroes' gambit set (the bot picks one per fight in the campaign).
+    #[arg(long, value_enum, default_value_t = gambit_sets::GambitSet::Common)]
+    gambits: gambit_sets::GambitSet,
 }
 
 fn main() -> anyhow::Result<()> {
@@ -65,12 +69,10 @@ fn main() -> anyhow::Result<()> {
         .encounter(&world, args.level)
         .map_err(|problem| anyhow::anyhow!("{}: {problem}", args.scenario.display()))?;
     let new_battle = |seed| {
-        Battle::new(
-            content.battle_setup(encounter.clone()),
-            seed,
-            PartyControl::Ai,
-        )
-        .with_context(|| format!("invalid scenario {}", args.scenario.display()))
+        let mut setup = content.battle_setup(encounter.clone());
+        args.gambits.apply(&mut setup);
+        Battle::new(setup, seed, PartyControl::Ai)
+            .with_context(|| format!("invalid scenario {}", args.scenario.display()))
     };
 
     if args.runs <= 1 {
@@ -116,8 +118,8 @@ fn name(battle: &Battle, id: CombatantId) -> String {
         .map_or_else(|| id.to_string(), |c| format!("{} {id}", c.name()))
 }
 
-/// The log line of a thief's event.
-fn describe_theft(battle: &Battle, event: &BattleEvent) -> Option<String> {
+/// The log line of a rarer event: a thief's, an escape offer, a summon.
+fn describe_rare(battle: &Battle, event: &BattleEvent) -> Option<String> {
     let n = |id| name(battle, id);
     Some(match event {
         BattleEvent::Stole {
@@ -128,6 +130,20 @@ fn describe_theft(battle: &Battle, event: &BattleEvent) -> Option<String> {
         BattleEvent::Fled { combatant } => format!("{} flees", n(*combatant)),
         BattleEvent::Recovered { combatant, item } => {
             format!("  {} drops the stolen {item}", n(*combatant))
+        }
+        BattleEvent::EscapeOffered { seconds, .. } => {
+            format!("the party may run for {seconds} s")
+        }
+        BattleEvent::EscapeClosed => "the chance to run is gone".to_owned(),
+        BattleEvent::DexterityLost { target, amount } => {
+            format!("{} loses {amount} Dexterity", n(*target))
+        }
+        BattleEvent::MaxMpLost { target, amount } => {
+            format!("{} loses {amount} max MP", n(*target))
+        }
+        BattleEvent::LineSaid { speaker, message } => format!("{} says {message}", n(*speaker)),
+        BattleEvent::Summoned { actor, combatant } => {
+            format!("  {} calls {} into the battle", n(*actor), n(*combatant))
         }
         _ => return None,
     })
@@ -157,18 +173,19 @@ fn describe(battle: &Battle, event: &BattleEvent) -> Option<String> {
             amount,
             critical,
             distracted,
+            guarded,
             affinity,
         } => {
-            let mut tags = Vec::new();
-            if *critical {
-                tags.push("critical".to_owned());
-            }
-            if *distracted {
-                tags.push("distracted".to_owned());
-            }
-            if let Some(affinity) = affinity {
-                tags.push(format!("{affinity:?}").to_lowercase());
-            }
+            let mut tags: Vec<String> = [
+                (*critical, "critical"),
+                (*distracted, "distracted"),
+                (*guarded, "guarded"),
+            ]
+            .into_iter()
+            .filter(|&(on, _)| on)
+            .map(|(_, tag)| tag.to_owned())
+            .collect();
+            tags.extend(affinity.map(|a| format!("{a:?}").to_lowercase()));
             let tags = if tags.is_empty() {
                 String::new()
             } else {
@@ -199,9 +216,6 @@ fn describe(battle: &Battle, event: &BattleEvent) -> Option<String> {
             protector,
             protected,
         } => format!("  {} covers {}", n(*protector), n(*protected)),
-        BattleEvent::Stole { .. } | BattleEvent::Fled { .. } | BattleEvent::Recovered { .. } => {
-            describe_theft(battle, event)?
-        }
         BattleEvent::StatusResisted { target, status } => {
             format!("  {} resists {status:?}", n(*target))
         }
@@ -210,7 +224,6 @@ fn describe(battle: &Battle, event: &BattleEvent) -> Option<String> {
             status,
             reason,
         } => format!("{} loses {status:?} ({reason:?})", n(*target)),
-        BattleEvent::Defending { combatant } => format!("{} defends", n(*combatant)),
         BattleEvent::ActionFailed {
             actor,
             action,
@@ -229,7 +242,8 @@ fn describe(battle: &Battle, event: &BattleEvent) -> Option<String> {
         }
         BattleEvent::KnockedOut { combatant } => format!("{} is knocked out", n(*combatant)),
         BattleEvent::BattleEnded { outcome } => format!("battle ended: {outcome:?}"),
-        BattleEvent::TurnReady { .. } | BattleEvent::ActionQueued { .. } => return None,
+        // Thefts, escapes, summons… or bookkeeping (no line).
+        _ => describe_rare(battle, event)?,
     })
 }
 
@@ -238,6 +252,7 @@ fn describe(battle: &Battle, event: &BattleEvent) -> Option<String> {
 struct Report {
     victories: u64,
     defeats: u64,
+    escapes: u64,
     timeouts: u64,
     total_ticks: u64,
     party_hp_left_percent: u64,
@@ -248,6 +263,7 @@ impl Report {
         match battle.outcome() {
             Some(Outcome::Victory) => self.victories += 1,
             Some(Outcome::Defeat) => self.defeats += 1,
+            Some(Outcome::Escaped) => self.escapes += 1,
             None => self.timeouts += 1,
         }
         self.total_ticks += u64::from(battle.tick());
@@ -277,6 +293,13 @@ impl Report {
             self.defeats,
             percent(self.defeats)
         );
+        if self.escapes > 0 {
+            println!(
+                "escapes:        {} ({:.1}%)",
+                self.escapes,
+                percent(self.escapes)
+            );
+        }
         println!(
             "timeouts:       {} ({:.1}%)",
             self.timeouts,

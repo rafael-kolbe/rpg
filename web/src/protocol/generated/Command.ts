@@ -3,7 +3,8 @@ import type { CombatantId } from "./CombatantId";
 import type { CommandKind } from "./CommandKind";
 
 /**
- * A player's choice for a combatant whose turn is ready.
+ * A player's choice for a hero's coming turn, given while its gauge
+ * charges; it runs when the gauge fills.
  */
 export type Command = { 
 /**

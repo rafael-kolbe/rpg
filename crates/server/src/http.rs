@@ -39,9 +39,12 @@ pub(crate) fn router(state: AppState, web_dir: &Path) -> Router {
     let api = Router::new()
         .route("/health", get(health))
         .route("/game", get(game_summary))
+        .route("/wiki", get(player_wiki))
         .merge(crate::accounts::routes());
     #[cfg(feature = "sandbox")]
-    let api = api.route("/sandbox", get(sandbox_list));
+    let api = api
+        .route("/sandbox", get(sandbox_list))
+        .route("/sandbox/wiki", get(sandbox_wiki));
     let api = api.fallback(|| async { StatusCode::NOT_FOUND });
 
     let web = ServeDir::new(web_dir).fallback(ServeFile::new(web_dir.join("index.html")));
@@ -100,12 +103,38 @@ async fn game_summary(
     }
 }
 
-/// `GET /api/sandbox`: names of the sandbox scenarios.
+/// `GET /api/wiki`: the logged-in player's wiki, only what the account has
+/// come to know.
+async fn player_wiki(
+    State(state): State<AppState>,
+    jar: axum_extra::extract::cookie::CookieJar,
+) -> Result<Json<protocol::Wiki>, StatusCode> {
+    let account = crate::accounts::account_of(&state, &jar)
+        .await
+        .ok_or(StatusCode::UNAUTHORIZED)?;
+    match crate::saves::progress(&state.db, account, &state.world).await {
+        Ok(progress) => Ok(Json(protocol::Wiki::known_to(
+            &state.world,
+            &progress.known,
+        ))),
+        Err(db_error) => {
+            tracing::error!(%db_error, "cannot read the progress for the wiki");
+            Err(StatusCode::SERVICE_UNAVAILABLE)
+        }
+    }
+}
+
+/// `GET /api/sandbox/wiki`: the content as the author's wiki shows it.
+#[cfg(feature = "sandbox")]
+async fn sandbox_wiki(State(state): State<AppState>) -> Json<protocol::Wiki> {
+    Json(protocol::Wiki::of(&state.world))
+}
+
+/// `GET /api/sandbox`: the sandbox scenarios and what a battle can be put
+/// together from.
 #[cfg(feature = "sandbox")]
 async fn sandbox_list(State(state): State<AppState>) -> Json<protocol::SandboxList> {
-    Json(protocol::SandboxList {
-        scenarios: state.sandbox.scenarios.keys().cloned().collect(),
-    })
+    Json(state.sandbox.list(&state.world))
 }
 
 async fn ping_database(db: &PgPool) -> bool {

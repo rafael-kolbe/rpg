@@ -129,6 +129,29 @@
   border-radius: var(--radius);
 }
 
+.instance-map__night {
+  fill: rgb(8 12 35 / 55%);
+  pointer-events: none;
+}
+
+/* Rain: a pattern of streaks sliding down exactly one tile, so it loops. */
+.instance-map__rain {
+  pointer-events: none;
+  animation: rain-fall 0.5s linear infinite;
+}
+
+.instance-map__rain path {
+  stroke: rgb(190 210 255 / 55%);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+@keyframes rain-fall {
+  to {
+    transform: translateY(60px);
+  }
+}
+
 .instance-map--fields .instance-map__ground {
   fill: #4f7a3a;
 }
@@ -176,6 +199,24 @@
 .map-node--reachable:hover.node-icon {
   stroke: #fff;
   stroke-width: 4;
+}
+
+/* The Move list's destination and the trail that leads there. */
+.map-node--closed .node-icon > circle:first-child {
+  stroke: #d9534f;
+  stroke-width: 4;
+}
+
+.trail--aimed {
+  stroke: #ffe066;
+  opacity: 1;
+}
+
+.map-node__aim {
+  fill: none;
+  stroke: #ffe066;
+  stroke-width: 4;
+  stroke-dasharray: 8 6;
 }
 
 .map-node__marker {
@@ -269,8 +310,8 @@
   fill: #5a3a6b;
 }
 
-.node-icon--board > circle:first-child {
-  fill: #6b5a2f;
+.node-icon--gather > circle:first-child {
+  fill: #2f6b4a;
 }
 
 .node-icon--sealed > circle:first-child {
@@ -316,6 +357,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.node-panel__place {
+  flex-basis: 100%;
+  margin: 0;
+  line-height: 1.5;
 }
 
 .node-panel__hint,

@@ -43,12 +43,16 @@ enum Goal {
     /// Walk back and forth from there, fighting, until every hero who takes
     /// orders reaches the level: a player training before a boss.
     TrainTo(u8),
+    /// Gather there (each try is a fight) until the story sets the flag.
+    GatherUntil(&'static str),
 }
 
 /// Chapter 1 (`STORY.md`), in order: instance, node, goal.
 const ROUTE: &[(&str, &str, Goal)] = &[
     ("brookhollow", "north-road", Goal::Use),
     ("burrowood", "hollow", Goal::Use),
+    ("burrowood", "brook-bank", Goal::Use),
+    ("burrowood", "old-stump", Goal::Use),
     ("burrowood", "clearing", Goal::Visit),
     ("burrowood", "fork", Goal::TrainTo(5)),
     ("burrowood", "spring", Goal::Use),
@@ -64,19 +68,47 @@ const ROUTE: &[(&str, &str, Goal)] = &[
         "landing",
         Goal::HuntUntil("squad-formed"),
     ),
+    ("valcrest-sewer-1", "storage", Goal::Use),
+    ("valcrest-sewer-1", "overflow", Goal::Use),
     ("valcrest-sewer-1", "junction", Goal::TrainTo(8)),
     ("valcrest-sewer-1", "maintenance", Goal::Use),
     ("valcrest-sewer-1", "slime-trail", Goal::Visit),
     ("valcrest-sewer-1", "torn-grate", Goal::Visit),
+    ("valcrest-sewer-1", "drip-room", Goal::Use),
     ("valcrest-sewer-1", "stairs-down", Goal::Use),
     ("valcrest-sewer-2", "maintenance", Goal::Use),
+    ("valcrest-sewer-2", "pump-room", Goal::Use),
+    ("valcrest-sewer-2", "flooded-gallery", Goal::Use),
     ("valcrest-sewer-2", "deep-3", Goal::TrainTo(10)),
     ("valcrest-sewer-2", "maintenance", Goal::Use),
     ("valcrest-sewer-2", "hall", Goal::Visit),
+    // Scenes 15–21: Delia's advice, the Plains with the Ashby siblings, the
+    // Water Elemental (the bot takes the escape), the night, the hunt.
+    ("valcrest", "guild", Goal::Use),
+    ("valcrest", "west-gate", Goal::Use),
+    ("valcrest-plains", "river-ford", Goal::Visit),
+    ("valcrest-plains", "reed-bank", Goal::TrainTo(16)),
+    (
+        "valcrest-plains",
+        "herb-bank",
+        Goal::GatherUntil("herb-quest-done"),
+    ),
+    (
+        "valcrest-plains",
+        "reed-bank",
+        Goal::HuntUntil("crocodile-hunt-done"),
+    ),
+    ("valcrest-plains", "wayside-shrine", Goal::Use),
+    // The Water Elemental waits on the river path: no auto save before it,
+    // so a defeat sends the party back and it walks there again.
+    ("valcrest-plains", "riverside-path", Goal::Visit),
+    ("valcrest-plains", "city-gate", Goal::Visit),
+    ("valcrest", "guild", Goal::Use),
+    ("valcrest", "guild", Goal::Use),
 ];
 
 /// The flag the chapter's last scene sets.
-const ARC_COMPLETE: &str = "sewer-closed";
+const ARC_COMPLETE: &str = "harpy-hunt";
 
 /// How a run went.
 #[derive(Debug, Clone, Default)]
@@ -152,7 +184,9 @@ pub(crate) fn play(world: Arc<World>, seed: u64, log: bool) -> anyhow::Result<Re
     };
     bot.settle()?;
     let mut entered = String::new();
-    for &(instance, node, goal) in ROUTE {
+    let mut step = 0;
+    let mut rewinds = 0;
+    while let Some(&(instance, node, goal)) = ROUTE.get(step) {
         if instance != entered {
             instance.clone_into(&mut entered);
             let levels = bot.game.save().party.iter().map(|h| h.level).collect();
@@ -160,6 +194,20 @@ pub(crate) fn play(world: Arc<World>, seed: u64, log: bool) -> anyhow::Result<Re
         }
         bot.objective(instance, node, goal)
             .with_context(|| format!("objective {instance}/{node}"))?;
+        step += 1;
+        // A Game Over far from the last auto save took back a mission done
+        // earlier on the route: go back and do it again, like a player.
+        if let Some(lost) = bot.first_mission_lost(step) {
+            rewinds += 1;
+            if rewinds > MAX_TRIES {
+                bail!("the story keeps sending the party back");
+            }
+            bot.say(&format!(
+                "  back to {}: the defeat took it back",
+                ROUTE[lost].1
+            ));
+            step = lost;
+        }
     }
     if !bot.game.progress().has(&Flag::new(ARC_COMPLETE)) {
         bail!("the route ended without `{ARC_COMPLETE}`");
@@ -170,6 +218,17 @@ pub(crate) fn play(world: Arc<World>, seed: u64, log: bool) -> anyhow::Result<Re
 }
 
 impl Bot {
+    /// The first route step before `step` whose mission flag the game no
+    /// longer has (a Game Over went back past it).
+    fn first_mission_lost(&self, step: usize) -> Option<usize> {
+        ROUTE[..step].iter().position(|&(_, _, goal)| match goal {
+            Goal::HuntUntil(flag) | Goal::GatherUntil(flag) => {
+                !self.game.progress().has(&Flag::new(flag))
+            }
+            _ => false,
+        })
+    }
+
     fn say(&self, line: &str) {
         if self.log {
             println!("{line}");
@@ -223,8 +282,17 @@ impl Bot {
 
     fn attempt(&mut self, target: &Position, goal: Goal) -> anyhow::Result<Result<(), Stop>> {
         self.rest_when_hurt()?;
+        // Resting may have walked into a scene that took the party past this
+        // place (out of town, into an area the story locks): it is skipped.
+        if self.here() != *target && !self.routes().contains_key(target) {
+            self.say(&format!("  skipped {target:?}: the story moved on"));
+            return Ok(Ok(()));
+        }
         if let Err(stop) = self.walk_to(target)? {
             return Ok(Err(stop));
+        }
+        if self.here() != *target {
+            return Ok(Ok(()));
         }
         match goal {
             // Its scenes may start a fight (a boss ambush).
@@ -238,6 +306,7 @@ impl Bot {
             }
             Goal::HuntUntil(flag) => self.hunt_until(&Flag::new(flag)),
             Goal::TrainTo(level) => self.train_to(level),
+            Goal::GatherUntil(flag) => self.gather_until(&Flag::new(flag)),
         }
     }
 
@@ -245,10 +314,15 @@ impl Bot {
     /// half of its HP, like a player keeping its training safe.
     fn rest_when_hurt(&mut self) -> anyhow::Result<()> {
         let view = self.game.view();
-        let (hp, max): (u32, u32) = view.party.iter().fold((0, 0), |(hp, max), hero| {
-            (hp + u32::from(hero.hp), max + u32::from(hero.max_hp))
+        let (hp, max): (u32, u32) = view
+            .party
+            .iter()
+            .fold((0, 0), |(hp, max), hero| (hp + hero.hp, max + hero.max_hp));
+        let (mp, max_mp): (u32, u32) = view.party.iter().fold((0, 0), |(mp, max), hero| {
+            (mp + u32::from(hero.mp), max + u32::from(hero.max_mp))
         });
-        if hp * 2 >= max {
+        // Half the HP or half the MP gone: a boss may wait around the corner.
+        if hp * 2 >= max && mp * 2 >= max_mp {
             return Ok(());
         }
         let here = self.here();
@@ -268,6 +342,7 @@ impl Bot {
             .min_by_key(|(distance, _)| *distance);
         if let Some((_, temple)) = temple
             && self.walk_to(&temple)?.is_ok()
+            && self.here() == temple
         {
             self.command(GameCommand::Interact { ambush: false })?.ok();
         }
@@ -313,6 +388,7 @@ impl Bot {
             .find_map(|(position, step)| matches!(step, Step::Move(_)).then_some(position))
             .context("nowhere to hunt")?;
         for _ in 0..200 {
+            self.rest_when_hurt()?;
             if self.game.progress().has(flag) {
                 return Ok(Ok(()));
             }
@@ -320,6 +396,23 @@ impl Bot {
                 if let Err(stop) = self.walk_to(end)? {
                     return Ok(Err(stop));
                 }
+            }
+        }
+        bail!("`{flag}` never came")
+    }
+
+    fn gather_until(&mut self, flag: &Flag) -> anyhow::Result<Result<(), Stop>> {
+        let home = self.here();
+        for _ in 0..100 {
+            self.rest_when_hurt()?;
+            if self.game.progress().has(flag) {
+                return Ok(Ok(()));
+            }
+            if let Err(stop) = self.walk_to(&home)? {
+                return Ok(Err(stop));
+            }
+            if let Err(stop) = self.command(GameCommand::Interact { ambush: false })? {
+                return Ok(Err(stop));
             }
         }
         bail!("`{flag}` never came")
@@ -363,6 +456,8 @@ impl Bot {
                 | SceneView::Victory { .. }
                 | SceneView::Rested
                 | SceneView::Found { .. }
+                | SceneView::Notice { .. }
+                | SceneView::Thought { .. }
                 | SceneView::Board { .. } => self.game.act(GameCommand::Next),
             }
             .map_err(|error| anyhow::anyhow!("scene refused: {error}"))?;
@@ -389,10 +484,17 @@ impl Bot {
             .iter()
             .map(|e| e.name.clone())
             .collect();
-        let mut battle = Battle::new(order.setup, order.seed, PartyControl::Ai)
+        // A saved gambit set for this kind of fight, like a careful player.
+        let mut setup = order.setup;
+        crate::gambit_sets::GambitSet::for_battle(&setup).apply(&mut setup);
+        let mut battle = Battle::new(setup, order.seed, PartyControl::Ai)
             .context("the game ordered an invalid battle")?;
         while battle.outcome().is_none() && battle.tick() < MAX_BATTLE_TICKS {
             battle.step();
+            // A foe that offers an escape is one the bot does not risk.
+            if battle.escape_window().is_some() {
+                battle.escape().context("an escape on offer was refused")?;
+            }
         }
         let outcome = battle.outcome().unwrap_or(Outcome::Defeat);
         let party: Vec<_> = battle
@@ -480,8 +582,9 @@ impl Bot {
         routes
     }
 
-    /// Walks to `target`. Arriving where a scene moves the party elsewhere
-    /// (a cut to the next place of the story) counts as arriving.
+    /// Walks to `target`. A scene that moves the party to another instance
+    /// on the way (a cut to the next place of the story) ends the walk: where
+    /// it was going no longer matters.
     fn walk_to(&mut self, target: &Position) -> anyhow::Result<Result<(), Stop>> {
         while &self.here() != target {
             let step = self
@@ -502,24 +605,35 @@ impl Bot {
                 return Ok(Err(stop));
             }
             let here = self.here();
-            if expected.as_ref().is_some_and(|expected| expected == target)
-                && &here != target
-                && here.instance != target.instance
-            {
+            if expected.as_ref() != Some(&here) && here.instance != target.instance {
                 return Ok(Ok(()));
             }
         }
         Ok(Ok(()))
     }
 
-    /// Drinks potions outside battle for heroes below half HP.
+    /// Drinks potions outside battle for heroes below half HP, where no
+    /// temple of this instance offers a free rest instead.
     fn patch_up(&mut self) -> anyhow::Result<()> {
+        let instance_id = self.here().instance;
+        let temple_near = self
+            .world
+            .map
+            .instances
+            .get(&instance_id)
+            .is_some_and(|instance| {
+                instance
+                    .nodes
+                    .values()
+                    .any(|node| node.kind == NodeKind::Temple)
+            });
+        if temple_near {
+            return Ok(());
+        }
         let potion = ItemId::new("potion");
         let view = self.game.view();
         for (index, hero) in view.party.iter().enumerate() {
-            if u32::from(hero.hp) * 2 < u32::from(hero.max_hp)
-                && view.inventory.get(&potion).copied().unwrap_or(0) > 1
-            {
+            if hero.hp * 2 < hero.max_hp && view.inventory.get(&potion).copied().unwrap_or(0) > 1 {
                 let hero = u8::try_from(index)?;
                 self.game
                     .act(GameCommand::UseItem {
@@ -567,13 +681,22 @@ impl Bot {
             .context("nowhere to grind")?;
         let start = self.report.battles - self.report.defeats;
         while self.report.battles - self.report.defeats < start + GRIND_WINS {
+            let battles = self.report.battles;
             for end in [&a, &b] {
+                // A defeat leaves the party on its last legs: rest first.
+                self.rest_when_hurt()?;
                 if let Err(Stop::Defeated) = self.walk_to(end)? {
                     self.say("  defeated while grinding");
                 }
             }
             if self.report.defeats > 200 {
                 bail!("grinding never ends");
+            }
+            // A scene sends the party back from that trail (a gate the story
+            // closed): there is nothing to train on here.
+            if self.report.battles == battles {
+                self.say("  nowhere to train: the story keeps the party away");
+                break;
             }
         }
         self.walk_to(&home)?.ok();
@@ -597,10 +720,11 @@ impl Bot {
         };
         // Gear first: better weapon and armor for each hero, when affordable.
         for hero in self.game.view().party {
-            for slot in [Slot::Weapon, Slot::Armor] {
+            for slot in [Slot::Weapon, Slot::Armor, Slot::Accessory] {
                 let worn = match slot {
                     Slot::Weapon => hero.weapon.clone(),
                     Slot::Armor => hero.armor.clone(),
+                    Slot::Accessory => hero.accessory.clone(),
                 };
                 let score = |id: &EquipmentId| self.score(id);
                 let current = worn.as_ref().map_or(0, &score);
@@ -608,7 +732,7 @@ impl Bot {
                     .iter()
                     .filter_map(|entry| match &entry.good {
                         ShopGood::Equipment { id } => Some((id.clone(), entry.price)),
-                        ShopGood::Item { .. } => None,
+                        ShopGood::Item { .. } | ShopGood::Tool { .. } => None,
                     })
                     .filter(|(id, _)| {
                         self.world.map.equipment.get(id).is_some_and(|def| {
@@ -648,13 +772,30 @@ impl Bot {
                 .get(&ItemId::new(item))
                 .copied()
                 .unwrap_or(0);
-            let affordable = self.game.save().kalds / entry.price.max(1);
+            // Money for a night at the inn stays in the purse.
+            let spendable = self.game.save().kalds.saturating_sub(self.priciest_inn());
+            let affordable = spendable / entry.price.max(1);
             let count = wanted.saturating_sub(owned).min(u16::try_from(affordable)?);
             if count > 0 {
                 self.game.act(GameCommand::Buy { good, count })?;
             }
         }
         Ok(())
+    }
+
+    /// The price of the dearest inn of the world.
+    fn priciest_inn(&self) -> u32 {
+        self.world
+            .map
+            .instances
+            .values()
+            .flat_map(|instance| instance.nodes.values())
+            .filter_map(|node| match node.kind {
+                NodeKind::Inn { price } => Some(price),
+                _ => None,
+            })
+            .max()
+            .unwrap_or(0)
     }
 
     fn score(&self, id: &EquipmentId) -> u16 {
@@ -666,10 +807,11 @@ impl Bot {
     /// Puts on the best piece in the bag for each hero and slot.
     fn equip_best(&mut self) -> anyhow::Result<()> {
         for (index, hero) in self.game.view().party.iter().enumerate() {
-            for slot in [Slot::Weapon, Slot::Armor] {
+            for slot in [Slot::Weapon, Slot::Armor, Slot::Accessory] {
                 let worn = match slot {
                     Slot::Weapon => hero.weapon.clone(),
                     Slot::Armor => hero.armor.clone(),
+                    Slot::Accessory => hero.accessory.clone(),
                 };
                 let current = worn.as_ref().map_or(0, |id| self.score(id));
                 let best = self

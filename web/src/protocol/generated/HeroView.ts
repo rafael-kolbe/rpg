@@ -57,6 +57,10 @@ weapon: EquipmentId | null,
  */
 armor: EquipmentId | null, 
 /**
+ * Worn accessory.
+ */
+accessory: EquipmentId | null, 
+/**
  * Technics and spells.
  */
 actions: Array<ActionId>, };
