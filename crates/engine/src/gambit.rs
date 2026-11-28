@@ -27,7 +27,7 @@ use crate::ai::AiAct;
 use crate::battle::{Battle, CommandKind};
 use crate::combatant::Combatant;
 use crate::damage::{MAX_DAMAGE, heal, status_chance};
-use crate::element::{self, Element, ElementLevel, Elemental};
+use crate::element::{self, Element};
 use crate::ids::CombatantId;
 use crate::preview::{Knowledge, Preview, known, preview_on};
 use crate::status::{PULSE_INTERVAL_TICKS, PULSE_PERCENT, StatusKind};
@@ -96,7 +96,7 @@ pub enum GambitCondition {
     },
     /// Knocked out (for revival).
     KnockedOut,
-    /// Known to take more than plain damage from the element (level 1).
+    /// Known to take more than plain damage from the element.
     WeakTo {
         /// The element.
         element: Element,
@@ -296,7 +296,7 @@ impl Battle {
         }
         match &def.effect {
             Effect::PhysicalDamage { .. } | Effect::MagicalDamage { .. } => {
-                match preview_on(user, &def.effect, target) {
+                match preview_on(user, def, target) {
                     Some(Preview::Damage {
                         min,
                         max,
@@ -398,11 +398,7 @@ fn meets(
         GambitCondition::HasStatus { status } => combatant.has_status(status),
         GambitCondition::LacksStatus { status } => !combatant.has_status(status),
         GambitCondition::WeakTo { element } => known.attunement().is_some_and(|defense| {
-            let attack = Elemental {
-                kind: element,
-                level: ElementLevel::ONE,
-            };
-            matches!(element::outcome(attack, defense), element::Outcome::Damage(ratio) if ratio.raises())
+            matches!(element::outcome(Some(element), defense), element::Outcome::Damage(ratio) if ratio.raises())
         }),
         GambitCondition::Leader => combatant.leader,
         GambitCondition::Toughest => toughest_of_its_side == Some(combatant.id),
@@ -477,6 +473,15 @@ fn status_worth(
                     .is_some_and(|a| a.category == ActionCategory::Magic)
             });
             if casts { hp / 4 } else { 0 }
+        }
+        StatusKind::Exhaust => {
+            let uses_technics = target.actions.iter().any(|id| {
+                battle
+                    .actions
+                    .get(id)
+                    .is_some_and(|a| a.category == ActionCategory::Technic)
+            });
+            if uses_technics { hp / 4 } else { 0 }
         }
         // Out of the fight for a while, or slowed down.
         _ => hp / 4,

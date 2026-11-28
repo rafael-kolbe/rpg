@@ -13,6 +13,7 @@ const STATUSES: StatusKind[] = [
   'regen',
   'sleep',
   'silence',
+  'exhaust',
   'haste',
   'slow',
   'barrier',

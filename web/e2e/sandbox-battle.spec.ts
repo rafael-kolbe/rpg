@@ -155,26 +155,38 @@ test('the wiki lists the monsters as the content has them', async ({ page }) => 
   await page.goto('/sandbox/wiki')
 
   await expect(page.getByTestId('wiki-monster-silver-harpy')).toContainText('Silver Harpy')
-  await page.getByTestId('wiki-search').fill('goblin')
+  await page.getByTestId('wiki-filter').fill('goblin')
   await expect(page.getByTestId('wiki-monster-silver-harpy')).toHaveCount(0)
-  await page.getByTestId('wiki-tab-actions').click()
-  await page.getByTestId('wiki-search').fill('attack')
+  await page.getByTestId('wiki-nav-actions').click()
   await expect(page.getByTestId('wiki-action-attack')).toBeVisible()
 
-  // Each monster has its own page: the infobox, and what each element does.
+  // Each monster has its own page: its data, and what each element does.
   await page.goto('/sandbox/wiki')
   await page.getByRole('link', { name: 'Silver Harpy' }).click()
   await expect(page.getByTestId('wiki-infobox')).toContainText('Wind')
   await expect(page.getByTestId('wiki-damage-taken')).toContainText('Immune')
+  // Fire beats Wind: 200% against its level 2.
+  await expect(page.getByTestId('wiki-damage-taken')).toContainText('200%')
+
+  // The search looks through every section.
+  await page.getByTestId('wiki-search').fill('potion')
+  await page.getByTestId('wiki-search').press('Enter')
+  await expect(page.getByTestId('wiki-results')).toContainText('Hi-Potion')
 })
 
 test('every battle rule shows in the wiki, and a player’s own wiki asks for a login', async ({
   page,
 }) => {
-  await page.goto('/sandbox/wiki')
-  await page.getByTestId('wiki-tab-battle').click()
+  await page.goto('/sandbox/wiki/statuses')
   await expect(page.getByTestId('wiki-status-paralyze')).toContainText('Paralysis')
+  await page.getByTestId('wiki-nav-elements').click()
   await expect(page.getByTestId('wiki-elements')).toContainText('Water')
+  await expect(page.getByTestId('wiki-chart')).toContainText('Immune')
+  // A dense (level 4) element softens its weakness to 150%.
+  await expect(page.getByTestId('wiki-chart')).toContainText('200%')
+  await page.getByTestId('wiki-level-4').click()
+  await expect(page.getByTestId('wiki-chart')).not.toContainText('200%')
+  await expect(page.getByTestId('wiki-chart')).toContainText('150%')
 
   await page.goto('/wiki')
   await expect(page.getByTestId('wiki-login')).toBeVisible()

@@ -5,7 +5,8 @@
  */
 export type HeroStatsView = { 
 /**
- * Strength + weapon.
+ * The attribute behind the hero's attack (Strength up close, Dexterity
+ * from afar) + weapon.
  */
 attack: number, 
 /**
@@ -21,9 +22,9 @@ magicAttack: number,
  */
 magicDefense: number, 
 /**
- * ATB speed, accuracy, evasion.
+ * ATB speed, evasion.
  */
-dexterity: number, 
+agility: number, 
 /**
  * Criticals, status resistance.
  */

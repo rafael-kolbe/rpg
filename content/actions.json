@@ -18,21 +18,21 @@
     "target": "single_enemy",
     "mpCost": 4,
     "durationTicks": 12,
-    "effect": {"type": "magical_damage", "power": 8, "element": {"kind": "fire"}}
+    "effect": {"type": "magical_damage", "power": 8, "element": "fire"}
   },
   "ice": {
     "category": "magic",
     "target": "single_enemy",
     "mpCost": 4,
     "durationTicks": 12,
-    "effect": {"type": "magical_damage", "power": 8, "element": {"kind": "ice"}}
+    "effect": {"type": "magical_damage", "power": 8, "element": "ice"}
   },
   "thunder": {
     "category": "magic",
     "target": "single_enemy",
     "mpCost": 4,
     "durationTicks": 12,
-    "effect": {"type": "magical_damage", "power": 8, "element": {"kind": "lightning"}}
+    "effect": {"type": "magical_damage", "power": 8, "element": "lightning"}
   },
   "sleep": {
     "category": "magic",
@@ -66,6 +66,7 @@
     "category": "technic",
     "target": "single_enemy",
     "melee": true,
+    "mpCost": 3,
     "durationTicks": 10,
     "effect": {"type": "apply_status", "status": "poison", "durationTicks": 600, "accuracy": 80}
   },
@@ -73,7 +74,7 @@
     "category": "technic",
     "target": "single_enemy",
     "melee": true,
-    "mpCost": 6,
+    "mpCost": 3,
     "durationTicks": 20,
     "effect": {"type": "physical_damage", "power": 48}
   },
@@ -118,6 +119,7 @@
     "category": "technic",
     "target": "single_enemy",
     "melee": true,
+    "mpCost": 3,
     "durationTicks": 10,
     "effect": {"type": "apply_status", "status": "poison", "durationTicks": 600, "accuracy": 75}
   },
@@ -125,18 +127,21 @@
     "category": "technic",
     "target": "single_enemy",
     "melee": true,
+    "mpCost": 4,
     "durationTicks": 18,
     "effect": {"type": "physical_damage", "power": 26}
   },
   "war-cry": {
     "category": "technic",
     "target": "user",
+    "mpCost": 4,
     "durationTicks": 10,
     "effect": {"type": "apply_status", "status": "haste", "durationTicks": 300}
   },
   "web": {
     "category": "technic",
     "target": "single_enemy",
+    "mpCost": 3,
     "durationTicks": 10,
     "effect": {"type": "apply_status", "status": "slow", "durationTicks": 300, "accuracy": 70}
   },
@@ -150,6 +155,7 @@
   "bone-storm": {
     "category": "technic",
     "target": "all_enemies",
+    "mpCost": 8,
     "durationTicks": 20,
     "effect": {"type": "physical_damage", "power": 18}
   },
@@ -157,28 +163,29 @@
     "category": "technic",
     "target": "all_enemies",
     "melee": true,
-    "mpCost": 10,
+    "mpCost": 6,
     "durationTicks": 18,
     "effect": {"type": "physical_damage", "power": 12}
   },
   "aimed-shot": {
     "category": "technic",
     "target": "single_enemy",
-    "mpCost": 3,
+    "mpCost": 2,
     "durationTicks": 12,
     "effect": {"type": "physical_damage", "power": 26}
   },
   "poison-arrow": {
     "category": "technic",
     "target": "single_enemy",
-    "mpCost": 4,
+    "mpCost": 3,
     "durationTicks": 10,
-    "effect": {"type": "apply_status", "status": "poison", "durationTicks": 600, "accuracy": 85}
+    "effect": {"type": "apply_status", "status": "poison", "durationTicks": 600, "accuracy": 85},
+    "secondary": {"attribute": "luck", "boosts": "chance"}
   },
   "arrow-rain": {
     "category": "technic",
     "target": "all_enemies",
-    "mpCost": 10,
+    "mpCost": 6,
     "durationTicks": 18,
     "effect": {"type": "physical_damage", "power": 12}
   },
@@ -194,7 +201,7 @@
     "target": "single_ally",
     "mpCost": 5,
     "durationTicks": 10,
-    "effect": {"type": "remove_status", "statuses": ["poison", "silence", "slow", "sleep"]}
+    "effect": {"type": "remove_status", "statuses": ["poison", "silence", "exhaust", "slow", "sleep"]}
   },
   "raise": {
     "category": "magic",
@@ -218,10 +225,11 @@
   "cover": {
     "category": "technic",
     "target": "user",
+    "mpCost": 3,
     "durationTicks": 10,
     "effect": {"type": "apply_status", "status": "cover", "durationTicks": 600}
   },
-  "devour": {"category": "magic", "target": "single_ally", "durationTicks": 16, "effect": {"type": "devour"}},
+  "devour": {"category": "magic", "target": "single_ally", "mpCost": 8, "durationTicks": 16, "effect": {"type": "devour"}},
   "raise-dead": {
     "category": "magic",
     "target": "all_allies",
@@ -234,17 +242,19 @@
     "target": "all_enemies",
     "mpCost": 24,
     "durationTicks": 16,
-    "effect": {"type": "magical_damage", "power": 2, "element": {"kind": "shadow"}}
+    "effect": {"type": "magical_damage", "power": 2, "element": "shadow"}
   },
   "horde-roar": {
     "category": "technic",
     "target": "user",
+    "mpCost": 10,
     "durationTicks": 16,
     "effect": {"type": "summon", "form": "goblin", "upTo": 5, "count": 3}
   },
   "call-reinforcements": {
     "category": "technic",
     "target": "user",
+    "mpCost": 10,
     "durationTicks": 14,
     "effect": {"type": "summon", "form": "goblin", "upTo": 5}
   },
@@ -252,6 +262,7 @@
     "category": "technic",
     "target": "all_enemies",
     "melee": true,
+    "mpCost": 10,
     "durationTicks": 18,
     "effect": {"type": "physical_damage", "power": 30}
   },
@@ -260,12 +271,13 @@
     "target": "single_enemy",
     "mpCost": 12,
     "durationTicks": 14,
-    "effect": {"type": "magical_damage", "power": 4, "element": {"kind": "dark"}}
+    "effect": {"type": "magical_damage", "power": 4, "element": "dark"}
   },
   "steal": {
     "category": "technic",
     "target": "single_enemy",
     "melee": true,
+    "mpCost": 2,
     "durationTicks": 10,
     "effect": {"type": "steal"}
   },
@@ -278,6 +290,7 @@
   "guard-stance": {
     "category": "technic",
     "target": "user",
+    "mpCost": 6,
     "durationTicks": 10,
     "effect": {"type": "apply_status", "status": "guard", "durationTicks": 1200}
   },
@@ -294,26 +307,30 @@
     "category": "technic",
     "target": "single_enemy",
     "melee": true,
+    "mpCost": 6,
     "durationTicks": 18,
     "effect": {"type": "physical_damage", "power": 28}
   },
   "gust": {
     "category": "technic",
     "target": "single_enemy",
+    "mpCost": 4,
     "durationTicks": 12,
-    "effect": {"type": "physical_damage", "power": 20, "element": {"kind": "wind"}}
+    "effect": {"type": "physical_damage", "power": 20, "element": "wind"}
   },
   "horn-charge": {
     "category": "technic",
     "target": "single_enemy",
     "melee": true,
+    "mpCost": 5,
     "durationTicks": 16,
-    "effect": {"type": "physical_damage", "power": 26, "element": {"kind": "earth"}}
+    "effect": {"type": "physical_damage", "power": 26, "element": "earth"}
   },
   "talon-rend": {
     "category": "technic",
     "target": "single_enemy",
     "melee": true,
+    "mpCost": 4,
     "durationTicks": 12,
     "effect": {"type": "physical_damage", "power": 24}
   },
@@ -321,12 +338,14 @@
     "category": "technic",
     "target": "single_enemy",
     "melee": true,
+    "mpCost": 6,
     "durationTicks": 14,
     "effect": {"type": "physical_damage", "power": 28}
   },
   "stone-gaze": {
     "category": "technic",
     "target": "single_enemy",
+    "mpCost": 6,
     "durationTicks": 12,
     "effect": {"type": "apply_status", "status": "slow", "durationTicks": 300, "accuracy": 70}
   },
@@ -334,14 +353,14 @@
     "category": "attack",
     "target": "single_enemy",
     "durationTicks": 8,
-    "effect": {"type": "physical_damage", "power": 14, "element": {"kind": "wind"}}
+    "effect": {"type": "physical_damage", "power": 14, "element": "wind"}
   },
   "wind-blade": {
     "category": "magic",
     "target": "single_enemy",
     "mpCost": 8,
     "durationTicks": 12,
-    "effect": {"type": "magical_damage", "power": 9, "element": {"kind": "wind"}}
+    "effect": {"type": "magical_damage", "power": 9, "element": "wind"}
   },
   "splendid-barrier": {
     "category": "magic",
@@ -354,12 +373,14 @@
   "harpie-shriek": {
     "category": "technic",
     "target": "all_enemies",
+    "mpCost": 12,
     "durationTicks": 14,
     "effect": {"type": "apply_status", "status": "silence", "durationTicks": 300, "accuracy": 80}
   },
   "flight": {
     "category": "technic",
     "target": "user",
+    "mpCost": 6,
     "durationTicks": 10,
     "effect": {"type": "apply_status", "status": "flight", "durationTicks": 1200}
   },
@@ -367,14 +388,16 @@
     "category": "technic",
     "target": "random_enemies",
     "hits": 2,
+    "mpCost": 8,
     "durationTicks": 16,
     "effect": {"type": "physical_damage", "power": 26}
   },
   "thunderous-feather": {
     "category": "technic",
     "target": "single_enemy",
+    "mpCost": 8,
     "durationTicks": 14,
-    "effect": {"type": "physical_damage", "power": 22, "element": {"kind": "lightning"}},
+    "effect": {"type": "physical_damage", "power": 22, "element": "lightning"},
     "also": {"type": "apply_status", "status": "paralyze", "durationTicks": 150, "accuracy": 70}
   },
   "cutting-gale": {
@@ -382,30 +405,31 @@
     "target": "all_enemies",
     "mpCost": 60,
     "durationTicks": 20,
-    "effect": {"type": "magical_damage", "power": 10, "element": {"kind": "wind"}},
+    "effect": {"type": "magical_damage", "power": 10, "element": "wind"},
     "also": {"type": "apply_status", "status": "slow", "durationTicks": 150, "accuracy": 100}
   },
   "shield-bash": {
     "category": "technic",
     "target": "single_enemy",
     "melee": true,
-    "mpCost": 4,
+    "mpCost": 2,
     "durationTicks": 14,
     "effect": {"type": "physical_damage", "power": 26},
-    "also": {"type": "apply_status", "status": "distracted", "accuracy": 50}
+    "also": {"type": "apply_status", "status": "distracted", "accuracy": 50},
+    "secondary": {"attribute": "vitality", "boosts": "damage"}
   },
   "water-lash": {
     "category": "attack",
     "target": "single_enemy",
     "durationTicks": 10,
-    "effect": {"type": "magical_damage", "power": 6, "element": {"kind": "water"}}
+    "effect": {"type": "magical_damage", "power": 6, "element": "water"}
   },
   "tide-bolt": {
     "category": "magic",
     "target": "single_enemy",
     "mpCost": 10,
     "durationTicks": 12,
-    "effect": {"type": "magical_damage", "power": 11, "element": {"kind": "water"}}
+    "effect": {"type": "magical_damage", "power": 11, "element": "water"}
   },
   "twin-torrent": {
     "category": "magic",
@@ -413,19 +437,84 @@
     "hits": 2,
     "mpCost": 18,
     "durationTicks": 16,
-    "effect": {"type": "magical_damage", "power": 9, "element": {"kind": "water"}}
+    "effect": {"type": "magical_damage", "power": 9, "element": "water"}
   },
   "maelstrom": {
     "category": "magic",
     "target": "all_enemies",
     "mpCost": 30,
     "durationTicks": 20,
-    "effect": {"type": "magical_damage", "power": 8, "element": {"kind": "water"}}
+    "effect": {"type": "magical_damage", "power": 8, "element": "water"}
   },
   "focus": {
     "category": "technic",
     "target": "user",
+    "mpCost": 10,
     "durationTicks": 10,
     "effect": {"type": "apply_status", "status": "focus", "durationTicks": 600, "accuracy": 100}
+  },
+  "lunge": {
+    "category": "technic",
+    "target": "single_enemy",
+    "melee": true,
+    "mpCost": 3,
+    "durationTicks": 12,
+    "effect": {"type": "physical_damage", "power": 22}
+  },
+  "gnaw": {
+    "category": "technic",
+    "target": "single_enemy",
+    "melee": true,
+    "mpCost": 3,
+    "durationTicks": 12,
+    "effect": {"type": "physical_damage", "power": 22}
+  },
+  "slime-spit": {
+    "category": "magic",
+    "target": "single_enemy",
+    "mpCost": 4,
+    "durationTicks": 12,
+    "effect": {"type": "magical_damage", "power": 7, "element": "water"}
+  },
+  "hard-shell": {
+    "category": "technic",
+    "target": "user",
+    "mpCost": 4,
+    "durationTicks": 10,
+    "effect": {"type": "apply_status", "status": "barrier", "durationTicks": 300}
+  },
+  "numbing-bite": {
+    "category": "technic",
+    "target": "single_enemy",
+    "melee": true,
+    "mpCost": 4,
+    "durationTicks": 12,
+    "effect": {"type": "physical_damage", "power": 18},
+    "also": {"type": "apply_status", "status": "slow", "durationTicks": 150, "accuracy": 50}
+  },
+  "rotten-grasp": {
+    "category": "technic",
+    "target": "single_enemy",
+    "melee": true,
+    "mpCost": 5,
+    "durationTicks": 14,
+    "effect": {"type": "physical_damage", "power": 22},
+    "also": {"type": "apply_status", "status": "poison", "durationTicks": 600, "accuracy": 50}
+  },
+  "wing-flurry": {
+    "category": "technic",
+    "target": "random_enemies",
+    "hits": 2,
+    "melee": true,
+    "mpCost": 4,
+    "durationTicks": 14,
+    "effect": {"type": "physical_damage", "power": 12}
+  },
+  "screech": {
+    "category": "technic",
+    "target": "all_enemies",
+    "mpCost": 6,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "exhaust", "durationTicks": 150, "accuracy": 40}
   }
 }

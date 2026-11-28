@@ -2,6 +2,7 @@
 import type { ActionCategory } from "./ActionCategory";
 import type { ActionId } from "./ActionId";
 import type { MonsterId } from "./MonsterId";
+import type { Secondary } from "./Secondary";
 import type { TargetRule } from "./TargetRule";
 
 /**
@@ -48,6 +49,10 @@ also: unknown,
  * The numbers its description shows ([`crate::ActionInfo::numbers`]).
  */
 numbers: { [key in string]: number }, 
+/**
+ * The attribute that strengthens it besides its formula's, if any.
+ */
+secondary: Secondary | null, 
 /**
  * Who knows it: monster ids.
  */

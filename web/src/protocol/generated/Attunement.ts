@@ -4,7 +4,7 @@ import type { ElementLevel } from "./ElementLevel";
 
 /**
  * The element a combatant defends with: an element, or Neutral (no
- * element, only its level counts), and its level.
+ * element: every blow lands whole), and its level.
  */
 export type Attunement = { 
 /**

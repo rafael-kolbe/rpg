@@ -10,17 +10,17 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::action::{Effect, TargetRule};
+use crate::action::{ActionDef, Effect, TargetRule};
 use crate::battle::{Battle, CommandKind};
 use crate::combatant::Combatant;
 use crate::damage::{
-    MAX_DAMAGE, after_defense, heal, hit_chance, magical_base, physical_base, status_chance,
+    MAX_DAMAGE, after_defense, heal, hit_chance, magical_base, physical_base, scale, status_chance,
     with_variance,
 };
-use crate::effects::{ElementPart, Modifiers, elemental_part, finish};
-use crate::element::{Attunement, Elemental};
+use crate::effects::{Delivery, ElementPart, Modifiers, elemental_part, finish};
+use crate::element::{Attunement, Element};
 use crate::ids::CombatantId;
-use crate::stats::Stats;
+use crate::stats::{Stats, from_item};
 use crate::status::StatusKind;
 
 /// What an action would do to one target.
@@ -111,7 +111,7 @@ impl Battle {
                 TargetRule::AllEnemies | TargetRule::AllAllies | TargetRule::RandomEnemies => true,
             })
             .filter_map(|c| {
-                let preview = preview_on(user, &def.effect, c)?;
+                let preview = preview_on(user, def, c)?;
                 Some(TargetPreview {
                     target: c.id,
                     preview,
@@ -121,24 +121,26 @@ impl Battle {
     }
 }
 
-/// What `effect` from `user` would do to `target`, as far as `user` knows
+/// What `def` from `user` would do to `target`, as far as `user` knows
 /// `target` ([`known`]).
-pub(crate) fn preview_on(user: &Combatant, effect: &Effect, target: &Combatant) -> Option<Preview> {
+pub(crate) fn preview_on(user: &Combatant, def: &ActionDef, target: &Combatant) -> Option<Preview> {
     let known = known(user, target);
-    match effect {
+    let delivery = Delivery::of(def, &user.stats.attributes);
+    match &def.effect {
         Effect::PhysicalDamage { power, element } => {
             let raw = after_defense(
                 *power,
                 known.stats().map_or(0, Stats::defense),
-                physical_base(user.stats.attack(), user.stats.level),
+                physical_base(user.stats.attack(def.melee), user.stats.level),
             );
+            let raw = scale(raw, delivery.amount_bp);
             let can_evade =
                 !target.has_status(StatusKind::Sleep) && !target.has_status(StatusKind::Distracted);
             let hit_percent = known.stats().filter(|_| can_evade).map(|stats| {
                 hit_chance(
                     user.stats.equipment.weapon_accuracy,
                     user.stats.attributes.dexterity,
-                    stats.attributes.dexterity,
+                    stats.attributes.agility,
                     stats.equipment.evasion,
                 )
             });
@@ -157,6 +159,7 @@ pub(crate) fn preview_on(user: &Combatant, effect: &Effect, target: &Combatant) 
                 known.stats().map_or(0, Stats::magic_defense),
                 magical_base(user.stats.magic_attack(), user.stats.level),
             );
+            let raw = scale(raw, delivery.amount_bp);
             Some(damage_preview(
                 raw,
                 target,
@@ -166,13 +169,23 @@ pub(crate) fn preview_on(user: &Combatant, effect: &Effect, target: &Combatant) 
                 None,
             ))
         }
-        Effect::Heal { power } => Some(Preview::Heal {
-            amount: clamp_u32(heal(*power, user.stats.level, user.stats.attributes.magic)),
-        }),
+        Effect::Heal { power } => {
+            let amount = heal(*power, user.stats.level, user.stats.attributes.magic);
+            Some(Preview::Heal {
+                amount: clamp_u32(scale(amount, delivery.amount_bp).min(MAX_DAMAGE)),
+            })
+        }
         Effect::RestoreHp { amount } => Some(Preview::Heal {
-            amount: u32::from(*amount),
+            amount: clamp_u32(
+                from_item(u64::from(*amount), target.stats.attributes.vitality).min(MAX_DAMAGE),
+            ),
         }),
-        Effect::RestoreMp { amount } => Some(Preview::RestoreMp { amount: *amount }),
+        Effect::RestoreMp { amount } => Some(Preview::RestoreMp {
+            amount: u16::try_from(
+                from_item(u64::from(*amount), target.stats.attributes.spirit).min(MAX_DAMAGE),
+            )
+            .unwrap_or(u16::MAX),
+        }),
         Effect::Revive { hp_percent } => Some(Preview::Revive {
             hp: clamp_u32((u64::from(target.stats.max_hp) * u64::from(*hp_percent) / 100).max(1)),
         }),
@@ -185,7 +198,9 @@ pub(crate) fn preview_on(user: &Combatant, effect: &Effect, target: &Combatant) 
                 0
             } else {
                 let luck = known.stats().map_or(0, |stats| stats.attributes.luck);
-                status_chance(*accuracy, luck)
+                let accuracy = u8::try_from(scale(u64::from(*accuracy), delivery.chance_bp))
+                    .unwrap_or(u8::MAX);
+                status_chance(accuracy, luck)
             };
             Some(Preview::Status {
                 status: *status,
@@ -209,7 +224,7 @@ pub(crate) fn preview_on(user: &Combatant, effect: &Effect, target: &Combatant) 
 fn damage_preview(
     raw: u64,
     target: &Combatant,
-    element: Option<Elemental>,
+    element: Option<Element>,
     known: Knowledge,
     barrier: StatusKind,
     hit_percent: Option<u8>,
@@ -307,7 +322,7 @@ mod tests {
     #[test]
     fn numbers_and_weaknesses_show_only_once_the_foe_is_analyzed() {
         let mut weak = fighter("weak");
-        // Fire beats Wind.
+        // Fire beats Wind: 200% against level 1.
         weak.element = crate::test_support::attuned(crate::element::Element::Wind);
         let setup = catalog_setup(vec![fighter("mage")], vec![fighter("wolf"), weak]);
         let mut battle = Battle::new(setup, 7, PartyControl::Player).unwrap();

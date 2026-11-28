@@ -7,13 +7,14 @@
 use std::collections::BTreeMap;
 
 use engine::{
-    ActionCategory, ActionDef, ActionId, Ai, Attunement, Element, ItemId, Rarity, StatusKind,
-    TargetRule,
+    ActionCategory, ActionDef, ActionId, Ai, AiProfile, Attunement, Element, ItemId, Rarity,
+    StatusKind, TargetRule,
 };
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use world::def::{NodeKind, Rank, Slot};
-use world::{InstanceId, Known, MonsterId, World};
+use world::mastery::{self, Budget, SkillKind, Trait, TreeDef};
+use world::{ClassId, InstanceId, Known, MonsterId, SkillId, World};
 
 use crate::state::numbers_of_action;
 
@@ -34,9 +35,129 @@ pub struct Wiki {
     pub statuses: Vec<StatusKind>,
     /// Every element and how it stands against the others.
     pub elements: Vec<WikiElement>,
+    /// What each element does to each other one, for each defender level.
+    pub chart: Vec<AtLevel<ChartRow>>,
+    /// Every class and its Mastery Tree (rules: shown whole in every wiki).
+    pub classes: Vec<WikiClass>,
 }
 
-/// What a level 1 blow of `element` does to a monster.
+/// A class and its Mastery Tree.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct WikiClass {
+    /// Its id (name: `class-<id>`).
+    pub id: ClassId,
+    /// Its paths, in order (name: `ui-wiki-path-<id>`).
+    pub paths: Vec<String>,
+    /// Its skills.
+    pub skills: Vec<WikiSkill>,
+    /// What learning everything and maxing the main skills cost.
+    pub budget: Budget,
+    /// Mastery points a character ends with.
+    pub points: u32,
+}
+
+/// One skill of a tree.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct WikiSkill {
+    /// Its id (name: `skill-<id>`).
+    pub id: SkillId,
+    /// Technic, spell or passive.
+    pub kind: SkillKind,
+    /// Its path.
+    pub path: String,
+    /// One of the class's main skills.
+    pub core: bool,
+    /// It heals: its damage steps are healing.
+    pub heals: bool,
+    /// Where the diagram draws it: column, row.
+    pub at: [u8; 2],
+    /// What it needs first.
+    pub requires: Vec<WikiRequirement>,
+    /// Its five levels: the choices each offers.
+    pub levels: Vec<Vec<WikiLevelOption>>,
+    /// Points each level costs.
+    pub costs: Vec<u32>,
+}
+
+/// A skill needed first, at a level.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct WikiRequirement {
+    /// The skill.
+    pub skill: SkillId,
+    /// The level it must reach.
+    pub level: u8,
+}
+
+/// One choice of a level.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct WikiLevelOption {
+    /// The kind of choice.
+    #[serde(rename = "trait")]
+    pub pick: Trait,
+    /// Its numbers, by name.
+    pub numbers: BTreeMap<String, u32>,
+}
+
+impl WikiClass {
+    fn of(id: &ClassId, tree: &TreeDef) -> Self {
+        let skills = tree
+            .skills
+            .iter()
+            .map(|(skill_id, skill)| WikiSkill {
+                id: skill_id.clone(),
+                kind: skill.kind,
+                path: skill.path.clone(),
+                core: skill.core,
+                heals: skill.heals,
+                at: skill.at,
+                requires: skill
+                    .requires
+                    .iter()
+                    .map(|(skill, &level)| WikiRequirement {
+                        skill: skill.clone(),
+                        level,
+                    })
+                    .collect(),
+                levels: skill
+                    .levels
+                    .iter()
+                    .map(|options| {
+                        options
+                            .iter()
+                            .map(|o| WikiLevelOption {
+                                pick: o.pick,
+                                numbers: o.numbers.clone(),
+                            })
+                            .collect()
+                    })
+                    .collect(),
+                costs: (1..=5)
+                    .map(|level| {
+                        mastery::cost_to(skill.kind, level)
+                            - mastery::cost_to(skill.kind, level - 1)
+                    })
+                    .collect(),
+            })
+            .collect();
+        Self {
+            id: id.clone(),
+            paths: tree.paths.clone(),
+            skills,
+            budget: mastery::budget(tree),
+            points: mastery::MASTERY_POINTS,
+        }
+    }
+}
+
+/// What a blow of `element` does to a defender.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -66,32 +187,76 @@ pub enum Taken {
     },
 }
 
-/// What a plain blow and each element at level 1 do to `defense`.
+/// What blows do to defenders of one element level ([`engine::element`]):
+/// one table per level, as the level of the one struck sets the numbers.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct AtLevel<T> {
+    /// The defenders' element level, 1 to 4.
+    pub level: u8,
+    /// What happens at that level.
+    pub at: Vec<T>,
+}
+
+/// What a plain blow and a blow of each element do to `defense`.
 fn damage_taken(defense: Attunement) -> Vec<ElementTaken> {
+    neutral_and_elements()
+        .map(|element| ElementTaken {
+            element,
+            taken: taken_by(element, defense),
+        })
+        .collect()
+}
+
+/// Neutral (no element), then every element.
+fn neutral_and_elements() -> impl Iterator<Item = Option<Element>> {
+    std::iter::once(None).chain(Element::ALL.into_iter().map(Some))
+}
+
+/// What a blow of `attack` (none: a plain blow) does to `defense`.
+fn taken_by(attack: Option<Element>, defense: Attunement) -> Taken {
     let percent = |ratio: engine::element::Ratio| u32::try_from(ratio.of(100)).unwrap_or(u32::MAX);
-    std::iter::once(None)
-        .chain(Element::ALL.into_iter().map(Some))
-        .map(|element| {
-            let outcome = element.map_or_else(
-                || engine::element::neutral_outcome(defense),
-                |kind| {
-                    let attack = engine::Elemental {
-                        kind,
-                        level: engine::ElementLevel::ONE,
-                    };
-                    engine::element::outcome(attack, defense)
-                },
-            );
-            let taken = match outcome {
-                engine::element::Outcome::Damage(ratio) => Taken::Damage {
-                    percent: percent(ratio),
-                },
-                engine::element::Outcome::Immune => Taken::Immune,
-                engine::element::Outcome::Absorbed(ratio) => Taken::Absorbs {
-                    percent: percent(ratio),
-                },
-            };
-            ElementTaken { element, taken }
+    match engine::element::outcome(attack, defense) {
+        engine::element::Outcome::Damage(ratio) => Taken::Damage {
+            percent: percent(ratio),
+        },
+        engine::element::Outcome::Immune => Taken::Immune,
+        engine::element::Outcome::Absorbed(ratio) => Taken::Absorbs {
+            percent: percent(ratio),
+        },
+    }
+}
+
+/// One row of the elemental chart: what a blow of `attack` does to a
+/// defender of each element.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct ChartRow {
+    /// The blow's element; none for a plain (Neutral) blow.
+    pub attack: Option<Element>,
+    /// Against Neutral, then each element, in the order of [`Element::ALL`].
+    pub against: Vec<ElementTaken>,
+}
+
+/// The whole elemental chart, attack by defense, for each defender level.
+fn element_chart() -> Vec<AtLevel<ChartRow>> {
+    (1..=4)
+        .filter_map(|level| engine::ElementLevel::try_from(level).ok())
+        .map(|level| AtLevel {
+            level: level.get(),
+            at: neutral_and_elements()
+                .map(|attack| ChartRow {
+                    attack,
+                    against: neutral_and_elements()
+                        .map(|kind| ElementTaken {
+                            element: kind,
+                            taken: taken_by(attack, Attunement { kind, level }),
+                        })
+                        .collect(),
+                })
+                .collect(),
         })
         .collect()
 }
@@ -109,6 +274,9 @@ pub struct WikiElement {
     pub beats: Option<Element>,
     /// The element paired with it: each strong against the other.
     pub pair: Option<Element>,
+    /// The tier 3 element it hits harder than its tier says (a minor
+    /// weakness of that one).
+    pub undermines: Option<Element>,
 }
 
 /// A monster kind.
@@ -126,7 +294,7 @@ pub struct WikiMonster {
     pub max_hp: u32,
     /// Max MP.
     pub max_mp: u16,
-    /// Strength, Dexterity, Vitality, Magic, Spirit, Luck, by name.
+    /// Strength, Dexterity, Agility, Vitality, Magic, Spirit, Luck, by name.
     pub attributes: BTreeMap<String, u16>,
     /// Weapon attack and armor defense, by name (only those it has).
     pub equipment: BTreeMap<String, u16>,
@@ -138,7 +306,7 @@ pub struct WikiMonster {
     pub element: Attunement,
     /// Its Guild rank, by level.
     pub rank: Rank,
-    /// What a plain blow and a level 1 blow of each element do to it.
+    /// What a plain blow and a blow of each element do to it, at its level.
     pub damage_taken: Vec<ElementTaken>,
     /// Action categories that cannot hurt it (a plain attack).
     pub immune_to: Vec<ActionCategory>,
@@ -146,9 +314,8 @@ pub struct WikiMonster {
     pub status_immunities: Vec<StatusKind>,
     /// Items it carries for its own use.
     pub items: BTreeMap<ItemId, u16>,
-    /// Its script, phase by phase, as written in the content.
-    #[ts(type = "unknown")]
-    pub ai: serde_json::Value,
+    /// Its script, phase by phase; none for a monster without one.
+    pub script: Option<AiProfile>,
     /// Experience for each standing hero.
     pub xp: u32,
     /// Money it drops.
@@ -188,6 +355,8 @@ pub struct WikiAction {
     pub also: serde_json::Value,
     /// The numbers its description shows ([`crate::ActionInfo::numbers`]).
     pub numbers: BTreeMap<String, u32>,
+    /// The attribute that strengthens it besides its formula's, if any.
+    pub secondary: Option<engine::Secondary>,
     /// Who knows it: monster ids.
     pub known_by: Vec<MonsterId>,
 }
@@ -257,6 +426,7 @@ impl WikiElement {
             tier: element.tier(),
             beats: element.beats(),
             pair: element.pair(),
+            undermines: element.undermines(),
         }
     }
 }
@@ -307,6 +477,13 @@ impl Wiki {
             actions,
             statuses: StatusKind::ALL.to_vec(),
             elements: Element::ALL.into_iter().map(WikiElement::of).collect(),
+            chart: element_chart(),
+            classes: world
+                .map
+                .trees
+                .iter()
+                .map(|(id, tree)| WikiClass::of(id, tree))
+                .collect(),
             items: world
                 .items
                 .iter()
@@ -403,6 +580,7 @@ fn monster_entry(
         attributes: BTreeMap::from([
             ("strength".to_owned(), attributes.strength),
             ("dexterity".to_owned(), attributes.dexterity),
+            ("agility".to_owned(), attributes.agility),
             ("vitality".to_owned(), attributes.vitality),
             ("magic".to_owned(), attributes.magic),
             ("spirit".to_owned(), attributes.spirit),
@@ -425,9 +603,9 @@ fn monster_entry(
         immune_to: setup.immune_to.clone(),
         status_immunities: setup.status_immunities.clone(),
         items: setup.items.clone(),
-        ai: match &setup.ai {
-            Some(Ai::Script(profile)) => serde_json::to_value(profile).unwrap_or_default(),
-            _ => serde_json::Value::Null,
+        script: match &setup.ai {
+            Some(Ai::Script(profile)) => Some(profile.clone()),
+            _ => None,
         },
         xp: def.xp,
         kalds: def.kalds,
@@ -453,6 +631,7 @@ fn action_entry(world: &World, id: &ActionId, def: &ActionDef) -> WikiAction {
             .and_then(|also| serde_json::to_value(also).ok())
             .unwrap_or_default(),
         numbers: numbers_of_action(def),
+        secondary: def.secondary,
         known_by: world
             .map
             .monsters
@@ -466,7 +645,7 @@ fn action_entry(world: &World, id: &ActionId, def: &ActionDef) -> WikiAction {
 }
 
 /// Where each monster is met (encounters on trails, fixed fights, scenes),
-/// and whether one of those fights is a boss fight.
+/// and whether it is the boss of a boss fight (its strongest foe).
 fn places_of_monsters(world: &World) -> BTreeMap<MonsterId, (Vec<InstanceId>, bool)> {
     let mut found: BTreeMap<MonsterId, (Vec<InstanceId>, bool)> = BTreeMap::new();
     let mut note = |monster: &MonsterId, instance: &InstanceId, boss: bool| {
@@ -486,8 +665,17 @@ fn places_of_monsters(world: &World) -> BTreeMap<MonsterId, (Vec<InstanceId>, bo
         }
         for node in instance.nodes.values() {
             if let NodeKind::Battle { monsters, boss, .. } = &node.kind {
+                // The boss of a boss fight is its strongest foe, not its escort.
+                let level = |m: &MonsterId| {
+                    world
+                        .map
+                        .monsters
+                        .get(m)
+                        .map_or(0, |def| def.battle.stats.level)
+                };
+                let top = monsters.iter().map(level).max().unwrap_or(0);
                 for monster in monsters {
-                    note(monster, instance_id, *boss);
+                    note(monster, instance_id, *boss && level(monster) == top);
                 }
             }
         }

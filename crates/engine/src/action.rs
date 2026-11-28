@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::element::Elemental;
+use crate::element::Element;
 use crate::ids::{ActionId, ItemId};
 use crate::status::StatusKind;
 
@@ -11,7 +11,7 @@ use crate::status::StatusKind;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ActionDef {
-    /// Which command performs it; decides what Silence blocks.
+    /// Which command performs it; decides what Silence and Exhaust block.
     pub category: ActionCategory,
     /// Who it can be aimed at.
     pub target: TargetRule,
@@ -38,6 +38,59 @@ pub struct ActionDef {
     /// How many foes a [`TargetRule::RandomEnemies`] action strikes.
     #[serde(default = "one_hit")]
     pub hits: u8,
+    /// An attribute that strengthens one part of it, besides the one the
+    /// formula uses.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub secondary: Option<Secondary>,
+}
+
+/// An attribute that strengthens one part of an action: 1% more every 5
+/// points of it (+51% at 255). A Paladin's shield blow hits harder with
+/// Vitality; a curse lands more often with Spirit.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Secondary {
+    /// The attribute.
+    pub attribute: Attribute,
+    /// What it strengthens.
+    pub boosts: Boosted,
+}
+
+/// A primary attribute, by name.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Attribute {
+    /// [`crate::Attributes::strength`].
+    Strength,
+    /// [`crate::Attributes::dexterity`].
+    Dexterity,
+    /// [`crate::Attributes::agility`].
+    Agility,
+    /// [`crate::Attributes::vitality`].
+    Vitality,
+    /// [`crate::Attributes::magic`].
+    Magic,
+    /// [`crate::Attributes::spirit`].
+    Spirit,
+    /// [`crate::Attributes::luck`].
+    Luck,
+}
+
+/// The part of an action a [`Secondary`] attribute strengthens.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Boosted {
+    /// The damage it deals.
+    Damage,
+    /// The HP it heals.
+    Healing,
+    /// The chance its status takes hold.
+    Chance,
+    /// How long its status lasts.
+    Duration,
 }
 
 fn one_hit() -> u8 {
@@ -53,8 +106,8 @@ pub enum ActionCategory {
     Attack,
     /// A spell (the Magic command). Blocked by Silence.
     Magic,
-    /// A physical class technique (the Technic command). Not blocked by
-    /// Silence.
+    /// A physical class technique (the Technic command). Blocked by
+    /// Exhaust.
     Technic,
     /// What an item does when used (the Item command).
     Item,
@@ -111,7 +164,7 @@ pub enum Effect {
         power: u16,
         /// Element and its level, if any.
         #[serde(default)]
-        element: Option<Elemental>,
+        element: Option<Element>,
     },
     /// Magical damage (Magic Attack against Magic Defense).
     MagicalDamage {
@@ -119,7 +172,7 @@ pub enum Effect {
         power: u16,
         /// Element and its level, if any.
         #[serde(default)]
-        element: Option<Elemental>,
+        element: Option<Element>,
     },
     /// Healing scaled by the user's Magic and level.
     Heal {
@@ -186,7 +239,7 @@ pub enum Effect {
         count: u8,
     },
     /// Takes one random item from the party's bag. Chance: 40% + (user
-    /// Dexterity − target Dexterity) + 3 × (user level − target level),
+    /// Dexterity − target Agility) + 3 × (user level − target level),
     /// within 5–80%. The thief keeps it until it flees ([`Effect::Flee`]) or
     /// falls (then the party gets it back).
     Steal,
@@ -210,6 +263,21 @@ impl Effect {
         matches!(self, Self::Revive { .. } | Self::Reanimate { .. })
     }
 
+    /// Whether a spell with this effect can echo (the spell's critical): it
+    /// deals damage, heals, or brings or cures statuses. Revivals, summons
+    /// and the like never repeat for free.
+    #[must_use]
+    pub fn echoes(&self) -> bool {
+        matches!(
+            self,
+            Self::PhysicalDamage { .. }
+                | Self::MagicalDamage { .. }
+                | Self::Heal { .. }
+                | Self::ApplyStatus { .. }
+                | Self::RemoveStatus { .. }
+        )
+    }
+
     /// Whether it deals damage.
     #[must_use]
     pub fn deals_damage(&self) -> bool {
@@ -221,7 +289,7 @@ impl Effect {
 
     /// The element of a damaging effect, if any.
     #[must_use]
-    pub fn element(&self) -> Option<Elemental> {
+    pub fn element(&self) -> Option<Element> {
         match self {
             Self::PhysicalDamage { element, .. } | Self::MagicalDamage { element, .. } => *element,
             Self::Heal { .. }

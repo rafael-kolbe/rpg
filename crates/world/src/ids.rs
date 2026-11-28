@@ -60,6 +60,10 @@ content_id!(
     ClassId
 );
 content_id!(
+    /// A skill of a class's Mastery Tree (`heavy-strike`).
+    SkillId
+);
+content_id!(
     /// A monster kind (`forest-wolf`).
     MonsterId
 );

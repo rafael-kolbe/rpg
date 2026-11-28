@@ -97,7 +97,7 @@ export function PartyWindow({
                   ['defense', hero.stats.defense],
                   ['magic-attack', hero.stats.magicAttack],
                   ['magic-defense', hero.stats.magicDefense],
-                  ['dexterity', hero.stats.dexterity],
+                  ['agility', hero.stats.agility],
                   ['luck', hero.stats.luck],
                 ] as const
               ).map(([stat, value]) => (

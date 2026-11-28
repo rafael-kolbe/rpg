@@ -1,6 +1,6 @@
 # 0024 — Item rarity and drops
 
-- **Status:** accepted
+- **Status:** accepted; "once per account" for a Unique becomes once per account per mode in 0028
 - **Date:** 2026-11-27
 
 ## Context

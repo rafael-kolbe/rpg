@@ -8,7 +8,7 @@
         "level": 10,
         "maxHp": 420,
         "maxMp": 20,
-        "attributes": { "strength": 28, "dexterity": 45, "vitality": 22, "magic": 8, "spirit": 12, "luck": 14 },
+        "attributes": { "strength": 28, "dexterity": 45, "agility": 45, "vitality": 22, "magic": 8, "spirit": 12, "luck": 14 },
         "equipment": { "weaponAttack": 18, "armorDefense": 10, "armorMagicDefense": 6 }
       },
       "attack": "attack",
@@ -27,7 +27,7 @@
         "level": 10,
         "maxHp": 260,
         "maxMp": 90,
-        "attributes": { "strength": 10, "dexterity": 50, "vitality": 12, "magic": 30, "spirit": 24, "luck": 12 },
+        "attributes": { "strength": 10, "dexterity": 50, "agility": 50, "vitality": 12, "magic": 30, "spirit": 24, "luck": 12 },
         "equipment": { "weaponAttack": 6, "armorDefense": 6, "armorMagicDefense": 10 }
       },
       "attack": "attack",
@@ -49,7 +49,7 @@
         "level": 10,
         "maxHp": 300,
         "maxMp": 80,
-        "attributes": { "strength": 14, "dexterity": 52, "vitality": 14, "magic": 24, "spirit": 28, "luck": 16 },
+        "attributes": { "strength": 14, "dexterity": 52, "agility": 52, "vitality": 14, "magic": 24, "spirit": 28, "luck": 16 },
         "equipment": { "weaponAttack": 8, "armorDefense": 8, "armorMagicDefense": 8 }
       },
       "attack": "attack",
@@ -72,7 +72,7 @@
         "level": 8,
         "maxHp": 260,
         "maxMp": 1,
-        "attributes": { "strength": 22, "dexterity": 55, "vitality": 12, "magic": 5, "spirit": 8, "luck": 10 },
+        "attributes": { "strength": 22, "dexterity": 55, "agility": 55, "vitality": 12, "magic": 5, "spirit": 8, "luck": 10 },
         "equipment": { "weaponAttack": 10, "evasion": 5 }
       },
       "attack": "bite",
@@ -85,7 +85,7 @@
         "level": 8,
         "maxHp": 260,
         "maxMp": 1,
-        "attributes": { "strength": 22, "dexterity": 55, "vitality": 12, "magic": 5, "spirit": 8, "luck": 10 },
+        "attributes": { "strength": 22, "dexterity": 55, "agility": 55, "vitality": 12, "magic": 5, "spirit": 8, "luck": 10 },
         "equipment": { "weaponAttack": 10, "evasion": 5 }
       },
       "attack": "bite",
@@ -97,8 +97,8 @@
       "stats": {
         "level": 9,
         "maxHp": 340,
-        "maxMp": 1,
-        "attributes": { "strength": 24, "dexterity": 40, "vitality": 16, "magic": 6, "spirit": 10, "luck": 12 },
+        "maxMp": 15,
+        "attributes": { "strength": 24, "dexterity": 40, "agility": 40, "vitality": 16, "magic": 6, "spirit": 10, "luck": 12 },
         "equipment": { "weaponAttack": 8 }
       },
       "attack": "bite",

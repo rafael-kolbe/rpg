@@ -45,7 +45,7 @@ mp: number,
  */
 maxMp: number, 
 /**
- * Attack, Defense, Magic Attack, Magic Defense, Dexterity, Luck.
+ * Attack, Defense, Magic Attack, Magic Defense, Agility, Luck.
  */
 stats: HeroStatsView, 
 /**

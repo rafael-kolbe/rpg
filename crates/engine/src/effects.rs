@@ -5,19 +5,87 @@
 //! the damage, Guard and the barriers halve it, Distracted multiplies the
 //! result last, then the 9999 cap applies.
 
-use crate::action::{Affinity, Effect};
+use crate::action::{ActionDef, Affinity, Boosted, Effect};
 use crate::battle::Battle;
 use crate::damage::{
-    self, CRITICAL_BP, DEATH_UNIT, DISTRACTED_BP, GRAVITY_UNIT, HALF_BP, MAX_DAMAGE, after_defense,
-    critical_chance, drain_weight, guard_chance, heal, hit_chance, life_drain, magical_base,
-    physical_base, plasma_status_chance, status_chance, with_variance,
+    self, CRITICAL_BP, DEATH_UNIT, DISTRACTED_BP, ECHO_BP, FULL_BP, GRAVITY_UNIT, HALF_BP,
+    MAX_DAMAGE, after_defense, critical_chance, drain_weight, guard_chance, heal, hit_chance,
+    life_drain, magical_base, physical_base, plasma_status_chance, status_chance, with_variance,
 };
-use crate::element::{self, Element, Elemental, Ratio};
+use crate::element::{self, Element, Ratio};
 use crate::event::{BattleEvent, CancelReason, StatusEndReason};
 use crate::ids::CombatantId;
 use crate::setup::MAX_PER_SIDE;
+use crate::stats::{Attributes, from_item};
 use crate::status::{ActiveStatus, GUARD_PERCENT, StatusKind};
 use utils::numbers::saturating_u32;
+
+/// How an action carries its effect to a target: up close or from afar,
+/// and how much stronger or weaker than written (a secondary attribute, an
+/// echo). Each share is in basis points of what the effect says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Delivery {
+    /// A close-range blow: Strength drives its damage, Dexterity otherwise.
+    pub(crate) melee: bool,
+    /// Damage or healing.
+    pub(crate) amount_bp: u64,
+    /// The chance of a status.
+    pub(crate) chance_bp: u64,
+    /// How long a status lasts.
+    pub(crate) duration_bp: u64,
+}
+
+impl Default for Delivery {
+    fn default() -> Self {
+        Self {
+            melee: true,
+            amount_bp: FULL_BP,
+            chance_bp: FULL_BP,
+            duration_bp: FULL_BP,
+        }
+    }
+}
+
+/// What a secondary attribute adds: 1% every 5 points.
+const SECONDARY_BP_PER_5_POINTS: u64 = 100;
+
+impl Delivery {
+    /// How `def` lands when `user` (of these attributes) uses it.
+    pub(crate) fn of(def: &ActionDef, user: &Attributes) -> Self {
+        let mut delivery = Self {
+            melee: def.melee,
+            ..Self::default()
+        };
+        if let Some(secondary) = def.secondary {
+            let bonus =
+                FULL_BP + SECONDARY_BP_PER_5_POINTS * u64::from(user.of(secondary.attribute) / 5);
+            match secondary.boosts {
+                Boosted::Damage | Boosted::Healing => delivery.amount_bp = bonus,
+                Boosted::Chance => delivery.chance_bp = bonus,
+                Boosted::Duration => delivery.duration_bp = bonus,
+            }
+        }
+        delivery
+    }
+
+    /// The same, at `bp` of its damage or healing (an echo).
+    pub(crate) fn weakened(self, bp: u64) -> Self {
+        Self {
+            amount_bp: damage::scale(self.amount_bp, bp),
+            ..self
+        }
+    }
+}
+
+/// A status's duration and accuracy as `delivery` carries them.
+fn delivered(duration_ticks: Option<u16>, accuracy: u8, delivery: Delivery) -> (Option<u16>, u8) {
+    let duration = duration_ticks.map(|ticks| {
+        u16::try_from(damage::scale(u64::from(ticks), delivery.duration_bp)).unwrap_or(u16::MAX)
+    });
+    let accuracy =
+        u8::try_from(damage::scale(u64::from(accuracy), delivery.chance_bp)).unwrap_or(u8::MAX);
+    (duration, accuracy)
+}
 
 /// Everything that changes a hit after the raw formula.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -59,14 +127,10 @@ impl Modifiers {
 /// How the elemental table treats a hit of `attack` on `defender`: its part
 /// in the damage, or the share the target absorbs instead.
 pub(crate) fn elemental_part(
-    attack: Option<Elemental>,
+    attack: Option<Element>,
     defender: element::Attunement,
 ) -> Result<ElementPart, Ratio> {
-    let outcome = attack.map_or_else(
-        || element::neutral_outcome(defender),
-        |attack| element::outcome(attack, defender),
-    );
-    match outcome {
+    match element::outcome(attack, defender) {
         element::Outcome::Damage(ratio) if ratio == Ratio::ONE && attack.is_none() => {
             Ok(ElementPart::Plain)
         }
@@ -120,43 +184,55 @@ enum DamageKind {
     Magical,
 }
 
+/// One damaging hit as the effect writes it.
+#[derive(Clone, Copy)]
+struct Blow {
+    kind: DamageKind,
+    power: u16,
+    element: Option<Element>,
+}
+
 impl Battle {
     pub(crate) fn apply_effect(
         &mut self,
         actor: CombatantId,
         target: CombatantId,
         effect: &Effect,
+        delivery: Delivery,
         events: &mut Vec<BattleEvent>,
     ) {
         match effect {
             Effect::PhysicalDamage { power, element } => {
-                self.strike(
-                    actor,
-                    target,
-                    DamageKind::Physical,
-                    *power,
-                    *element,
-                    events,
-                );
+                let blow = Blow {
+                    kind: DamageKind::Physical,
+                    power: *power,
+                    element: *element,
+                };
+                self.strike(actor, target, blow, delivery, events);
             }
             Effect::MagicalDamage { power, element } => {
-                self.strike(actor, target, DamageKind::Magical, *power, *element, events);
+                let blow = Blow {
+                    kind: DamageKind::Magical,
+                    power: *power,
+                    element: *element,
+                };
+                self.strike(actor, target, blow, delivery, events);
             }
             Effect::Heal { power } => {
                 let healer = &self.combatants[usize::from(actor.0)].stats;
                 let amount = heal(*power, healer.level, healer.attributes.magic);
+                let amount = damage::scale(amount, delivery.amount_bp).min(MAX_DAMAGE);
                 self.restore_hp(target, amount, events);
             }
-            Effect::RestoreHp { amount } => self.restore_hp(target, u64::from(*amount), events),
-            Effect::RestoreMp { amount } => {
-                let combatant = self.combatant_mut(target);
-                let restored = (*amount).min(combatant.stats.max_mp - combatant.mp);
-                combatant.mp += restored;
-                events.push(BattleEvent::MpRestored {
-                    target,
-                    amount: restored,
-                });
+            Effect::RestoreHp { amount } => {
+                let vitality = self.combatants[usize::from(target.0)]
+                    .stats
+                    .attributes
+                    .vitality;
+                let amount = from_item(u64::from(*amount), vitality).min(MAX_DAMAGE);
+                self.restore_hp(target, amount, events);
             }
+            Effect::RestoreMp { amount } => self.restore_mp(target, *amount, events),
             Effect::Revive { .. } | Effect::Reanimate { .. }
                 if self.combatants[usize::from(target.0)].has_status(StatusKind::Death) =>
             {
@@ -178,7 +254,10 @@ impl Battle {
                 status,
                 duration_ticks,
                 accuracy,
-            } => self.inflict(actor, target, *status, *duration_ticks, *accuracy, events),
+            } => {
+                let (duration, accuracy) = delivered(*duration_ticks, *accuracy, delivery);
+                self.inflict(actor, target, *status, duration, accuracy, events);
+            }
             Effect::Identify => self.apply_status(target, StatusKind::Analyzed, None, events),
             Effect::RemoveStatus { statuses } => {
                 for &status in statuses {
@@ -216,6 +295,100 @@ impl Battle {
                     self.summon(actor, form, *up_to, events);
                 }
             }
+        }
+    }
+
+    /// `def` reaching one `target`: its effect, then its second effect when
+    /// the first did not miss. A target immune to the action's category
+    /// takes nothing.
+    pub(crate) fn land(
+        &mut self,
+        actor: CombatantId,
+        target: CombatantId,
+        def: &ActionDef,
+        delivery: Delivery,
+        events: &mut Vec<BattleEvent>,
+    ) {
+        if def.effect.deals_damage()
+            && self.combatants[usize::from(target.0)]
+                .immune_to
+                .contains(&def.category)
+        {
+            events.push(BattleEvent::Damaged {
+                target,
+                amount: 0,
+                critical: false,
+                distracted: false,
+                guarded: false,
+                affinity: Some(Affinity::Immune),
+            });
+            self.say_line(target, crate::setup::LineTrigger::ShrugsOff, events);
+            return;
+        }
+        let before = events.len();
+        self.apply_effect(actor, target, &def.effect, delivery, events);
+        let missed = events[before..].contains(&BattleEvent::Missed { target });
+        if let Some(also) = def.also.as_deref()
+            && !missed
+            && self.combatant(target).is_some_and(|c| !c.is_out())
+        {
+            self.apply_effect(actor, target, also, delivery, events);
+        }
+    }
+
+    /// A spell's critical, the echo: by half the critical chance, the spell
+    /// comes again for free, at half its damage or healing (more with
+    /// Strength), on as many targets as it reached, drawn at random from the
+    /// side it was aimed at. An echo never echoes.
+    pub(crate) fn echo(
+        &mut self,
+        actor: CombatantId,
+        def: &ActionDef,
+        aimed: CombatantId,
+        reached: usize,
+        delivery: Delivery,
+        events: &mut Vec<BattleEvent>,
+    ) {
+        let stats = self.combatants[usize::from(actor.0)].stats;
+        let aimed_at = &self.combatants[usize::from(aimed.0)];
+        let chance = critical_chance(
+            stats.attributes.luck,
+            stats.level,
+            aimed_at.stats.level,
+            stats.equipment.critical_chance,
+        ) / 2;
+        let side = aimed_at.side;
+        if !self.rng.chance_percent(chance) {
+            return;
+        }
+        let mut pool: Vec<CombatantId> = self
+            .combatants
+            .iter()
+            .filter(|c| c.side == side && self.is_eligible(actor, def, c.id))
+            .map(|c| c.id)
+            .collect();
+        // Only an action that may strike one foe twice repeats a target.
+        let repeats = def.target == crate::action::TargetRule::RandomEnemies;
+        let mut picked = Vec::new();
+        while picked.len() < reached && !pool.is_empty() {
+            let count = u64::try_from(pool.len()).unwrap_or(u64::MAX);
+            let index = usize::try_from(self.rng.below(count)).unwrap_or(0);
+            picked.push(if repeats {
+                pool[index]
+            } else {
+                pool.swap_remove(index)
+            });
+        }
+        if picked.is_empty() {
+            return;
+        }
+        events.push(BattleEvent::Echoed {
+            actor,
+            targets: picked.clone(),
+        });
+        let delivery = delivery.weakened(ECHO_BP + damage::strength_bp(stats.attributes.strength));
+        for target in picked {
+            self.land(actor, target, def, delivery, events);
         }
     }
 
@@ -266,7 +439,7 @@ impl Battle {
         let chance = damage::steal_chance(
             thief.stats.attributes.dexterity,
             thief.stats.level,
-            victim.stats.attributes.dexterity,
+            victim.stats.attributes.agility,
             victim.stats.level,
         );
         let held: Vec<_> = self
@@ -296,15 +469,32 @@ impl Battle {
         });
     }
 
+    /// MP an item restores: more with the target's Spirit.
+    fn restore_mp(&mut self, target: CombatantId, amount: u16, events: &mut Vec<BattleEvent>) {
+        let combatant = self.combatant_mut(target);
+        let amount = from_item(u64::from(amount), combatant.stats.attributes.spirit);
+        let amount = u16::try_from(amount.min(MAX_DAMAGE)).unwrap_or(u16::MAX);
+        let restored = amount.min(combatant.stats.max_mp - combatant.mp);
+        combatant.mp += restored;
+        events.push(BattleEvent::MpRestored {
+            target,
+            amount: restored,
+        });
+    }
+
     fn strike(
         &mut self,
         actor: CombatantId,
         target: CombatantId,
-        kind: DamageKind,
-        power: u16,
-        element: Option<Elemental>,
+        blow: Blow,
+        delivery: Delivery,
         events: &mut Vec<BattleEvent>,
     ) {
+        let Blow {
+            kind,
+            power,
+            element,
+        } = blow;
         let attacker = self.combatants[usize::from(actor.0)].stats;
         let defender = &self.combatants[usize::from(target.0)];
         let defender_level = defender.stats.level;
@@ -314,7 +504,7 @@ impl Battle {
                 after_defense(
                     power,
                     defender.stats.defense(),
-                    physical_base(attacker.attack(), attacker.level),
+                    physical_base(attacker.attack(delivery.melee), attacker.level),
                 ),
                 defender.has_status(StatusKind::Barrier),
             ),
@@ -345,7 +535,7 @@ impl Battle {
             let chance = hit_chance(
                 attacker.equipment.weapon_accuracy,
                 attacker.attributes.dexterity,
-                defender.stats.attributes.dexterity,
+                defender.stats.attributes.agility,
                 defender.stats.equipment.evasion,
             );
             if can_evade && !self.rng.chance_percent(chance) {
@@ -357,12 +547,13 @@ impl Battle {
         let user = &self.combatants[usize::from(actor.0)];
         let mut bonus = 100
             + element.map_or(0, |e| {
-                u64::from(user.element_boost.get(&e.kind).copied().unwrap_or(0))
+                u64::from(user.element_boost.get(&e).copied().unwrap_or(0))
             });
         if matches!(kind, DamageKind::Magical) && user.has_status(StatusKind::Focus) {
             bonus += FOCUS_BONUS_PERCENT;
         }
-        let raw = with_variance(raw * bonus / 100, self.rng.below(256));
+        let raw = damage::scale(raw * bonus / 100, delivery.amount_bp);
+        let raw = with_variance(raw, self.rng.below(256));
         // The same element: the target drinks it in.
         if let Err(share) = elemental {
             self.restore_hp(target, share.of(raw).clamp(1, MAX_DAMAGE), events);
@@ -376,8 +567,11 @@ impl Battle {
                 attacker.equipment.critical_chance,
             );
             if self.rng.chance_percent(chance) {
-                modifiers.critical_bp =
-                    Some(CRITICAL_BP + u64::from(attacker.equipment.critical_damage));
+                modifiers.critical_bp = Some(
+                    CRITICAL_BP
+                        + u64::from(attacker.equipment.critical_damage)
+                        + damage::strength_bp(attacker.attributes.strength),
+                );
             }
             modifiers.guarded = guard.is_some_and(|chance| self.rng.chance_percent(chance));
         }
@@ -398,32 +592,35 @@ impl Battle {
     }
 
     /// What a tier 3 blow does besides its damage: Life heals the striker,
-    /// Gravity takes Dexterity (Timeless at 0), Death takes MP and max MP
-    /// (Death at 0), Plasma brings statuses.
+    /// Gravity takes Agility (Timeless at 0), Death takes MP and max MP
+    /// (Death at 0), Plasma brings statuses. Blows have no level: the
+    /// striker's own element level sets how strong this is (tier 3 belongs
+    /// to rare monsters and bosses, who are of that element).
     fn after_elemental_hit(
         &mut self,
         actor: CombatantId,
         target: CombatantId,
-        element: Elemental,
+        element: Element,
         dealt: u32,
         events: &mut Vec<BattleEvent>,
     ) {
-        let weighted = u64::from(dealt) * drain_weight(element.level);
-        match element.kind {
+        let level = self.combatants[usize::from(actor.0)].element.level;
+        let weighted = u64::from(dealt) * drain_weight(level);
+        match element {
             Element::Life => {
-                self.restore_hp(actor, life_drain(u64::from(dealt), element.level), events);
+                self.restore_hp(actor, life_drain(u64::from(dealt), level), events);
             }
             Element::Gravity => {
                 let combatant = self.combatant_mut(target);
                 let before = combatant.gravity_taken / GRAVITY_UNIT;
                 combatant.gravity_taken += weighted;
                 let lost = combatant.gravity_taken / GRAVITY_UNIT - before;
-                let dexterity = &mut combatant.stats.attributes.dexterity;
-                let taken = u16::try_from(lost).unwrap_or(u16::MAX).min(*dexterity);
-                *dexterity -= taken;
-                let spent = *dexterity == 0;
+                let agility = &mut combatant.stats.attributes.agility;
+                let taken = u16::try_from(lost).unwrap_or(u16::MAX).min(*agility);
+                *agility -= taken;
+                let spent = *agility == 0;
                 if taken > 0 {
-                    events.push(BattleEvent::DexterityLost {
+                    events.push(BattleEvent::AgilityLost {
                         target,
                         amount: taken,
                     });
@@ -462,22 +659,22 @@ impl Battle {
                     }
                 }
             }
-            Element::Plasma => self.plasma(actor, target, element, events),
+            Element::Plasma => self.plasma(actor, target, level, events),
             _ => {}
         }
     }
 
-    /// A Plasma blow's statuses: as many as its level, drawn without
-    /// repeats, each resisted by Luck (the striker's helps).
+    /// A Plasma blow's statuses: as many as the striker's element `level`,
+    /// drawn without repeats, each resisted by Luck (the striker's helps).
     fn plasma(
         &mut self,
         actor: CombatantId,
         target: CombatantId,
-        element: Elemental,
+        level: crate::element::ElementLevel,
         events: &mut Vec<BattleEvent>,
     ) {
         let mut pool = PLASMA_STATUSES.to_vec();
-        for _ in 0..element.level.get() {
+        for _ in 0..level.get() {
             if pool.is_empty() || self.combatants[usize::from(target.0)].is_out() {
                 return;
             }
@@ -638,6 +835,76 @@ mod tests {
         Battle::new(setup, 9, PartyControl::Player).unwrap()
     }
 
+    fn fire(battle: &Battle) -> ActionDef {
+        battle.actions[&crate::ids::ActionId::new("fire")].clone()
+    }
+
+    #[test]
+    fn a_spell_echoes_on_half_its_critical_chance_at_half_strength() {
+        let mut battle = battle();
+        // Luck 255 at an even level: 63% critical, so 31% of the spells echo.
+        battle.combatant_mut(HERO).stats.attributes.luck = 255;
+        battle.combatant_mut(HERO).stats.attributes.strength = 1;
+        let fire = fire(&battle);
+        let mut echoes = 0;
+
+        for _ in 0..200 {
+            let mut events = Vec::new();
+            battle.echo(HERO, &fire, WOLF, 1, Delivery::default(), &mut events);
+            if let [
+                BattleEvent::Echoed { targets, .. },
+                BattleEvent::Damaged { amount, .. },
+            ] = &events[..]
+            {
+                echoes += 1;
+                assert_eq!(targets, &vec![WOLF]);
+                let full = Delivery::default();
+                let mut plain = Vec::new();
+                battle.land(HERO, WOLF, &fire, full, &mut plain);
+                let Some(BattleEvent::Damaged { amount: whole, .. }) = plain.first() else {
+                    panic!("fire did no damage");
+                };
+                assert!(*amount < *whole, "an echo hits softer: {amount} vs {whole}");
+            }
+            battle.combatant_mut(WOLF).hp = 300;
+        }
+        assert!((40..=85).contains(&echoes), "{echoes} echoes in 200");
+    }
+
+    #[test]
+    fn strength_strengthens_an_echo_and_a_critical() {
+        assert_eq!(Delivery::default().weakened(ECHO_BP).amount_bp, 5_000);
+        let strong = ECHO_BP + damage::strength_bp(255);
+        assert_eq!(Delivery::default().weakened(strong).amount_bp, 7_500);
+        assert_eq!(CRITICAL_BP + damage::strength_bp(255), 15_500);
+    }
+
+    #[test]
+    fn a_secondary_attribute_adds_1_percent_every_5_points() {
+        let mut def = fire(&battle());
+        def.secondary = Some(crate::action::Secondary {
+            attribute: crate::action::Attribute::Vitality,
+            boosts: Boosted::Damage,
+        });
+        let mut attributes = crate::test_support::stats(10, 50).attributes;
+        attributes.vitality = 100;
+
+        assert_eq!(Delivery::of(&def, &attributes).amount_bp, 12_000);
+        def.secondary = Some(crate::action::Secondary {
+            attribute: crate::action::Attribute::Luck,
+            boosts: Boosted::Chance,
+        });
+        let delivery = Delivery::of(&def, &attributes);
+        assert_eq!((delivery.amount_bp, delivery.chance_bp), (FULL_BP, 10_200));
+    }
+
+    #[test]
+    fn revivals_and_summons_never_echo() {
+        assert!(Effect::Heal { power: 2 }.echoes());
+        assert!(!Effect::Revive { hp_percent: 50 }.echoes());
+        assert!(!Effect::Devour.echoes());
+    }
+
     #[test]
     fn modifiers_apply_in_order_and_distracted_multiplies_last() {
         let critical = Modifiers {
@@ -759,9 +1026,12 @@ mod tests {
         battle.strike(
             CombatantId(0),
             wolf,
-            DamageKind::Physical,
-            16,
-            None,
+            Blow {
+                kind: DamageKind::Physical,
+                power: 16,
+                element: None,
+            },
+            Delivery::default(),
             &mut events,
         );
 
@@ -787,9 +1057,12 @@ mod tests {
             battle.strike(
                 CombatantId(0),
                 wolf,
-                DamageKind::Physical,
-                1,
-                None,
+                Blow {
+                    kind: DamageKind::Physical,
+                    power: 1,
+                    element: None,
+                },
+                Delivery::default(),
                 &mut events,
             );
             physical_misses += usize::from(matches!(events[..], [BattleEvent::Missed { .. }]));
@@ -797,9 +1070,12 @@ mod tests {
             battle.strike(
                 CombatantId(0),
                 wolf,
-                DamageKind::Magical,
-                1,
-                None,
+                Blow {
+                    kind: DamageKind::Magical,
+                    power: 1,
+                    element: None,
+                },
+                Delivery::default(),
                 &mut events,
             );
             spell_misses += usize::from(matches!(events[..], [BattleEvent::Missed { .. }]));
@@ -839,14 +1115,19 @@ mod tests {
         );
     }
 
-    fn blow(kind: Element, level: u8, power: u16) -> Effect {
+    fn blow(kind: Element, power: u16) -> Effect {
         Effect::MagicalDamage {
             power,
-            element: Some(Elemental {
-                kind,
-                level: crate::element::ElementLevel::try_from(level).unwrap(),
-            }),
+            element: Some(kind),
         }
+    }
+
+    /// Makes `id` of `kind` at the highest level.
+    fn of_level_4(battle: &mut Battle, id: CombatantId, kind: Element) {
+        battle.combatant_mut(id).element = crate::element::Attunement {
+            kind: Some(kind),
+            level: crate::element::ElementLevel::MAX,
+        };
     }
 
     const HERO: CombatantId = CombatantId(0);
@@ -865,6 +1146,7 @@ mod tests {
                 power: 8,
                 element: None,
             },
+            Delivery::default(),
             &mut events,
         );
 
@@ -886,7 +1168,13 @@ mod tests {
         battle.combatant_mut(WOLF).hp = 100;
         let mut events = Vec::new();
 
-        battle.apply_effect(HERO, WOLF, &blow(Element::Fire, 1, 8), &mut events);
+        battle.apply_effect(
+            HERO,
+            WOLF,
+            &blow(Element::Fire, 8),
+            Delivery::default(),
+            &mut events,
+        );
 
         assert!(battle.combatant(WOLF).unwrap().hp() > 100);
         assert!(matches!(
@@ -899,9 +1187,16 @@ mod tests {
     fn a_life_blow_heals_its_striker_beyond_the_damage_cap() {
         let mut battle = battle();
         battle.combatant_mut(HERO).hp = 1;
+        of_level_4(&mut battle, HERO, Element::Life);
         let mut events = Vec::new();
 
-        battle.apply_effect(HERO, WOLF, &blow(Element::Life, 4, 8), &mut events);
+        battle.apply_effect(
+            HERO,
+            WOLF,
+            &blow(Element::Life, 8),
+            Delivery::default(),
+            &mut events,
+        );
 
         let dealt = 300 - battle.combatant(WOLF).unwrap().hp();
         let hero = battle.combatant(HERO).unwrap();
@@ -909,43 +1204,23 @@ mod tests {
     }
 
     #[test]
-    fn gravity_takes_dexterity_until_the_target_is_out_of_time() {
+    fn gravity_takes_agility_until_the_target_is_out_of_time() {
         let mut battle = battle();
         battle.combatant_mut(WOLF).stats.max_hp = 9999;
         battle.combatant_mut(WOLF).hp = 9999;
         battle.combatant_mut(WOLF).gravity_taken = 1_100;
+        of_level_4(&mut battle, HERO, Element::Gravity);
         let mut events = Vec::new();
 
-        // Level 4: a point every 60 damage.
-        battle.after_elemental_hit(
-            HERO,
-            WOLF,
-            Elemental {
-                kind: Element::Gravity,
-                level: crate::element::ElementLevel::MAX,
-            },
-            125,
-            &mut events,
-        );
+        // A Gravity 4 striker: a point every 60 damage.
+        battle.after_elemental_hit(HERO, WOLF, Element::Gravity, 125, &mut events);
 
         // 1 100 + 125 × 20 = 3 600: three points.
-        assert_eq!(
-            battle.combatant(WOLF).unwrap().stats.attributes.dexterity,
-            47
-        );
-        battle.combatant_mut(WOLF).stats.attributes.dexterity = 1;
-        battle.after_elemental_hit(
-            HERO,
-            WOLF,
-            Elemental {
-                kind: Element::Gravity,
-                level: crate::element::ElementLevel::MAX,
-            },
-            60,
-            &mut events,
-        );
+        assert_eq!(battle.combatant(WOLF).unwrap().stats.attributes.agility, 47);
+        battle.combatant_mut(WOLF).stats.attributes.agility = 1;
+        battle.after_elemental_hit(HERO, WOLF, Element::Gravity, 60, &mut events);
         let wolf = battle.combatant(WOLF).unwrap();
-        assert_eq!(wolf.stats.attributes.dexterity, 0);
+        assert_eq!(wolf.stats.attributes.agility, 0);
         assert!(wolf.has_status(StatusKind::Timeless));
     }
 
@@ -955,12 +1230,9 @@ mod tests {
         battle.combatant_mut(WOLF).stats.max_mp = 2;
         battle.combatant_mut(WOLF).mp = 2;
         let mut events = Vec::new();
-        let death = Elemental {
-            kind: Element::Death,
-            level: crate::element::ElementLevel::ONE,
-        };
+        let death = Element::Death;
 
-        // Level 1: a point every 60 damage.
+        // A level 1 striker: a point every 60 damage.
         battle.after_elemental_hit(HERO, WOLF, death, 60, &mut events);
         assert_eq!(battle.combatant(WOLF).unwrap().stats.max_mp, 1);
         battle.after_elemental_hit(HERO, WOLF, death, 60, &mut events);
@@ -968,12 +1240,18 @@ mod tests {
         let wolf = battle.combatant(WOLF).unwrap();
         assert!(wolf.is_out());
         assert!(wolf.has_status(StatusKind::Death));
-        battle.apply_effect(HERO, WOLF, &Effect::Revive { hp_percent: 50 }, &mut events);
+        battle.apply_effect(
+            HERO,
+            WOLF,
+            &Effect::Revive { hp_percent: 50 },
+            Delivery::default(),
+            &mut events,
+        );
         assert!(battle.combatant(WOLF).unwrap().is_out());
     }
 
     #[test]
-    fn a_plasma_blow_tries_as_many_statuses_as_its_level() {
+    fn a_plasma_blow_tries_as_many_statuses_as_its_strikers_level() {
         let mut battle = battle();
         battle.combatant_mut(HERO).stats.attributes.luck = 255;
         let mut events = Vec::new();
@@ -981,10 +1259,7 @@ mod tests {
         battle.plasma(
             HERO,
             WOLF,
-            Elemental {
-                kind: Element::Plasma,
-                level: crate::element::ElementLevel::try_from(3).unwrap(),
-            },
+            crate::element::ElementLevel::try_from(3).unwrap(),
             &mut events,
         );
 

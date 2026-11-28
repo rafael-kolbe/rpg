@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use engine::{ActionId, Attributes, Equipment, Stats};
+use engine::{ActionId, Attributes, Equipment, MAX_HP, MAX_MP, Stats, max_from_toughness};
 
 use crate::def::{ClassDef, EquipmentDef, StatLine};
 
@@ -26,15 +26,17 @@ fn grown(base: u16, growth_tenths: u16, level: u8, max: u16) -> u16 {
         .min(max)
 }
 
-/// A class's HP, MP and attributes at `level`.
+/// A class's HP, MP (before Vitality and Spirit raise them) and attributes
+/// at `level`.
 #[must_use]
 pub fn stat_line_at(class: &ClassDef, level: u8) -> StatLine {
     let (b, g) = (&class.base, &class.growth);
     StatLine {
-        max_hp: grown(b.max_hp, g.max_hp, level, 9999),
-        max_mp: grown(b.max_mp, g.max_mp, level, 999),
+        max_hp: grown(b.max_hp, g.max_hp, level, u16::MAX),
+        max_mp: grown(b.max_mp, g.max_mp, level, u16::MAX),
         strength: grown(b.strength, g.strength, level, 255),
         dexterity: grown(b.dexterity, g.dexterity, level, 255),
+        agility: grown(b.agility, g.agility, level, 255),
         vitality: grown(b.vitality, g.vitality, level, 255),
         magic: grown(b.magic, g.magic, level, 255),
         spirit: grown(b.spirit, g.spirit, level, 255),
@@ -74,22 +76,30 @@ pub fn element_boost_of<'a>(
     boost
 }
 
-/// Battle stats of a hero of `class` at `level` wearing `equipment`.
+/// Battle stats of a hero of `class` at `level` wearing `equipment`: the
+/// class's HP and MP, raised by Vitality and Spirit.
 #[must_use]
 pub fn hero_stats(class: &ClassDef, level: u8, equipment: Equipment) -> Stats {
     let line = stat_line_at(class, level);
+    let attributes = Attributes {
+        strength: line.strength.max(1),
+        dexterity: line.dexterity.max(1),
+        agility: line.agility.max(1),
+        vitality: line.vitality.max(1),
+        magic: line.magic.max(1),
+        spirit: line.spirit.max(1),
+        luck: line.luck.max(1),
+    };
+    let max_mp = max_from_toughness(
+        u32::from(line.max_mp.max(1)),
+        attributes.spirit,
+        u32::from(MAX_MP),
+    );
     Stats {
         level,
-        max_hp: u32::from(line.max_hp.max(1)),
-        max_mp: line.max_mp,
-        attributes: Attributes {
-            strength: line.strength.max(1),
-            dexterity: line.dexterity.max(1),
-            vitality: line.vitality.max(1),
-            magic: line.magic.max(1),
-            spirit: line.spirit.max(1),
-            luck: line.luck.max(1),
-        },
+        max_hp: max_from_toughness(u32::from(line.max_hp.max(1)), attributes.vitality, MAX_HP),
+        max_mp: u16::try_from(max_mp).unwrap_or(MAX_MP),
+        attributes,
         equipment,
     }
 }
@@ -133,6 +143,7 @@ mod tests {
             max_mp: value,
             strength: value,
             dexterity: value,
+            agility: value,
             vitality: value,
             magic: value,
             spirit: value,
@@ -172,7 +183,8 @@ mod tests {
 
         assert_eq!(stats.level, 11);
         assert_eq!(stats.attributes.strength, 25);
-        assert_eq!(stats.max_hp, 25);
+        // 25 from the curve, 1.5% more every 4 points of Vitality (25).
+        assert_eq!(stats.max_hp, 27);
         assert_eq!(
             hero_stats(&class(), 99, Equipment::default())
                 .attributes

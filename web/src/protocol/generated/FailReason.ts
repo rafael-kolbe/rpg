@@ -3,4 +3,4 @@
 /**
  * Why a queued action could not run.
  */
-export type FailReason = "not_enough_mp" | "silenced" | "no_valid_target" | "paralyzed";
+export type FailReason = "not_enough_mp" | "silenced" | "exhausted" | "no_valid_target" | "paralyzed";

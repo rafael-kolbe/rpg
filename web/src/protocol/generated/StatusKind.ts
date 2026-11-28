@@ -3,4 +3,4 @@
 /**
  * A status condition.
  */
-export type StatusKind = "poison" | "regen" | "sleep" | "silence" | "haste" | "slow" | "barrier" | "magic_barrier" | "distracted" | "cover" | "guard" | "paralyze" | "focus" | "flight" | "timeless" | "death" | "analyzed";
+export type StatusKind = "poison" | "regen" | "sleep" | "silence" | "exhaust" | "haste" | "slow" | "barrier" | "magic_barrier" | "distracted" | "cover" | "guard" | "paralyze" | "focus" | "flight" | "timeless" | "death" | "analyzed";

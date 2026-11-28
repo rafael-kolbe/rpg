@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use engine::{
-    ATB_FULL, ActionCategory, ActionId, AnnouncedIntent, Battle, CombatantId, Effect, Elemental,
+    ATB_FULL, ActionCategory, ActionId, AnnouncedIntent, Battle, CombatantId, Effect, Element,
     ItemId, MenuOrder, Opening, Outcome, Side, StatusKind, StatusTimer, TargetRule, TurnState,
 };
 use serde::{Deserialize, Serialize};
@@ -147,7 +147,7 @@ pub struct ActionInfo {
     pub targets_knocked_out: bool,
     /// Element of its damage and its level, if any (picks its sound and
     /// visual).
-    pub element: Option<Elemental>,
+    pub element: Option<Element>,
     /// Whether the MP cost is paid once per target reached.
     pub mp_per_target: bool,
     /// A close-range blow: a flying target is out of its reach.

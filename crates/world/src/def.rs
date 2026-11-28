@@ -28,6 +28,8 @@ pub struct WorldDef {
     pub instances: BTreeMap<InstanceId, InstanceDef>,
     /// Hero classes.
     pub classes: BTreeMap<ClassId, ClassDef>,
+    /// Each class's Mastery Tree (`content/world/trees.json`).
+    pub trees: BTreeMap<ClassId, crate::mastery::TreeDef>,
     /// Story heroes.
     pub heroes: BTreeMap<HeroId, HeroDef>,
     /// Monster kinds.
@@ -579,6 +581,8 @@ pub struct StatLine {
     pub strength: u16,
     /// Dexterity.
     pub dexterity: u16,
+    /// Agility.
+    pub agility: u16,
     /// Vitality.
     pub vitality: u16,
     /// Magic.

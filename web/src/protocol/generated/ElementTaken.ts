@@ -3,7 +3,7 @@ import type { Element } from "./Element";
 import type { Taken } from "./Taken";
 
 /**
- * What a level 1 blow of `element` does to a monster.
+ * What a blow of `element` does to a defender.
  */
 export type ElementTaken = { 
 /**

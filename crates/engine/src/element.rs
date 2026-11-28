@@ -1,6 +1,6 @@
 //! The elemental table (`PLAN.md` §3, "Elementos"): what an element does to
-//! another, by tier, relation and level. Pure arithmetic: the battle applies
-//! the result when an elemental blow lands.
+//! another, by relation and tier, at the defender's level. Pure arithmetic:
+//! the battle applies the result when a blow lands.
 //!
 //! - Tier 1: Fire, Water, Wind, Earth, in a cycle where each beats the next:
 //!   Fire → Wind → Earth → Water → Fire.
@@ -12,7 +12,12 @@
 //!   each other).
 //!
 //! A combatant defends with one [`Attunement`] (Neutral 1 unless something
-//! gives it an element); an attack may carry one [`Elemental`].
+//! gives it an element), whose level (1 to 4) is how dense its element is:
+//! the higher, the less what beats it hurts and the more it resists lower
+//! tiers. An attack may
+//! carry one [`Element`], always at level 1. Relations move in steps of 25%
+//! and tiers in steps of 10%, so any relation outweighs any tier; nothing
+//! goes above 200%, so equipment and buffs (which multiply it) have room.
 
 use serde::{Deserialize, Serialize};
 
@@ -31,13 +36,14 @@ pub enum Element {
     Earth,
     /// Tier 2.
     Lava,
-    /// Tier 2.
+    /// Tier 2; a minor weakness of Plasma.
     Ice,
-    /// Tier 2.
+    /// Tier 2; a minor weakness of Gravity.
     Lightning,
-    /// Tier 2.
+    /// Tier 2; a minor weakness of Life.
     Shadow,
-    /// Tier 2; strong against Dark, and Dark against it.
+    /// Tier 2; strong against Dark, and Dark against it; a minor weakness
+    /// of Death.
     Holy,
     /// Tier 2; strong against Holy, and Holy against it.
     Dark,
@@ -45,7 +51,7 @@ pub enum Element {
     Ghost,
     /// Tier 3; its blows heal the striker. Paired with Death.
     Life,
-    /// Tier 3; its blows take Dexterity. Paired with Plasma.
+    /// Tier 3; its blows take Agility. Paired with Plasma.
     Gravity,
     /// Tier 3; its blows bring statuses. Paired with Gravity.
     Plasma,
@@ -115,9 +121,22 @@ impl Element {
             _ => None,
         }
     }
+
+    /// The tier 3 element this tier 2 one hits harder than its tier says (a
+    /// minor weakness), so every tier 3 foe has a counter heroes can learn.
+    #[must_use]
+    pub fn undermines(self) -> Option<Self> {
+        match self {
+            Self::Holy => Some(Self::Death),
+            Self::Shadow => Some(Self::Life),
+            Self::Ice => Some(Self::Plasma),
+            Self::Lightning => Some(Self::Gravity),
+            _ => None,
+        }
+    }
 }
 
-/// How strong an element is, 1 to 4 ([`ElementLevel::weight`]).
+/// How strongly a combatant is of its element, 1 to 4.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[cfg_attr(feature = "ts", ts(type = "number"))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -136,16 +155,9 @@ impl ElementLevel {
         self.0
     }
 
-    /// Its weight: 1, 3, 6, 10. Each point of difference between two
-    /// levels is 25% of damage.
-    #[must_use]
-    pub fn weight(self) -> u64 {
-        match self.0 {
-            1 => 1,
-            2 => 3,
-            3 => 6,
-            _ => 10,
-        }
+    /// Its column in a row of the table, 0 to 3.
+    fn column(self) -> usize {
+        usize::from(self.0 - 1)
     }
 }
 
@@ -173,20 +185,8 @@ impl From<ElementLevel> for u8 {
     }
 }
 
-/// The element an attack carries, and its level.
-#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct Elemental {
-    /// The element.
-    pub kind: Element,
-    /// Its level.
-    #[serde(default)]
-    pub level: ElementLevel,
-}
-
 /// The element a combatant defends with: an element, or Neutral (no
-/// element, only its level counts), and its level.
+/// element: every blow lands whole), and its level.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -212,16 +212,11 @@ impl Ratio {
     /// Multiplies by one: no change.
     pub const ONE: Self = Self { num: 1, den: 1 };
 
-    const fn new(num: u64, den: u64) -> Self {
-        Self { num, den }
-    }
-
-    fn times(self, other: Self) -> Self {
-        Self::new(self.num * other.num, self.den * other.den)
-    }
-
-    fn inverse(self) -> Self {
-        Self::new(self.den, self.num)
+    const fn percent(percent: u64) -> Self {
+        Self {
+            num: percent,
+            den: 100,
+        }
     }
 
     /// `amount` multiplied by the fraction, rounded down.
@@ -254,102 +249,136 @@ pub enum Outcome {
     Absorbed(Ratio),
 }
 
-/// What an attack of `attack` does to a defender of `defense`.
+/// How an attack's element stands to the defender's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Relation {
+    /// The attack's element beats the defender's.
+    Beats,
+    /// A pair: each strong against the other.
+    Pair,
+    /// A minor weakness ([`Element::undermines`]).
+    Undermines,
+    /// The attack's tier is this many above the defender's.
+    Above(u8),
+    /// Same tier, no relation.
+    Even,
+    /// The attack's tier is this many below the defender's.
+    Below(u8),
+    /// The defender's element beats the attack's.
+    Beaten,
+    /// The same element.
+    Same,
+}
+
+// Percent of the damage by relation, against a defender of level 1 to 4.
+const BEATS: [u64; 4] = [200, 200, 175, 150];
+const PAIR: [u64; 4] = [200, 175, 150, 150];
+const UNDERMINES: [u64; 4] = [150, 150, 125, 125];
+const ONE_TIER_ABOVE: [u64; 4] = [120, 120, 110, 110];
+const TWO_TIERS_ABOVE: [u64; 4] = [140, 130, 120, 120];
+const ONE_TIER_BELOW: [u64; 4] = [90, 80, 70, 60];
+const TWO_TIERS_BELOW: [u64; 4] = [80, 70, 60, 50];
+/// Percent of the damage a Neutral blow deals to a Neutral defender: its
+/// density resists blows as plain as itself (never below the floor of the
+/// tiers, so a physical fighter still counts).
+const NEUTRAL_ON_NEUTRAL: [u64; 4] = [100, 75, 50, 50];
+/// Percent of the damage the same element heals instead.
+const ABSORBS: [u64; 4] = [25, 50, 75, 100];
+
+/// The tier a blow without an element strikes at: Neutral is no stronger
+/// than tier 1, so a higher tier resists it as it resists Fire.
+const NEUTRAL_TIER: u8 = 1;
+
+/// What a blow of `attack` (none: Neutral, a blow without an element) does
+/// to a defender of `defense`, by their relation, at the defender's level:
 ///
-/// The parts multiply:
-/// - **Level:** each point of weight above the defender's adds 25%; below,
-///   the damage is divided the same way (Fire 1 against Water 4: 1 − 10 =
-///   −9, ÷3.25).
-/// - **Relation:** beating the defender's element doubles; a pair
-///   (Holy ↔ Dark…) adds 50%; the defender's element beating the attack's
-///   makes it immune, whatever the levels.
-/// - **Tier:** a higher tier adds 50% (2 over 1), 100% (3 over 2) or 150%
-///   (3 over 1); a lower one divides the same way.
+/// | Relation | Lv 1 | Lv 2 | Lv 3 | Lv 4 |
+/// | --- | --- | --- | --- | --- |
+/// | Beats (Fire → Wind, Ghost → Ghost) | 200% | 200% | 175% | 150% |
+/// | Pair (Holy ↔ Dark…) | 200% | 175% | 150% | 150% |
+/// | Minor weakness (Holy → Death…) | 150% | 150% | 125% | 125% |
+/// | Tier 2 above (3 → 1) | 140% | 130% | 120% | 120% |
+/// | Tier 1 above (2 → 1, 3 → 2) | 120% | 120% | 110% | 110% |
+/// | Same tier, no relation | 100% | 100% | 100% | 100% |
+/// | Tier 1 below | 90% | 80% | 70% | 60% |
+/// | Tier 2 below | 80% | 70% | 60% | 50% |
+/// | Beaten (Fire → Water) | immune | immune | immune | immune |
+/// | Same element | heals 25% | 50% | 75% | 100% |
 ///
-/// Against Neutral only the level counts; the same element is absorbed,
-/// except Ghost, which beats itself.
+/// Neutral strikes as a tier 1 element with no relation, and no Neutral
+/// blow hurts a Ghost. Against Neutral every elemental blow lands whole; a
+/// Neutral blow deals 100 / 75 / 50 / 50%.
 ///
 /// # Examples
 ///
 /// ```
-/// use engine::{Attunement, Element, ElementLevel, Elemental, element};
+/// use engine::{Attunement, Element, ElementLevel, element};
 ///
-/// let plasma_4 = Elemental { kind: Element::Plasma, level: ElementLevel::MAX };
-/// let earth_1 = Attunement { kind: Some(Element::Earth), level: ElementLevel::ONE };
-/// // +225% for the levels, +150% for the tiers.
-/// let element::Outcome::Damage(ratio) = element::outcome(plasma_4, earth_1) else {
-///     panic!("plasma hurts earth");
+/// let dark_3 = Attunement { kind: Some(Element::Dark), level: ElementLevel::try_from(3).unwrap() };
+/// let element::Outcome::Damage(holy) = element::outcome(Some(Element::Holy), dark_3) else {
+///     panic!("holy hurts dark");
 /// };
-/// assert_eq!(ratio.of(1000), 8125);
+/// assert_eq!(holy.of(100), 150);
 /// ```
 #[must_use]
-pub fn outcome(attack: Elemental, defense: Attunement) -> Outcome {
-    let level = level_ratio(attack.level, defense.level);
+pub fn outcome(attack: Option<Element>, defense: Attunement) -> Outcome {
+    let at = |row: [u64; 4]| Ratio::percent(row[defense.level.column()]);
     let Some(defending) = defense.kind else {
-        return Outcome::Damage(level);
+        return match attack {
+            None if defense.level != ElementLevel::ONE => Outcome::Damage(at(NEUTRAL_ON_NEUTRAL)),
+            _ => Outcome::Damage(Ratio::ONE),
+        };
     };
-    let beats = attack.kind.beats() == Some(defending);
-    if defending == attack.kind && !beats {
-        return Outcome::Absorbed(level);
-    }
-    if defending.beats() == Some(attack.kind) && !beats {
+    if attack.is_none() && defending == Element::Ghost {
         return Outcome::Immune;
     }
-    let relation = if beats {
-        Ratio::new(2, 1)
-    } else if attack.kind.pair() == Some(defending) {
-        Ratio::new(3, 2)
-    } else {
-        Ratio::ONE
-    };
-    let tier = tier_ratio(attack.kind.tier(), defending.tier());
-    Outcome::Damage(level.times(relation).times(tier))
-}
-
-/// What an attack without an element does to a defender of `defense`: the
-/// plain damage, except against Ghost, which no Neutral attack hurts.
-#[must_use]
-pub fn neutral_outcome(defense: Attunement) -> Outcome {
-    if defense.kind == Some(Element::Ghost) {
-        Outcome::Immune
-    } else {
-        Outcome::Damage(Ratio::ONE)
+    let damage = |row| Outcome::Damage(at(row));
+    match relation(attack, defending) {
+        Relation::Beats => damage(BEATS),
+        Relation::Pair => damage(PAIR),
+        Relation::Undermines => damage(UNDERMINES),
+        Relation::Above(1) => damage(ONE_TIER_ABOVE),
+        Relation::Above(_) => damage(TWO_TIERS_ABOVE),
+        Relation::Even => Outcome::Damage(Ratio::ONE),
+        Relation::Below(1) => damage(ONE_TIER_BELOW),
+        Relation::Below(_) => damage(TWO_TIERS_BELOW),
+        Relation::Beaten => Outcome::Immune,
+        Relation::Same => Outcome::Absorbed(at(ABSORBS)),
     }
 }
 
-fn level_ratio(attack: ElementLevel, defense: ElementLevel) -> Ratio {
-    let (attack, defense) = (attack.weight(), defense.weight());
-    if attack >= defense {
-        Ratio::new(4 + attack - defense, 4)
+/// How `attack` (none: Neutral) stands to `defending`. Beating comes first:
+/// Ghost beats Ghost instead of being absorbed.
+fn relation(attack: Option<Element>, defending: Element) -> Relation {
+    let Some(attack) = attack else {
+        return by_tier(NEUTRAL_TIER, defending.tier());
+    };
+    if attack.beats() == Some(defending) {
+        Relation::Beats
+    } else if attack == defending {
+        Relation::Same
+    } else if defending.beats() == Some(attack) {
+        Relation::Beaten
+    } else if attack.pair() == Some(defending) {
+        Relation::Pair
+    } else if attack.undermines() == Some(defending) {
+        Relation::Undermines
     } else {
-        Ratio::new(4, 4 + defense - attack)
+        by_tier(attack.tier(), defending.tier())
     }
 }
 
-fn tier_ratio(attack: u8, defense: u8) -> Ratio {
-    let gain = |high: u8, low: u8| match (high, low) {
-        (2, 1) => Ratio::new(3, 2),
-        (3, 2) => Ratio::new(2, 1),
-        (3, 1) => Ratio::new(5, 2),
-        _ => Ratio::ONE,
-    };
-    if attack >= defense {
-        gain(attack, defense)
-    } else {
-        gain(defense, attack).inverse()
+fn by_tier(attack: u8, defense: u8) -> Relation {
+    match attack.cmp(&defense) {
+        std::cmp::Ordering::Greater => Relation::Above(attack - defense),
+        std::cmp::Ordering::Equal => Relation::Even,
+        std::cmp::Ordering::Less => Relation::Below(defense - attack),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn attack(kind: Element, level: u8) -> Elemental {
-        Elemental {
-            kind,
-            level: ElementLevel::try_from(level).unwrap(),
-        }
-    }
 
     fn defense(kind: Option<Element>, level: u8) -> Attunement {
         Attunement {
@@ -358,9 +387,10 @@ mod tests {
         }
     }
 
-    fn damage_of(attack: Elemental, defense: Attunement) -> u64 {
-        match outcome(attack, defense) {
-            Outcome::Damage(ratio) => ratio.of(1000),
+    /// Percent of the damage `attack` deals to `kind` at `level`.
+    fn percent(attack: Option<Element>, kind: Element, level: u8) -> u64 {
+        match outcome(attack, defense(Some(kind), level)) {
+            Outcome::Damage(ratio) => ratio.of(100),
             other => panic!("expected damage, got {other:?}"),
         }
     }
@@ -391,105 +421,125 @@ mod tests {
     }
 
     #[test]
-    fn against_neutral_only_the_levels_count() {
-        assert_eq!(damage_of(attack(Element::Fire, 3), defense(None, 1)), 2250);
-        assert_eq!(damage_of(attack(Element::Fire, 1), defense(None, 1)), 1000);
-        assert_eq!(
-            damage_of(attack(Element::Plasma, 1), defense(None, 1)),
-            1000
-        );
+    fn against_neutral_every_elemental_blow_lands_whole() {
+        for attack in [Some(Element::Fire), Some(Element::Plasma)] {
+            assert_eq!(
+                outcome(attack, defense(None, 4)),
+                Outcome::Damage(Ratio::ONE)
+            );
+        }
     }
 
     #[test]
-    fn a_lower_level_divides_the_damage() {
-        // 1 − 10 = −9: ÷3.25, against Neutral 4.
-        assert_eq!(damage_of(attack(Element::Fire, 1), defense(None, 4)), 307);
+    fn a_denser_neutral_resists_neutral_blows_down_to_half() {
+        assert_eq!(outcome(None, defense(None, 1)), Outcome::Damage(Ratio::ONE));
+        let levels: Vec<u64> = (2..=4)
+            .map(|level| match outcome(None, defense(None, level)) {
+                Outcome::Damage(ratio) => ratio.of(100),
+                other => panic!("expected damage, got {other:?}"),
+            })
+            .collect();
+        assert_eq!(levels, [75, 50, 50]);
     }
 
     #[test]
-    fn beating_the_element_doubles_and_being_beaten_is_immune() {
-        assert_eq!(
-            damage_of(attack(Element::Water, 1), defense(Some(Element::Fire), 1)),
-            2000
-        );
-        assert_eq!(
-            outcome(attack(Element::Fire, 4), defense(Some(Element::Water), 1)),
-            Outcome::Immune
-        );
+    fn a_denser_element_softens_its_weakness() {
+        let water = Some(Element::Water);
+        let levels: Vec<u64> = (1..=4).map(|l| percent(water, Element::Fire, l)).collect();
+        assert_eq!(levels, [200, 200, 175, 150]);
     }
 
     #[test]
-    fn pairs_hurt_each_other_by_half_again() {
-        assert_eq!(
-            damage_of(attack(Element::Holy, 1), defense(Some(Element::Dark), 1)),
-            1500
-        );
-        assert_eq!(
-            damage_of(attack(Element::Dark, 1), defense(Some(Element::Holy), 1)),
-            1500
-        );
+    fn being_beaten_is_immune_at_any_level() {
+        for level in 1..=4 {
+            assert_eq!(
+                outcome(Some(Element::Fire), defense(Some(Element::Water), level)),
+                Outcome::Immune
+            );
+        }
     }
 
     #[test]
-    fn a_higher_tier_raises_and_a_lower_one_divides() {
-        assert_eq!(
-            damage_of(attack(Element::Ice, 1), defense(Some(Element::Fire), 1)),
-            1500
-        );
-        assert_eq!(
-            damage_of(attack(Element::Fire, 1), defense(Some(Element::Ice), 1)),
-            666
-        );
-        assert_eq!(
-            damage_of(attack(Element::Life, 1), defense(Some(Element::Ice), 1)),
-            2000
-        );
-        assert_eq!(
-            damage_of(attack(Element::Fire, 1), defense(Some(Element::Death), 1)),
-            400
-        );
-        // Tier 2 among themselves: equal.
-        assert_eq!(
-            damage_of(attack(Element::Lava, 1), defense(Some(Element::Shadow), 1)),
-            1000
-        );
+    fn a_counter_always_beats_a_higher_tier() {
+        // The Injured Lich, Dark 3: Holy (its pair) over Gravity (a tier
+        // above), at every level.
+        for level in 1..=4 {
+            let holy = percent(Some(Element::Holy), Element::Dark, level);
+            let gravity = percent(Some(Element::Gravity), Element::Dark, level);
+            assert!(holy > gravity, "level {level}: {holy} vs {gravity}");
+        }
+        assert_eq!(percent(Some(Element::Holy), Element::Dark, 3), 150);
     }
 
     #[test]
-    fn the_same_element_is_absorbed_more_from_a_stronger_attack() {
+    fn a_minor_weakness_opens_a_tier_3_foe_to_a_tier_2_blow() {
+        assert_eq!(percent(Some(Element::Ice), Element::Plasma, 4), 125);
+        assert_eq!(percent(Some(Element::Lava), Element::Plasma, 4), 60);
+        assert_eq!(percent(Some(Element::Holy), Element::Death, 1), 150);
+    }
+
+    #[test]
+    fn tiers_raise_and_lower_by_their_distance() {
+        assert_eq!(percent(Some(Element::Ice), Element::Fire, 1), 120);
+        assert_eq!(percent(Some(Element::Plasma), Element::Earth, 4), 120);
+        assert_eq!(percent(Some(Element::Fire), Element::Ice, 4), 60);
+        assert_eq!(percent(Some(Element::Fire), Element::Death, 1), 80);
+        assert_eq!(percent(Some(Element::Fire), Element::Death, 4), 50);
+        assert_eq!(percent(Some(Element::Lava), Element::Shadow, 4), 100);
+    }
+
+    #[test]
+    fn neutral_strikes_as_tier_1() {
         assert_eq!(
-            outcome(attack(Element::Fire, 4), defense(Some(Element::Fire), 1)),
-            Outcome::Absorbed(Ratio::new(13, 4))
+            outcome(None, defense(Some(Element::Fire), 4)),
+            Outcome::Damage(Ratio::ONE)
         );
         assert_eq!(
-            outcome(attack(Element::Fire, 1), defense(Some(Element::Fire), 4)),
-            Outcome::Absorbed(Ratio::new(4, 13))
+            percent(None, Element::Lava, 1),
+            percent(Some(Element::Fire), Element::Lava, 1)
+        );
+        assert_eq!(percent(None, Element::Plasma, 4), 50);
+    }
+
+    #[test]
+    fn no_value_goes_above_200_percent() {
+        let attacks = std::iter::once(None).chain(Element::ALL.into_iter().map(Some));
+        for attack in attacks {
+            for kind in Element::ALL {
+                for level in 1..=4 {
+                    if let Outcome::Damage(ratio) = outcome(attack, defense(Some(kind), level)) {
+                        assert!(ratio.of(100) <= 200, "{attack:?} on {kind:?} {level}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_same_element_is_absorbed_more_by_a_higher_level() {
+        assert_eq!(
+            outcome(Some(Element::Fire), defense(Some(Element::Fire), 1)),
+            Outcome::Absorbed(Ratio::percent(25))
+        );
+        assert_eq!(
+            outcome(Some(Element::Fire), defense(Some(Element::Fire), 4)),
+            Outcome::Absorbed(Ratio::percent(100))
         );
     }
 
     #[test]
     fn ghost_beats_ghost_instead_of_absorbing_it() {
-        assert_eq!(
-            damage_of(attack(Element::Ghost, 1), defense(Some(Element::Ghost), 1)),
-            2000
-        );
+        assert_eq!(percent(Some(Element::Ghost), Element::Ghost, 1), 200);
     }
 
     #[test]
-    fn no_neutral_attack_hurts_a_ghost() {
+    fn no_neutral_blow_hurts_a_ghost() {
         assert_eq!(
-            neutral_outcome(defense(Some(Element::Ghost), 1)),
+            outcome(None, defense(Some(Element::Ghost), 1)),
             Outcome::Immune
         );
-        assert_eq!(
-            neutral_outcome(defense(Some(Element::Fire), 4)),
-            Outcome::Damage(Ratio::ONE)
-        );
         // An elemental blow still reaches it.
-        assert_eq!(
-            damage_of(attack(Element::Fire, 1), defense(Some(Element::Ghost), 1)),
-            666
-        );
+        assert_eq!(percent(Some(Element::Fire), Element::Ghost, 1), 90);
     }
 
     #[test]

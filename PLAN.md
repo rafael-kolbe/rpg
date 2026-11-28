@@ -20,10 +20,12 @@ O jogo é em inglês (padrão), com tradução para português nas configuraçõ
 | Emboscada | `Ambush` | Ataque de surpresa: ATB entre 60% e 90% para quem embosca; o lado emboscado começa com ATB 0% e **Distraído**. Funciona dos dois lados |
 | Distraído | `Distracted` | Status: o próximo golpe recebido causa 150% de dano. Termina ao levar esse golpe ou quando a própria ATB chega a 100%. Visual: avatar virado de costas |
 | Modo História | `Campaign` | Campanha single-player com os heróis fixos da história; no menu: **Campaign** / **Campanha** |
-| Modo Online | `Multiplayer` | Multiplayer, com Guerreiros recrutados na Guilda; no menu: **Multiplayer** |
-| Herói | `Hero` | Personagem fixo da história: classe, habilidades e crescimento definidos pelo jogo |
-| Guerreiro recrutado | `Recruit` | Personagem criado pelo jogador na Guilda de Aventureiros, só para o Modo Online |
-| Mastery Tree | `MasteryTree` | Grade de habilidades: libera casas vizinhas com pontos de Mastery; a casa dá a permissão, o item/magia ainda precisa ser obtido |
+| Modo Online | `Multiplayer` | Multiplayer, com Personagens Online criados pelo jogador; no menu: **Multiplayer** |
+| Herói | `Hero` | Personagem fixo da história: classe e crescimento de atributos definidos pelo jogo; os pontos de Mastery o jogador gasta |
+| Personagem Online | `OnlineCharacter` | Personagem criado pelo jogador na tela de criação, só para o Modo Online |
+| Classe | `Class` | Uma das 9 classes, as mesmas nos dois modos; sem evolução, do nível 1 ao 99 |
+| Mastery Tree | `MasteryTree` | A árvore de habilidades da classe: habilidades com 5 níveis, pré-requisitos e pontos de Mastery |
+| Instrutor | `Trainer` | NPC de cidade que vende o nível 1 de cada habilidade da classe |
 | Templo | `Temple` | Prédio de cidade onde o jogador salva o ponto de ressurreição (de graça) |
 | Untradeable / Tradeable / Temporário | `Untradeable` / `Tradeable` / `Temporary` | Origem do item: história, Online, ou item com prazo |
 
@@ -47,22 +49,27 @@ importa — mas sem exigir reflexo de jogo de ação.
 
 | | Modo História | Modo Online (multiplayer) |
 | --- | --- | --- |
-| Personagens | Heróis fixos da história | Guerreiros recrutados na Guilda de Aventureiros |
-| Party | Até 3 (a campanha começa com 1 e cresce); um NPC da história pode entrar temporariamente e levar a 4 | Máximo 3, sem exceção |
-| Classe e habilidades | Fixas por herói, árvore de habilidades fixa | Escolhidas pelo jogador no recrutamento, fixas depois disso |
-| Evolução de atributos | Automática, ritmo fixo por classe | O jogador distribui os pontos (mesma escala de poder dos heróis) |
+| Personagens | Heróis fixos da história | Personagens Online, criados pelo jogador (5 slots por conta; até 3 jogando ao mesmo tempo) |
+| Party | Até 3 (a campanha começa com 1 e cresce); um NPC da história pode entrar temporariamente e levar a 4 | 3; algumas instâncias permitem 4, 6 ou 8 |
+| Classe e habilidades | Classe fixa por herói; a Mastery Tree da classe, com os pontos gastos pelo jogador; 2–3 habilidades só da história | Classe escolhida na criação e fixa; a mesma Mastery Tree da classe |
+| Evolução de atributos | Automática, ritmo fixo por classe | O jogador distribui os pontos (o mesmo total por nível do herói da classe), ou deixa crescer como na história |
 | Jogadores | Só single-player | Co-op |
 | Liberação | Desde o início | Após certo ponto da história (por volta do nível 30; detalhar depois) |
-| Exploração | Mundo inteiro, conforme a história avança | Só as regiões já liberadas no Modo História |
-| Guerreiros por conta | — | Até 15 |
-| Itens e dinheiro | Só pode usar itens **Untradeable** | Usa Untradeable e Tradeable; tudo que se ganha no Online nasce Tradeable (inclusive itens de evento) |
+| Exploração | Mundo inteiro, conforme a história avança | Conjuntos de zonas liberados pelo progresso no Modo História, mesmo que o jogador nunca tenha passado por elas |
+| Personagens por conta | — | 5 slots |
+| Itens e dinheiro | Só os da história (**Untradeable**) | Só os do Online (**Tradeable**, inclusive itens de evento) |
 | Chat | Desligado | Global, party, mensagem privada e até 3 canais customizados por jogador |
-| Mistura | Guerreiros recrutados **não** entram no Modo História | — |
+| Mistura | Nada atravessa: heróis da história não entram no Online, Personagens Online não entram na história, e os itens e o dinheiro ficam no modo em que foram ganhos | — |
 
 **Untradeable:** tudo que vem da história recebe essa tag — dinheiro, itens,
 poções, equipamentos. Item Untradeable não pode ser negociado com outros
-jogadores. O Modo História só usa itens Untradeable; o Modo Online usa os dois
-tipos.
+jogadores e só vale no Modo História; o que se ganha no Online nasce Tradeable
+e só vale no Online.
+
+**Inventário e dinheiro:** um só por conta **em cada modo**, compartilhado por
+todos os personagens daquele modo (nada de inventário por personagem: o
+comando Item mostra sempre a mesma bolsa). A wiki do jogador é da conta, nos
+dois modos (é conhecimento).
 
 **Temporário:** exceção rara (manter no mínimo possível). Item com prazo de
 validade: não é Tradeable e não pode ser usado no Modo História.
@@ -73,7 +80,7 @@ validade: não é Tradeable e não pode ser usado no Modo História.
 | --- | --- | --- |
 | Batalha | ATB completo, 3 heróis contra até 4 inimigos | Cada jogador controla 1+ heróis da mesma party |
 | Conteúdo | 4 classes, ~11 inimigos, 2 chefes (ver Campanha: capítulo 1) | Mais classes, áreas, equipamentos |
-| Progressão | XP e nível, conta e save no servidor | Guerreiros recrutados, trocas entre jogadores |
+| Progressão | XP e nível, conta e save no servidor | Personagens Online, trocas entre jogadores |
 | Mundo | Mapa-múndi com trilhas, cidades e calabouços clicáveis | Lobby e salas de party |
 
 Fora do escopo por enquanto: movimentação livre do personagem, PvP,
@@ -247,7 +254,7 @@ emboscar a viagem (ex.: um dragão surgindo do nada no meio do caminho).
   em B causa 150%. O inimigo C segue Distraído até ser atingido ou até a ATB dele
   encher.
 - **Chance de ser emboscado:** base da região/trilha (floresta densa > campo
-  aberto), modificada por atributos da party (Dexterity, Luck) e por itens e habilidades
+  aberto), modificada por atributos da party (Agility, Luck) e por itens e habilidades
   (detalhar quando chegarmos em itens e skills).
 
 **Estruturas de dados que isso exige:**
@@ -435,11 +442,11 @@ animação no modo Ativo.
 ### Barra ATB
 
 ```
-ganho por tick = BASE × (min(Dexterity, 255) + 155) / 205 × mod_status
+ganho por tick = BASE × (min(Agility, 255) + 155) / 205 × mod_status
 ```
 
-- `BASE = 1,25%` → Dexterity 50 enche a barra em **8 s**; Dexterity 100, em
-  ~6,5 s; Dexterity 1, em ~10,6 s. **Teto: Dexterity 255 enche em 4 s**, e nada
+- `BASE = 1,25%` → Agility 50 enche a barra em **8 s**; Agility 100, em
+  ~6,5 s; Agility 1, em ~10,6 s. **Teto: Agility 255 enche em 4 s**, e nada
   acima disso acelera mais (com Haste, 2 s). Vale igual para heróis e inimigos:
   tempo de sobra para decidir sem a batalha arrastar.
 - `mod_status`: Haste = 2, Slow = 0,5, Stop/Sono = 0, normal = 1.
@@ -473,8 +480,17 @@ ganho por tick = BASE × (min(Dexterity, 255) + 155) / 205 × mod_status
 | --- | --- | --- |
 | Atacar | Dano físico num alvo | — |
 | Magia | Dano elemental, cura ou status | MP |
-| Técnica | Habilidade física da classe (Provocar, Roubar, Golpe Gêmeo…) | MP ou cooldown |
+| Técnica | Habilidade física da classe (Provocar, Roubar, Golpe Gêmeo…) | MP |
 | Item | Poção, Éter, Antídoto, Pena da Revivência | Item do inventário |
+
+**Toda técnica e toda magia gastam MP**, de heróis e de monstros. Não gastam: o
+ataque comum, os itens usados pelo comando Item, as passivas, **Identificar**
+(0 MP) e a Fuga (técnica de monstro ou evento da história, nunca do herói).
+As técnicas custam menos que as magias, e o MP base das classes é mais alto
+para isso. O monstro sem MP para nada usa o ataque comum. O MP de cada monstro é ajustado para isso,
+ninguém tem teto de MP (nem de HP; ver Atributos). **Silêncio**
+impede magias; **Exausto** impede técnicas. A Mastery Tree mistura técnicas e
+magias na mesma árvore.
 
 **Itens de missão** (`content/world/quest-items.json`) são outra coisa: a
 party os carrega até uma cena os tomar (Lyra entrega as Pílulas de Cura a
@@ -493,7 +509,7 @@ desbloqueada na **Mastery Tree** (ainda não existe; por enquanto nenhum herói
 tem). Alguns monstros a têm como **técnica ativa com duração** (Postura de
 Guarda: status Guarda por 120 s), como Grosk Dente-Quebrado (o chefe hobgoblin) abaixo de metade do HP.
 
-**Identificar** (técnica, alvo único, 0 MP; todo herói nasce sabendo) e
+**Identificar** (técnica, alvo único, 0 MP; toda classe já a tem liberada, só nível 1, sem custo de pontos) e
 **Sentido Sobrenatural** (magia, todos os inimigos, **10 MP por alvo**; ainda
 sem quem aprenda) revelam os **atributos**, as fraquezas, resistências e
 imunidades do alvo: ele ganha o status **Analisado** até o fim da batalha. Sem
@@ -527,22 +543,73 @@ entram na Mastery Tree.
 
 | Atributo primário (1–255) | Alimenta |
 | --- | --- |
-| Strength | Attack = Strength + arma |
-| Dexterity | Velocidade da ATB, acerto e esquiva |
-| Vitality | Defense = Vitality + armadura |
+| Strength | Attack corpo a corpo = Strength + arma; força do crítico e do eco |
+| Dexterity | Acerto, roubo; Attack à distância (arco, besta, zarabatana, arremesso) = Dexterity + arma |
+| Agility | Velocidade da ATB, esquiva |
+| Vitality | Defense = Vitality + armadura; max HP; HP recebido de itens |
 | Magic | Magic Attack, força de cura |
-| Spirit | Magic Defense = Spirit + armadura |
-| Luck | Chance de crítico, resistência a status, roubo |
+| Spirit | Magic Defense = Spirit + armadura; max MP; MP recebido de itens |
+| Luck | Chance de crítico e de eco, resistência a status, Guarda |
 
-- **HP** (até 9999 para heróis; monstros e chefes podem passar disso, até
-  999.999, mas o dano de um golpe segue limitado a 9999) e **MP** (até 999)
-  crescem pela curva da classe, não por pontos.
-- **Heróis da história:** curvas fixas por classe, sem aleatoriedade.
-- **Guerreiros recrutados:** pontos para distribuir a cada nível, com **custo
-  crescente** (estilo Ragnarok Online): subir um atributo custa mais quanto mais
-  alto ele já está, o que impede jogar tudo num atributo só. O total por nível é
-  calibrado para que um recruta no nível 99 tenha a mesma soma de atributos que
-  um herói.
+- **HP e MP** vêm da curva da classe (o corpo a corpo tem mais HP, o à
+  distância mais MP), aumentados pelos atributos: **+1,5% de max HP a cada 4
+  de Vitality** e **+1,5% de max MP a cada 4 de Spirit** (+95% em 255). Não são
+  pontos para distribuir. **Sem teto** de HP nem de MP, para heróis e
+  monstros: um tanque pode passar de 10 mil de HP e aguentar um golpe de 9999
+  (o teto vale **por golpe e por cura**). Nem toda classe chega lá, mesmo com
+  255 de Vitality, por causa da curva.
+- **Itens recebidos:** poções curam **+1% a cada 5 de Vitality** de quem
+  recebe; éteres, +1% a cada 5 de Spirit (+51% em 255). Quem decide é quem
+  recebe; o bônus do Alchemist, de quem usa, multiplica por cima.
+- **Atributo secundário:** uma habilidade pode ter um atributo que a
+  fortalece, além do da fórmula: **+1% a cada 5 pontos** (+51% em 255) no que
+  ela declarar (dano, cura, chance ou duração do status). Um só por
+  habilidade; qualquer atributo serve (Strength num golpe de cajado, Magic
+  numa espada encantada, Vitality no Golpe de Escudo). A wiki mostra o
+  secundário de cada ação.
+- **Monstros** são escritos com os números finais (o HP do conteúdo já é o
+  HP); a regra de Vitality e Spirit monta o HP e o MP dos heróis.
+- **Crescimento (plano aprovado, ainda não implementado):**
+  - **Curva automática da classe:** todo nível, a classe sobe os atributos
+    sozinha, sem gastar pontos. No nível 99 a soma é **500** em toda classe,
+    em torno de **100/100/75/75/60/50/40**; cada classe decide onde cai o 100 e
+    onde cai o 40.
+  - **Pontos para distribuir:** iguais dentro de cada faixa de 10 níveis,
+    `15 × faixa + 8` (8 por nível do 1 ao 10, 23 do 11 ao 20, … 143 do 91 ao
+    99); ~7.400 no total. Os pontos crescem com o nível porque o custo também
+    cresce, e assim o atributo sobe mais ou menos no mesmo ritmo do começo ao
+    fim.
+  - **Custo crescente** (estilo Ragnarok Online): subir de `v` para `v + 1`
+    custa `1 + ⌊v / 10⌋` pontos (2 perto de 10, 26 perto de 255).
+  - **O que cabe no 99:** 2 atributos no máximo (255), ~50% do espaço que
+    sobra num terceiro e ~12% nos outros (~7.500 pontos). 3 no máximo não
+    cabem (~8.700).
+  - **Build equilibrado:** todos os 7 em ~160 (161/161/161/161/160/160/160).
+    Soma ~1.124 contra ~1.000 do típico, mas sem nenhum pico. Conferir no bot:
+    se o equilibrado vencer o especialista em quase tudo, o custo sobe mais
+    rápido entre 100 e 200.
+  - **Heróis da história** não distribuem: cada classe tem uma **distribuição
+    da história**, que leva o herói ao build típico no 99. É a mesma da opção
+    **crescer como na história** dos Personagens Online.
+  - **HP e MP por classe** (curva no 99, antes de Vitality e Spirit):
+
+    | Classe | HP | MP |
+    | --- | --- | --- |
+    | Paladin | 8000 | 620 |
+    | Warrior | 7400 | 480 |
+    | Monk | 6800 | 540 |
+    | Assassin | 6200 | 510 |
+    | Alchemist | 5800 | 680 |
+    | Archer | 5500 | 580 |
+    | Priest | 5200 | 780 |
+    | Shaman | 5000 | 820 |
+    | Mage | 4700 | 900 |
+
+    Com Vitality 255 (+95%), o Paladin chega a ~15.650 e o Mage a ~9.200; com
+    a Vitality de um build típico (~67), o Mage fica em ~5.900. Os intervalos
+    são provisórios e serão rebalanceados no bot.
+  - Aplicar isso muda as curvas dos heróis do capítulo 1: rebalancear com o
+    bot quando entrar junto com as classes.
 - **Sources** (itens que dão +1 permanente num atributo, como no FF7): só no
   **late game, depois do nível 99**, e com **limite** por atributo e total,
   calculado para não repetir o "farm até 255 em tudo" do FF7. É uma atividade a
@@ -573,13 +640,23 @@ final    = dano × 150% se o alvo está Distraído   (aplicado por último)
   **por último**, recebe o multiplicador de 150% do Distraído. Os dois se
   acumulam de forma multiplicativa: crítico base 130% × Distraído 150% =
   **195%**. O teto de 9999 vale sobre o resultado final.
-- **Crítico:** dano base 130%, aumentado por equipamento (e, no futuro, talvez
-  cartas). Chance a partir de Luck, nível do atacante contra o do alvo, e bônus
-  da arma; fontes de crítico em equipamento têm teto (sem empilhar como o
-  Luck Plus do FF7).
+- **Crítico (golpes físicos):** dano base 130%, **+1% a cada 10 de Strength**
+  (155% em 255), mais equipamento (e, no futuro, talvez cartas). Chance a
+  partir de Luck, nível do atacante contra o do alvo, e bônus da arma; fontes
+  de crítico em equipamento têm teto (sem empilhar como o Luck Plus do FF7).
+- **Eco (o crítico das magias):** com **metade da chance de crítico**, a magia
+  se repete de graça (sem MP), com **50% do dano ou da cura** (+1% a cada 10
+  de Strength, 75% em 255), no **mesmo número de alvos**, sorteados entre os
+  alvos válidos do lado em que ela foi lançada (dano e status hostis em
+  inimigos, cura e buffs em aliados). Só repete alvo se a magia já permitir.
+  Um eco não gera outro. Só ecoam dano, cura e status (reviver, invocar e
+  devorar, não). Vale para monstros; fica fora da prévia e dos Gambits, como
+  o crítico. Na tela: "Eco!" sobre quem lançou.
+- **Vários números no mesmo alvo** numa ação (eco, combo, golpes múltiplos)
+  aparecem **um depois do outro**, a 250 ms, nunca empilhados.
 - **Cura:** `Poder × 22 + (Nível + Magic) × 6`, sem defesa.
 - **Acerto (ataques físicos):**
-  `precisão da arma + (Dexterity do atacante − Dexterity do alvo) / 4 − esquiva do alvo`,
+  `precisão da arma + (Dexterity do atacante − Agility do alvo) / 4 − esquiva do alvo`,
   entre **25% e 100%**. Precisão padrão da arma: 95%; esquiva vem de armadura e
   escudo. Alvo **Distraído ou dormindo não esquiva**. O crítico só é sorteado
   depois do acerto; ataques em área sorteiam por alvo.
@@ -609,8 +686,52 @@ final    = dano × 150% se o alvo está Distraído   (aplicado por último)
 
 ### Status
 
+**Status novos (planejados com a árvore do Warrior):**
+- **Atordoamento:** zera a ATB e a trava por pouco tempo (3 s; até 5 s com
+  +efeito).
+- **Provocado:** o alvo só ataca quem o provocou, mesmo com outro aliado em
+  Cover (15 s).
+- **Break:** acumula até 5 vezes e dura até o fim da batalha; −6% de Defense
+  por acúmulo (−30% com 5).
+- **Sangramento** (Bleeding, virotes): tira o dobro da porcentagem do Veneno
+  a cada pulso, no máximo 50 de dano por pulso, e a cura recebida cai 50%.
+- **Doença** (Disease, dardos): a resistência a status hostis que vem da
+  Luck do alvo some (100%) por 120 s, e até as **imunidades** a status deixam
+  de valer (salvo imunidade à própria Doença): o status pega, mas dura só 25%
+  do normal (o +efeito do Dardo da Peste sobe isso). Quando o alvo doente cai,
+  a Doença passa para um alvo próximo com metade do tempo que restava.
+- **Camuflagem** (Archer): os inimigos o escolhem com uma fração da chance
+  normal (35% no nível 1, nunca abaixo de 20%), por pouco tempo.
+- **Cegueira** (Blind; Clarão Ofuscante do Paladin): a precisão dos ataques
+  e das técnicas do alvo cai drasticamente. Magias não erram (só buffs e
+  debuffs de outras classes, no futuro, mudarão isso).
+- **Queimadura** (Burn, Lava): a cada 3 s, **200 + metade da Magic** de quem
+  aplicou, de dano que nada reduz, e menos Magic Defense, por 60 s. O +efeito
+  da Erupção sobe a queimadura; o +dano sobe o golpe da magia.
+- **Congelado** (Freeze, Gelo): a barra ATB para por 20 s; o próximo golpe
+  recebido causa o triplo de dano (e quebra o gelo).
+- **Eletrificado** (Electrification, Raio): por 60 s, todo golpe recebido
+  dispara um golpe de Raio em outro inimigo ao acaso, pela Magic de quem
+  aplicou.
+- **Elo Sombrio** (Shadow Bind, Sombra): por 60 s, o dano causado num alvo
+  preso chega a todos os outros alvos presos com **50%**, e cada golpe
+  seguinte da mesma ação passa 10% a menos (50, 40, 30%…). O +efeito da Garra
+  das Sombras sobe a porcentagem.
+- **Elemento da escola:** um monstro do elemento de uma escola do Mage é imune
+  aos status dela (Fogo ou Lava: imune a Queimadura; Água ou Gelo, a
+  Congelado; Vento ou Raio, a Eletrificado; Terra ou Sombra, a Elo Sombrio).
+- **Dano secundário não dispara efeitos de golpe:** o raio da eletrificação,
+  a cópia do Elo Sombrio, a Queimadura, o reflexo do Paladin e o Contra-ataque
+  do Warrior não ativam Elo, raio, reflexo nem contra-ataque, e não quebram o
+  Congelado. Assim nenhuma reação vira cadeia sem fim.
+- **Firmeza** (Sturdiness, chefes): quando um status hostil acaba num chefe,
+  ele fica imune a esse mesmo status por 30 s. Alguns chefes também resistem
+  a certos status de vez.
+
 Veneno (−5% HP a cada 3 s), Sono (barra para até levar dano), Silêncio (sem
-Magia), Haste, Slow, Barrier (dano físico −50%), Magic Barrier (dano mágico
+Magia), **Exausto** (sem Técnica; mesmo funcionamento do Silêncio, com cura
+própria), **Berserk** (só ataques comuns em alvos aleatórios, ATB 25% mais
+rápida; ver Monk), Haste, Slow, Barrier (dano físico −50%), Magic Barrier (dano mágico
 −50%), Regen, **Guarda** (chance de reduzir à metade cada golpe físico; ver Comandos),
 **Distraído** (próximo golpe recebido causa 150% de dano; acaba ao ser
 atingido ou com a ATB em 100%; aplicado pela emboscada e, no futuro, por
@@ -624,7 +745,7 @@ espadas e garras, não alcançam o alvo; flechas e magia sim).
 
 **Foco** (dano mágico causado +30%).
 
-**Sem Tempo** (Timeless: a Gravidade zerou a Destreza; a barra ATB congela e a
+**Sem Tempo** (Timeless: a Gravidade zerou a Agilidade; a barra ATB congela e a
 ação escolhida fica parada no ar, sem poder ser retirada; ainda leva dano e
 cura; dura a batalha toda, mesmo depois de cair; a party toda Sem Tempo perde, e
 os inimigos todos Sem Tempo é vitória) e **Morte** (Death: a Morte zerou o MP
@@ -641,35 +762,58 @@ máximo; cai e não pode ser revivido nesta batalha).
 | 3 | Vida, Gravidade, Plasma, Morte | Vida ↔ Morte, Gravidade ↔ Plasma |
 
 **Níveis e elementos:**
-- Cada elemento tem nível de 1 a 4, com pesos 1, 3, 6 e 10.
+- O elemento de quem **defende** tem nível de 1 a 4: o quanto ele é
+  desenvolvido, denso (a mana ao redor). Quanto maior o nível, menos sofre do
+  que o vence e mais resiste aos tiers abaixo; o nível sempre favorece quem
+  defende.
+- O **golpe não tem nível**: o elemento da magia, ou o da arma (ataque comum e
+  técnicas), entra sempre no nível 1.
 - **Quem tem elemento:**
-  - Quem não tem elemento é **Neutro 1** (pode chegar a Neutro 4).
-  - O elemento do personagem é só de **defesa**. Monstros vão até nível 4.
-  - O ataque usa o elemento da magia, ou o da arma (ataque comum e técnicas).
+  - Quem não tem elemento é **Neutro**.
+  - O elemento do personagem é só de **defesa**. Monstros vão até nível 4; o
+    herói defende sempre no nível 1.
   - Ataques de monstros são Neutros; só magias e técnicas com elemento o têm.
 
-**O multiplicador:** as partes se multiplicam.
-- **Nível:** cada ponto de peso acima do alvo soma 25% ao dano; abaixo, divide do mesmo jeito.
-  - Fogo 1 contra Água 4: 1 − 10 = −9, então ÷3,25.
-- **Relação:**
-  - vencer o elemento do alvo dobra;
-  - um par (↔) causa +50%, nos dois sentidos;
-  - se o elemento do alvo vence o do golpe, o alvo é **imune**, qualquer que seja o nível.
-- **Tier:** um tier acima dá +50% (2 sobre 1), +100% (3 sobre 2) ou +150% (3 sobre 1); um tier abaixo divide do mesmo jeito.
-- **Mesmo elemento:** o alvo **absorve**, recuperando HP. Quanto maior o nível do golpe, mais ele recupera.
-  - Exceção: Fantasma contra Fantasma causa o dobro.
-- **Alvo Neutro:** só o nível conta.
-- **Ataque Neutro:** sem multiplicador (só os de equipamento).
+**O multiplicador:** uma tabela por nível do alvo, gerada por uma regra. As
+relações andam em degraus de 25% e os tiers em degraus de 10%, então qualquer
+relação pesa mais que qualquer diferença de tier. Nada **passa de 200%**, para
+sobrar espaço aos bônus de equipamento e buff, e o piso de resistência é 50%.
+
+| Relação (golpe → alvo) | Lv 1 | Lv 2 | Lv 3 | Lv 4 |
+| --- | --- | --- | --- | --- |
+| **Forte** (Fogo → Vento, Fantasma → Fantasma) | 200% | 200% | 175% | 150% |
+| **Par** (Sagrado ↔ Trevas, Vida ↔ Morte, Gravidade ↔ Plasma) | 200% | 175% | 150% | 150% |
+| **Fraqueza menor** (Sagrado → Morte, Sombra → Vida, Gelo → Plasma, Raio → Gravidade) | 150% | 150% | 125% | 125% |
+| Tier acima, 2 degraus (3 → 1) | 140% | 130% | 120% | 120% |
+| Tier acima, 1 degrau (2 → 1, 3 → 2) | 120% | 120% | 110% | 110% |
+| Mesmo tier, sem relação | 100% | 100% | 100% | 100% |
+| Tier abaixo, 1 degrau | 90% | 80% | 70% | 60% |
+| Tier abaixo, 2 degraus | 80% | 70% | 60% | 50% |
+| Neutro → Neutro | 100% | 75% | 50% | 50% |
+| **Fraco** (Fogo → Água) | imune | imune | imune | imune |
+| **Mesmo elemento** | absorve 25% | 50% | 75% | 100% |
+
+- A relação manda: forte ≥ par > fraqueza menor ≥ tier acima. Acertar o
+  counter sempre rende mais que só ter um tier maior (o Lich, Trevas 3, leva
+  150% de Sagrado, 110% de Gravidade e 70% do físico).
+- A **fraqueza menor** dá a todo inimigo de tier 3 um counter que os heróis
+  (que nunca têm tier 3) alcançam.
+- **Alvo Neutro:** todo golpe com elemento entra inteiro (100%). Um golpe
+  Neutro causa 100 / 75 / 50 / 50% (Neutro 1 a 4): um Neutro denso, como um
+  golem, aguenta o físico e fica exposto à magia. Os heróis defendem no
+  nível 1, então levam 100%.
+- **Ataque Neutro:** bate como um tier 1 sem relação (90–60% num alvo de tier
+  2, 80–50% num de tier 3), para o físico não ser o meta contra chefes.
   - Um alvo **Fantasma é imune a ataques Neutros**: só golpes com elemento o ferem.
-- O bônus de equipamento (+20% em Água) multiplica por cima de tudo.
-- Exemplo: Plasma 4 contra Terra 1 = 1000 × 3,25 × 2,5 = 8125.
+- Os bônus de equipamento (+20% em Água) e de buff (Foco) **se somam entre si
+  e multiplicam** o valor da tabela.
 
 **Tier 3** é reservado a monstros raros e chefes de fim de história; nem os
 heróis o aprendem. Cada golpe com dano faz mais:
-- **Vida:** quem ataca recupera 100/200/300/400% do dano causado (pelo nível), sem o teto de 9999.
-- **Gravidade:** tira 1 de Destreza a cada 120/100/80/60 de dano, acumulando até o fim da batalha; com Destreza 0, o alvo fica Sem Tempo.
-- **Morte:** tira 1 de MP e de MP máximo a cada 60/50/40/30 de dano, até o fim da batalha; com MP máximo 0, o alvo cai com Morte.
-- **Plasma:** tenta 1, 2, 3 ou 4 status (pelo nível), sem repetir, entre Veneno, Lentidão, Silêncio e Sono.
+- **Vida:** quem ataca recupera 100/200/300/400% do dano causado (pelo nível do elemento de quem ataca), sem o teto de 9999.
+- **Gravidade:** tira 1 de Agilidade a cada 120/100/80/60 de dano (pelo nível de quem ataca), acumulando até o fim da batalha; com Agilidade 0, o alvo fica Sem Tempo.
+- **Morte:** tira 1 de MP e de MP máximo a cada 60/50/40/30 de dano (pelo nível de quem ataca), até o fim da batalha; com MP máximo 0, o alvo cai com Morte.
+- **Plasma:** tenta 1, 2, 3 ou 4 status (pelo nível de quem ataca), sem repetir, entre Veneno, Lentidão, Silêncio e Sono.
   - Cada um tem 50% de chance base, mais (Sorte de quem ataca − Sorte do alvo) / 4.
   - Duram 30 s. A lista é provisória.
 
@@ -679,8 +823,7 @@ heróis o aprendem. Cada golpe com dano faz mais:
 **Fontes de elemento do herói** (equipamentos, técnicas, magias e itens; a
 regra entra com o primeiro que existir, coisa rara, de fim de jogo ou de áreas
 do Multiplayer):
-- Uma fonte dá um elemento.
-- Os bônus somam níveis, com limite 4 (nunca abaixo de 1).
+- Uma fonte dá um elemento, sempre no nível 1; fontes não se acumulam.
 
 **Outros elementos de batalha:**
 - Um monstro pode ser **imune a uma categoria de ação**, por exemplo a ataque
@@ -827,57 +970,354 @@ O MVP tem quatro classes com papéis claros e três regiões do mapa (ver
 Campanha: capítulo 1). Todo o conteúdo vive em arquivos de dados (`content/`), não no
 código da engine.
 
-### Heróis e Guerreiros recrutados
+### Heróis e Personagens Online
 
-- **Heróis da história (Modo História):** personagens fixos, cada um com classe
-  e Mastery Tree próprias. Os **atributos evoluem sozinhos**, em ritmo fixo
-  conforme a classe; a **ordem das casas da Mastery Tree o jogador escolhe**. Um
-  NPC da história pode entrar na party temporariamente (até 4 membros).
-- **Guerreiros recrutados (Modo Online):** criados na Guilda de Aventureiros.
-  Classe escolhida no recrutamento e fixa depois disso. A cada nível, o jogador
-  distribui os pontos de atributo — mesma escala de poder dos heróis, só muda a
-  customização.
+- **Heróis da história (Modo História):** personagens fixos, cada um com a sua
+  classe. Os **atributos evoluem sozinhos**, em ritmo fixo conforme a classe;
+  os **pontos da Mastery Tree o jogador gasta**. Um NPC da história pode entrar
+  na party temporariamente (até 4 membros).
+- **Personagens Online (Modo Online):**
+  - **Fluxo:** login → tela de **seleção de personagem** (ou de **criação**) →
+    jogar. A conta tem **5 slots**.
+  - **Criação:** nome e classe; o personagem nasce no nível 1 e no Mastery 0.
+  - **Até 3 ao mesmo tempo:** o jogador pode entrar com até 3 personagens e
+    montar a party sozinho. Para jogar com outros, escolhe na própria janela da
+    party quais dos seus vão; os outros saem sozinhos, e ele controla só os
+    que ficaram.
+  - A cada nível, o jogador distribui os pontos de atributo (ver Atributos).
+
+**Classes:** **9**, as **mesmas nos dois modos** (nenhuma classe existe só num
+modo ou sem herói). Sem evolução nem promoção: a mesma classe do nível 1 /
+Mastery 0 ao 99 / 75. Cada classe tem os **seus tipos de arma e de armadura**;
+usar equipamento não depende da Mastery Tree. Slots: ver Progressão.
+
+**Classe repetida na party:** proibida na party de 3 ou 4; nas de 6 ou 8, até
+**2 da mesma classe**. Evita exploits de revezamento (3 classes de
+atordoamento travando um chefe). A conta pode ter vários personagens da mesma
+classe; só não na mesma party.
 
 ### Mastery Tree
 
-Sistema de habilidades em grade, inspirado no License Board do FF12, com nome e
-desenho próprios.
+A árvore de habilidades da classe, de cima para baixo e com pré-requisitos,
+no estilo da árvore do Ragnarok Online (nome, desenho e números próprios). A
+**mesma árvore** vale para o herói da classe e para os Personagens Online dela.
 
-- **Casas em grade:** libera-se uma casa **vizinha** de outra já liberada,
-  gastando 1 ponto de Mastery por casa (custos maiores por casa, se o
-  balanceamento pedir).
-- **Casas visíveis e desabilitadas** (no FF12 ficavam escondidas), para o
-  jogador planejar o caminho.
-- **A casa só libera; ainda é preciso obter.** Uma casa de magia ou de
-  equipamento dá a **permissão** de usar; a magia ou o item ainda precisam ser
-  comprados, dropados ou ganhos. Segura a inflação e impede builds que correm
-  atrás da magia mais forte cedo (ex.: Ultima no nível 20): magias de alto nível
-  vêm de chefes ou de lojas de cidades avançadas na história.
-- **Heróis da história:** uma Mastery Tree própria por personagem.
-- **Guerreiros recrutados:** uma Mastery Tree única e grande, compartilhada. A
-  classe define **dois pontos de partida**: um na área de equipamentos e outro
-  na de magias.
-- **Contra builds iguais:**
-  - **Teto de pontos** (80 no máximo, ver Progressão): ninguém libera a árvore
-    inteira; a escolha é o build.
-  - **Algumas áreas exclusivas de classe.**
-  - **Pouquíssimos pares exclusivos:** casas em que só faz sentido ter uma; liberar
-    uma bloqueia a outra.
-- **Reset da árvore inteira:** recrutas, com itens especiais de evento; heróis,
-  com um NPC específico.
-- Validação no servidor: vizinhança, pontos, exclusividades e classe.
+**Pontos:** 1 por nível de Mastery e **+1 de bônus a cada 5 níveis**: 75 + 15 =
+**90 pontos**.
 
-### Classes iniciais (rascunho)
+**Tudo vem da árvore.** Ninguém aprende habilidade por nível de base. Fora
+dela, só o ataque comum e **Identificar** (liberado em toda classe, só nível
+1, sem custo).
 
-| Classe | Papel | Atributos fortes | Técnicas e magias (nível 1 / 5 / 10) |
+**Habilidades ativas:** 5 níveis, custando **1/1/2/2/3 pontos** (9 para o
+máximo).
+
+| Nível | Custo | Efeito |
+| --- | --- | --- |
+| 1 | 1 | Libera |
+| 2 | 1 | +dano **ou** +efeito |
+| 3 | 2 | +1 alvo (e +MP) **ou** +golpe **ou** +crítico/+eco **ou** +status **ou** +duração **ou** −MP |
+| 4 | 2 | ++dano **ou** ++efeito |
+| 5 | 3 | +1 alvo (e +MP) **ou** ++golpe **ou** +crítico/+eco **ou** ++status **ou** ++duração **ou** −−MP **ou** +++dano |
+
+- **Quem escolhe:** onde há "ou", o **jogador escolhe** ao subir o nível, entre
+  as opções que a habilidade oferece (uma magia sem efeito secundário não
+  oferece +efeito). A escolha fica até o reset.
+- **Custo e eficiência:** quem quer só o alvo extra para no nível 3 (4
+  pontos). O +alvo rende contra grupos e nada contra um chefe sozinho; o
+  ++dano rende em qualquer luta. Cada opção vale o custo no seu contexto.
+- **+dano** soma sobre o poder base da habilidade (os passos na linha de dano
+  abaixo; um golpe físico com elemento segue a escala com elemento: o
+  multiplicador elemental já dá a vantagem). A base varia, a proporção é esta:
+
+  | Poder base 100 | Lv 1 | Lv 2 (+) | Lv 4 (++) | Lv 5 (+++) | Máximo, fraqueza (200%) |
+  | --- | --- | --- | --- | --- | --- |
+  | Sem elemento | 100 | 133 | 200 | 300 | — |
+  | Com elemento | 100 | 113 | 140 | 180 | 360% |
+
+  O elemental vence na fraqueza; o físico, no neutro e contra resistência.
+- **+efeito:** a **potência** do efeito (cura, duração do status, força de um
+  buff), conforme a habilidade. Não confundir com o +status.
+- **+status / ++status** (níveis 3 e 5): mais **chance** de o status da
+  habilidade pegar, no lugar do +alvo nas habilidades de alvo único com status.
+- **+golpe / ++golpe** (níveis 3 e 5): mais golpes na mesma ação (+1, ou +2),
+  com mais MP, no lugar do +alvo nas habilidades de vários disparos.
+- **+duração / ++duração** (níveis 3 e 5): o buff em si mesmo dura mais, no
+  lugar do +alvo (os buffs do Archer só valem nele mesmo).
+- **Linha de dano e de efeito: um passo por ponto.** +dano/+efeito no nível 2
+  (1 ponto) dá 1 passo; ++dano/++efeito no nível 4 (2 pontos), 2 passos;
+  +++dano no nível 5 (3 pontos), 3 passos. Assim nenhuma escolha fica pior por
+  vir mais tarde. Só de dano são 6 passos: o passo é 1/3 da base sem elemento
+  (100 → 133 → 200 → 300) e ~13% com elemento (100 → 113 → 140 → 180).
+- **Os traços do nível 3 dobram no nível 5** (++status, ++duração, +crítico
+  20%, −−MP): quem pega só o nível 3 ganha 1×, só o nível 5 ganha 2×, os dois
+  ganham 3×. Os números de cada traço são **incrementos** sobre o que a
+  habilidade já tinha.
+- **Chance de status:** a base + o `+status` + o `++status` nunca passa de 100%;
+  quando a intenção é não chegar a 100% (atordoar, paralisar), a base é menor.
+- **−MP** tira 1/5 do custo e **−−MP** o dobro: com os dois, a habilidade custa
+  40% do original, nunca 0.
+- **+crítico / +eco:** no lugar do +alvo, nas habilidades em que mais alvos
+  seriam fortes demais (dois golpes, atordoar, o golpe único e pesado): +10%
+  de chance de crítico no nível 3 e +20% no 5 (técnicas), ou de eco
+  (magias).
+- **+MP / −MP:** valor inteiro, próprio de cada habilidade (umas classes
+  gastam mais, outras menos).
+- **Alvos:** toda habilidade de herói **começa com 1 alvo** (não existe mais
+  habilidade de área); cada +alvo soma 1. Como os alvos são escolhidos é da
+  habilidade: o jogador escolhe todos, os vizinhos do alvo escolhido,
+  aleatórios, ou golpes que podem repetir o mesmo alvo.
+
+**Passivas** (Guarda, esquiva…): 5 níveis a **1 ponto cada** (5 para o
+máximo), só +efeito, com **ganho baixo** (ex.: esquiva 10/12/14/16/18%). Os 5
+pontos de uma passiva valem claramente menos que os 9 de uma ativa; elas
+também servem de **pré-requisito**.
+
+**Pré-requisitos:** uma habilidade pode exigir várias, cada uma em nível 1, 2
+ou 3 (ex.: três habilidades no nível 2). Não é uma linha reta.
+- **Caminhos** são as **habilidades principais** da classe, as que a
+  destacam; cada uma exige um conjunto de outras.
+- O número de habilidades e de caminhos **varia por classe** (um mago com
+  vários elementos pode ter 4 caminhos; um paladino, 2): há classes para quem
+  quer pensar menos e para quem quer mais complexidade.
+- **Regras de orçamento,** checadas pelo `content-check` em cada classe:
+  - maximizar **todas** as habilidades principais não cabe nos 90 pontos
+    (escolher é o build);
+  - com até 3 caminhos, liberar todas as habilidades (no nível mínimo que os
+    pré-requisitos pedem) cabe nos 90; com mais, caso a caso.
+- **Objetivo:** classes únicas e equilibradas na sua função; nenhuma classe
+  superior, obrigatória na party, nem um trio que vença todos os outros.
+
+**Instrutor:** o nível 1 de cada habilidade é **comprado uma vez** com o
+instrutor da classe, numa cidade. A cidade e o preço seguram as habilidades
+mais fortes para mais tarde na história, e a compra drena dinheiro. A compra
+é **permanente**, mesmo depois de um reset; os níveis seguintes custam só
+pontos.
+
+**Habilidades de história:** 2 ou 3 por herói, só no Modo História. O herói as
+libera num acontecimento marcante da história; são de graça (sem pontos) e só
+têm o nível 1.
+
+**Sem voltar atrás:** um nível liberado não pode ser desfeito, só com reset.
+
+**Reset:** três tipos, cada um com o seu preço fixo (não sobe com o uso):
+- de **habilidades** (devolve os pontos e as escolhas);
+- de **atributos** (Personagens Online; os heróis crescem sozinhos);
+- de **ambos**.
+
+Um item especial dá um reset de graça.
+
+**Monstros:** as habilidades deles não têm nível nem seguem o padrão (podem ser
+de área, ter qualquer custo); o padrão vale só para os jogadores.
+
+**Validação no servidor:** pontos, pré-requisitos, compra no instrutor, classe
+e escolhas de cada nível.
+
+**Onde fica:** as árvores são dados (`content/world/trees.json`), com os
+textos em `locales/*/skills.ftl`. O `content-check` confere o padrão dos 5
+níveis, os pré-requisitos (sem ciclo, nível 1 a 3), o MP (o −MP tira 1/5 do
+custo e o −−MP o dobro, então nada fica abaixo de 40%) e as regras de
+orçamento. A wiki (`/sandbox/wiki/classes`) desenha cada árvore com as setas
+de pré-requisito e mostra cada habilidade nível a nível. A batalha ainda não
+lê a árvore: as classes seguem aprendendo por nível até as 4 do capítulo 1
+(Warrior, Archer, Paladin, Mage) estarem desenhadas.
+
+**Ideias de balanceamento anotadas (não aplicar por ora):**
+- O chefe fica mais resistente a um status a cada vez que o recebe.
+- Outras opções genéricas de nível (+precisão, +1 golpe no mesmo alvo), se o
+  padrão inicial pedir.
+
+### Classes
+
+Nove classes, as mesmas nos dois modos (ver Heróis e Personagens Online). O
+que cada uma usa (nomes internos em inglês):
+
+| Classe | Alcance | Elementos | Foco |
 | --- | --- | --- | --- |
-| Guerreiro | Tanque e dano físico | HP, Strength, Vitality | Provocar / Golpe Gêmeo / Quebra-armadura |
-| Mago | Dano mágico em área | Magic, MP | Fogo, Gelo, Raio / Fogo em área / Silêncio |
-| Clérigo | Cura e suporte | Spirit, Magic, Dexterity | Cura, Barrier / Regen, Esuna / Haste, Reviver |
-| Arqueiro | Dano físico à distância, status | Dexterity, Luck, Strength | Tiro Certeiro / Chuva de Flechas (nível 8) / Flecha Venenosa (nível 15: o veneno tira 5% do HP máximo por pulso e derreteria os chefes do capítulo 1) |
+| Warrior | Corpo a corpo | Neutro; na **arma**: Fogo, Vento, Terra, Água | Dano físico |
+| Archer | À distância | Neutro; na **munição**: Fogo, Vento, Terra, Água | Dano físico |
+| Paladin | Corpo a corpo | Neutro, Sagrado | Proteção |
+| Mage | À distância | Fogo, Vento, Terra, Água, Lava, Raio, Sombra, Gelo | Dano mágico |
+| Priest | À distância | Sagrado | Cura, buffs |
+| Shaman | À distância | Terra, Trevas, Fantasma | Debuffs |
+| Alchemist | Corpo a corpo e à distância | Fogo, Terra, Água | Itens |
+| Assassin | Corpo a corpo | Neutro, Sombra | Debuffs, dano explosivo (burst) |
+| Monk | Corpo a corpo | Neutro; no **chakra**: Fogo, Vento, Terra, Água | Combos |
 
-O Clérigo não entra cedo na campanha: com o HP baixo do início, a cura dele
-é alta demais e o dano baixo não pesa; as poções (+100) bastam até o calabouço.
+Heróis da história até agora: Tauryen (Warrior), Lyra (Archer), Aldren
+(Paladin) e Rain (Mage). Os convidados (Merrick, Tobin) têm classes de NPC,
+fora das 9 e sem árvore.
+
+**Alcance:**
+- Corpo a corpo não alcança quem está em Voo.
+- Com pelo menos 1 corpo a corpo vivo na party, quem é à distância tem menos
+  chance de ser escolhido como alvo pelos monstros.
+- Em geral, corpo a corpo tem mais HP e defesa; à distância, mais MP e
+  resistência.
+
+**Como cada classe escolhe o elemento:**
+- **Warrior, antes da batalha:** espadas **encantadas** com elemento, que só o
+  Warrior usa (outras classes podem usar espadas comuns). Não gastam MP e
+  mudam o elemento do ataque comum e das técnicas neutras ou elementais.
+- **Archer, antes e durante a batalha:**
+  - a munição combina com a arma: flechas com arco, virotes com besta,
+    dardos com zarabatana;
+  - é infinita;
+  - pode ser trocada durante a batalha pelo comando Item (a arma não).
+- **Monk, durante a batalha:**
+  - cada elemento de **chakra** é uma técnica: gasta MP para ativar e drena um
+    pouco por segundo enquanto ativa (120 s, ou até o MP acabar);
+  - muda o elemento do ataque comum e das técnicas neutras ou elementais;
+  - uma técnica finalizadora de combo encerra o chakra mais cedo e é
+    pré-requisito dos chakras.
+
+**Monk, combos:**
+- As técnicas formam uma sequência: cada uma usada logo depois da anterior
+  dá o bônus da seguinte, escrito na descrição. Não é obrigatório usar em
+  ordem; qualquer outra ação no meio corta o combo, e o bônus não vale.
+- Certas técnicas deixam marcas (stacks) no monstro que fortalecem certas
+  habilidades.
+- É a única classe que se põe em **Berserk**, com uma técnica, por 30 s:
+  - perde o controle do personagem, que só ataca alvos aleatórios;
+  - a ATB enche 25% mais rápido, e isso acumula com Haste.
+
+**Archer:**
+- Versatilidade em tempo real sem MP: a munição troca o elemento no meio da
+  batalha, e munição é mais fácil de conseguir que os drops do Warrior. Mais
+  frágil que o Warrior (HP e equipamento de menos defesa) e com pouca saída
+  para as penalidades de tamanho; quase nunca erra (Dexterity).
+- **Cada arma é um tipo de Archer**, e as técnicas de cada caminho só
+  funcionam com a sua arma; os buffs (só nele mesmo, temporários) valem com
+  qualquer arma. Poucas passivas, mais buffs.
+  - **Arco:** flechas com elemento; vários alvos, dano médio.
+  - **Besta:** dano alto e disparos simultâneos. Virotes **não** têm
+    elemento; podem causar **Sangramento**.
+  - **Zarabatana:** muitos status, dano baixo, alvo único. Dardos **não** têm
+    elemento; podem causar **Doença**.
+- **Curva automática:** Dex 100, Agi 100, Luk 75, Str 75, Spi 60, Vit 50,
+  Mag 40.
+- **Recarga Rápida** acelera a barra no máximo 20% (8% no nível 1).
+
+**Paladin:**
+- O **tanque principal** da party; dano em segundo plano, baixo fora do
+  elemento Trevas. O diferencial: **magias Sagradas**, o counter direto de
+  Trevas, onde ele causa dano alto.
+- Só usa **espada ou maça de uma mão**, com armaduras pesadas e escudos
+  poderosos (os melhores do fim do jogo só ele equipa).
+- **Cobrir** atrai os golpes de alvo único mirados nos aliados.
+- **Redenção:** buff num aliado (alvo único, nunca no próprio Paladin, não
+  acumula). O aliado continua sendo alvo e recebendo golpes, mas **todo o dano
+  dele vai para o Paladin**, calculado pela defesa do aliado (então o Paladin
+  costuma receber mais). É a saída contra golpes em área que passam pelo
+  Cobrir.
+- **Escudo Refletor:** devolve parte do dano recebido a quem atacou, sempre
+  como dano **Neutro** (mesmo que o golpe recebido tivesse elemento).
+- **Égide:** buff sem duração, que drena MP a cada poucos segundos e não pode
+  ser desligado (só acaba sem MP ou ao salvar o Paladin). Um golpe mortal o
+  deixa com 1 HP e consome o buff; se a ação tiver vários golpes, os
+  seguintes causam 0. Cada vez que salva, o Paladin perde **40% do MP máximo
+  inicial** até o fim da batalha: salva no máximo 2 vezes, e a terceira
+  zeraria o MP máximo (Morte). Cada salvamento também deixa menos MP para o
+  resto da luta.
+- **Cura forte só nele mesmo**; num aliado, só uma cura fraca, de último
+  recurso.
+- Diferente do Priest (Barrier, Magic Barrier), ele sobe **Vitality e Spirit
+  da party** temporariamente, até acima de 255.
+- Passivas de **mais cura recebida** e **menos chance de status hostil**.
+- **Escudo Refletor** só reflete golpes **mirados no Paladin**; o dano que
+  chega pela Redenção não volta (senão a Redenção viraria a melhor build).
+- **Bênção** sobe Vitality e Spirit de verdade: tudo o que esses atributos
+  fazem sobe junto (defesas, HP e MP máximos, itens). Quando o HP ou o MP
+  máximo muda por causa dela, o HP e o MP atuais não mudam.
+- Contra Trevas: **Flagelo das Trevas** (passiva, +dano em inimigos de Trevas)
+  além das magias Sagradas; e o **Clarão Ofuscante** (magia que cega).
+- **Expurgo** (tirar status de um aliado) e **Luz Restauradora** (Regen) ficam
+  para o Priest.
+- Paladin + Priest é uma dupla quase imbatível; o custo é o dano baixo, que
+  pede classes de dano na party.
+- **Curva automática:** Vit 100, Spi 100, Luk 75, Mag 75, Agi 60, Dex 50,
+  Str 40.
+
+**Mage:**
+- O **maior dano elemental** da party e a classe com **mais habilidades** (a
+  de maior planejamento de build): usa todos os elementos de tier 1 e 2, menos
+  Sagrado, Trevas e Fantasma. À distância, o **menor HP** de todas; compensa
+  com dano elemental alto, vários alvos e golpes seguidos.
+- **5 caminhos:** Fogo e Lava, Água e Gelo, Vento e Raio, Terra e Sombra, e
+  Arcano. Cada elemento de tier 2 exige o seu tier 1 no nível 3 **e** o nível 1
+  de um segundo elemento (Lava pede Terra, Gelo pede Vento, Raio pede Fogo,
+  Sombra pede Água).
+- **Não dá para aprender tudo:** custa 103 pontos (de 90). Uma escola inteira
+  custa 56; a principal de cada escola, com o que pede, ~40.
+- **MP imenso**, mais **Dreno de Mana** para não depender só de éter. Contra
+  chefes, o dreno tira metade, e a Firmeza vale: um chefe recém-drenado
+  resiste a outro dreno por 30 s.
+- **Papel de cada escola:** Fogo e Lava, dano bruto (Explosão mais forte);
+  Água e Gelo, controle (Torrente deixa lento); Vento e Raio, vários alvos
+  (Ciclone com 3 golpes desde o nível 1); Terra e Sombra, enfraquecer (Tremor
+  soma Break).
+- **Barreira Arcana:** −50% de dano recebido por 120 s, só nele mesmo,
+  drenando MP enquanto dura.
+- **Amplificação** (Foco Arcano) e **suporte mágico** à party (Elevar a
+  Mente: +Magic num aliado; Transferir Mana).
+- **Chuva de Meteoros:** 7 a 10 meteoros Neutros em inimigos ao acaso, com
+  chance de atordoar por pouco tempo.
+- **Curva automática:** Mag 100, Spi 100, Agi 75, Luk 75, Dex 60, Vit 50,
+  Str 40.
+- **Congelado** é raro de propósito (25% de base, até 55%): o triplo de dano é
+  forte.
+- **Sono, Silêncio e Haste**, que já existem no jogo, ficam fora do Mage: Sono
+  e Silêncio para o Shaman, Haste para o Priest.
+
+**Alchemist, itens:**
+- Os itens usados por ele rendem mais, e ele os arremessa à distância.
+- Fora da batalha, prepara ingredientes, poções e itens especiais que só ele
+  cria. Criar não gasta MP.
+- A maioria das habilidades dele consome esses itens como material, e gasta
+  MP. Usar um item pelo comando Item não gasta MP.
+- Também tem algumas técnicas e magias comuns.
+
+**Tamanho × tipo de arma** (plano aprovado, ainda não implementado): todo
+monstro e personagem tem um tamanho (Pequeno, Médio, Grande; personagens são
+Médios), e o tipo da arma multiplica o dano conforme o tamanho do alvo. A
+tabela é a do Ragnarok Online pré-renewal, copiada de propósito (já testada
+em jogo); besta e zarabatana são nossas.
+
+| Arma | Pequeno | Médio | Grande |
+| --- | --- | --- | --- |
+| Mãos nuas | 100% | 100% | 100% |
+| Adaga | 100% | 75% | 50% |
+| Espada de uma mão | 75% | 100% | 75% |
+| Espada de duas mãos | 75% | 75% | 100% |
+| Lança (uma ou duas mãos) | 75% | 75% | 100% |
+| Machado (uma ou duas mãos) | 50% | 75% | 100% |
+| Maça | 75% | 100% | 100% |
+| Cajado e cetro | 100% | 100% | 100% |
+| Soqueira | 100% | 100% | 75% |
+| Katar | 75% | 100% | 75% |
+| Arco | 100% | 100% | 75% |
+| Besta | 75% | 100% | 100% |
+| Zarabatana | 100% | 75% | 50% |
+
+Sem livro, chicote, instrumento, arma de fogo nem shuriken (nenhuma classe
+os usa).
+
+- **Cajados e cetros:** os neutros são corpo a corpo (Mage, Priest, Shaman; o
+  Warrior também pode usar). Os elementais são de longo alcance, só para
+  Mage, Priest e Shaman, e mudam o elemento do ataque comum sem gastar MP.
+- **Warrior:** usa qualquer arma corpo a corpo menos a Katar. Só ele usa
+  armas encantadas (com elemento), e o caminho Lâmina Elemental **só funciona
+  com arma com elemento**. Não tem Guarda (é do Paladin, como Bloqueio com
+  Escudo); tem Contra-ataque. A arma é escolhida antes da batalha, de
+  acordo com a zona; não troca de arma no meio da luta.
+- **Escudos:** Warrior e Paladin usam os mesmos escudos, mas o Paladin tem
+  escudos melhores só dele.
+
+**Armas:**
+- As de duas mãos (arco, cajado, espadão, **soqueiras** do Monk) ocupam as duas
+  mãos.
+- O que vai na mão esquerda (escudo, arma secundária) depende da classe.
+- Só o Assassin usa duas armas diferentes ao mesmo tempo.
 
 **Inimigos (MVP):** ~8 tipos em 3 famílias (bestas, mortos-vivos, elementais),
 cada um com uma fraqueza elemental e uma regra de IA marcante, mais 1 chefe com 2
@@ -1050,14 +1490,23 @@ a trilha até ele acendem no mapa, Enter vai, Esc/X ou Tab fecham.
     Over não o tira.
 - **Wiki completa** (`/sandbox/wiki`, só nas builds com sandbox): tudo o que
   o conteúdo tem, para o autor.
-- **Formato** (inspirado nas wikis de Tibia):
-  - **Lista de monstros:** uma tabela com nome, nível, rank, HP, XP e elemento.
-  - **Página de cada monstro** (`…/monsters/<id>`):
-    - caixa de informações ao lado (rosto, números, elemento, atributos);
-    - dano recebido por elemento (golpe de nível 1, barra na cor do elemento, %, Imune ou Absorve);
-    - imunidades, habilidades e comportamento (o script);
-    - onde aparece;
-    - loot (chance e raridade: Comum ≥30%, Incomum ≥15%, Semi-raro ≥5%, Raro ≥2%, Muito raro abaixo).
+- **Formato:** um site de banco de dados profissional, claro, à parte do
+  visual do jogo (no estilo do RateMyServer para Ragnarok).
+  - **Cabeçalho** com busca em tudo (monstros, itens, equipamentos,
+    habilidades) e idioma; **barra lateral** com as seções e quantas entradas
+    cada uma tem.
+  - **Listas** em tabelas densas, ordenáveis por coluna, com filtro por texto
+    (e por elemento, nos monstros).
+  - **Página de cada entrada:**
+    - monstro: bloco de dados (retrato, nível, HP, MP, rank, elemento, XP,
+      kalds, atributos, imunidades), dano recebido por elemento, loot (item na
+      cor da raridade, quantidade, chance, frequência), habilidades,
+      comportamento e onde aparece;
+    - item e equipamento: dados e quem os dropa;
+    - habilidade: o que faz, os números e quem a usa.
+  - **Regras:** a tabela elemental (tiers, relações, regras e a tabela
+    completa ataque × alvo, calculada pelo servidor) e os status.
+  - Chefe, na wiki, é o monstro mais forte de uma luta de chefe.
 
 ### Loop do jogo
 
@@ -1075,17 +1524,18 @@ Online):
 
 | Barra | Nível | Cada nível dá |
 | --- | --- | --- |
-| Base | 1 a 99 | Atributos (heróis: automático; recrutas: pontos para distribuir) |
-| Mastery | 0 a 75 | 1 ponto de Mastery Tree; a cada 15 níveis de Mastery, +1 ponto de bônus |
+| Base | 1 a 99 | Atributos (heróis: automático; Personagens Online: pontos para distribuir) |
+| Mastery | 0 a 75 | 1 ponto de Mastery Tree; a cada 5 níveis de Mastery, +1 ponto de bônus |
 
-- Total máximo: 75 + 5 bônus (níveis de Mastery 15, 30, 45, 60 e 75) = **80
+- Total máximo: 75 + 15 bônus (níveis de Mastery 5, 10, 15, …, 75) = **90
   pontos** de Mastery Tree.
 - No nível base 99 o personagem para de ganhar experiência de base e passa a
   ganhar só de Mastery, até o Mastery 75.
 - Monstros e missões dão experiência de base e de Mastery.
 - Meta de balanceamento: ao chegar no nível base 99, o personagem está por volta
   do Mastery 60–63; os últimos pontos vêm depois.
-- Equipamento em 3 slots (arma, armadura, acessório), sem crafting no MVP.
+- Equipamento por classe, em 8 slots: **mão direita, mão esquerda, cabeça,
+  peito, calça, pés, capa e acessório**. Sem crafting no MVP.
 
 ### Áreas de caça
 
@@ -1151,8 +1601,8 @@ Semi-raro ≥5%, Raro ≥2%, Muito raro abaixo).
 - **Quantidade:** um drop pode vir em quantidade, sorteada por igual entre mínimo e máximo (`"count": [1, 3]`).
 - **Unique:**
   - cai com 0,01%, sozinho;
-  - **uma vez por conta**, e a conta só tem 1;
-  - não cai se a conta já tem o item, mesmo que ele tenha vindo de troca no Multiplayer.
+  - **uma vez por conta em cada modo**, e a conta só tem 1 em cada modo;
+  - não cai se a conta já tem o item naquele modo, mesmo que ele tenha vindo de troca no Multiplayer.
 
 ### Loot em party (Modo Online)
 
@@ -1300,8 +1750,8 @@ protocol ──▶ engine ◀── content
   história que o libera).
 - **Cada modo tem o próprio save de posição** (peça, instância, node), mesmo
   sendo o mesmo mapa: andar no Multiplayer não move o jogador na Campaign, e
-  vice-versa. A party também é por modo (heróis × Guerreiros recrutados);
-  itens Untradeable continuam valendo nos dois modos (ver Modos de jogo).
+  vice-versa. A party, os itens e o dinheiro também são por modo (heróis ×
+  Personagens Online; ver Modos de jogo).
 - Tentativas de login limitadas por username e por IP.
 - **E-mail fica para depois** (confirmação de conta, recuperação por e-mail):
   entra quando houver motivo e um provedor SMTP; até lá, nenhum dado pessoal é
@@ -1465,7 +1915,7 @@ jogo.
   | --- | --- |
   | `battle-basic` | 3v3 simples: ATB, comandos, dano |
   | `ambush-player` / `ambush-enemy` | Emboscadas e o status Distracted |
-  | `atb-speeds` | Combatentes com Dexterity muito diferente, Haste/Slow |
+  | `atb-speeds` | Combatentes com Agility muito diferente, Haste/Slow |
   | `status-showcase` | Cada status aplicado de uma vez |
   | `boss-phases` | Troca de tabela de IA por fase de HP |
   | `map-fog` | Instância pequena com fog of war e trilhas bloqueadas |
@@ -1494,18 +1944,18 @@ jogo.
 
 ## 7. Multiplayer
 
-É o **Modo Online**: party de no máximo 3, formada por Guerreiros recrutados
-(nunca heróis da história), com o **servidor como única fonte da verdade**. O
-cliente só manda intenções ("Guerreiro X usa Fogo no inimigo 2") e desenha o que
+É o **Modo Online**: party de 3 (4, 6 ou 8 em certas instâncias), formada
+por Personagens Online (nunca heróis da história), com o **servidor como única
+fonte da verdade**. O cliente só manda intenções ("personagem X usa Fogo no inimigo 2") e desenha o que
 o servidor responde.
 
 ### Party e controle
 
-- Party padrão: **3 Guerreiros**. Calabouços e raids específicos podem aumentar
-  o limite para 4, 6 ou 8.
-- O **líder** decide quantos Guerreiros cada jogador controla (mínimo 1 por
-  jogador).
-- Cada jogador escolhe as ações dos **seus** Guerreiros enquanto a ATB deles
+- Party padrão: **3 personagens**. Calabouços e raids específicos podem aumentar
+  o limite para 4, 6 ou 8 (classe repetida: ver Heróis e Personagens Online).
+- Cada jogador controla os **seus** personagens (até 3 logados; na janela da
+  party escolhe quais vão).
+- Cada jogador escolhe as ações dos **seus** personagens enquanto a ATB deles
   carrega; a ação sai quando ela enche.
 - O líder decide o caminho no mapa-múndi e nas instâncias, e conduz os diálogos
   com NPCs.
@@ -1524,8 +1974,8 @@ Só no Modo Online (desligado no Modo História): canal **global**, canal da
 ### Formar party
 
 1. Um jogador cria a party → recebe um código de 4 letras e um link.
-2. Os outros entram pelo link e escolhem quais Guerreiros recrutados vão levar.
-3. O líder distribui o controle e parte.
+2. Os outros entram pelo link e escolhem quais dos seus personagens logados vão levar.
+3. O líder parte.
 
 ### Fluxo de uma ação
 
@@ -1541,18 +1991,18 @@ Só no Modo Online (desligado no Modo História): canal **global**, canal da
 | Direção | `type` | Conteúdo |
 | --- | --- | --- |
 | C → S | `party_create` / `party_join` | código |
-| C → S | `party_assign` | Guerreiro → jogador (só o líder) |
-| C → S | `battle_command` | Guerreiro, comando, alvos |
-| S → C | `party_state` | jogadores, Guerreiros, líder |
+| C → S | `party_pick` | quais dos seus personagens logados vão na party |
+| C → S | `battle_command` | personagem, comando, alvos |
+| S → C | `party_state` | jogadores, personagens, líder |
 | S → C | `battle_tick` | nº do tick + eventos daquele tick |
 | S → C | `battle_snapshot` | estado completo (a cada 1 s e ao reconectar) |
 | S → C | `battle_ended` | resultado, recompensas |
 
 ### Regras de validação (anti-trapaça)
 
-O servidor recusa a ação se: o Guerreiro não é controlado pelo jogador, já tem
+O servidor recusa a ação se: o personagem não é controlado pelo jogador, já tem
 uma ação escolhida (precisa cancelar antes) ou já está agindo, falta MP/item, o
-alvo é inválido ou está KO, ou o Guerreiro está silenciado. O cliente nunca manda dano, HP ou resultado.
+alvo é inválido ou está KO, ou o personagem está silenciado. O cliente nunca manda dano, HP ou resultado.
 
 O cliente é tratado como hostil, inclusive o próprio jogador com o console do
 navegador aberto (ADR 0009):
@@ -1567,7 +2017,7 @@ navegador aberto (ADR 0009):
 
 ### Reconexão e latência
 
-- Reconectando em até **60 s**, o jogador retoma os mesmos Guerreiros e recebe um
+- Reconectando em até **60 s**, o jogador retoma os mesmos personagens e recebe um
   snapshot. Enquanto fora, eles fazem um ataque básico num alvo aleatório quando
   a ATB enche (a regra do modo Ativo).
 - Passado o prazo, o controle volta para o líder.
@@ -1704,7 +2154,7 @@ serviço gerenciado.
 | 1. Engine headless ✅ | ATB, fila, comandos, fórmulas, status (incl. Distracted), emboscadas, IA por regras, PRNG com seed, conteúdo provisório em `content/`, primeiro cenário `sandbox/battle-basic.json` | Testes de replay passando; `make sim` roda uma batalha 3×3 até o fim e dá o mesmo resultado sempre |
 | 2. Cliente + servidor ✅ | Sala de um jogador, tela de batalha, barras, menus, alvos, efeitos básicos, modos Active/Wait, i18n `en-US`/`pt-BR`, sandbox com `battle-basic` e ferramentas de debug, primeiro teste e2e | `localhost:8083/sandbox/battle-basic` jogável do início ao fim, nos dois idiomas; e2e verde |
 | 3. Conteúdo e progressão ✅ | Contas, save, XP/nível, mapa-múndi com 3 regiões (capítulo 1 de `STORY.md`), cidade, esgoto de 2 níveis com chefe, diálogos, fog of war, missões e quadro, ranks, Game Over e auto save, 14 inimigos e 2 chefes, lojas e equipamento (arte provisória em SVG) | Região jogável do início ao chefe; save sobrevive a recarregar a página |
-| 4. Multiplayer | Guilda e Guerreiros recrutados, party, controle por jogador, validação, snapshots, reconexão | 3 navegadores em redes diferentes vencem uma batalha juntos via subdomínio; derrubar o Wi-Fi de um por 30 s e ele volta aos mesmos Guerreiros |
+| 4. Multiplayer | Seleção e criação de personagem, party, controle por jogador, validação, snapshots, reconexão | 3 navegadores em redes diferentes vencem uma batalha juntos via subdomínio; derrubar o Wi-Fi de um por 30 s e ele volta aos mesmos personagens |
 | 5. Polimento | Chat e moderação, trocas, balanceamento, sons, mais conteúdo | A definir ao fim da fase 4 |
 
 Publicação em `rpg.shiraori-games.com` (server block, `.gitignore` do my-server,
@@ -1737,14 +2187,15 @@ entram quando o jogo sair do sandbox para o Modo História.
 - [ ] Penalidade por morte (XP, dinheiro, itens?) — decidir mais tarde.
 - [ ] Modo Online: o que move o jogo (missões da Guilda, exploração livre, chefes, eventos, outros) — detalhar no futuro.
 - [ ] Itens raros encaixáveis em equipamento (estilo cartas do Ragnarok Online): decidir depois do balanceamento.
-- [ ] Números de atributos (curvas por classe, pontos por nível dos recrutas, tabela de custo, limites de Sources, Poder de cada ação, teto de chance e de dano de crítico): calibrar no simulador.
+- [ ] Números de atributos (curvas por classe, pontos por nível dos Personagens Online, tabela de custo, limites de Sources, Poder de cada ação, teto de chance e de dano de crítico): calibrar no simulador.
 - [ ] Design visual da Mastery Tree (proposta minha, ajustada jogando).
 - [ ] Itens, habilidades e atributos que alteram as chances de emboscada (dos dois lados) — detalhar junto com itens e skills.
 - [ ] Nomes em inglês de classes, status, comandos e itens — definir junto com o conteúdo.
 - [ ] Golpe especial próprio no lugar do Limit (que foi removido): desenhar uma mecânica nossa.
 - [ ] Nome do jogo.
+- [ ] **Raças de monstros** (base: as do Tibia, escolhendo as que combinam com o jogo): para que servem em batalha (bônus de habilidades e equipamentos contra uma raça) e na wiki.
 - [ ] O resto do capítulo 1 depois do esgoto (`STORY.md`, enredo).
-- [ ] Mastery tree, e as lojas de Magias e de Técnicas que dependem dela (hoje fechadas); runas.
+- [ ] Mastery Tree (regras fechadas, ver §4): as 9 classes, as árvores, os instrutores (no lugar das lojas de Magias e de Técnicas, hoje fechadas) e o preço dos resets; runas.
 - [ ] Penalidade da ressurreição no Templo, no Multiplayer.
 - [ ] Arte de verdade para mapas, nodes, avatares e cenas (hoje: formas SVG provisórias).
 - [x] Contas: username e senha próprios, recovery key no cadastro (ver Contas, §5). E-mail e login social ficam para depois.

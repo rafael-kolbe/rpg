@@ -18,9 +18,9 @@ change.
 | Concept | Location |
 | --- | --- |
 | Battle loop: ticks, commands given while charging, withdrawing, action queue, lines said in battle (time stops until read), end of battle | `crates/engine/src/battle.rs` |
-| Applying action effects (damage rolls, healing, statuses) | `crates/engine/src/effects.rs` |
+| Applying action effects (damage rolls, healing, statuses), what carries them (reach, secondary attribute), a spell's echo | `crates/engine/src/effects.rs` |
 | Damage and healing formulas (pure math) | `crates/engine/src/damage.rs` |
-| The elemental table: elements, tiers, levels, defense element, what an elemental blow does (pure math) | `crates/engine/src/element.rs` |
+| The elemental table: elements, tiers, relations and minor weaknesses, the defender's level, what a blow does (pure math) | `crates/engine/src/element.rs` |
 | ATB gauge speed | `crates/engine/src/atb.rs` |
 | Status kinds and timers, passives (Guard) | `crates/engine/src/status.rs` |
 | Monster AI scripts, the AI choice (script or gambits) and intents (announced targets) | `crates/engine/src/ai.rs` |
@@ -42,6 +42,7 @@ change.
 | Campaign content types (regions, instances, nodes, trails, heroes, monsters, dialogues, shops, equipment, tools, quest items, missions, Guild ranks, story effects) | `crates/world/src/def.rs` |
 | A game in progress: commands, scenes, story effects, battles ordered (and escaped), rewards, missions (kill, gather), looking around (banter, thoughts), the sky, auto saves and Game Over | `crates/world/src/game.rs` |
 | Levels, experience, hero stats and gear | `crates/world/src/progression.rs` |
+| Mastery Trees: skills, the five-level pattern, prerequisites, point costs and budget rules | `crates/world/src/mastery.rs`; data in `content/world/trees.json`, texts in `locales/<locale>/skills.ftl` |
 | What is saved: shared progress, per-mode save, modes, checkpoints, content epoch | `crates/world/src/save.rs` |
 | What the player sees of a game (fog of war, party, scene) | `crates/world/src/view.rs` |
 | World content checks and needed messages | `crates/world/src/validate.rs` |
@@ -82,7 +83,7 @@ change.
 | Battle screen, command panel (Action and Description windows, fixed-place grids), HP/MP/ATB bars under the avatars, intents, chosen commands and target lines, the preview over the aimed target, the withdraw (C) flow, the line box, which sound each event plays, WebSocket hook | `web/src/battle/` |
 | Sound synthesizer and the sound definitions | `web/src/audio/` |
 | Sandbox page, battle setup screen and debug panel | `web/src/sandbox/` |
-| Game wiki: the player's (`/wiki`, what the account knows, `GET /api/wiki`) and the whole one (`/sandbox/wiki`, sandbox builds, `GET /api/sandbox/wiki`); monsters (a table, and a page each), actions, items, equipment, battle rules | `web/src/wiki/`; data from `crates/protocol/src/wiki.rs`; what the account knows: `world::Known` in `crates/world/src/save.rs`, noted in `crates/world/src/game.rs` |
+| Game wiki: the player's (`/wiki`, what the account knows, `GET /api/wiki`) and the whole one (`/sandbox/wiki`, sandbox builds, `GET /api/sandbox/wiki`); a database website of its own look: search, sortable lists, a page per monster, item, equipment, action and class (its Mastery Tree drawn), the elemental chart and statuses | `web/src/wiki/`; data from `crates/protocol/src/wiki.rs`; what the account knows: `world::Known` in `crates/world/src/save.rs`, noted in `crates/world/src/game.rs` |
 | Pages and routing | `web/src/pages/`, `web/src/App.tsx` |
 | Browser tests (Playwright) | `web/e2e/` |
 | Quality scripts used by `make check` | `scripts/`, `web/scripts/` |

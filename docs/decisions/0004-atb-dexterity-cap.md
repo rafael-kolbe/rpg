@@ -1,6 +1,6 @@
 # 0004 — ATB: 8 s base, Dexterity speeds it up to a 4 s cap
 
-- **Status:** accepted
+- **Status:** accepted; the speed attribute is Agility since 0030 (same curve)
 - **Date:** 2026-11-18
 
 ## Context

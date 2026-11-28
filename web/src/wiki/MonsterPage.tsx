@@ -1,81 +1,181 @@
+import type { ReactNode } from 'react'
+
 import type { Wiki } from '../protocol/generated/Wiki.ts'
+import type { WikiDrop } from '../protocol/generated/WikiDrop.ts'
 import type { WikiMonster } from '../protocol/generated/WikiMonster.ts'
+import type { WikiAction } from '../protocol/generated/WikiAction.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
-import { DamageTaken } from './DamageTaken.tsx'
+import { initialsOf } from '../utils/initials.ts'
+import { basisPointsAsPercent } from '../utils/percent.ts'
+import { countText } from './loot.ts'
+import { ElementBadge } from './ElementBadge.tsx'
+import { InfoTable } from './InfoTable.tsx'
 import { MonsterBehavior } from './MonsterBehavior.tsx'
-import { MonsterInfobox } from './MonsterInfobox.tsx'
-import { MonsterLoot } from './MonsterLoot.tsx'
+import { RarityName } from './RarityName.tsx'
+import { dropBandOf } from './rarity.ts'
+import { SortableTable } from './SortableTable.tsx'
+import { TakenCell } from './TakenCell.tsx'
+import { wikiHref } from './wiki-route.ts'
 
 interface Props {
   monster: WikiMonster
   wiki: Wiki
-  /** Where the wiki lives, for the way back to the list. */
-  base: string
+  whole: boolean
 }
 
 /**
- * A monster's own page: the infobox beside, then how each element hurts
- * it, its immunities, abilities, behavior, where it lives and its loot.
+ * A monster's entry: its data block (face, level, HP, element, rewards,
+ * attributes), what each element does to it, drops, skills, behavior and
+ * where it lives.
  */
-export function MonsterPage({ monster, wiki, base }: Props) {
+export function MonsterPage({ monster, wiki, whole }: Props) {
   const { t } = useTranslation()
-  const describe = (id: string) => {
-    const action = wiki.actions.find((a) => a.id === id)
-    return t(`action-${id}.description`, action?.numbers ?? {})
-  }
+  const name = t(monster.name)
   const immunities = [
     ...monster.immuneTo.map((category) =>
       t('ui-wiki-shrugs-off', { category: t(`ui-wiki-category-${category}`) }),
     ),
-    ...monster.statusImmunities.map((status) =>
-      t('ui-wiki-status-immune', { status: t(`ui-status-${status}`) }),
-    ),
+    ...monster.statusImmunities.map((status) => t(`ui-status-${status}`)),
   ]
+  const xpPerHp = (monster.xp / Math.max(1, monster.maxHp)).toFixed(2)
+  const fields: [string, ReactNode][] = [
+    [t('ui-wiki-col-level'), monster.level],
+    [t('ui-stat-hp'), monster.maxHp],
+    [t('ui-stat-mp'), monster.maxMp],
+    [t('ui-wiki-col-rank'), t(`ui-rank-${monster.rank}`)],
+    [
+      t('ui-wiki-col-element'),
+      <ElementBadge key="e" element={monster.element.kind} level={monster.element.level} />,
+    ],
+    [t('ui-wiki-boss'), t(monster.boss ? 'ui-wiki-yes' : 'ui-wiki-no')],
+    [t('ui-wiki-col-xp'), monster.xp],
+    [t('ui-wiki-col-kalds'), monster.kalds],
+    [t('ui-wiki-xp-per-hp'), xpPerHp],
+    ...Object.entries({ ...monster.attributes, ...monster.equipment }).map(
+      ([stat, value]): [string, ReactNode] => [t(`ui-wiki-stat-${stat}`), value],
+    ),
+    [t('ui-wiki-section-immunities'), immunities.length > 0 ? immunities.join(', ') : '—'],
+  ]
+  const skills = [monster.attack, ...monster.actions]
+    .map((id) => wiki.actions.find((a) => a.id === id))
+    .filter((a): a is WikiAction => a !== undefined)
   return (
-    <article className="wiki-page" data-testid={`wiki-page-${monster.id}`}>
-      <p>
-        <a href={base}>{t('ui-wiki-back')}</a>
+    <article data-testid={`wiki-page-${monster.id}`}>
+      <p className="wk-crumbs">
+        <a href={wikiHref(whole, 'monsters')}>{t('ui-wiki-section-monsters')}</a> › {name}
       </p>
-      <h2>
-        {t(monster.name)}
-        {monster.boss && <span className="wiki-entry__tag">{t('ui-wiki-boss')}</span>}
-      </h2>
-      <div className="wiki-page__layout">
-        <MonsterInfobox monster={monster} />
-        <div className="wiki-page__main">
-          <h3>{t('ui-wiki-section-damage')}</h3>
-          <p className="wiki-entry__line">{t('ui-wiki-damage-note')}</p>
-          <DamageTaken taken={monster.damageTaken} />
-          {immunities.length > 0 && (
-            <>
-              <h3>{t('ui-wiki-section-immunities')}</h3>
-              <ul className="wiki-entry__list">
-                {immunities.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-            </>
-          )}
-          <h3>{t('ui-wiki-section-abilities')}</h3>
-          <ul className="wiki-entry__list">
-            {[monster.attack, ...monster.actions].map((id) => (
-              <li key={id}>
-                <strong>{t(`action-${id}`)}</strong> — {describe(id)}
-              </li>
-            ))}
-          </ul>
-          <h3>{t('ui-wiki-section-behavior')}</h3>
-          <MonsterBehavior monster={monster} wiki={wiki} />
-          <h3>{t('ui-wiki-section-where')}</h3>
-          <p className="wiki-entry__line">
-            {monster.foundIn.length > 0
-              ? monster.foundIn.map((place) => t(`instance-${place}`)).join(', ')
-              : t('ui-wiki-nowhere')}
-          </p>
-          <h3>{t('ui-wiki-section-loot')}</h3>
-          <MonsterLoot monster={monster} />
-        </div>
-      </div>
+      <h1>
+        {name} <small>({monster.id})</small>
+      </h1>
+      <InfoTable
+        fields={fields}
+        face={<span className="wk-portrait">{initialsOf(name)}</span>}
+        testId="wiki-infobox"
+      />
+
+      <h2>{t('ui-wiki-section-damage')}</h2>
+      <p className="wk-muted">{t('ui-wiki-damage-note')}</p>
+      <ul className="wk-element-grid" data-testid="wiki-damage-taken">
+        {monster.damageTaken.map(({ element, taken }) => (
+          <li key={element ?? 'neutral'}>
+            <ElementBadge element={element} />
+            <TakenCell taken={taken} />
+          </li>
+        ))}
+      </ul>
+
+      <h2>{t('ui-wiki-section-loot')}</h2>
+      <p className="wk-muted">{t('ui-kalds', { amount: monster.kalds })}</p>
+      <SortableTable<WikiDrop>
+        rows={monster.loot}
+        rowKey={(d) => `${d.kind}-${d.id}`}
+        empty={t('ui-wiki-no-loot')}
+        columns={[
+          {
+            key: 'item',
+            label: t('ui-wiki-loot-item'),
+            render: (d) => (
+              <RarityName
+                name={t(d.kind === 'item' ? `item-${d.id}` : `equipment-${d.id}`)}
+                rarity={d.rarity}
+                href={wikiHref(whole, d.kind === 'item' ? 'items' : 'equipment', d.id)}
+              />
+            ),
+          },
+          {
+            key: 'rarity',
+            label: t('ui-wiki-col-rarity'),
+            render: (d) => t(`ui-rarity-${d.rarity}`),
+          },
+          {
+            key: 'count',
+            label: t('ui-wiki-loot-count'),
+            numeric: true,
+            render: (d) => countText(d.min, d.max),
+          },
+          {
+            key: 'chance',
+            label: t('ui-wiki-loot-chance'),
+            sortBy: (d) => d.chance,
+            numeric: true,
+            render: (d) => basisPointsAsPercent(d.chance),
+          },
+          {
+            key: 'band',
+            label: t('ui-wiki-loot-band'),
+            render: (d) => t(`ui-wiki-band-${dropBandOf(d.chance)}`),
+          },
+        ]}
+      />
+      {Object.entries(monster.items).map(([item, count]) => (
+        <p key={item} className="wk-muted">
+          {t('ui-wiki-carries', { item: t(`item-${item}`), count: count ?? 0 })}
+        </p>
+      ))}
+
+      <h2>{t('ui-wiki-section-abilities')}</h2>
+      <SortableTable<WikiAction>
+        rows={skills}
+        rowKey={(a) => a.id}
+        empty={t('ui-wiki-none')}
+        columns={[
+          {
+            key: 'name',
+            label: t('ui-wiki-col-name'),
+            render: (a) => <a href={wikiHref(whole, 'actions', a.id)}>{t(`action-${a.id}`)}</a>,
+          },
+          {
+            key: 'category',
+            label: t('ui-wiki-col-category'),
+            render: (a) => t(`ui-wiki-category-${a.category}`),
+          },
+          { key: 'mp', label: t('ui-stat-mp'), numeric: true, render: (a) => a.mpCost || '—' },
+          {
+            key: 'target',
+            label: t('ui-wiki-col-target'),
+            render: (a) => t(`ui-wiki-target-${a.target}`),
+          },
+          {
+            key: 'effect',
+            label: t('ui-wiki-col-effect'),
+            render: (a) => t(`action-${a.id}.description`, a.numbers),
+          },
+        ]}
+      />
+
+      <h2>{t('ui-wiki-section-where')}</h2>
+      {monster.foundIn.length > 0 ? (
+        <ul className="wk-list">
+          {monster.foundIn.map((place) => (
+            <li key={place}>{t(`instance-${place}`)}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="wk-muted">{t('ui-wiki-nowhere')}</p>
+      )}
+
+      <h2>{t('ui-wiki-section-behavior')}</h2>
+      <MonsterBehavior monster={monster} wiki={wiki} whole={whole} />
     </article>
   )
 }

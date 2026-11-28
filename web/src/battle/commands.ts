@@ -11,7 +11,7 @@ type Translate = I18nContextValue['t']
 
 /**
  * The action `kind` would run for `actor` right now, or `null` when it cannot
- * be used (unknown, not enough MP, silenced, item ran out). Only a UI hint:
+ * be used (unknown, not enough MP, silenced, exhausted, item ran out). Only a UI hint:
  * the server checks again.
  */
 export function usableAction(
@@ -27,8 +27,9 @@ export function usableAction(
       const action = catalog.actions[kind.id]
       if (!action || !actor.actions.includes(kind.id)) return null
       if (mpCostOf(action, actor, state) > actor.mp) return null
-      const silenced = actor.statuses.some((s) => s.kind === 'silence')
-      return action.category === 'magic' && silenced ? null : action
+      const has = (status: string) => actor.statuses.some((s) => s.kind === status)
+      if (action.category === 'magic' && has('silence')) return null
+      return action.category === 'technic' && has('exhaust') ? null : action
     }
     case 'item': {
       const count = state.inventory.find((entry) => entry.item === kind.id)?.count ?? 0

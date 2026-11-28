@@ -17,7 +17,7 @@ export function soundsOf(events: BattleEvent[], catalog: Catalog): SoundName[] {
     switch (event.type) {
       case 'action_started': {
         const info = catalog.actions[event.action]
-        element = info?.element?.kind ?? null
+        element = info?.element ?? null
         if (info?.category === 'item') sounds.add('item')
         break
       }

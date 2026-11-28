@@ -6,21 +6,23 @@ use std::collections::BTreeMap;
 use crate::action::{ActionCategory, ActionDef, Effect, ItemDef, TargetRule};
 use crate::ai::{Ai, AiAct, AiPhase, AiProfile, AiRule, Condition, TargetPick};
 use crate::battle::Battle;
-use crate::element::{Attunement, Element, ElementLevel, Elemental};
+use crate::element::{Attunement, Element, ElementLevel};
 use crate::event::BattleEvent;
 use crate::ids::{ActionId, CombatantId, ItemId};
 use crate::setup::{BattleSetup, CombatantSetup, Encounter, Opening};
 use crate::stats::{Attributes, Equipment, Stats};
 use crate::status::StatusKind;
 
-pub(crate) fn stats(level: u8, dexterity: u16) -> Stats {
+/// Stats of `level`, with `agility` (the gauge speed) also as Dexterity.
+pub(crate) fn stats(level: u8, agility: u16) -> Stats {
     Stats {
         level,
         max_hp: 300,
         max_mp: 50,
         attributes: Attributes {
             strength: 20,
-            dexterity,
+            dexterity: agility,
+            agility,
             vitality: 15,
             magic: 20,
             spirit: 15,
@@ -74,6 +76,7 @@ fn action(category: ActionCategory, target: TargetRule, mp_cost: u16, effect: Ef
         also: None,
         melee: false,
         hits: 1,
+        secondary: None,
     }
 }
 
@@ -185,15 +188,18 @@ pub(crate) fn catalog_setup(
     let mut actions = BTreeMap::from([
         (
             ActionId::new("attack"),
-            action(
-                C::Attack,
-                T::SingleEnemy,
-                0,
-                Effect::PhysicalDamage {
-                    power: 16,
-                    element: None,
-                },
-            ),
+            ActionDef {
+                melee: true,
+                ..action(
+                    C::Attack,
+                    T::SingleEnemy,
+                    0,
+                    Effect::PhysicalDamage {
+                        power: 16,
+                        element: None,
+                    },
+                )
+            },
         ),
         (
             ActionId::new("fire"),
@@ -203,10 +209,7 @@ pub(crate) fn catalog_setup(
                 4,
                 Effect::MagicalDamage {
                     power: 8,
-                    element: Some(Elemental {
-                        kind: Element::Fire,
-                        level: ElementLevel::ONE,
-                    }),
+                    element: Some(Element::Fire),
                 },
             ),
         ),

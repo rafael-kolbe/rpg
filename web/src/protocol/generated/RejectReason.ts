@@ -4,4 +4,4 @@
  * Why a command was refused, for the client to translate
  * (`ui-reject-<reason>`).
  */
-export type RejectReason = "no-battle" | "not-player-controlled" | "cannot-command" | "nothing-to-withdraw" | "no-escape" | "no-line" | "unknown-action" | "silenced" | "not-enough-mp" | "out-of-item" | "invalid-target";
+export type RejectReason = "no-battle" | "not-player-controlled" | "cannot-command" | "nothing-to-withdraw" | "no-escape" | "no-line" | "unknown-action" | "silenced" | "exhausted" | "not-enough-mp" | "out-of-item" | "invalid-target";

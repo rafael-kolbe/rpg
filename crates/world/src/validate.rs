@@ -31,6 +31,7 @@ pub fn problems(world: &World) -> Vec<String> {
     check.shops();
     check.equipment();
     check.quests();
+    check.trees();
     check.problems
 }
 
@@ -42,6 +43,21 @@ pub fn message_ids(world: &World) -> Vec<String> {
     ids.extend(map.regions.keys().map(|id| format!("region-{id}")));
     ids.extend(map.instances.keys().map(|id| format!("instance-{id}")));
     ids.extend(map.classes.keys().map(|id| format!("class-{id}")));
+    for tree in map.trees.values() {
+        ids.extend(tree.paths.iter().map(|path| format!("ui-wiki-path-{path}")));
+        for (id, skill) in &tree.skills {
+            ids.push(format!("skill-{id}"));
+            ids.push(format!("skill-{id}.description"));
+            let has_effect = skill
+                .levels
+                .iter()
+                .flatten()
+                .any(|o| o.pick == crate::mastery::Trait::Effect);
+            if has_effect {
+                ids.push(format!("skill-{id}.effect"));
+            }
+        }
+    }
     ids.extend(map.heroes.keys().map(|id| format!("hero-{id}")));
     ids.extend(map.monsters.keys().map(|id| format!("monster-{id}")));
     for monster in map.monsters.values() {
@@ -309,6 +325,17 @@ impl Checker<'_> {
                     self.report(format!("{owner}: unknown shop `{shop}`"));
                 }
             }
+        }
+    }
+
+    /// Every tree belongs to a known class and keeps the tree rules.
+    fn trees(&mut self) {
+        for (class, tree) in &self.world.map.trees {
+            if !self.world.map.classes.contains_key(class) {
+                self.problems
+                    .push(format!("trees.json: unknown class `{class}`"));
+            }
+            self.problems.extend(crate::mastery::problems(class, tree));
         }
     }
 
@@ -646,6 +673,7 @@ mod tests {
                 also: None,
                 melee: false,
                 hits: 1,
+                secondary: None,
                 effect: Effect::MagicalDamage {
                     power: 8,
                     element: None,

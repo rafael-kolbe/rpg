@@ -1,262 +1,569 @@
-.wiki {
-  max-width: 1100px;
+/*
+ * The wiki is a website, not a game screen: a light database page of its
+ * own, whatever the game's theme.
+ */
+.wikisite {
+  --wk-bg: #eef1f5;
+  --wk-panel: #ffffff;
+  --wk-text: #1f2430;
+  --wk-muted: #5f6878;
+  --wk-line: #cfd6e0;
+  --wk-head: #e2e8f1;
+  --wk-head-text: #2b3446;
+  --wk-link: #1d58b8;
+  --wk-top: #24344f;
+  --wk-more: #157f3b;
+  --wk-less: #c0392b;
+  --wk-none: #c0392b;
+  --wk-absorbs: #8a1c1c;
+  --wk-boss: #b42318;
+  --wk-tree-band: #f4f7fb;
+  --wk-tree-line: #7aa7e0;
+  --wk-technic: #2f6fd1;
+  --wk-magic: #7b3fc4;
+  --wk-passive: #2e8a57;
+
+  min-height: 100vh;
+  background: var(--wk-bg);
+  color: var(--wk-text);
+  color-scheme: light;
+  font-size: 14px;
+}
+
+.wikisite a {
+  color: var(--wk-link);
+  text-decoration: none;
+}
+
+.wikisite a:hover {
+  text-decoration: underline;
+}
+
+.wk-message {
+  padding: 32px 16px;
+  text-align: center;
+}
+
+/* Top bar: name, search, language. */
+.wk-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--wk-top);
+  color: #fff;
+}
+
+.wikisite .wk-top__brand {
+  margin-right: auto;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.wk-top__search {
+  display: flex;
+  gap: 4px;
+}
+
+.wk-top__search input,
+.wk-filter,
+.wikisite select {
+  padding: 5px 8px;
+  border: 1px solid var(--wk-line);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--wk-text);
+  font: inherit;
+}
+
+.wk-top__search button {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #4b78c8;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Sections on the side, the page beside them; stacked on a phone. */
+.wk-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 16px;
 }
 
-.wiki__header {
+.wk-nav {
+  flex: 0 0 190px;
+  padding: 8px 0;
+  border: 1px solid var(--wk-line);
+  border-radius: 4px;
+  background: var(--wk-panel);
+}
+
+.wk-nav h2 {
+  margin: 6px 0 2px;
+  padding: 4px 12px;
+  background: var(--wk-head);
+  color: var(--wk-head-text);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wk-nav__link {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  padding: 5px 12px;
 }
 
-.wiki__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 8px;
-  margin-bottom: 16px;
+.wk-nav__link small {
+  color: var(--wk-muted);
 }
 
-.wiki__entries {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
+.wk-nav__link--here {
+  background: #dbe7fb;
+  font-weight: 600;
 }
 
-.wiki-entry h3 {
-  margin: 0 0 6px;
+.wk-main {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--wk-line);
+  border-radius: 4px;
+  background: var(--wk-panel);
 }
 
-.wiki-entry h3 small {
-  color: var(--color-muted);
-  font-size: 0.75rem;
+.wk-main h1 {
+  margin: 0 0 12px;
+  font-size: 1.4rem;
+}
+
+.wk-main h1 small {
+  color: var(--wk-muted);
+  font-size: 0.8rem;
   font-weight: 400;
 }
 
-.wiki-entry h4 {
-  margin: 10px 0 4px;
+.wk-main h2 {
+  margin: 22px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--wk-head);
+  font-size: 1.05rem;
 }
 
-.wiki-entry__line {
-  margin: 4px 0;
-  font-size: 0.85rem;
+@media (width <= 760px) {
+  .wk-body {
+    flex-direction: column;
+    padding: 8px;
+  }
+
+  .wk-nav {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  .wk-main {
+    width: 100%;
+    padding: 12px;
+  }
 }
 
-.wiki-entry__grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2px 12px;
-  margin: 6px 0;
-  font-size: 0.85rem;
-}
-
-.wiki-entry__grid div {
-  display: flex;
-  justify-content: space-between;
-}
-
-.wiki-entry__grid dt {
-  color: var(--color-muted);
-}
-
-.wiki-entry__grid dd {
-  margin: 0;
-}
-
-.wiki-entry__list {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 0.85rem;
-}
-
-.wiki-entry__script {
-  font-size: 0.8rem;
-}
-
-.wiki-entry__script ol {
-  margin: 4px 0;
-  padding-left: 22px;
-}
-
-.wiki-entry__tag {
-  display: inline-block;
-  margin: 2px 4px 2px 0;
-  padding: 1px 6px;
-  border: 1px solid #8a93b8;
-  border-radius: 4px;
-  font-size: 0.75rem;
-}
-
-.wiki-entry__tag--weak {
-  border-color: #e0524a;
-}
-
-.wiki-entry__tag--resist {
-  border-color: #5d8fe0;
-}
-
-.wiki-entry__tag--immune {
-  border-color: #c9c9c9;
-}
-
-.wiki__note {
+.wk-note {
   margin: 0 0 12px;
-  opacity: 0.8;
+  padding: 8px 12px;
+  border-left: 3px solid #4b78c8;
+  background: #eef4ff;
 }
 
-/* The monster list: one row each. */
-.wiki-table {
+.wk-crumbs {
+  margin: 0 0 6px;
+  color: var(--wk-muted);
+  font-size: 0.85rem;
+}
+
+.wk-muted {
+  color: var(--wk-muted);
+}
+
+.wk-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.wk-list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.wk-tag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: #fde7e7;
+  color: var(--wk-boss);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Tables: a header row, thin lines, wide tables scroll inside the page. */
+.wk-scroll {
+  overflow-x: auto;
+}
+
+.wk-table,
+.wk-info {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
 }
 
-.wiki-table th,
-.wiki-table td {
-  padding: 4px 8px;
-  border-bottom: 1px solid rgb(255 255 255 / 8%);
+.wk-table th,
+.wk-table td,
+.wk-info th,
+.wk-info td {
+  padding: 5px 8px;
+  border: 1px solid var(--wk-line);
   text-align: left;
+  vertical-align: top;
 }
 
-.wiki-table th {
-  color: var(--color-muted);
+.wk-table thead th,
+.wk-table tbody th,
+.wk-info th {
+  background: var(--wk-head);
+  color: var(--wk-head-text);
   font-weight: 600;
 }
 
-.wiki-table a {
-  color: inherit;
-  font-weight: 600;
+.wk-table tbody tr:nth-child(even) td {
+  background: #f7f9fc;
 }
 
-/* A monster's page: the infobox beside the sections, under it on a phone. */
-.wiki-page__layout {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.wiki-page__main {
-  flex: 1;
-  min-width: 0;
-}
-
-.wiki-page__main h3 {
-  margin: 16px 0 6px;
-  padding-bottom: 2px;
-  border-bottom: 1px solid rgb(255 255 255 / 12%);
-}
-
-@media (width <= 720px) {
-  .wiki-page__layout {
-    flex-direction: column;
-  }
-
-  .wiki-infobox {
-    width: 100%;
-  }
-}
-
-.wiki-infobox {
-  width: 260px;
-  padding: 12px;
-  border-radius: var(--radius);
-  background: var(--color-panel);
-}
-
-.wiki-infobox h3 {
-  margin: 0 0 8px;
-  text-align: center;
-}
-
-.wiki-infobox__face {
-  display: grid;
-  place-items: center;
-  width: 96px;
-  height: 96px;
-  margin: 0 auto 10px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 8%);
-  font-size: 2rem;
-  font-weight: 700;
-}
-
-.wiki-infobox dl {
-  margin: 0;
-  font-size: 0.85rem;
-}
-
-.wiki-infobox dl div {
-  display: flex;
-  justify-content: space-between;
-  padding: 2px 0;
-  border-bottom: 1px solid rgb(255 255 255 / 6%);
-}
-
-.wiki-infobox dt {
-  color: var(--color-muted);
-}
-
-.wiki-infobox dd {
-  margin: 0;
-}
-
-/* Damage by element: name, a bar in its color, the share. */
-.wiki-damage {
-  width: 100%;
-  max-width: 480px;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-}
-
-.wiki-damage th {
-  width: 90px;
-  text-align: left;
-  font-weight: 600;
-}
-
-.wiki-damage__bar {
-  width: 100%;
-  padding: 3px 8px;
-}
-
-.wiki-damage__fill {
-  display: block;
-  height: 8px;
-  border-radius: 4px;
-  background: currentcolor;
-}
-
-.wiki-damage__value {
-  white-space: nowrap;
+.wk-num {
   text-align: right;
 }
 
-.wiki-damage__row--immune .wiki-damage__value {
-  color: var(--color-danger);
+.wk-table .wk-num {
+  text-align: right;
 }
 
-.wiki-damage__row--absorbs .wiki-damage__value {
-  color: var(--element-wind);
+.wk-empty {
+  color: var(--wk-muted);
+  text-align: center;
 }
 
-.wiki-rarity--common {
-  color: var(--color-text);
+.wk-sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
-.wiki-rarity--uncommon {
-  color: var(--color-ok);
+.wk-info th {
+  width: 1%;
+  white-space: nowrap;
 }
 
-.wiki-rarity--semi_rare {
-  color: var(--element-water);
+.wk-face {
+  width: 112px;
+  text-align: center;
+  vertical-align: middle;
 }
 
-.wiki-rarity--rare {
-  color: var(--element-dark);
+.wk-portrait {
+  display: inline-grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 6px;
+  background: #d9e1ee;
+  color: #3a4a66;
+  font-size: 1.8rem;
+  font-weight: 700;
 }
 
-.wiki-rarity--very_rare {
-  color: var(--color-warning);
+/* Element badges keep their color on a light page. */
+.wk-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: var(--element-neutral);
+  color: #1b1f29;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wk-badge--fire {
+  background: var(--element-fire);
+}
+.wk-badge--water {
+  background: var(--element-water);
+  color: #fff;
+}
+.wk-badge--wind {
+  background: var(--element-wind);
+}
+.wk-badge--earth {
+  background: var(--element-earth);
+}
+.wk-badge--lava {
+  background: var(--element-lava);
+  color: #fff;
+}
+.wk-badge--ice {
+  background: var(--element-ice);
+}
+.wk-badge--lightning {
+  background: var(--element-lightning);
+}
+.wk-badge--shadow {
+  background: var(--element-shadow);
+}
+.wk-badge--holy {
+  background: var(--element-holy);
+}
+.wk-badge--dark {
+  background: var(--element-dark);
+  color: #fff;
+}
+.wk-badge--ghost {
+  background: var(--element-ghost);
+}
+.wk-badge--life {
+  background: var(--element-life);
+}
+.wk-badge--gravity {
+  background: var(--element-gravity);
+  color: #fff;
+}
+.wk-badge--plasma {
+  background: var(--element-plasma);
+}
+.wk-badge--death {
+  background: var(--element-death);
+}
+.wk-badge--neutral {
+  background: #d4d8df;
+}
+
+/* How much of a blow lands: a block per element that wraps on narrow pages. */
+.wk-element-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--wk-line);
+  border-left: 1px solid var(--wk-line);
+  list-style: none;
+}
+
+.wk-element-grid li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-right: 1px solid var(--wk-line);
+  border-bottom: 1px solid var(--wk-line);
+}
+
+.wk-chart td {
+  text-align: center;
+}
+
+.wk-taken {
+  white-space: nowrap;
+}
+
+.wk-taken--more {
+  color: var(--wk-more);
+  font-weight: 700;
+}
+.wk-taken--less {
+  color: var(--wk-less);
+}
+.wk-taken--none {
+  color: var(--wk-none);
+  font-style: italic;
+}
+.wk-taken--absorbs {
+  color: var(--wk-absorbs);
+  font-weight: 600;
+}
+
+/* Item names by rarity, darker than in the game to read on white. */
+.wikisite .wk-rarity--common {
+  color: #4b5160;
+}
+.wikisite .wk-rarity--rare {
+  color: #1d58b8;
+}
+.wikisite .wk-rarity--epic {
+  color: #7b2fd1;
+}
+.wikisite .wk-rarity--legendary {
+  color: #c2410c;
+}
+.wikisite .wk-rarity--unique {
+  color: #c81e1e;
+}
+
+.wk-phase h3 {
+  margin: 14px 0 6px;
+  font-size: 0.95rem;
+}
+
+/* The element level of the blows a table shows. */
+.wk-levels {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+
+.wk-levels span {
+  margin-right: 4px;
+  color: var(--wk-muted);
+}
+
+.wk-levels button {
+  min-width: 30px;
+  padding: 3px 8px;
+  border: 1px solid var(--wk-line);
+  border-radius: 4px;
+  background: var(--wk-panel);
+  color: var(--wk-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.wk-levels .wk-levels__on {
+  border-color: #4b78c8;
+  background: #4b78c8;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Mastery Tree diagram */
+.wk-tree {
+  position: relative;
+  margin: 8px 0 16px;
+  font-size: 13px;
+}
+
+.wk-tree__band {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed var(--wk-line);
+  background: var(--wk-tree-band);
+}
+
+.wk-tree__path {
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  color: var(--wk-head-text);
+  font-weight: 700;
+  transform: rotate(180deg);
+  writing-mode: vertical-rl;
+}
+
+.wk-tree__arrows {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+.wk-tree__arrows path {
+  fill: none;
+  stroke: var(--wk-tree-line);
+  stroke-width: 2;
+}
+
+.wk-tree__arrows marker path {
+  fill: var(--wk-tree-line);
+  stroke: none;
+}
+
+.wk-tree__arrows text {
+  fill: var(--wk-muted);
+  font-size: 10px;
+  paint-order: stroke;
+  stroke: var(--wk-tree-band);
+  stroke-width: 3px;
+  font-weight: 700;
+}
+
+.wikisite .wk-tree__skill {
+  position: absolute;
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2px 8px;
+  border: 1px solid var(--wk-line);
+  border-left: 5px solid var(--wk-technic);
+  border-radius: 6px;
+  background: var(--wk-panel);
+  color: var(--wk-text);
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.wikisite .wk-tree__skill:hover {
+  border-color: var(--wk-link);
+  text-decoration: none;
+}
+
+.wk-tree__skill small {
+  color: var(--wk-muted);
+  font-size: 11px;
+}
+
+.wikisite .wk-tree__needs {
+  overflow: hidden;
+  color: var(--wk-boss);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wk-tree__skill--magic {
+  border-left-color: var(--wk-magic);
+}
+
+.wk-tree__skill--passive {
+  border-left-color: var(--wk-passive);
+}
+
+.wk-tree__skill--core {
+  border-width: 2px 2px 2px 5px;
+  font-weight: 700;
+}
+
+.wk-skill {
+  margin: 12px 0 20px;
+  scroll-margin-top: 12px;
+}
+
+.wk-skill h4 {
+  margin: 0 0 4px;
+}
+
+.wk-skill h4 small {
+  color: var(--wk-muted);
+  font-weight: 400;
 }

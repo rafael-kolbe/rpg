@@ -18,6 +18,7 @@
 pub mod def;
 pub mod game;
 mod ids;
+pub mod mastery;
 pub mod progression;
 pub mod save;
 #[cfg(test)]
@@ -33,7 +34,7 @@ pub use def::WorldDef;
 pub use game::{BattleOrder, Game, GameCommand, GameError, ShopGood};
 pub use ids::{
     ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, MonsterId, NodeId, Position,
-    QuestItemId, RegionId, ShopId, ToolId,
+    QuestItemId, RegionId, ShopId, SkillId, ToolId,
 };
 pub use save::{GameMode, HeroState, Known, Progress, Save, SavedBattle};
 

@@ -34,6 +34,7 @@ pub enum Ai {
 }
 
 /// A monster's script.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AiProfile {
@@ -44,6 +45,7 @@ pub struct AiProfile {
 }
 
 /// The rules used while HP is at or below `from_hp_percent`.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AiPhase {
@@ -54,6 +56,7 @@ pub struct AiPhase {
 }
 
 /// One possible choice of an AI.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AiRule {
@@ -75,6 +78,7 @@ fn default_weight() -> u16 {
 }
 
 /// When an AI rule applies.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(
     tag = "type",
@@ -184,6 +188,7 @@ pub(crate) struct Wait {
 }
 
 /// What an AI rule does.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AiAct {
@@ -214,6 +219,7 @@ impl AiAct {
 }
 
 /// Who an AI rule aims at.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(
     tag = "type",

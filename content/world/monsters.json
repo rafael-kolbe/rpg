@@ -9,6 +9,7 @@
         "attributes": {
           "strength": 8,
           "dexterity": 18,
+          "agility": 18,
           "vitality": 6,
           "magic": 3,
           "spirit": 5,
@@ -54,10 +55,11 @@
       "stats": {
         "level": 3,
         "maxHp": 30,
-        "maxMp": 9,
+        "maxMp": 10,
         "attributes": {
           "strength": 10,
-          "dexterity": 22,
+          "dexterity": 10,
+          "agility": 22,
           "vitality": 5,
           "magic": 3,
           "spirit": 5,
@@ -115,6 +117,7 @@
         "attributes": {
           "strength": 7,
           "dexterity": 18,
+          "agility": 18,
           "vitality": 6,
           "magic": 10,
           "spirit": 10,
@@ -171,10 +174,11 @@
       "stats": {
         "level": 3,
         "maxHp": 38,
-        "maxMp": 1,
+        "maxMp": 15,
         "attributes": {
           "strength": 10,
           "dexterity": 24,
+          "agility": 24,
           "vitality": 6,
           "magic": 3,
           "spirit": 5,
@@ -189,18 +193,32 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "lunge"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  }
+                  },
+                  "weight": 3
                 }
               ]
             }
           ]
         }
-      }
+      },
+      "actions": [
+        "lunge"
+      ]
     },
     "xp": 32,
     "kalds": 8
@@ -211,10 +229,11 @@
       "stats": {
         "level": 5,
         "maxHp": 70,
-        "maxMp": 1,
+        "maxMp": 30,
         "attributes": {
           "strength": 13,
           "dexterity": 20,
+          "agility": 20,
           "vitality": 9,
           "magic": 4,
           "spirit": 6,
@@ -299,10 +318,11 @@
       "stats": {
         "level": 10,
         "maxHp": 800,
-        "maxMp": 1,
+        "maxMp": 150,
         "attributes": {
           "strength": 16,
           "dexterity": 20,
+          "agility": 20,
           "vitality": 4,
           "magic": 4,
           "spirit": 8,
@@ -509,10 +529,11 @@
       "stats": {
         "level": 6,
         "maxHp": 80,
-        "maxMp": 1,
+        "maxMp": 15,
         "attributes": {
           "strength": 17,
           "dexterity": 28,
+          "agility": 28,
           "vitality": 10,
           "magic": 3,
           "spirit": 6,
@@ -527,18 +548,32 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "gnaw"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  }
+                  },
+                  "weight": 3
                 }
               ]
             }
           ]
         }
-      }
+      },
+      "actions": [
+        "gnaw"
+      ]
     },
     "xp": 300,
     "kalds": 18,
@@ -555,10 +590,11 @@
       "stats": {
         "level": 8,
         "maxHp": 120,
-        "maxMp": 1,
+        "maxMp": 15,
         "attributes": {
           "strength": 20,
           "dexterity": 26,
+          "agility": 26,
           "vitality": 13,
           "magic": 3,
           "spirit": 7,
@@ -619,10 +655,11 @@
       "stats": {
         "level": 7,
         "maxHp": 150,
-        "maxMp": 1,
+        "maxMp": 20,
         "attributes": {
           "strength": 15,
           "dexterity": 16,
+          "agility": 16,
           "vitality": 20,
           "magic": 8,
           "spirit": 14,
@@ -643,18 +680,32 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "slime-spit"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  }
+                  },
+                  "weight": 3
                 }
               ]
             }
           ]
         }
-      }
+      },
+      "actions": [
+        "slime-spit"
+      ]
     },
     "xp": 360,
     "kalds": 20
@@ -665,10 +716,11 @@
       "stats": {
         "level": 9,
         "maxHp": 130,
-        "maxMp": 1,
+        "maxMp": 20,
         "attributes": {
           "strength": 21,
           "dexterity": 32,
+          "agility": 32,
           "vitality": 12,
           "magic": 3,
           "spirit": 6,
@@ -683,6 +735,19 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "when": {
+                    "type": "user_lacks_status",
+                    "status": "barrier"
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "hard-shell"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
                   "act": {
                     "type": "attack"
                   },
@@ -694,7 +759,10 @@
             }
           ]
         }
-      }
+      },
+      "actions": [
+        "hard-shell"
+      ]
     },
     "xp": 480,
     "kalds": 22
@@ -705,10 +773,11 @@
       "stats": {
         "level": 15,
         "maxHp": 240,
-        "maxMp": 1,
+        "maxMp": 15,
         "attributes": {
           "strength": 25,
           "dexterity": 28,
+          "agility": 28,
           "vitality": 18,
           "magic": 4,
           "spirit": 10,
@@ -769,10 +838,11 @@
       "stats": {
         "level": 14,
         "maxHp": 280,
-        "maxMp": 1,
+        "maxMp": 20,
         "attributes": {
           "strength": 22,
           "dexterity": 18,
+          "agility": 18,
           "vitality": 22,
           "magic": 4,
           "spirit": 12,
@@ -787,18 +857,32 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "numbing-bite"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  }
+                  },
+                  "weight": 3
                 }
               ]
             }
           ]
         }
-      }
+      },
+      "actions": [
+        "numbing-bite"
+      ]
     },
     "xp": 900,
     "kalds": 50
@@ -809,10 +893,11 @@
       "stats": {
         "level": 17,
         "maxHp": 340,
-        "maxMp": 1,
+        "maxMp": 20,
         "attributes": {
           "strength": 28,
           "dexterity": 24,
+          "agility": 24,
           "vitality": 24,
           "magic": 4,
           "spirit": 12,
@@ -869,10 +954,11 @@
       "stats": {
         "level": 56,
         "maxHp": 14000,
-        "maxMp": 300,
+        "maxMp": 340,
         "attributes": {
           "strength": 21,
           "dexterity": 31,
+          "agility": 31,
           "vitality": 25,
           "magic": 35,
           "spirit": 31,
@@ -999,10 +1085,11 @@
       "stats": {
         "level": 22,
         "maxHp": 420,
-        "maxMp": 1,
+        "maxMp": 25,
         "attributes": {
           "strength": 26,
           "dexterity": 14,
+          "agility": 14,
           "vitality": 22,
           "magic": 3,
           "spirit": 8,
@@ -1024,18 +1111,32 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "rotten-grasp"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  }
+                  },
+                  "weight": 3
                 }
               ]
             }
           ]
         }
-      }
+      },
+      "actions": [
+        "rotten-grasp"
+      ]
     },
     "xp": 600,
     "kalds": 0
@@ -1046,10 +1147,11 @@
       "stats": {
         "level": 22,
         "maxHp": 380,
-        "maxMp": 1,
+        "maxMp": 15,
         "attributes": {
           "strength": 28,
           "dexterity": 22,
+          "agility": 22,
           "vitality": 18,
           "magic": 3,
           "spirit": 10,
@@ -1113,10 +1215,11 @@
       "stats": {
         "level": 7,
         "maxHp": 280,
-        "maxMp": 1,
+        "maxMp": 20,
         "attributes": {
           "strength": 20,
           "dexterity": 18,
+          "agility": 18,
           "vitality": 11,
           "magic": 3,
           "spirit": 7,
@@ -1177,10 +1280,11 @@
       "stats": {
         "level": 6,
         "maxHp": 80,
-        "maxMp": 1,
+        "maxMp": 20,
         "attributes": {
           "strength": 14,
           "dexterity": 34,
+          "agility": 34,
           "vitality": 6,
           "magic": 3,
           "spirit": 6,
@@ -1195,18 +1299,32 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "wing-flurry"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  }
+                  },
+                  "weight": 3
                 }
               ]
             }
           ]
         }
-      }
+      },
+      "actions": [
+        "wing-flurry"
+      ]
     },
     "xp": 90,
     "kalds": 8
@@ -1217,10 +1335,11 @@
       "stats": {
         "level": 9,
         "maxHp": 600,
-        "maxMp": 1,
+        "maxMp": 20,
         "attributes": {
           "strength": 27,
           "dexterity": 12,
+          "agility": 12,
           "vitality": 18,
           "magic": 2,
           "spirit": 6,
@@ -1283,10 +1402,11 @@
       "stats": {
         "level": 14,
         "maxHp": 170,
-        "maxMp": 1,
+        "maxMp": 30,
         "attributes": {
           "strength": 20,
           "dexterity": 38,
+          "agility": 38,
           "vitality": 12,
           "magic": 3,
           "spirit": 8,
@@ -1301,18 +1421,32 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "screech"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  }
+                  },
+                  "weight": 3
                 }
               ]
             }
           ]
         }
-      }
+      },
+      "actions": [
+        "screech"
+      ]
     },
     "xp": 850,
     "kalds": 30
@@ -1323,10 +1457,11 @@
       "stats": {
         "level": 15,
         "maxHp": 420,
-        "maxMp": 1,
+        "maxMp": 15,
         "attributes": {
           "strength": 22,
           "dexterity": 16,
+          "agility": 16,
           "vitality": 26,
           "magic": 10,
           "spirit": 18,
@@ -1389,10 +1524,11 @@
       "stats": {
         "level": 18,
         "maxHp": 850,
-        "maxMp": 1,
+        "maxMp": 40,
         "attributes": {
           "strength": 36,
           "dexterity": 18,
+          "agility": 18,
           "vitality": 26,
           "magic": 3,
           "spirit": 10,
@@ -1469,10 +1605,11 @@
       "stats": {
         "level": 17,
         "maxHp": 880,
-        "maxMp": 1,
+        "maxMp": 30,
         "attributes": {
           "strength": 35,
           "dexterity": 16,
+          "agility": 16,
           "vitality": 26,
           "magic": 3,
           "spirit": 10,
@@ -1532,10 +1669,11 @@
       "stats": {
         "level": 15,
         "maxHp": 600,
-        "maxMp": 1,
+        "maxMp": 30,
         "attributes": {
           "strength": 29,
           "dexterity": 18,
+          "agility": 18,
           "vitality": 30,
           "magic": 3,
           "spirit": 14,
@@ -1553,6 +1691,19 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "when": {
+                    "type": "user_lacks_status",
+                    "status": "guard"
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "guard-stance"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
                   "weight": 2,
                   "act": {
                     "type": "attack"
@@ -1565,7 +1716,10 @@
             }
           ]
         }
-      }
+      },
+      "actions": [
+        "guard-stance"
+      ]
     },
     "xp": 950,
     "kalds": 40,
@@ -1582,10 +1736,11 @@
       "stats": {
         "level": 14,
         "maxHp": 500,
-        "maxMp": 1,
+        "maxMp": 15,
         "attributes": {
           "strength": 26,
           "dexterity": 24,
+          "agility": 24,
           "vitality": 18,
           "magic": 6,
           "spirit": 12,
@@ -1645,10 +1800,11 @@
       "stats": {
         "level": 16,
         "maxHp": 760,
-        "maxMp": 1,
+        "maxMp": 20,
         "attributes": {
           "strength": 33,
           "dexterity": 20,
+          "agility": 20,
           "vitality": 22,
           "magic": 3,
           "spirit": 8,
@@ -1705,10 +1861,11 @@
       "stats": {
         "level": 15,
         "maxHp": 400,
-        "maxMp": 1,
+        "maxMp": 20,
         "attributes": {
           "strength": 27,
-          "dexterity": 40,
+          "dexterity": 27,
+          "agility": 40,
           "vitality": 12,
           "magic": 6,
           "spirit": 10,
@@ -1762,10 +1919,11 @@
       "stats": {
         "level": 14,
         "maxHp": 420,
-        "maxMp": 1,
+        "maxMp": 15,
         "attributes": {
           "strength": 26,
           "dexterity": 30,
+          "agility": 30,
           "vitality": 14,
           "magic": 4,
           "spirit": 10,
@@ -1828,10 +1986,11 @@
       "stats": {
         "level": 18,
         "maxHp": 960,
-        "maxMp": 1,
+        "maxMp": 25,
         "attributes": {
           "strength": 36,
           "dexterity": 16,
+          "agility": 16,
           "vitality": 28,
           "magic": 3,
           "spirit": 12,
@@ -1891,10 +2050,11 @@
       "stats": {
         "level": 20,
         "maxHp": 1100,
-        "maxMp": 1,
+        "maxMp": 20,
         "attributes": {
           "strength": 57,
           "dexterity": 40,
+          "agility": 40,
           "vitality": 16,
           "magic": 12,
           "spirit": 14,
@@ -1955,10 +2115,11 @@
       "stats": {
         "level": 19,
         "maxHp": 1400,
-        "maxMp": 1,
+        "maxMp": 20,
         "attributes": {
           "strength": 59,
           "dexterity": 20,
+          "agility": 20,
           "vitality": 30,
           "magic": 4,
           "spirit": 12,
@@ -2022,10 +2183,11 @@
       "stats": {
         "level": 22,
         "maxHp": 1150,
-        "maxMp": 1,
+        "maxMp": 20,
         "attributes": {
           "strength": 58,
           "dexterity": 36,
+          "agility": 36,
           "vitality": 20,
           "magic": 6,
           "spirit": 14,
@@ -2086,10 +2248,11 @@
       "stats": {
         "level": 23,
         "maxHp": 1550,
-        "maxMp": 1,
+        "maxMp": 30,
         "attributes": {
           "strength": 62,
           "dexterity": 22,
+          "agility": 22,
           "vitality": 30,
           "magic": 4,
           "spirit": 14,
@@ -2154,10 +2317,11 @@
       "stats": {
         "level": 26,
         "maxHp": 1800,
-        "maxMp": 1,
+        "maxMp": 50,
         "attributes": {
           "strength": 55,
           "dexterity": 18,
+          "agility": 18,
           "vitality": 42,
           "magic": 8,
           "spirit": 20,
@@ -2243,7 +2407,8 @@
         "maxMp": 150,
         "attributes": {
           "strength": 10,
-          "dexterity": 38,
+          "dexterity": 10,
+          "agility": 38,
           "vitality": 18,
           "magic": 57,
           "spirit": 36,
@@ -2307,10 +2472,11 @@
       "stats": {
         "level": 28,
         "maxHp": 5600,
-        "maxMp": 300,
+        "maxMp": 500,
         "attributes": {
           "strength": 40,
-          "dexterity": 50,
+          "dexterity": 40,
+          "agility": 50,
           "vitality": 30,
           "magic": 42,
           "spirit": 34,
@@ -2661,10 +2827,11 @@
       "stats": {
         "level": 33,
         "maxHp": 3600,
-        "maxMp": 400,
+        "maxMp": 500,
         "attributes": {
           "strength": 10,
           "dexterity": 40,
+          "agility": 40,
           "vitality": 26,
           "magic": 42,
           "spirit": 40,

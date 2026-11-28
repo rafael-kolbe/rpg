@@ -267,6 +267,8 @@ pub enum RejectReason {
     UnknownAction,
     /// Silenced.
     Silenced,
+    /// Exhausted.
+    Exhausted,
     /// Not enough MP.
     NotEnoughMp,
     /// None of that item left.
@@ -288,6 +290,7 @@ impl From<&CommandError> for RejectReason {
             CommandError::NoLine => Self::NoLine,
             CommandError::UnknownAction { .. } => Self::UnknownAction,
             CommandError::Silenced(_) => Self::Silenced,
+            CommandError::Exhausted(_) => Self::Exhausted,
             CommandError::NotEnoughMp { .. } => Self::NotEnoughMp,
             CommandError::OutOfItem(_) => Self::OutOfItem,
             CommandError::MissingTarget

@@ -1,6 +1,6 @@
 # 0023 — The elemental table
 
-- **Status:** accepted
+- **Status:** superseded in part by 0027 (the multiplier)
 - **Date:** 2026-11-26
 
 ## Context

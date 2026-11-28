@@ -117,8 +117,8 @@ pub enum BattleEvent {
         /// How long the offer stays open.
         seconds: u16,
     },
-    /// A Gravity blow took Dexterity, for the rest of the battle.
-    DexterityLost {
+    /// A Gravity blow took Agility, for the rest of the battle.
+    AgilityLost {
         /// Who lost it.
         target: CombatantId,
         /// Points lost.
@@ -204,6 +204,14 @@ pub enum BattleEvent {
         /// Who was aimed at.
         protected: CombatantId,
     },
+    /// A spell echoed (its critical): it lands again, at half strength, on
+    /// these targets.
+    Echoed {
+        /// The caster.
+        actor: CombatantId,
+        /// Where the echo lands, in order.
+        targets: Vec<CombatantId>,
+    },
     /// A thief took an item from the party's bag.
     Stole {
         /// The thief.
@@ -260,6 +268,8 @@ pub enum FailReason {
     NotEnoughMp,
     /// The actor was silenced while a spell waited.
     Silenced,
+    /// The actor was exhausted while a technic waited.
+    Exhausted,
     /// No valid target was left on the targeted side.
     NoValidTarget,
     /// Paralysis made it fail.

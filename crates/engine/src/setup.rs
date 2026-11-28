@@ -11,7 +11,7 @@ use crate::battle::PartyControl;
 use crate::element::{Attunement, Element};
 use crate::gambit::{Gambit, GambitSubject};
 use crate::ids::{ActionId, ItemId, Side};
-use crate::stats::{MAX_HERO_HP, MAX_MONSTER_HP, Stats};
+use crate::stats::Stats;
 use crate::status::{Passive, StatusKind};
 
 /// Largest number of combatants on one side (raids allow up to 8).
@@ -307,16 +307,12 @@ impl BattleSetup {
                 }
                 let engine_controlled =
                     side == Side::Enemies || party_control == PartyControl::Ai || member.guest;
-                let max_hp = match side {
-                    Side::Party => MAX_HERO_HP,
-                    Side::Enemies => MAX_MONSTER_HP,
-                };
-                self.validate_combatant(member, engine_controlled, max_hp)?;
+                self.validate_combatant(member, engine_controlled)?;
             }
         }
         for form in self.encounter.forms.values() {
             // Forms are what monsters turn into.
-            self.validate_combatant(form, true, MAX_MONSTER_HP)?;
+            self.validate_combatant(form, true)?;
         }
         Ok(())
     }
@@ -325,10 +321,9 @@ impl BattleSetup {
         &self,
         member: &CombatantSetup,
         engine_controlled: bool,
-        max_hp: u32,
     ) -> Result<(), SetupError> {
         let name = member.name.as_str();
-        if let Some(reason) = member.stats.violation(max_hp) {
+        if let Some(reason) = member.stats.violation() {
             return Err(SetupError::InvalidStats {
                 name: name.to_owned(),
                 reason,
@@ -666,19 +661,13 @@ mod tests {
     }
 
     #[test]
-    fn only_monsters_may_pass_9999_max_hp() {
-        let mut boss = fighter("lich");
-        boss.stats.max_hp = 14_000;
+    fn heroes_may_pass_9999_max_hp_and_999_max_mp() {
         let mut hero = fighter("hero");
-        hero.stats.max_hp = 10_000;
+        hero.stats.max_hp = 14_000;
+        hero.stats.max_mp = 1200;
 
-        let setup = catalog_setup(vec![fighter("hero")], vec![boss.clone()]);
+        let setup = catalog_setup(vec![hero], vec![fighter("wolf")]);
         assert_eq!(setup.validate(PartyControl::Player), Ok(()));
-        let setup = catalog_setup(vec![hero], vec![boss]);
-        assert!(matches!(
-            setup.validate(PartyControl::Player),
-            Err(SetupError::InvalidStats { .. })
-        ));
     }
 
     #[test]

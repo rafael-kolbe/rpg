@@ -68,9 +68,9 @@ test('a new player starts the Campaign, walks and talks, and the game is saved',
 
   // The player's wiki: no monster fought yet, the battle rules already there.
   await page.goto('/wiki')
-  await expect(page.getByTestId('wiki-tab-monsters')).toBeVisible()
+  await expect(page.getByTestId('wiki-nav-monsters')).toBeVisible()
   await expect(page.locator('[data-testid^="wiki-monster-"]')).toHaveCount(0)
-  await page.getByTestId('wiki-tab-battle').click()
+  await page.getByTestId('wiki-nav-statuses').click()
   await expect(page.getByTestId('wiki-status-poison')).toBeVisible()
 })
 

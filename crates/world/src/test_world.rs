@@ -96,6 +96,7 @@ fn actions() -> BTreeMap<ActionId, ActionDef> {
                 also: None,
                 melee: false,
                 hits: 1,
+                secondary: None,
                 effect: Effect::PhysicalDamage {
                     power: 16,
                     element: None,
@@ -113,6 +114,7 @@ fn actions() -> BTreeMap<ActionId, ActionDef> {
                 also: None,
                 melee: false,
                 hits: 1,
+                secondary: None,
                 effect: Effect::RestoreHp { amount: 100 },
             },
         ),
@@ -126,14 +128,24 @@ fn class() -> ClassDef {
         max_mp: 10,
         strength: value,
         dexterity: value,
+        agility: value,
         vitality: value,
         magic: value,
         spirit: value,
         luck: value,
     };
+    // Vitality and Spirit stay at 1, so HP and MP are the curve's own.
     ClassDef {
-        base: line(100, 10),
-        growth: line(100, 10),
+        base: StatLine {
+            vitality: 1,
+            spirit: 1,
+            ..line(100, 10)
+        },
+        growth: StatLine {
+            vitality: 0,
+            spirit: 0,
+            ..line(100, 10)
+        },
         attack: attack.clone(),
         learns: vec![Learn {
             level: 2,
@@ -156,6 +168,7 @@ fn slime() -> MonsterDef {
                 attributes: Attributes {
                     strength: 1,
                     dexterity: 1,
+                    agility: 1,
                     vitality: 1,
                     magic: 1,
                     spirit: 1,
@@ -481,6 +494,7 @@ pub(crate) fn world() -> Arc<World> {
             kalds: 100,
             inventory: BTreeMap::from([(potion.clone(), 1)]),
         },
+        trees: BTreeMap::new(),
         regions: BTreeMap::from([(
             RegionId::new("land"),
             RegionDef {

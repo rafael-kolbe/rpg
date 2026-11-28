@@ -20,4 +20,9 @@ beats: Element | null,
 /**
  * The element paired with it: each strong against the other.
  */
-pair: Element | null, };
+pair: Element | null, 
+/**
+ * The tier 3 element it hits harder than its tier says (a minor
+ * weakness of that one).
+ */
+undermines: Element | null, };

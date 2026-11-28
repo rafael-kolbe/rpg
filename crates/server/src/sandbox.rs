@@ -146,6 +146,12 @@ mod tests {
             .find(|m| m.id.as_str() == "silver-harpy")
             .unwrap();
         assert!(harpy.boss);
+        let goblin = wiki
+            .monsters
+            .iter()
+            .find(|m| m.id.as_str() == "goblin")
+            .unwrap();
+        assert!(!goblin.boss, "Grosk's escort is no boss");
         assert_eq!(
             harpy.found_in,
             vec![world::InstanceId::new("burrowood-ravines")]

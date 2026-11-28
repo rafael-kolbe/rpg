@@ -11,6 +11,8 @@ pub(crate) const MAX_DAMAGE: u64 = 9999;
 pub(crate) const FULL_BP: u64 = 10_000;
 /// Base critical multiplier: 130%.
 pub(crate) const CRITICAL_BP: u64 = 13_000;
+/// An echo's share of the spell's damage or healing: 50%, before Strength.
+pub(crate) const ECHO_BP: u64 = 5_000;
 /// Distracted multiplier, applied last: 150%.
 pub(crate) const DISTRACTED_BP: u64 = 15_000;
 /// Halving: elemental resistance, Guard, Barrier, Magic Barrier.
@@ -50,6 +52,12 @@ pub(crate) fn heal(power: u16, level: u8, magic: u16) -> u64 {
     u64::from(power) * 22 + (u64::from(level) + u64::from(magic)) * 6
 }
 
+/// What Strength adds to a critical hit or an echo, in basis points: 1%
+/// every 10 points (+25% at 255).
+pub(crate) fn strength_bp(strength: u16) -> u64 {
+    u64::from(strength / 10) * 100
+}
+
 /// Multiplies by a basis-point factor.
 pub(crate) fn scale(value: u64, bp: u64) -> u64 {
     value * bp / FULL_BP
@@ -73,15 +81,16 @@ const MIN_HIT_PERCENT: u8 = 25;
 const MIN_STATUS_PERCENT: u8 = 5;
 
 /// Physical hit chance in percent:
-/// `weapon accuracy + (attacker Dexterity − target Dexterity) / 4 − evasion`,
+/// `weapon accuracy + (attacker Dexterity − target Agility) / 4 − evasion`,
 /// clamped to 25..=100.
 pub(crate) fn hit_chance(
     weapon_accuracy: u8,
     attacker_dex: u16,
-    target_dex: u16,
+    target_agility: u16,
     evasion: u8,
 ) -> u8 {
-    let raw = i32::from(weapon_accuracy) + (i32::from(attacker_dex) - i32::from(target_dex)) / 4
+    let raw = i32::from(weapon_accuracy)
+        + (i32::from(attacker_dex) - i32::from(target_agility)) / 4
         - i32::from(evasion);
     clamp_to_u8(raw, MIN_HIT_PERCENT, 100)
 }
@@ -102,13 +111,13 @@ pub(crate) fn plasma_status_chance(accuracy: u8, striker_luck: u16, target_luck:
 }
 
 /// Gravity and Death damage is counted in these units: a point of
-/// Dexterity (Gravity) or of MP and max MP (Death) per `UNIT`.
+/// Agility (Gravity) or of MP and max MP (Death) per `UNIT`.
 pub(crate) const GRAVITY_UNIT: u64 = 1_200;
 /// See [`GRAVITY_UNIT`].
 pub(crate) const DEATH_UNIT: u64 = 600;
 
 /// What one point of Gravity or Death damage counts towards a lost point,
-/// by the attack's level: Gravity takes a Dexterity point every 120 / 100 /
+/// by the striker's element level: Gravity takes an Agility point every 120 / 100 /
 /// 80 / 60 damage (of [`GRAVITY_UNIT`]), Death an MP point every 60 / 50 /
 /// 40 / 30 (of [`DEATH_UNIT`]): the same 10 / 12 / 15 / 20.
 pub(crate) fn drain_weight(level: crate::element::ElementLevel) -> u64 {
@@ -127,14 +136,14 @@ pub(crate) fn life_drain(damage: u64, level: crate::element::ElementLevel) -> u6
 }
 
 /// Chance of stealing an item, in percent: `40 + (thief Dexterity − target
-/// Dexterity) + 3 × (thief level − target level)`, clamped to 5..=80.
+/// Agility) + 3 × (thief level − target level)`, clamped to 5..=80.
 pub(crate) fn steal_chance(
     thief_dex: u16,
     thief_level: u8,
-    target_dex: u16,
+    target_agility: u16,
     target_level: u8,
 ) -> u8 {
-    let raw = 40 + i32::from(thief_dex) - i32::from(target_dex)
+    let raw = 40 + i32::from(thief_dex) - i32::from(target_agility)
         + 3 * (i32::from(thief_level) - i32::from(target_level));
     clamp_to_u8(raw, 5, 80)
 }

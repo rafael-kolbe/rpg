@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use engine::{ActionCategory, Battle, ItemId, PartyControl};
+use engine::{ActionCategory, ActionDef, Battle, Effect, ItemId, PartyControl, TargetRule};
 use fluent_syntax::ast::Entry;
 
 use utils::text::is_kebab_case;
@@ -68,6 +68,14 @@ pub fn check(root: &Path) -> Result<Summary, Vec<String>> {
         }
     };
     check_menu(&content, &mut problems);
+    for (id, def) in &content.actions {
+        if !pays_its_way(def) {
+            problems.push(format!(
+                "actions.json: `{id}` is a {:?} action and must cost MP",
+                def.category
+            ));
+        }
+    }
     if let Some(world) = &world {
         check_world_ids(world, &mut problems);
         check_learned_in_menu(world, &mut problems);
@@ -168,6 +176,21 @@ fn check_menu(content: &Content, problems: &mut Vec<String>) {
     for id in content.items.keys().filter(|id| !items.contains(id)) {
         problems.push(format!("menus.json: item `{id}` is missing"));
     }
+}
+
+/// Every technic and spell costs MP, a hero's or a monster's. Free by
+/// rule: Identify on one foe (every class has it) and fleeing (a monster's
+/// way out, or a story event).
+fn pays_its_way(def: &ActionDef) -> bool {
+    let spends = matches!(
+        def.category,
+        ActionCategory::Magic | ActionCategory::Technic
+    );
+    let free_by_rule = matches!(
+        (&def.effect, def.target),
+        (Effect::Identify, TargetRule::SingleEnemy) | (Effect::Flee, _)
+    );
+    !spends || free_by_rule || def.mp_cost > 0
 }
 
 /// Every spell and technic a class learns has its place in the menus.
@@ -276,6 +299,45 @@ fn load_locales(dir: &Path) -> Result<Vec<(String, BTreeSet<String>)>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn technics_and_spells_must_cost_mp_but_identify_and_fleeing() {
+        use ActionCategory::{Attack, Magic, Technic};
+        use TargetRule::{AllEnemies, SingleEnemy, User};
+
+        let action = |category, target, effect, mp_cost| ActionDef {
+            category,
+            target,
+            mp_cost,
+            mp_per_target: false,
+            duration_ticks: 8,
+            effect,
+            also: None,
+            melee: false,
+            hits: 1,
+            secondary: None,
+        };
+        let blow = || Effect::PhysicalDamage {
+            power: 20,
+            element: None,
+        };
+        assert!(pays_its_way(&action(Attack, SingleEnemy, blow(), 0)));
+        assert!(pays_its_way(&action(
+            Technic,
+            SingleEnemy,
+            Effect::Identify,
+            0
+        )));
+        assert!(pays_its_way(&action(Technic, User, Effect::Flee, 0)));
+        assert!(pays_its_way(&action(Technic, SingleEnemy, blow(), 2)));
+        assert!(!pays_its_way(&action(Technic, SingleEnemy, blow(), 0)));
+        assert!(!pays_its_way(&action(
+            Magic,
+            AllEnemies,
+            Effect::Identify,
+            0
+        )));
+    }
 
     #[test]
     fn accepts_kebab_case_ids_only() {

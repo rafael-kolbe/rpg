@@ -40,6 +40,6 @@ pub use state::{
     LineState, SandboxList, SandboxMonster,
 };
 pub use wiki::{
-    DropKind, ElementTaken, Taken, Wiki, WikiAction, WikiDrop, WikiElement, WikiEquipment,
-    WikiItem, WikiMonster,
+    AtLevel, ChartRow, DropKind, ElementTaken, Taken, Wiki, WikiAction, WikiClass, WikiDrop,
+    WikiElement, WikiEquipment, WikiItem, WikiLevelOption, WikiMonster, WikiRequirement, WikiSkill,
 };

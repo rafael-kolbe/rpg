@@ -73,7 +73,7 @@ pub struct Combatant {
     /// `None` for the party's own heroes, who draw on the party's bag.
     pub(crate) items: Option<BTreeMap<ItemId, u16>>,
     /// Gravity damage taken, weighted by level: every
-    /// [`crate::damage::GRAVITY_UNIT`] of it takes a point of Dexterity.
+    /// [`crate::damage::GRAVITY_UNIT`] of it takes a point of Agility.
     pub(crate) gravity_taken: u64,
     /// Death damage taken, weighted by level: every
     /// [`crate::damage::DEATH_UNIT`] of it takes a point of MP and max MP.

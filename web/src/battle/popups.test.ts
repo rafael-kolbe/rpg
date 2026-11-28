@@ -2,7 +2,16 @@ import { describe, expect, test } from 'vitest'
 
 import type { BattleEvent } from '../protocol/generated/BattleEvent.ts'
 import type { Catalog } from '../protocol/generated/Catalog.ts'
-import { effectsOf, isText, NUMBER_MS, schedule, TEXT_MS, wordOf, type Popup } from './popups.ts'
+import {
+  effectsOf,
+  isText,
+  NUMBER_GAP_MS,
+  NUMBER_MS,
+  schedule,
+  TEXT_MS,
+  wordOf,
+  type Popup,
+} from './popups.ts'
 
 const info = {
   target: 'single_enemy',
@@ -15,7 +24,7 @@ const info = {
 const catalog: Catalog = {
   actions: {
     attack: { ...info, category: 'attack', element: null },
-    fire: { ...info, category: 'magic', element: { kind: 'fire', level: 1 } },
+    fire: { ...info, category: 'magic', element: 'fire' },
   },
   items: {},
   menu: { magic: [], technic: [], items: [] },
@@ -122,6 +131,17 @@ describe('schedule', () => {
       n: 0,
       a: NUMBER_MS,
       b: NUMBER_MS + TEXT_MS,
+    })
+  })
+
+  test('numbers over one combatant come one after the other', () => {
+    const second: Popup = { ...number, key: 'm' }
+    const elsewhere: Popup = { ...number, key: 'o', target: 2 }
+    expect(delays([number, second, elsewhere, word('a')], 0, new Map())).toEqual({
+      n: 0,
+      m: NUMBER_GAP_MS,
+      o: 0,
+      a: NUMBER_GAP_MS + NUMBER_MS,
     })
   })
 

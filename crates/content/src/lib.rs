@@ -123,6 +123,7 @@ impl Content {
                 regions: read_json(&world.join("regions.json"))?,
                 instances,
                 classes: read_json(&world.join("classes.json"))?,
+                trees: read_json(&world.join("trees.json"))?,
                 heroes: read_json(&world.join("heroes.json"))?,
                 monsters: read_json(&world.join("monsters.json"))?,
                 dialogues: read_json(&world.join("dialogues.json"))?,

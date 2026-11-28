@@ -31,6 +31,7 @@
 //!         attributes: Attributes {
 //!             strength: 20,
 //!             dexterity: 50,
+//!             agility: 50,
 //!             vitality: 15,
 //!             magic: 10,
 //!             spirit: 10,
@@ -86,6 +87,7 @@
 //!             also: None,
 //!             melee: true,
 //!             hits: 1,
+//!             secondary: None,
 //!         },
 //!     )]),
 //!     items: BTreeMap::new(),
@@ -121,7 +123,8 @@ mod status;
 mod test_support;
 
 pub use action::{
-    ActionCategory, ActionDef, Affinity, Effect, ItemDef, MenuOrder, Rarity, TargetRule,
+    ActionCategory, ActionDef, Affinity, Attribute, Boosted, Effect, ItemDef, MenuOrder, Rarity,
+    Secondary, TargetRule,
 };
 pub use ai::{
     Ai, AiAct, AiPhase, AiProfile, AiRule, AnnouncedIntent, Condition, IntentCommand, IntentTarget,
@@ -132,7 +135,7 @@ pub use battle::{
     Battle, Command, CommandError, CommandKind, EscapeWindow, Outcome, PartyControl, SpokenLine,
 };
 pub use combatant::{Combatant, TurnState};
-pub use element::{Attunement, Element, ElementLevel, Elemental};
+pub use element::{Attunement, Element, ElementLevel};
 pub use event::{BattleEvent, CancelReason, FailReason, StatusEndReason};
 pub use gambit::{Gambit, GambitCondition, GambitSubject};
 pub use ids::{ActionId, CombatantId, ItemId, Side};
@@ -143,5 +146,5 @@ pub use setup::{
     BattleSetup, CombatantSetup, Encounter, EscapeOffer, FoeLine, LineTrigger, MAX_PER_SIDE,
     Opening, SetupError,
 };
-pub use stats::{Attributes, Equipment, Stats};
+pub use stats::{Attributes, Equipment, MAX_HP, MAX_MP, Stats, max_from_toughness};
 pub use status::{Passive, StatusKind, StatusTimer};

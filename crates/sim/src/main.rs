@@ -127,6 +127,10 @@ fn describe_rare(battle: &Battle, event: &BattleEvent) -> Option<String> {
             target,
             item,
         } => format!("  {} steals {item} from {}", n(*actor), n(*target)),
+        BattleEvent::Echoed { actor, targets } => {
+            let names: Vec<String> = targets.iter().map(|t| n(*t)).collect();
+            format!("  {}'s spell echoes on {}", n(*actor), names.join(", "))
+        }
         BattleEvent::Fled { combatant } => format!("{} flees", n(*combatant)),
         BattleEvent::Recovered { combatant, item } => {
             format!("  {} drops the stolen {item}", n(*combatant))
@@ -135,8 +139,8 @@ fn describe_rare(battle: &Battle, event: &BattleEvent) -> Option<String> {
             format!("the party may run for {seconds} s")
         }
         BattleEvent::EscapeClosed => "the chance to run is gone".to_owned(),
-        BattleEvent::DexterityLost { target, amount } => {
-            format!("{} loses {amount} Dexterity", n(*target))
+        BattleEvent::AgilityLost { target, amount } => {
+            format!("{} loses {amount} Agility", n(*target))
         }
         BattleEvent::MaxMpLost { target, amount } => {
             format!("{} loses {amount} max MP", n(*target))

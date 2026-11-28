@@ -50,6 +50,11 @@ export function describeEvent(
       return t('ui-log-regen', { target: name(event.target), amount: event.amount })
     case 'missed':
       return t('ui-log-miss', { target: name(event.target) })
+    case 'echoed':
+      return t('ui-log-echoed', {
+        actor: name(event.actor),
+        targets: event.targets.map(name).join(', '),
+      })
     case 'stole':
       return t('ui-log-stole', {
         actor: name(event.actor),
@@ -82,8 +87,8 @@ export function describeEvent(
         target: name(event.target),
         status: t(`ui-status-${event.status}`),
       })
-    case 'dexterity_lost':
-      return t('ui-log-dexterity-lost', { target: name(event.target), amount: event.amount })
+    case 'agility_lost':
+      return t('ui-log-agility-lost', { target: name(event.target), amount: event.amount })
     case 'max_mp_lost':
       return t('ui-log-max-mp-lost', { target: name(event.target), amount: event.amount })
     case 'knocked_out':

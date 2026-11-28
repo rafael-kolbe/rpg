@@ -26,6 +26,8 @@ pub enum StatusKind {
     Sleep,
     /// Cannot use Magic.
     Silence,
+    /// Cannot use Technics.
+    Exhaust,
     /// ATB gauge fills twice as fast. Replaces Slow.
     Haste,
     /// ATB gauge fills at half speed. Replaces Haste.
@@ -52,7 +54,7 @@ pub enum StatusKind {
     /// In the air: close-range actions ([`crate::ActionDef::melee`]) cannot
     /// reach it.
     Flight,
-    /// Out of time (Gravity took all its Dexterity): its gauge stands still
+    /// Out of time (Gravity took all its Agility): its gauge stands still
     /// and its queued action never comes; it can still be hurt and healed.
     /// Lasts the whole battle, through a knockout.
     Timeless,
@@ -67,11 +69,12 @@ pub enum StatusKind {
 
 impl StatusKind {
     /// Every status, in the order the wiki lists them.
-    pub const ALL: [Self; 17] = [
+    pub const ALL: [Self; 18] = [
         Self::Poison,
         Self::Regen,
         Self::Sleep,
         Self::Silence,
+        Self::Exhaust,
         Self::Haste,
         Self::Slow,
         Self::Barrier,
@@ -94,6 +97,7 @@ impl StatusKind {
             Self::Poison
             | Self::Sleep
             | Self::Silence
+            | Self::Exhaust
             | Self::Slow
             | Self::Distracted
             | Self::Paralyze
@@ -173,19 +177,20 @@ mod tests {
             StatusKind::Regen => 1,
             StatusKind::Sleep => 2,
             StatusKind::Silence => 3,
-            StatusKind::Haste => 4,
-            StatusKind::Slow => 5,
-            StatusKind::Barrier => 6,
-            StatusKind::MagicBarrier => 7,
-            StatusKind::Distracted => 8,
-            StatusKind::Cover => 9,
-            StatusKind::Guard => 10,
-            StatusKind::Paralyze => 11,
-            StatusKind::Focus => 12,
-            StatusKind::Flight => 13,
-            StatusKind::Timeless => 14,
-            StatusKind::Death => 15,
-            StatusKind::Analyzed => 16,
+            StatusKind::Exhaust => 4,
+            StatusKind::Haste => 5,
+            StatusKind::Slow => 6,
+            StatusKind::Barrier => 7,
+            StatusKind::MagicBarrier => 8,
+            StatusKind::Distracted => 9,
+            StatusKind::Cover => 10,
+            StatusKind::Guard => 11,
+            StatusKind::Paralyze => 12,
+            StatusKind::Focus => 13,
+            StatusKind::Flight => 14,
+            StatusKind::Timeless => 15,
+            StatusKind::Death => 16,
+            StatusKind::Analyzed => 17,
         };
         for (index, kind) in StatusKind::ALL.into_iter().enumerate() {
             assert_eq!(position(kind), index);

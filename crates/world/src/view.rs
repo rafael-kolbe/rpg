@@ -257,7 +257,7 @@ pub struct HeroView {
     pub mp: u16,
     /// Max MP.
     pub max_mp: u16,
-    /// Attack, Defense, Magic Attack, Magic Defense, Dexterity, Luck.
+    /// Attack, Defense, Magic Attack, Magic Defense, Agility, Luck.
     pub stats: HeroStatsView,
     /// Worn weapon.
     pub weapon: Option<EquipmentId>,
@@ -274,7 +274,8 @@ pub struct HeroView {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HeroStatsView {
-    /// Strength + weapon.
+    /// The attribute behind the hero's attack (Strength up close, Dexterity
+    /// from afar) + weapon.
     pub attack: u16,
     /// Vitality + armor.
     pub defense: u16,
@@ -282,8 +283,8 @@ pub struct HeroStatsView {
     pub magic_attack: u16,
     /// Spirit + armor.
     pub magic_defense: u16,
-    /// ATB speed, accuracy, evasion.
-    pub dexterity: u16,
+    /// ATB speed, evasion.
+    pub agility: u16,
     /// Criticals, status resistance.
     pub luck: u16,
 }
@@ -416,11 +417,12 @@ impl Game {
                         mp: hero.mp,
                         max_mp: stats.max_mp,
                         stats: HeroStatsView {
-                            attack: stats.attack(),
+                            attack: stats
+                                .attack(world.actions.get(&class.attack).is_none_or(|a| a.melee)),
                             defense: stats.defense(),
                             magic_attack: stats.magic_attack(),
                             magic_defense: stats.magic_defense(),
-                            dexterity: stats.attributes.dexterity,
+                            agility: stats.attributes.agility,
                             luck: stats.attributes.luck,
                         },
                         weapon: hero.weapon.clone(),

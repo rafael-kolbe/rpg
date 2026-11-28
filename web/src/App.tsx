@@ -5,6 +5,7 @@ import { PlayPage } from './game/PlayPage.tsx'
 import { HomePage } from './pages/HomePage.tsx'
 import { SandboxPage } from './sandbox/SandboxPage.tsx'
 import { WikiPage } from './wiki/WikiPage.tsx'
+import { parseWikiPath } from './wiki/wiki-route.ts'
 
 /** Routes by path. Links are plain `<a href>`: each page loads fresh. */
 export function App() {
@@ -18,8 +19,11 @@ export function App() {
     case '/play':
       return <PlayPage />
   }
-  const wiki = /^\/(sandbox\/)?wiki(?:\/monsters\/([a-z0-9-]+))?\/?$/.exec(window.location.pathname)
-  if (wiki) return <WikiPage whole={wiki[1] !== undefined} monster={wiki[2] ?? null} />
+  const wiki = parseWikiPath(window.location.pathname)
+  if (wiki) {
+    const query = new URLSearchParams(window.location.search).get('q') ?? ''
+    return <WikiPage route={wiki} query={query} />
+  }
   const sandbox = /^\/sandbox(?:\/([a-z0-9-]+))?\/?$/.exec(window.location.pathname)
   if (sandbox) return <SandboxPage scenario={sandbox[1] ?? null} />
   return <HomePage />

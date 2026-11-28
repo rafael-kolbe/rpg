@@ -15,7 +15,7 @@ const info = {
 const catalog: Catalog = {
   actions: {
     attack: { ...info, category: 'attack', element: null },
-    fire: { ...info, category: 'magic', element: { kind: 'fire', level: 1 } },
+    fire: { ...info, category: 'magic', element: 'fire' },
   },
   items: {},
   menu: { magic: [], technic: [], items: [] },

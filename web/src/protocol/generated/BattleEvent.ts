@@ -145,7 +145,7 @@ message: string,
 /**
  * How long the offer stays open.
  */
-seconds: number, } | { "type": "dexterity_lost", 
+seconds: number, } | { "type": "agility_lost", 
 /**
  * Who lost it.
  */
@@ -241,7 +241,15 @@ protector: CombatantId,
 /**
  * Who was aimed at.
  */
-protected: CombatantId, } | { "type": "stole", 
+protected: CombatantId, } | { "type": "echoed", 
+/**
+ * The caster.
+ */
+actor: CombatantId, 
+/**
+ * Where the echo lands, in order.
+ */
+targets: Array<CombatantId>, } | { "type": "stole", 
 /**
  * The thief.
  */

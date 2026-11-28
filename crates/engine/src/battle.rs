@@ -102,6 +102,9 @@ pub enum CommandError {
     /// Silenced combatants cannot cast spells.
     #[error("{0} is silenced")]
     Silenced(CombatantId),
+    /// Exhausted combatants cannot use technics.
+    #[error("{0} is exhausted")]
+    Exhausted(CombatantId),
     /// Not enough MP for the action.
     #[error("{actor} needs {needed} MP and has {available}")]
     NotEnoughMp {
@@ -680,7 +683,7 @@ impl Battle {
     }
 
     /// Every check of a queued command: known action, item in stock, MP,
-    /// Silence and target. Returns the action and the item it consumes.
+    /// Silence, Exhaust and target. Returns the action and the item it consumes.
     fn validate(
         &self,
         actor: CombatantId,
@@ -723,7 +726,7 @@ impl Battle {
         }
     }
 
-    /// Silence and MP checks.
+    /// Silence, Exhaust and MP checks.
     pub(crate) fn check_usable(
         &self,
         actor: CombatantId,
@@ -732,6 +735,9 @@ impl Battle {
         let combatant = &self.combatants[usize::from(actor.0)];
         if def.category == ActionCategory::Magic && combatant.has_status(StatusKind::Silence) {
             return Err(CommandError::Silenced(actor));
+        }
+        if def.category == ActionCategory::Technic && combatant.has_status(StatusKind::Exhaust) {
+            return Err(CommandError::Exhausted(actor));
         }
         let needed = self.mp_cost_of(actor, def);
         if combatant.mp < needed {
@@ -939,7 +945,7 @@ impl Battle {
             let combatant = &mut self.combatants[index];
 
             let speed = speed_percent(|status| combatant.has_status(status));
-            let gain = gain_per_tick(combatant.stats.attributes.dexterity, speed);
+            let gain = gain_per_tick(combatant.stats.attributes.agility, speed);
             combatant.atb = (combatant.atb + gain).min(ATB_FULL);
             if combatant.atb < ATB_FULL {
                 continue;
@@ -1028,6 +1034,7 @@ impl Battle {
 
         let failure = match self.check_usable(actor, &def) {
             Err(CommandError::Silenced(_)) => Some(FailReason::Silenced),
+            Err(CommandError::Exhausted(_)) => Some(FailReason::Exhausted),
             Err(_) => Some(FailReason::NotEnoughMp),
             Ok(()) => None,
         };
@@ -1086,32 +1093,20 @@ impl Battle {
             targets: targets.clone(),
             mp_spent,
         });
+        let delivery = crate::effects::Delivery::of(
+            &def,
+            &self.combatants[usize::from(actor.0)].stats.attributes,
+        );
+        let aimed = targets.first().copied();
+        let reached = targets.len();
         for target in targets {
-            if def.effect.deals_damage()
-                && self.combatants[usize::from(target.0)]
-                    .immune_to
-                    .contains(&def.category)
-            {
-                events.push(BattleEvent::Damaged {
-                    target,
-                    amount: 0,
-                    critical: false,
-                    distracted: false,
-                    guarded: false,
-                    affinity: Some(crate::action::Affinity::Immune),
-                });
-                self.say_line(target, crate::setup::LineTrigger::ShrugsOff, events);
-                continue;
-            }
-            let before = events.len();
-            self.apply_effect(actor, target, &def.effect, events);
-            let missed = events[before..].contains(&BattleEvent::Missed { target });
-            if let Some(also) = def.also.as_deref()
-                && !missed
-                && self.combatant(target).is_some_and(|c| !c.is_out())
-            {
-                self.apply_effect(actor, target, also, events);
-            }
+            self.land(actor, target, &def, delivery, events);
+        }
+        if let Some(aimed) = aimed
+            && def.category == ActionCategory::Magic
+            && def.effect.echoes()
+        {
+            self.echo(actor, &def, aimed, reached, delivery, events);
         }
         self.busy_ticks = def.duration_ticks;
     }
@@ -1464,6 +1459,33 @@ mod tests {
             .statuses
             .push(ActiveStatus::new(StatusKind::Silence, Some(100)));
         assert_eq!(battle.submit(&fire), Err(CommandError::Silenced(HERO)));
+    }
+
+    #[test]
+    fn exhaust_blocks_technics_but_not_spells() {
+        let mut battle = player_battle(1);
+        battle
+            .combatant_mut(HERO)
+            .actions
+            .push(ActionId::new("slash"));
+        battle.combatant_mut(HERO).mp = 50;
+        battle
+            .combatant_mut(HERO)
+            .statuses
+            .push(ActiveStatus::new(StatusKind::Exhaust, Some(100)));
+        let using = |id: &str| Command {
+            actor: HERO,
+            kind: CommandKind::Action {
+                id: ActionId::new(id),
+            },
+            target: Some(WOLF),
+        };
+
+        assert_eq!(
+            battle.submit(&using("slash")),
+            Err(CommandError::Exhausted(HERO))
+        );
+        assert!(battle.submit(&using("fire")).is_ok());
     }
 
     #[test]
@@ -2072,6 +2094,7 @@ mod tests {
             HERO,
             spirit,
             &battle.actions[&ActionId::new("fire")].effect.clone(),
+            crate::effects::Delivery::default(),
             &mut Vec::new(),
         );
         assert!(battle.combatant(spirit).unwrap().hp() < 300);
@@ -2157,7 +2180,13 @@ mod tests {
                 battle.apply_status(HERO, StatusKind::Focus, Some(600), &mut Vec::new());
             }
             let fire = battle.actions[&ActionId::new("fire")].effect.clone();
-            battle.apply_effect(HERO, CombatantId(1), &fire, &mut Vec::new());
+            battle.apply_effect(
+                HERO,
+                CombatantId(1),
+                &fire,
+                crate::effects::Delivery::default(),
+                &mut Vec::new(),
+            );
             300 - battle.combatant(CombatantId(1)).unwrap().hp()
         };
 
