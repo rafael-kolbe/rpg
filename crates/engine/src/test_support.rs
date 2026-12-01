@@ -28,7 +28,13 @@ pub(crate) fn stats(level: u8, agility: u16) -> Stats {
             spirit: 15,
             luck: 10,
         },
-        equipment: Equipment::default(),
+        // Heavy armor keeps a blow near 20 HP of the 300, so a test's
+        // fight lasts long enough to see what it is about.
+        equipment: Equipment {
+            armor_defense: 400,
+            armor_magic_defense: 250,
+            ..Equipment::default()
+        },
     }
 }
 
@@ -46,6 +52,10 @@ pub(crate) fn fighter(name: &str) -> CombatantSetup {
         lines: Vec::new(),
         escape_offer: None,
         status_immunities: Vec::new(),
+        size: crate::size::Size::Medium,
+        sturdy: false,
+        ranged: false,
+        skills: BTreeMap::new(),
         passives: Vec::new(),
         ai: Some(Ai::Script(AiProfile {
             phases: vec![AiPhase {
@@ -77,6 +87,7 @@ fn action(category: ActionCategory, target: TargetRule, mp_cost: u16, effect: Ef
         melee: false,
         hits: 1,
         secondary: None,
+        shape: crate::action::Shape::default(),
     }
 }
 
@@ -97,6 +108,7 @@ fn guardian_actions() -> [(ActionId, ActionDef); 6] {
                     status: StatusKind::Cover,
                     duration_ticks: Some(600),
                     accuracy: 100,
+                    potency: 0,
                 },
             ),
         ),
@@ -117,7 +129,7 @@ fn guardian_actions() -> [(ActionId, ActionDef); 6] {
         ),
         (
             ActionId::new("steal"),
-            action(C::Technic, T::SingleEnemy, 0, Effect::Steal),
+            action(C::Technic, T::SingleEnemy, 0, Effect::Steal { chance: 100 }),
         ),
         (
             ActionId::new("run-away"),
@@ -171,6 +183,7 @@ fn sky_actions() -> [(ActionId, ActionDef); 3] {
                     status: StatusKind::Paralyze,
                     duration_ticks: Some(150),
                     accuracy: 100,
+                    potency: 0,
                 })),
                 ..action(C::Technic, T::SingleEnemy, 0, blow)
             },
@@ -195,7 +208,7 @@ pub(crate) fn catalog_setup(
                     T::SingleEnemy,
                     0,
                     Effect::PhysicalDamage {
-                        power: 16,
+                        power: 0,
                         element: None,
                     },
                 )
@@ -227,12 +240,21 @@ pub(crate) fn catalog_setup(
                     status: StatusKind::Haste,
                     duration_ticks: Some(300),
                     accuracy: 100,
+                    potency: 0,
                 },
             ),
         ),
         (
             ActionId::new("potion"),
-            action(C::Item, T::SingleAlly, 0, Effect::RestoreHp { amount: 100 }),
+            action(
+                C::Item,
+                T::SingleAlly,
+                0,
+                Effect::RestoreHp {
+                    amount: 100,
+                    up_to: None,
+                },
+            ),
         ),
         (
             ActionId::new("revive-feather"),
@@ -247,6 +269,7 @@ pub(crate) fn catalog_setup(
             ItemDef {
                 action: ActionId::new("potion"),
                 rarity: crate::action::Rarity::Common,
+                price: 0,
             },
         ),
         (
@@ -254,6 +277,7 @@ pub(crate) fn catalog_setup(
             ItemDef {
                 action: ActionId::new("revive-feather"),
                 rarity: crate::action::Rarity::Common,
+                price: 0,
             },
         ),
     ]);

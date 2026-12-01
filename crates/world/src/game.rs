@@ -15,7 +15,6 @@ use crate::ids::{
     DialogueId, EquipmentId, Flag, MonsterId, NodeId, Position, QuestId, QuestItemId, ShopId,
     ToolId,
 };
-use crate::progression;
 use crate::save::{Checkpoint, GameMode, HeroState, Progress, Save, SavedBattle};
 
 /// Chance that a random encounter is an enemy ambush, in percent.
@@ -103,6 +102,22 @@ pub enum GameCommand {
         /// The mission.
         quest: QuestId,
     },
+    /// Spends Mastery points: raises a hero's skill one level, with one of
+    /// the options of that level.
+    RaiseSkill {
+        /// Party index of the hero.
+        hero: u8,
+        /// The skill.
+        skill: crate::SkillId,
+        /// Which option of the level (0 for the first).
+        #[serde(default)]
+        pick: u8,
+    },
+    /// At a class trainer: pays to take back every Mastery point of a hero.
+    ResetMastery {
+        /// Party index of the hero.
+        hero: u8,
+    },
 }
 
 /// Something a shop trades.
@@ -129,6 +144,11 @@ pub enum ShopGood {
     Tool {
         /// Which.
         id: ToolId,
+    },
+    /// Loot: never bought, only sold.
+    Loot {
+        /// Which.
+        id: crate::LootId,
     },
 }
 
@@ -191,7 +211,58 @@ pub enum GameError {
     /// The place does not open yet.
     #[error("closed")]
     Sealed,
+    /// Not a skill of the hero's class.
+    #[error("unknown skill")]
+    UnknownSkill,
+    /// The skill is at its highest level.
+    #[error("skill at its highest level")]
+    SkillAtMax,
+    /// A skill it needs is not high enough.
+    #[error("prerequisites missing")]
+    Prerequisites,
+    /// Not enough Mastery points.
+    #[error("not enough Mastery points")]
+    NoPoints,
+    /// This trainer trains other classes.
+    #[error("not trained here")]
+    NotTrainedHere,
+    /// The hero's base level is below the piece's.
+    #[error("level too low")]
+    LevelTooLow,
+    /// A two-handed weapon leaves no hand for a shield.
+    #[error("hands full")]
+    HandsFull,
+    /// A guest keeps its own gear and skills: the player does not change
+    /// them.
+    #[error("a guest")]
+    Guest,
 }
+
+impl From<crate::mastery::RaiseError> for GameError {
+    fn from(error: crate::mastery::RaiseError) -> Self {
+        use crate::mastery::RaiseError as R;
+        match error {
+            R::UnknownSkill => Self::UnknownSkill,
+            R::AtMax => Self::SkillAtMax,
+            R::NoSuchChoice => Self::NoSuchChoice,
+            R::Prerequisites => Self::Prerequisites,
+            R::NoPoints => Self::NoPoints,
+        }
+    }
+}
+
+/// Takes `count` of `key` out of `stock`, dropping it when none is left.
+fn take<K: Ord>(stock: &mut BTreeMap<K, u16>, key: &K, count: u16) {
+    if let Some(held) = stock.get_mut(key) {
+        *held = held.saturating_sub(count);
+        if *held == 0 {
+            stock.remove(key);
+        }
+    }
+}
+
+/// Kalds a trainer asks to reset a hero's Mastery Tree.
+pub const RESET_PRICE: u32 = 500;
 
 /// A battle the server must run, then report with [`Game::finish_battle`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -235,6 +306,10 @@ pub struct Rewards {
     pub equipment: Vec<EquipmentId>,
     /// Quest items the fallen left.
     pub quest_items: Vec<QuestItemId>,
+    /// Loot dropped (only worth selling).
+    pub loot: BTreeMap<crate::LootId, u16>,
+    /// What collecting missions got: the item, and how many.
+    pub collected: Vec<(QuestItemId, u16)>,
 }
 
 /// A hero's new level after a battle.
@@ -244,10 +319,10 @@ pub struct Rewards {
 pub struct LevelUp {
     /// The hero.
     pub hero: crate::HeroId,
-    /// The new level.
-    pub level: u8,
-    /// Actions learned on the way.
-    pub learned: Vec<engine::ActionId>,
+    /// The new level, when the base level rose.
+    pub level: Option<u8>,
+    /// The new Mastery level, when it rose (points to spend).
+    pub mastery: Option<u8>,
 }
 
 /// Loot from a chest.
@@ -274,6 +349,8 @@ pub(crate) enum Scene {
     Dialogue { dialogue: DialogueId, line: usize },
     /// A shop window.
     Shop { shop: ShopId },
+    /// A class trainer's window.
+    Trainer { classes: Vec<crate::ClassId> },
     /// The server is running the save's battle ([`Save::battle`]).
     Battle,
     /// The rewards of a won battle. The win's story effects are already
@@ -327,6 +404,7 @@ impl Game {
         };
         game.come_back_from_lost_places();
         game.explore();
+        game.recall_scenes();
         game.learn();
         if game.save.battle.is_some() {
             game.scene = Scene::Battle;
@@ -432,8 +510,29 @@ impl Game {
         done
     }
 
+    /// Fills in the scenes an account played before they were noted: a
+    /// scene that set a flag the account has, and the party conversations
+    /// this save has had. Only while none is noted, so it runs once.
+    fn recall_scenes(&mut self) {
+        let known = &mut self.progress.known;
+        if !known.dialogues.is_empty() {
+            return;
+        }
+        let flags = &self.progress.flags;
+        let played = self.world.map.dialogues.iter().filter(|(_, def)| {
+            def.effects
+                .iter()
+                .chain(def.choices.iter().flat_map(|choice| &choice.effects))
+                .any(|effect| matches!(effect, StoryEffect::SetFlag { flag } if flags.contains(flag)))
+        });
+        known.dialogues.extend(played.map(|(id, _)| id.clone()));
+        known
+            .dialogues
+            .extend(self.save.banter_seen.iter().cloned());
+    }
+
     /// Notes for the player's wiki what the party holds, wears and knows,
-    /// and what the open shop sells.
+    /// what the open shop sells and the scene on screen.
     fn learn(&mut self) {
         let world = Arc::clone(&self.world);
         let known = &mut self.progress.known;
@@ -445,23 +544,21 @@ impl Game {
                 .map(|(item, _)| item.clone()),
         );
         known.equipment.extend(self.save.bag.keys().cloned());
+        known.loot.extend(self.save.loot.keys().cloned());
         for hero in &self.save.party {
-            known.equipment.extend(
-                [&hero.weapon, &hero.armor, &hero.accessory]
-                    .into_iter()
-                    .flatten()
-                    .cloned(),
-            );
+            known.equipment.extend(hero.gear.values().cloned());
             let class = world
                 .map
                 .heroes
                 .get(&hero.hero)
                 .and_then(|def| world.map.classes.get(&def.class));
             if let Some(class) = class {
-                known
-                    .actions
-                    .extend(progression::known_actions(class, hero.level));
+                known.actions.insert(class.attack.clone());
+                known.actions.extend(world.hero_skills(hero).into_keys());
             }
+        }
+        if let Scene::Dialogue { dialogue, .. } = &self.scene {
+            known.dialogues.insert(dialogue.clone());
         }
         if let Scene::Shop { shop } = &self.scene
             && let Some(shop) = world.map.shops.get(shop)
@@ -493,7 +590,67 @@ impl Game {
             GameCommand::Equip { hero, slot, id } => self.equip(hero, slot, id).map(|()| None),
             GameCommand::UseItem { item, hero } => self.use_item(&item, hero).map(|()| None),
             GameCommand::AcceptQuest { quest } => self.accept_quest(&quest).map(|()| None),
+            GameCommand::RaiseSkill { hero, skill, pick } => {
+                self.raise_skill(hero, &skill, pick).map(|()| None)
+            }
+            GameCommand::ResetMastery { hero } => self.reset_mastery(hero).map(|()| None),
         }
+    }
+
+    /// Spends Mastery points on a hero's skill, outside a battle.
+    fn raise_skill(&mut self, hero: u8, skill: &crate::SkillId, pick: u8) -> Result<(), GameError> {
+        if !matches!(
+            self.scene,
+            Scene::Map | Scene::Shop { .. } | Scene::Trainer { .. }
+        ) {
+            return Err(GameError::Busy);
+        }
+        let world = Arc::clone(&self.world);
+        let state = self
+            .save
+            .party
+            .get_mut(usize::from(hero))
+            .ok_or(GameError::NoSuchHero)?;
+        if state.guest {
+            return Err(GameError::Guest);
+        }
+        let tree = world.tree_of(state).ok_or(GameError::NoSuchHero)?;
+        state
+            .mastery
+            .raise(tree, skill, pick)
+            .map_err(GameError::from)?;
+        // A passive may raise max HP or MP: the current values stay inside.
+        if let Some(stats) = world.hero_stats(state) {
+            state.hp = state.hp.min(stats.max_hp);
+            state.mp = state.mp.min(stats.max_mp);
+        }
+        Ok(())
+    }
+
+    /// The trainer on screen takes back every Mastery point of a hero of its
+    /// classes, for [`RESET_PRICE`].
+    fn reset_mastery(&mut self, hero: u8) -> Result<(), GameError> {
+        let Scene::Trainer { classes } = &self.scene else {
+            return Err(GameError::Busy);
+        };
+        let index = usize::from(hero);
+        let state = self.save.party.get(index).ok_or(GameError::NoSuchHero)?;
+        let class = self.world.map.heroes.get(&state.hero).map(|def| &def.class);
+        if state.guest || !class.is_some_and(|class| classes.contains(class)) {
+            return Err(GameError::NotTrainedHere);
+        }
+        if self.save.kalds < RESET_PRICE {
+            return Err(GameError::NotEnoughKalds);
+        }
+        self.save.kalds -= RESET_PRICE;
+        let world = Arc::clone(&self.world);
+        let state = &mut self.save.party[index];
+        state.mastery.reset();
+        if let Some(stats) = world.hero_stats(state) {
+            state.hp = state.hp.min(stats.max_hp);
+            state.mp = state.mp.min(stats.max_mp);
+        }
+        Ok(())
     }
 
     /// Applies the end of the battle [`Game::act`] ordered: who won, each
@@ -732,7 +889,7 @@ impl Game {
         let most = BASE_ENEMIES.max(self.save.party.len());
         let fitting: Vec<EncounterGroup> = groups
             .into_iter()
-            .filter(|group| group.monsters.len() <= most)
+            .filter(|group| group.monsters.len() <= most && self.holds(&group.when))
             .collect();
         if !fitting.is_empty() && self.rng.chance_percent(chance) {
             let Some(monsters) = self.draw(&fitting).cloned() else {
@@ -767,7 +924,7 @@ impl Game {
             .filter(|t| (t.a == here.node || t.b == here.node) && t.chance > 0)
             .filter(|t| self.trail_open(t))
             .flat_map(|t| t.encounters.iter().cloned())
-            .filter(|group| group.monsters.len() <= most)
+            .filter(|group| group.monsters.len() <= most && self.holds(&group.when))
             .collect();
         let Some(monsters) = self.draw(&groups).cloned() else {
             return Err(GameError::NoMonsters);
@@ -856,6 +1013,10 @@ impl Game {
             }
             NodeKind::Shop { shop } => {
                 self.scene = Scene::Shop { shop };
+                Ok(None)
+            }
+            NodeKind::Trainer { classes } => {
+                self.scene = Scene::Trainer { classes };
                 Ok(None)
             }
             NodeKind::Temple => {
@@ -1088,7 +1249,9 @@ impl Game {
                 self.arrive();
                 Ok(None)
             }
-            Scene::Shop { .. } | Scene::Board { .. } | Scene::Defeat => Ok(None),
+            Scene::Shop { .. } | Scene::Trainer { .. } | Scene::Board { .. } | Scene::Defeat => {
+                Ok(None)
+            }
             Scene::GameOver => Ok(self.load_checkpoint()),
             Scene::Rested | Scene::Found(_) => {
                 self.arrive();
@@ -1165,7 +1328,12 @@ impl Game {
         for effect in effects {
             match effect {
                 StoryEffect::SetFlag { flag } => self.set_flag(flag),
-                StoryEffect::Join { hero, level, guest } => self.join(hero, *level, *guest),
+                StoryEffect::Join {
+                    hero,
+                    level,
+                    guest,
+                    skills,
+                } => self.join(hero, *level, *guest, skills.as_deref()),
                 StoryEffect::Leave { hero } => self.leave(hero),
                 StoryEffect::Objective { message } => self.save.objective.clone_from(message),
                 StoryEffect::SetRank { rank } => self.save.rank = Some(*rank),
@@ -1208,7 +1376,15 @@ impl Game {
         None
     }
 
-    fn join(&mut self, hero: &crate::HeroId, level: Option<u8>, guest: bool) {
+    /// Brings `hero` into the party. A guest takes the skills this scene
+    /// names (or its own default), each at level 1, for this stay only.
+    fn join(
+        &mut self,
+        hero: &crate::HeroId,
+        level: Option<u8>,
+        guest: bool,
+        skills: Option<&[engine::ActionId]>,
+    ) {
         if self.save.party.len() >= MAX_PARTY || self.save.party.iter().any(|h| &h.hero == hero) {
             return;
         }
@@ -1221,6 +1397,20 @@ impl Game {
             HeroState::new(&self.world, hero, level.max(1))
         });
         joined.guest = guest;
+        joined.guest_skills = if guest {
+            skills.map_or_else(
+                || {
+                    self.world
+                        .map
+                        .heroes
+                        .get(hero)
+                        .map_or_else(Vec::new, |def| def.guest_skills.clone())
+                },
+                <[engine::ActionId]>::to_vec,
+            )
+        } else {
+            Vec::new()
+        };
         self.save.party.push(joined);
     }
 
@@ -1417,6 +1607,34 @@ impl Game {
                 rewards.equipment.push(drop.id.clone());
             }
         }
+        for drop in &monster.loot {
+            if self.rng.chance_basis_points(drop.chance.basis_points()) {
+                let count = self.roll_count(drop.count);
+                *rewards.loot.entry(drop.id.clone()).or_insert(0) += count;
+            }
+        }
+        if let Some(drop) = &monster.quest_drop
+            && self.collecting(world, &drop.item).is_some()
+            && self.rng.chance_basis_points(drop.chance.basis_points())
+        {
+            match rewards
+                .collected
+                .iter_mut()
+                .find(|(item, _)| *item == drop.item)
+            {
+                Some((_, count)) => *count += 1,
+                None => rewards.collected.push((drop.item.clone(), 1)),
+            }
+        }
+    }
+
+    /// The mission under way that collects `item`, if any.
+    fn collecting(&self, world: &World, item: &QuestItemId) -> Option<QuestId> {
+        self.save.quests.keys().find_map(|quest| {
+            let def = world.map.quests.get(quest)?;
+            matches!(&def.goal, QuestGoal::Collect { item: wanted, .. } if wanted == item)
+                .then(|| quest.clone())
+        })
     }
 
     /// How many of a drop come: evenly between its two bounds.
@@ -1429,12 +1647,11 @@ impl Game {
     /// Whether the party has `piece`, in the bag or worn.
     fn holds_piece(&self, piece: &EquipmentId) -> bool {
         self.save.bag.get(piece).is_some_and(|&n| n > 0)
-            || self.save.party.iter().any(|hero| {
-                [&hero.weapon, &hero.armor, &hero.accessory]
-                    .into_iter()
-                    .flatten()
-                    .any(|worn| worn == piece)
-            })
+            || self
+                .save
+                .party
+                .iter()
+                .any(|hero| hero.gear.values().any(|worn| worn == piece))
     }
 
     fn victory(&mut self, battle: SavedBattle, party: &[(u32, u16)]) {
@@ -1461,8 +1678,17 @@ impl Game {
         for piece in &rewards.equipment {
             self.add_equipment(piece);
         }
+        for (loot, count) in &rewards.loot {
+            let held = self.save.loot.entry(loot.clone()).or_insert(0);
+            *held = held.saturating_add(*count).min(MAX_STACK);
+        }
         self.save.kalds = self.save.kalds.saturating_add(rewards.kalds);
         self.count_kills(&battle.monsters, &mut rewards);
+        for (item, count) in rewards.collected.clone() {
+            if let Some(quest) = self.collecting(&world, &item) {
+                self.advance_quest(&quest, count, &mut rewards);
+            }
+        }
         if let Some((quest, amount)) = &battle.gathered {
             rewards.gathered.push((quest.clone(), *amount));
             self.advance_quest(quest, *amount, &mut rewards);
@@ -1479,24 +1705,14 @@ impl Game {
             if hero.guest {
                 continue;
             }
-            let class = world
-                .map
-                .heroes
-                .get(&hero.hero)
-                .and_then(|def| world.map.classes.get(&def.class));
-            let before = class.map(|c| progression::known_actions(c, hero.level));
-            if hero.gain_xp(&world, rewards.xp) > 0 {
-                let learned = match (class, before) {
-                    (Some(class), Some(before)) => progression::known_actions(class, hero.level)
-                        .into_iter()
-                        .filter(|action| !before.contains(action))
-                        .collect(),
-                    _ => Vec::new(),
-                };
+            let mastery_before = hero.mastery.level;
+            let level = (hero.gain_xp(&world, rewards.xp) > 0).then_some(hero.level);
+            let mastery = (hero.mastery.level > mastery_before).then_some(hero.mastery.level);
+            if level.is_some() || mastery.is_some() {
                 rewards.level_ups.push(LevelUp {
                     hero: hero.hero.clone(),
-                    level: hero.level,
-                    learned,
+                    level,
+                    mastery,
                 });
             }
         }
@@ -1550,6 +1766,7 @@ impl Game {
                 def.equipment.iter().find(|p| &p.id == id).map(|p| p.price)
             }
             ShopGood::Tool { id } => def.tools.iter().find(|p| &p.id == id).map(|p| p.price),
+            ShopGood::Loot { .. } => None,
         };
         price.ok_or(GameError::NotForSale)
     }
@@ -1558,6 +1775,7 @@ impl Game {
         match good {
             ShopGood::Item { id } => self.save.inventory.get(id).copied().unwrap_or(0),
             ShopGood::Equipment { id } => self.save.bag.get(id).copied().unwrap_or(0),
+            ShopGood::Loot { id } => self.save.loot.get(id).copied().unwrap_or(0),
             ShopGood::Tool { id } => u16::from(self.save.tools.contains(id)),
         }
     }
@@ -1589,28 +1807,39 @@ impl Game {
             ShopGood::Tool { id } => {
                 self.save.tools.insert(id.clone());
             }
+            // No shop lists loot: `price` refused it above.
+            ShopGood::Loot { .. } => {}
         }
         Ok(())
     }
 
-    fn sell(&mut self, good: &ShopGood, count: u16) -> Result<(), GameError> {
-        if matches!(good, ShopGood::Tool { .. }) {
-            return Err(GameError::NotForSale);
+    /// What a shop pays for one of `good`: a fifth of an item's or a
+    /// piece's listed price, loot's own price. Tools are never sold.
+    pub(crate) fn sale_price(world: &World, good: &ShopGood) -> Option<u32> {
+        match good {
+            ShopGood::Item { id } => world.items.get(id).map(|item| item.price / 5),
+            ShopGood::Equipment { id } => world.map.equipment.get(id).map(|piece| piece.price / 5),
+            ShopGood::Loot { id } => world.map.loot.get(id).map(|loot| loot.price),
+            ShopGood::Tool { .. } => None,
         }
-        let price = self.price(good)? / 2;
+    }
+
+    /// Sells `count` of `good` to the shop on screen: any shop buys any
+    /// item, piece or loot.
+    fn sell(&mut self, good: &ShopGood, count: u16) -> Result<(), GameError> {
+        if !matches!(self.scene, Scene::Shop { .. }) {
+            return Err(GameError::Busy);
+        }
+        let price = Self::sale_price(&self.world, good).ok_or(GameError::NotForSale)?;
         if count == 0 || self.held(good) < count {
             return Err(GameError::NotOwned);
         }
-        let stock = match good {
-            ShopGood::Item { id } => self.save.inventory.get_mut(id),
-            ShopGood::Equipment { id } => self.save.bag.get_mut(id),
-            ShopGood::Tool { .. } => None,
-        };
-        if let Some(held) = stock {
-            *held -= count;
+        match good {
+            ShopGood::Item { id } => take(&mut self.save.inventory, id, count),
+            ShopGood::Equipment { id } => take(&mut self.save.bag, id, count),
+            ShopGood::Loot { id } => take(&mut self.save.loot, id, count),
+            ShopGood::Tool { .. } => {}
         }
-        self.save.inventory.retain(|_, held| *held > 0);
-        self.save.bag.retain(|_, held| *held > 0);
         self.save.kalds = self
             .save
             .kalds
@@ -1618,45 +1847,63 @@ impl Game {
         Ok(())
     }
 
+    /// Wears `id` in `slot` (or takes off what is there): its kind must
+    /// suit the hero's class, its level the hero's. A two-handed weapon
+    /// leaves the left hand empty; a shield cannot go beside one.
     fn equip(&mut self, hero: u8, slot: Slot, id: Option<EquipmentId>) -> Result<(), GameError> {
         if !matches!(self.scene, Scene::Map | Scene::Shop { .. }) {
             return Err(GameError::Busy);
         }
         let index = usize::from(hero);
+        let world = Arc::clone(&self.world);
         let state = self.save.party.get(index).ok_or(GameError::NoSuchHero)?;
-        let class = self
-            .world
+        if state.guest {
+            return Err(GameError::Guest);
+        }
+        let class = world
             .map
             .heroes
             .get(&state.hero)
-            .map(|def| def.class.clone())
+            .and_then(|def| world.map.classes.get(&def.class))
             .ok_or(GameError::NoSuchHero)?;
+        let two_handed = |piece: Option<&EquipmentId>| {
+            piece
+                .and_then(|id| world.map.equipment.get(id))
+                .and_then(|def| def.weapon)
+                .is_some_and(engine::WeaponKind::two_handed)
+        };
+        let mut freed = None;
         if let Some(id) = &id {
-            let def = self
-                .world
-                .map
-                .equipment
-                .get(id)
-                .ok_or(GameError::CannotEquip)?;
-            if def.slot != slot || !def.classes.contains(&class) {
+            let def = world.map.equipment.get(id).ok_or(GameError::CannotEquip)?;
+            if def.slot != slot || !class.gear.fits(def) {
                 return Err(GameError::CannotEquip);
+            }
+            if state.level < def.level {
+                return Err(GameError::LevelTooLow);
+            }
+            if slot == Slot::LeftHand && two_handed(state.gear.get(&Slot::RightHand)) {
+                return Err(GameError::HandsFull);
             }
             if self.save.bag.get(id).copied().unwrap_or(0) == 0 {
                 return Err(GameError::NotOwned);
+            }
+            if slot == Slot::RightHand && two_handed(Some(id)) {
+                freed = Some(Slot::LeftHand);
             }
             let held = self.save.bag.entry(id.clone()).or_insert(0);
             *held -= 1;
             self.save.bag.retain(|_, held| *held > 0);
         }
-        let worn = match slot {
-            Slot::Weapon => &mut self.save.party[index].weapon,
-            Slot::Armor => &mut self.save.party[index].armor,
-            Slot::Accessory => &mut self.save.party[index].accessory,
+        let gear = &mut self.save.party[index].gear;
+        let mut off: Vec<EquipmentId> = freed.and_then(|s| gear.remove(&s)).into_iter().collect();
+        let old = match id {
+            Some(id) => gear.insert(slot, id),
+            None => gear.remove(&slot),
         };
-        if let Some(old) = std::mem::replace(worn, id) {
-            self.add_equipment(&old);
+        off.extend(old);
+        for piece in &off {
+            self.add_equipment(piece);
         }
-        let world = Arc::clone(&self.world);
         let state = &mut self.save.party[index];
         if let Some(stats) = world.hero_stats(state) {
             state.hp = state.hp.min(stats.max_hp);
@@ -1684,12 +1931,25 @@ impl Game {
             .get_mut(usize::from(hero))
             .ok_or(GameError::NoSuchHero)?;
         let full = world.hero_stats(state).ok_or(GameError::NoSuchHero)?;
+        // The same roll and Vitality (Spirit) bonus as in battle.
+        let mut roll = |amount: u16, up_to: Option<u16>| {
+            let (least, most) = engine::restore_range(amount, up_to);
+            u64::from(least) + self.rng.below(u64::from(most - least) + 1)
+        };
         match effect {
-            Effect::RestoreHp { amount } if state.hp < full.max_hp => {
-                state.hp = state.hp.saturating_add(u32::from(amount)).min(full.max_hp);
+            Effect::RestoreHp { amount, up_to } if state.hp < full.max_hp => {
+                let restored = engine::from_item(roll(amount, up_to), full.attributes.vitality);
+                state.hp = state
+                    .hp
+                    .saturating_add(u32::try_from(restored).unwrap_or(u32::MAX))
+                    .min(full.max_hp);
             }
-            Effect::RestoreMp { amount } if state.mp < full.max_mp => {
-                state.mp = state.mp.saturating_add(amount).min(full.max_mp);
+            Effect::RestoreMp { amount, up_to } if state.mp < full.max_mp => {
+                let restored = engine::from_item(roll(amount, up_to), full.attributes.spirit);
+                state.mp = state
+                    .mp
+                    .saturating_add(u16::try_from(restored).unwrap_or(u16::MAX))
+                    .min(full.max_mp);
             }
             _ => return Err(GameError::NotUsableHere),
         }
@@ -1854,9 +2114,13 @@ mod tests {
         finish(&mut game, Outcome::Victory, &[(40, 3)]);
 
         let hero = &game.save.party[0];
-        let (level, xp) = progression::add_xp(1, 0, 25 * slimes);
+        let (level, xp) = crate::progression::add_xp(1, 0, 25 * slimes);
         assert_eq!((hero.level, hero.xp), (level, xp));
-        assert_eq!(hero.hp, 40 + 10 * u32::from(level - 1), "new levels add HP");
+        let max_at = |level| {
+            let state = HeroState::new(&game.world, &hero.hero, level);
+            game.world.hero_stats(&state).unwrap().max_hp
+        };
+        assert_eq!(hero.hp, 40 + max_at(level) - max_at(1), "new levels add HP");
         assert_eq!(game.save.kalds, 100 + 7 * slimes);
         assert_eq!(
             u32::from(game.save.inventory[&ItemId::new("potion")]),
@@ -1866,10 +2130,7 @@ mod tests {
         let SceneView::Victory { rewards } = game.view().scene else {
             panic!("expected the rewards");
         };
-        assert_eq!(
-            rewards.level_ups[0].learned,
-            vec![engine::ActionId::new("attack")]
-        );
+        assert_eq!(rewards.level_ups[0].level, Some(level));
     }
 
     #[test]
@@ -1934,6 +2195,7 @@ mod tests {
             hero: crate::HeroId::new("bea"),
             level: None,
             guest: false,
+            skills: None,
         }]);
         let talk = Scene::Dialogue {
             dialogue: DialogueId::new("road-chat"),
@@ -1998,6 +2260,7 @@ mod tests {
             hero: bea.clone(),
             level: Some(3),
             guest: false,
+            skills: None,
         }]);
         assert_eq!(game.save.party[1].level, 3);
 
@@ -2007,6 +2270,7 @@ mod tests {
             hero: bea,
             level: Some(9),
             guest: true,
+            skills: None,
         }]);
 
         let back = &game.save.party[1];
@@ -2055,6 +2319,35 @@ mod tests {
         assert_eq!(accept(&mut game, "dragon"), Err(GameError::RankTooLow));
         assert_eq!(accept(&mut game, "nowhere"), Err(GameError::NotOnBoard));
         assert_eq!(game.view().quests[0].count, 4);
+    }
+
+    #[test]
+    fn a_board_says_whom_a_mission_is_about_where_and_what_it_pays() {
+        let mut game = new_game();
+        game.apply(&[StoryEffect::SetRank { rank: Rank::Bronze }]);
+        walk(&mut game, "road").unwrap();
+        finish(&mut game, Outcome::Victory, &[(100, 10)]);
+        game.act(GameCommand::Next).unwrap();
+        walk(&mut game, "board");
+        game.act(GameCommand::Board).unwrap();
+        let SceneView::Board { entries } = game.view().scene else {
+            panic!("no board");
+        };
+        let slimes = entries
+            .iter()
+            .find(|e| e.quest.as_str() == "slimes")
+            .unwrap();
+        assert_eq!(slimes.kalds, 20);
+        assert_eq!(slimes.progress, 0);
+        assert_eq!(
+            slimes.targets,
+            [crate::view::QuestTarget {
+                monster: MonsterId::new("slime"),
+                level: 1,
+                chance: None,
+            }]
+        );
+        assert_ne!(slimes.places, []);
     }
 
     #[test]
@@ -2445,6 +2738,53 @@ mod tests {
     }
 
     #[test]
+    fn the_wiki_knows_a_scene_once_it_shows() {
+        let mut game = new_game();
+        game.scene = Scene::Dialogue {
+            dialogue: DialogueId::new("found-chest"),
+            line: 0,
+        };
+
+        game.learn();
+
+        assert!(
+            game.progress
+                .known
+                .dialogues
+                .contains(&DialogueId::new("found-chest"))
+        );
+    }
+
+    #[test]
+    fn the_wiki_knows_a_scene_played_before_scenes_were_noted() {
+        let game = new_game();
+        let setter = game
+            .world
+            .map
+            .dialogues
+            .iter()
+            .find_map(|(id, def)| {
+                def.effects.iter().find_map(|effect| match effect {
+                    StoryEffect::SetFlag { flag } => Some((id.clone(), flag.clone())),
+                    _ => None,
+                })
+            })
+            .expect("the test world has a scene that sets a flag");
+        let mut progress = game.progress.clone();
+        progress.known.dialogues.clear();
+        progress.flags.insert(setter.1);
+
+        let game = Game::new(
+            Arc::clone(&game.world),
+            GameMode::Campaign,
+            progress,
+            game.save.clone(),
+        );
+
+        assert!(game.progress.known.dialogues.contains(&setter.0));
+    }
+
+    #[test]
     fn the_wiki_knows_what_was_fought_held_and_learned_even_after_a_game_over() {
         let mut game = new_game();
         assert!(game.progress.known.items.contains(&ItemId::new("potion")));
@@ -2497,6 +2837,7 @@ mod tests {
             hero: crate::HeroId::new("bea"),
             level: None,
             guest: true,
+            skills: None,
         }]);
         let world = Arc::clone(&game.world);
         let bea = game
@@ -2511,6 +2852,65 @@ mod tests {
         assert_eq!(setup.items, BTreeMap::from([(ItemId::new("potion"), 1)]));
         let ann = world.hero_setup(&game.save.party[0]).unwrap();
         assert!(ann.items.is_empty(), "the party's own heroes share the bag");
+    }
+
+    #[test]
+    fn a_guest_fights_with_the_skills_its_scene_names_for_that_stay() {
+        let mut game = new_game();
+        let potion = engine::ActionId::new("potion");
+        let join = |skills| StoryEffect::Join {
+            hero: crate::HeroId::new("bea"),
+            level: None,
+            guest: true,
+            skills,
+        };
+        game.apply(&[join(Some(vec![potion.clone()]))]);
+        let skills_now = |game: &Game| {
+            let bea = game
+                .save
+                .party
+                .iter()
+                .find(|h| h.hero.as_str() == "bea")
+                .unwrap();
+            game.world.hero_skills(bea)
+        };
+        assert!(skills_now(&game).contains_key(&potion));
+
+        game.apply(&[StoryEffect::Leave {
+            hero: crate::HeroId::new("bea"),
+        }]);
+        game.apply(&[join(None)]);
+
+        assert!(
+            !skills_now(&game).contains_key(&potion),
+            "another stay, its own skills"
+        );
+    }
+
+    #[test]
+    fn a_guest_keeps_its_own_gear_and_skills() {
+        let mut game = new_game();
+        game.apply(&[StoryEffect::Join {
+            hero: crate::HeroId::new("bea"),
+            level: None,
+            guest: true,
+            skills: None,
+        }]);
+        let bea = u8::try_from(game.save.party.len() - 1).unwrap();
+
+        let equip = game.act(GameCommand::Equip {
+            hero: bea,
+            slot: Slot::RightHand,
+            id: None,
+        });
+        let raise = game.act(GameCommand::RaiseSkill {
+            hero: bea,
+            skill: crate::SkillId::new("strike"),
+            pick: 0,
+        });
+
+        assert_eq!(equip, Err(GameError::Guest));
+        assert_eq!(raise, Err(GameError::Guest));
     }
 
     #[test]
@@ -2577,12 +2977,19 @@ mod tests {
         assert_eq!(game.save.kalds, 100 + 7 * slimes - 60);
         game.act(GameCommand::Equip {
             hero: 0,
-            slot: Slot::Weapon,
+            slot: Slot::RightHand,
             id: Some(EquipmentId::new("sword")),
         })
         .unwrap();
         assert!(game.save.bag.is_empty());
-        assert_eq!(game.view().party[0].stats.attack, 10 + 1 + 12);
+        let stats = game.world.hero_stats(&game.save.party[0]).unwrap();
+        let mut bare = stats;
+        bare.equipment.weapon_attack = 0;
+        // The sword's 12 Attack counts six times.
+        assert_eq!(
+            game.view().party[0].stats.attack,
+            bare.attack(true) + 6 * 12
+        );
         assert_eq!(
             game.act(GameCommand::Sell {
                 good: sword.clone(),
@@ -2593,7 +3000,7 @@ mod tests {
         );
         game.act(GameCommand::Equip {
             hero: 0,
-            slot: Slot::Weapon,
+            slot: Slot::RightHand,
             id: None,
         })
         .unwrap();
@@ -2602,7 +3009,11 @@ mod tests {
             count: 1,
         })
         .unwrap();
-        assert_eq!(game.save.kalds, 100 + 7 * slimes - 60 + 30);
+        assert_eq!(
+            game.save.kalds,
+            100 + 7 * slimes - 60 + 12,
+            "a fifth of the listed 60"
+        );
     }
 
     #[test]

@@ -18,14 +18,14 @@ O jogo é em inglês (padrão), com tradução para português nas configuraçõ
 | Trilha | `Trail` | Ligação tracejada entre dois nodes; pode estar bloqueada (item, quest, evento) |
 | Safe zone | `SafeZone` | Zona de instância com 0% de chance de batalha |
 | Emboscada | `Ambush` | Ataque de surpresa: ATB entre 60% e 90% para quem embosca; o lado emboscado começa com ATB 0% e **Distraído**. Funciona dos dois lados |
-| Distraído | `Distracted` | Status: o próximo golpe recebido causa 150% de dano. Termina ao levar esse golpe ou quando a própria ATB chega a 100%. Visual: avatar virado de costas |
+| Distraído | `Distracted` | Status: o próximo golpe recebido causa 150% de dano. Termina ao levar esse golpe ou quando a própria ATB chega a 100%. Visual: o ícone do status (e a mensagem de Emboscada) |
 | Modo História | `Campaign` | Campanha single-player com os heróis fixos da história; no menu: **Campaign** / **Campanha** |
 | Modo Online | `Multiplayer` | Multiplayer, com Personagens Online criados pelo jogador; no menu: **Multiplayer** |
 | Herói | `Hero` | Personagem fixo da história: classe e crescimento de atributos definidos pelo jogo; os pontos de Mastery o jogador gasta |
 | Personagem Online | `OnlineCharacter` | Personagem criado pelo jogador na tela de criação, só para o Modo Online |
 | Classe | `Class` | Uma das 9 classes, as mesmas nos dois modos; sem evolução, do nível 1 ao 99 |
 | Mastery Tree | `MasteryTree` | A árvore de habilidades da classe: habilidades com 5 níveis, pré-requisitos e pontos de Mastery |
-| Instrutor | `Trainer` | NPC de cidade que vende o nível 1 de cada habilidade da classe |
+| Instrutor | `Trainer` | NPC de cidade que reseta a Mastery Tree dos heróis da classe |
 | Templo | `Temple` | Prédio de cidade onde o jogador salva o ponto de ressurreição (de graça) |
 | Untradeable / Tradeable / Temporário | `Untradeable` / `Tradeable` / `Temporary` | Origem do item: história, Online, ou item com prazo |
 
@@ -110,7 +110,7 @@ Mapa-múndi  ──clica na cidade──▶  Mapa da cidade  ──clica na Loja
 | Instância (campo, floresta, calabouço, zona de exploração…) | A área daquela peça do mapa-múndi vista de perto | Pontos ligados por trilhas **tracejadas**, algumas bloqueadas até ter um item, quest ou evento; pontos de batalha, baú, NPC, saída, chefe |
 | Cena de diálogo | Fundo do local (interior da casa, caverna, floresta) + avatar do NPC num canto + caixa de diálogo embaixo, estilo visual novel | O avatar do jogador **nunca** aparece; escolhas de resposta na própria caixa |
 | Batalha | Party de um lado, inimigos do outro, avatares estáticos; menu embaixo no estilo FF7 (design próprio) | Comandos no menu, por teclado ou mouse; barras de HP/MP/ATB de heróis e inimigos |
-| Janelas de menu | Abrem por cima do mapa: Status/Atributos, Habilidades, Inventário, Equipamento | Interface pura; disponíveis fora de batalha |
+| Menu | Um botão **Menu** no mapa (Esc ou M): a party à esquerda (rola a partir de 7 heróis; um convidado leva o selo **Convidado** e não mostra as barras de crescimento; retrato, nível, HP/MP, barras do próximo nível e do Mastery, com a EXP total acumulada de cada uma; o mouse mostra a % do nível e quanto falta), os comandos à direita (Itens, Habilidades, Equipar, Status, Mapa do mundo, Wiki, Configuração, que tem os Créditos), Kalds e lugar embaixo. Itens: abas Itens, Equipamentos, Loot e Itens-chave; o que está sob o cursor é descrito embaixo (uma arma mostra o dano em cada tamanho); escolhe o item, depois em quem usar (repete até Esc). Equipar mostra também o dano por tamanho da arma e como muda ao trocar. Habilidades, Equipar e Status: escolhe o herói, e Q/E (PageUp/PageDown, ◀ ▶) passam entre os heróis sem voltar. Equipar: escolhe o slot, a lista mostra o que serve, com a diferença dos números da peça sob o cursor (setas ou mouse); confirmar troca. Habilidades: a árvore em ícones (um por habilidade, na cor do elemento; passiva branca e redonda; não aprendida escura com cadeado), o nome em cima e o nível embaixo; a habilidade sob o cursor mostra descrição, MP e a tabela dos 5 níveis; escolher a opção do próximo nível só prepara, **Aplicar** (Tab) confirma, **Desfazer** (C) volta; **Ver pré-requisitos** (L) acende as exigidas com o nível pedido, e o cursor segue andando até apertar L de novo | Interface pura; fora de batalha. Os botões do mapa (interagir, olhar, mural, emboscar, mover) continuam no mapa |
 
 ### Mundo, instâncias e fog of war
 
@@ -321,7 +321,11 @@ de todos fica **vermelha abaixo de 30%** do total.
 **Números** (dano, cura, MP) nascem ao lado do avatar, do lado virado para o
 centro do campo (sem cobrir as iniciais nem o avatar de cima), sobem um pouco e
 somem de uma vez, sem fade, com contorno preto grosso. Cor pelo que causou: branco físico
-(Neutro), vermelho crítico, roxo veneno e **uma cor por elemento**. Vento usa o
+(Neutro), roxo veneno e **uma cor por elemento** (o do golpe: o da ação, ou o
+da arma ou da flecha num golpe físico elemental; vale para cada golpe de um
+combo, e o combo continua amarelo); o crítico é maior e grita
+("152!!!"), sem cor própria (o vermelho parecia Lava). A Queimadura aparece na
+cor do Fogo. Vento usa o
 mesmo verde da cura e Água o mesmo azul do MP, por isso cura e MP aparecem como
 "+120 HP" e "+30 MP". A absorção (mesmo elemento) aparece como cura.
 
@@ -334,17 +338,21 @@ sem duração (Distraído) ficam com a borda cheia; o Analisado leva um ∞.
 **Painel de comandos** (embaixo do campo, onde antes ficavam as barras da
 party): à esquerda a janela **Ação**, com o nome do herói que escolhe e os
 comandos; à direita a janela **Descrição**, com o que faz a entrada sob o
-cursor e o custo (MP de magias e técnicas, quantidade de um item). Abre para o
+cursor e o custo (MP de magias e técnicas, quantidade de um item), com o
+**Poder** ao lado do MP nas habilidades de dano ou cura ("20 MP · Poder 24 ×
+2"; a descrição só conta como a habilidade funciona, sem o Poder; a tela de
+Habilidades e a wiki mostram o Poder do mesmo jeito); abaixo do
+MP, em verde, o que os traits escolhidos mudaram desde o nível 1, cada número
+uma vez e somado ("+8 de Poder", "+1 Alvos", "−3 MP"). Abre para o
 **primeiro herói da lista sem ação escolhida**; o herói que escolhe fica
 destacado no campo.
 
-**Grades de Magia, Técnica e Item:** 3 colunas × N linhas, como no FF7. Cada
-magia e técnica tem **lugar fixo** para todo herói (ordem em
-`content/menus.json`: ofensivas, depois suporte, depois alterações de status);
-o que o herói ainda não aprendeu fica como **espaço vazio**, então o jogador
-acha sempre o mesmo feitiço no mesmo lugar. Itens seguem a mesma ordem, sem
-espaços (só os que estão na mochila). A ordem poderá ser trocada nas
-configurações no futuro.
+**Grades de Magia, Técnica e Item:** 3 colunas × N linhas, como no FF7, só
+com o que o herói **tem**, sem espaços vazios, na ordem de
+`content/menus.json` (ofensivas, depois suporte, depois alterações de
+status); o custo de MP fica na janela de descrição. Itens
+seguem a mesma ordem (só os que estão na mochila). A ordem poderá ser trocada
+nas configurações no futuro.
 
 **Controles:** teclado e mouse, os dois sempre válidos. Teclado: ←→ trocam de
 coluna e ↑↓ de linha, Enter/Z confirma, Esc/X volta, **Tab troca de herói**
@@ -481,7 +489,7 @@ ganho por tick = BASE × (min(Agility, 255) + 155) / 205 × mod_status
 | Atacar | Dano físico num alvo | — |
 | Magia | Dano elemental, cura ou status | MP |
 | Técnica | Habilidade física da classe (Provocar, Roubar, Golpe Gêmeo…) | MP |
-| Item | Poção, Éter, Antídoto, Pena da Revivência | Item do inventário |
+| Item | Poções de Vida e de Mana, Antídoto, Pedra da Revivência | Item do inventário |
 
 **Toda técnica e toda magia gastam MP**, de heróis e de monstros. Não gastam: o
 ataque comum, os itens usados pelo comando Item, as passivas, **Identificar**
@@ -498,15 +506,35 @@ Garrick). Não entram na batalha, não se usam nem se vendem; um monstro pode
 deixá-los ao cair (sempre), e a janela da party os lista ao lado das
 ferramentas.
 
-A **Pena da Revivência** traz um aliado nocauteado de volta com **15% do HP
-máximo** e o MP que ele tinha quando caiu (cair não gasta MP).
+**Consumíveis** (`content/items.json`; cada poção cura um valor sorteado na
+faixa, mais o bônus de Vitality ou Spirit de quem recebe):
+
+| Item | Efeito | Onde |
+| --- | --- | --- |
+| Light Health Potion | +80~130 HP | Monstros fracos (frequente), lojas; o Tauryen começa com 8 |
+| Health Potion | +150~250 HP | Monstros (pouco frequente), lojas |
+| Strong Health Potion | +800~1200 HP | Chefes (frequente), alguns monstros fortes (raro) |
+| Light Mana Potion | +20~30 MP | Monstros fracos, lojas; o Tauryen começa com 4 |
+| Mana Potion | +40~70 MP | Monstros (raro), lojas |
+| Strong Mana Potion | +120~190 MP | Chefes |
+| Antidote | Cura Veneno | Monstros venenosos, lojas |
+| Revival Stone | Revive com 15% do HP | Chefes, lojas |
+
+As **Healing Pills** continuam: são item de missão (o Grosk as usa e a
+história as entrega). A **Revival Stone** traz o aliado de volta com o MP que
+ele tinha quando caiu (cair não gasta MP).
+
+**Itens etc** (`content/world/loot.json`, "loot"): partes de monstros e
+bugigangas que **só servem para vender**, em qualquer loja, pelo preço deles.
+Cada monstro deixa de 1 a 3 tipos (comuns pagam pouco, raros pagam mais). A
+wiki tem a lista, com o que a loja paga e quem deixa cada um.
 
 **Não existe o comando Defender.** Defender virou **Guarda**, uma técnica
-**passiva**: cada golpe físico recebido tem **15% de chance (+1% a cada 10 de
-Sorte)** de ser defendido, causando metade do dano (só o som avisa; não há
+**passiva**: cada golpe físico recebido tem uma chance de ser defendido (a da
+habilidade: 15% na Postura de Guarda, a do nível no Bloqueio com Escudo), causando metade do dano (só o som avisa; não há
 texto na tela). Não vale dormindo nem Distraído. Nem todo herói tem: ela será
-desbloqueada na **Mastery Tree** (ainda não existe; por enquanto nenhum herói
-tem). Alguns monstros a têm como **técnica ativa com duração** (Postura de
+desbloqueada na **Mastery Tree** (Bloqueio com Escudo, do Paladin, com escudo
+em mãos). Alguns monstros a têm como **técnica ativa com duração** (Postura de
 Guarda: status Guarda por 120 s), como Grosk Dente-Quebrado (o chefe hobgoblin) abaixo de metade do HP.
 
 **Identificar** (técnica, alvo único, 0 MP; toda classe já a tem liberada, só nível 1, sem custo de pontos) e
@@ -514,11 +542,14 @@ Guarda: status Guarda por 120 s), como Grosk Dente-Quebrado (o chefe hobgoblin) 
 sem quem aprenda) revelam os **atributos**, as fraquezas, resistências e
 imunidades do alvo: ele ganha o status **Analisado** até o fim da batalha. Sem
 isso, nem o jogador nem os Gambits sabem nada disso de um inimigo (só o HP e
-os status, que aparecem na tela).
+os status, que aparecem na tela). Um inimigo Analisado mostra embaixo do avatar
+o **elemento** (o ícone na cor dele, com o nível de 1 a 4 no cantinho) e o
+**tamanho** (três barras subindo, acesas até o dele).
 
 **Prévia no alvo:** enquanto o jogador mira (cursor num alvo), aparece sobre
 o alvo o que a ação faria: faixa de dano `59~80` (com a chance de acerto de um
-golpe físico), cura `+500 HP`, MP, HP ao reviver ou a chance de um status. Em
+golpe físico), o HP ao reviver ou a chance de um status; cura não mostra
+número (é sorteada). Em
 aliados aparece sempre; num inimigo, **só se ele estiver Analisado** (dano,
 acerto e chance de status dependem dos atributos dele). O servidor calcula
 com os atributos dos dois lados, barreiras, Distraído e afinidades. Crítico e
@@ -543,13 +574,13 @@ entram na Mastery Tree.
 
 | Atributo primário (1–255) | Alimenta |
 | --- | --- |
-| Strength | Attack corpo a corpo = Strength + arma; força do crítico e do eco |
-| Dexterity | Acerto, roubo; Attack à distância (arco, besta, zarabatana, arremesso) = Dexterity + arma |
+| Strength | Attack corpo a corpo (×2) e à distância (×0,75); força do crítico e do eco |
+| Dexterity | Acerto; Attack à distância (×2: arco, besta, zarabatana, arremesso) e corpo a corpo (×0,75) |
 | Agility | Velocidade da ATB, esquiva |
 | Vitality | Defense = Vitality + armadura; max HP; HP recebido de itens |
-| Magic | Magic Attack, força de cura |
-| Spirit | Magic Defense = Spirit + armadura; max MP; MP recebido de itens |
-| Luck | Chance de crítico e de eco, resistência a status, Guarda |
+| Magic | Magic Attack (×1,5); força de cura; Veneno e Queimadura |
+| Spirit | Magic Defense = Spirit + armadura; Magic Attack (×0,5); max MP; MP recebido de itens |
+| Luck | Chance de crítico e de eco, resistência a status |
 
 - **HP e MP** vêm da curva da classe (o corpo a corpo tem mais HP, o à
   distância mais MP), aumentados pelos atributos: **+1,5% de max HP a cada 4
@@ -558,8 +589,8 @@ entram na Mastery Tree.
   monstros: um tanque pode passar de 10 mil de HP e aguentar um golpe de 9999
   (o teto vale **por golpe e por cura**). Nem toda classe chega lá, mesmo com
   255 de Vitality, por causa da curva.
-- **Itens recebidos:** poções curam **+1% a cada 5 de Vitality** de quem
-  recebe; éteres, +1% a cada 5 de Spirit (+51% em 255). Quem decide é quem
+- **Itens recebidos:** poções de vida curam **+1,5% a cada 5 de Vitality** de
+  quem recebe; as de mana, +1,5% a cada 5 de Spirit (+76,5% em 255). Quem decide é quem
   recebe; o bônus do Alchemist, de quem usa, multiplica por cima.
 - **Atributo secundário:** uma habilidade pode ter um atributo que a
   fortalece, além do da fórmula: **+1% a cada 5 pontos** (+51% em 255) no que
@@ -569,7 +600,7 @@ entram na Mastery Tree.
   secundário de cada ação.
 - **Monstros** são escritos com os números finais (o HP do conteúdo já é o
   HP); a regra de Vitality e Spirit monta o HP e o MP dos heróis.
-- **Crescimento (plano aprovado, ainda não implementado):**
+- **Crescimento:**
   - **Curva automática da classe:** todo nível, a classe sobe os atributos
     sozinha, sem gastar pontos. No nível 99 a soma é **500** em toda classe,
     em torno de **100/100/75/75/60/50/40**; cada classe decide onde cai o 100 e
@@ -606,10 +637,29 @@ entram na Mastery Tree.
     | Mage | 4700 | 900 |
 
     Com Vitality 255 (+95%), o Paladin chega a ~15.650 e o Mage a ~9.200; com
-    a Vitality de um build típico (~67), o Mage fica em ~5.900. Os intervalos
-    são provisórios e serão rebalanceados no bot.
-  - Aplicar isso muda as curvas dos heróis do capítulo 1: rebalancear com o
-    bot quando entrar junto com as classes.
+    a Vitality de um build típico (~67), o Mage fica em ~5.900.
+  - **Como crescem até lá:** o HP cresce devagar no começo e mais rápido no
+    fim (`baixo + (alto − baixo) × x^1,5`, `x` a fração do caminho até o 99);
+    o **MP cresce por igual** a cada nível (`baixo + (alto − baixo) × x`),
+    porque técnicas e magias custam o preço cheio desde o nível 1.
+  - **Capítulo 1 rebalanceado com o bot:** as habilidades de nível 1 batem
+    bem menos que as técnicas baratas de antes (Golpe Pesado 24 de poder por
+    10 MP contra o Corte Duplo de 48 por 3 MP), então os chefes e os grupos
+    do começo perderam HP: Grosk 800 → 520 (e Força 16 → 13), Goblin 26 →
+    22, Hobgoblin 280 → 190, Troll da Caverna 600 → 340, Troll do Esgoto
+    850 → 520; os monstros das Planícies −20 a −25% de HP e os ratos e
+    gosmas do esgoto −15%. O Grosk passou a ser **Médio** (é um
+    hobgoblin).
+- **Monstros por regra** (os números de cada um saem dela, conferida no bot):
+  - **Papel:** fraco, normal, forte ou chefe.
+  - **Atributos:** total `60 + 4,8 × nível`, vezes 0,9 (fraco), 1 (normal) ou
+    0,9 (forte: aguenta mais, não bate mais); a divisão entre os sete é a de
+    cada monstro (o jeito dele).
+  - **HP:** `3,2 × nível^1,75`, vezes 0,85 (fraco), 1,1 (normal) ou 1,5
+    (forte), e o tamanho (Pequeno 0,9, Médio 1, Grande 1,1).
+  - **MP:** cinco usos da habilidade mais cara (no mínimo 10).
+  - **Chefes** guardam o HP e os atributos desenhados um a um; o Lich Ferido e
+    as criaturas dele são números da história.
 - **Sources** (itens que dão +1 permanente num atributo, como no FF7): só no
   **late game, depois do nível 99**, e com **limite** por atributo e total,
   calculado para não repetir o "farm até 255 em tudo" do FF7. É uma atividade a
@@ -617,21 +667,39 @@ entram na Mastery Tree.
 
 ### Dano
 
-Estrutura do FF7, em aritmética inteira:
+Em aritmética inteira:
 
 ```
-físico   base = Attack + ⌊(Attack + Nível) / 32⌋ × ⌊(Attack × Nível) / 32⌋
-mágico   base = 6 × (Magic Attack + Nível)
-dano     = Poder × (512 − Defesa) × base / (16 × 512)
+Attack (herói)        = principal × 2 + secundário × 0,75 + Nível × 4 + arma × 6
+                        físico perto: Strength + Dexterity; longe: Dexterity + Strength
+Magic Attack (herói)  = Magic × 1,5 + Spirit × 0,5 + Nível × 2,5 + arma × 5
+Attack (monstro)      = A + ⌊(A + Nível) / 32⌋ × ⌊(A × Nível) / 32⌋   (A = Strength perto, Dexterity longe)
+Magic Attack (monstro)= 1,5 × (Magic + Nível)
+dano     = Attack × (1 + Poder / 10) × 100 / (100 + Defesa)
          × variação 85%..115% × elemento × crítico
 final    = dano × 150% se o alvo está Distraído   (aplicado por último)
          → limitado a 9999
 ```
 
-- **Poder:** força da ação (ataque normal = 16; magias e habilidades com valores
-  próprios).
-- **Defesa** (Defense ou Magic Defense) vai de 0 a 511; 512 seria imunidade, e
-  equipamento e status respeitam esse teto.
+Os heróis batem 2–3× mais que na fórmula antiga do FF7 (Warrior nível 16 com
+Steel Greatsword: Attack 357). O Magic Attack pesa um pouco menos que o
+Attack, porque a Mage termina com Magic e Spirit no topo: no nível 99, o Fire
+Bolt (×2) dá ~1,15× o Golpe Pesado (×1,5) de um Warrior, e no nível 15 o
+Golpe Pesado passa o Fire Bolt. Os **monstros** seguem com a base antiga,
+reduzida: o dano deles já estava na medida do HP do jogo. Monstros não
+seguram arma (o `content-check` recusa `weaponAttack` neles). A cura, o
+Veneno e a Queimadura não usam o Attack.
+
+- **Poder:** quanto a ação multiplica o Attack: cada ponto soma 10% (Ataque
+  básico 0 = o Attack; Golpe Pesado 5 = ×1,5; Golpe Devastador 15 = ×2,5;
+  Fire Bolt 10 = ×2; Raio 20 = ×3). Vale igual em qualquer nível. Ações que
+  batiam menos que o Ataque básico (dardos, chuvas de flechas de vários
+  golpes) ficam em 0: cada golpe vale um Ataque básico.
+- **Defesa** (Defense ou Magic Defense) tira **Defesa / (Defesa + 100)** do
+  golpe, com retorno decrescente: 10 tira 9%, 30 tira 23%, 50 tira 33%, 70
+  tira 41% (o Aldren de armadura de metal), 300 tira 75%; nunca tudo. Vai de
+  0 a 511 (teto de equipamento e status). A fórmula antiga, `(512 −
+  Defesa)/512`, mal mudava algo com os números do jogo (no máximo ~14%).
 - **Variação:** cada golpe sorteia entre **85% e 115%** do resultado da
   fórmula, então a faixa cresce com o dano (70 → 59~80; 700 → 595~805).
   Cura não varia.
@@ -653,7 +721,9 @@ final    = dano × 150% se o alvo está Distraído   (aplicado por último)
   devorar, não). Vale para monstros; fica fora da prévia e dos Gambits, como
   o crítico. Na tela: "Eco!" sobre quem lançou.
 - **Vários números no mesmo alvo** numa ação (eco, combo, golpes múltiplos)
-  aparecem **um depois do outro**, a 250 ms, nunca empilhados.
+  aparecem **um depois do outro**, a 500 ms, nunca empilhados; a partir do
+  segundo golpe, acima deles, em amarelo, o **combo** cresce junto: "2x COMBO
+  167", "3x COMBO 240"…
 - **Cura:** `Poder × 22 + (Nível + Magic) × 6`, sem defesa.
 - **Acerto (ataques físicos):**
   `precisão da arma + (Dexterity do atacante − Agility do alvo) / 4 − esquiva do alvo`,
@@ -686,15 +756,31 @@ final    = dano × 150% se o alvo está Distraído   (aplicado por último)
 
 ### Status
 
-**Status novos (planejados com a árvore do Warrior):**
+**Status das Mastery Trees** (os 27 entram com as árvores das 4 classes do
+capítulo 1; a wiki descreve cada um):
 - **Atordoamento:** zera a ATB e a trava por pouco tempo (3 s; até 5 s com
   +efeito).
 - **Provocado:** o alvo só ataca quem o provocou, mesmo com outro aliado em
   Cover (15 s).
 - **Break:** acumula até 5 vezes e dura até o fim da batalha; −6% de Defense
   por acúmulo (−30% com 5).
-- **Sangramento** (Bleeding, virotes): tira o dobro da porcentagem do Veneno
-  a cada pulso, no máximo 50 de dano por pulso, e a cura recebida cai 50%.
+- **Veneno** (Poison): a cada **2 s**, **5 + Nível/2 + Magic×3** de quem
+  envenenou, sem elemento, sem defesa, sem Barrier. É o oposto da Queimadura:
+  pouco dano por vez, por muito tempo (60 s nas habilidades de hoje), e mais
+  no total. A Magic pesa igual nos dois (×3), então um ponto dela rende o
+  mesmo numa build de Veneno (Archer, Assassino no multiplayer) ou de
+  Queimadura. Archer da história × Mage da história:
+
+  | Nível | Veneno por pulso | Veneno em 60 s | Queimadura por pulso | Queimadura em 15 s |
+  | --- | --- | --- | --- | --- |
+  | 15 | 51 | 1.530 | 359 | 1.795 |
+  | 50 | 144 | 4.320 | 726 | 3.630 |
+  | 99 | 255 | 7.650 | 1.163 | 5.815 |
+
+  Os monstros que envenenam têm pouca Magic: Rato Gigante 18 por pulso,
+  Víbora 24, Gosma Ácida 48.
+- **Sangramento** (Bleeding, virotes): tira 10% do HP máximo a cada pulso
+  (3 s), no máximo 50 de dano por pulso, e a cura recebida cai 50%.
 - **Doença** (Disease, dardos): a resistência a status hostis que vem da
   Luck do alvo some (100%) por 120 s, e até as **imunidades** a status deixam
   de valer (salvo imunidade à própria Doença): o status pega, mas dura só 25%
@@ -705,9 +791,18 @@ final    = dano × 150% se o alvo está Distraído   (aplicado por último)
 - **Cegueira** (Blind; Clarão Ofuscante do Paladin): a precisão dos ataques
   e das técnicas do alvo cai drasticamente. Magias não erram (só buffs e
   debuffs de outras classes, no futuro, mudarão isso).
-- **Queimadura** (Burn, Lava): a cada 3 s, **200 + metade da Magic** de quem
-  aplicou, de dano que nada reduz, e menos Magic Defense, por 60 s. O +efeito
-  da Erupção sobe a queimadura; o +dano sobe o golpe da magia.
+- **Queimadura** (Burn, Lava): a cada 3 s, **200 + Nível×2 + Magic×3** de
+  quem aplicou, na força da habilidade (100%; o +efeito da Erupção soma +14%
+  e ++efeito +28%), mais a Combustão e os bônus de Fogo (Maestria do Fogo,
+  equipamento), de **dano de Fogo**, reduzido pela Magic Defense do alvo como uma
+  magia (`× 100 / (100 + Magic Defense)`, já com os −20% da própria
+  queimadura) e depois pela tabela de elementos, pela Magic Barrier e pelo
+  que corta dano de Fogo (um corpo de Fogo ou Lava nem pega o status), e
+  menos Magic Defense, por **15 s** (5
+  pulsos). O +efeito da Erupção sobe a queimadura em % (cresce junto com o
+  nível e a Magic, ao contrário de um valor fixo); o +dano sobe o golpe da
+  magia; a +duração (+3 s, nível 3) e a ++duração (+6 s, nível 5), ao lado do
+  +status e do ++status, alongam a queimadura.
 - **Congelado** (Freeze, Gelo): a barra ATB para por 20 s; o próximo golpe
   recebido causa o triplo de dano (e quebra o gelo).
 - **Eletrificado** (Electrification, Raio): por 60 s, todo golpe recebido
@@ -728,7 +823,7 @@ final    = dano × 150% se o alvo está Distraído   (aplicado por último)
   ele fica imune a esse mesmo status por 30 s. Alguns chefes também resistem
   a certos status de vez.
 
-Veneno (−5% HP a cada 3 s), Sono (barra para até levar dano), Silêncio (sem
+Veneno (dano fixo a cada 2 s, ver acima), Sono (barra para até levar dano), Silêncio (sem
 Magia), **Exausto** (sem Técnica; mesmo funcionamento do Silêncio, com cura
 própria), **Berserk** (só ataques comuns em alvos aleatórios, ATB 25% mais
 rápida; ver Monk), Haste, Slow, Barrier (dano físico −50%), Magic Barrier (dano mágico
@@ -758,7 +853,7 @@ máximo; cai e não pode ser revivido nesta batalha).
 | Tier | Elementos | Relações |
 | --- | --- | --- |
 | 1 | Fogo, Água, Vento, Terra | ciclo: Fogo vence Vento, Vento vence Terra, Terra vence Água, Água vence Fogo |
-| 2 | Lava, Gelo, Raio, Sombra, Sagrado, Trevas, Fantasma | Sagrado ↔ Trevas; Fantasma vence Fantasma (ciclo consigo mesmo); os outros, iguais entre si |
+| 2 | Lava, Gelo, Raio, Sombra, Sagrado, Trevas, Fantasma | Sagrado ↔ Trevas; Fantasma vence Fantasma (ciclo consigo mesmo); Lava, Gelo, Raio e Sombra iguais entre si, e cada um vence o que o parente de tier 1 vence: Lava → Vento (como Fogo), Raio → Terra (como Vento), Sombra → Água (como Terra), Gelo → Fogo (como Água); o elemento de tier 1 não fica imune de volta, só ataca um tier abaixo |
 | 3 | Vida, Gravidade, Plasma, Morte | Vida ↔ Morte, Gravidade ↔ Plasma |
 
 **Níveis e elementos:**
@@ -781,9 +876,9 @@ sobrar espaço aos bônus de equipamento e buff, e o piso de resistência é 50%
 
 | Relação (golpe → alvo) | Lv 1 | Lv 2 | Lv 3 | Lv 4 |
 | --- | --- | --- | --- | --- |
-| **Forte** (Fogo → Vento, Fantasma → Fantasma) | 200% | 200% | 175% | 150% |
+| **Forte** (Fogo → Vento, Lava → Vento, Fantasma → Fantasma) | 200% | 200% | 175% | 150% |
 | **Par** (Sagrado ↔ Trevas, Vida ↔ Morte, Gravidade ↔ Plasma) | 200% | 175% | 150% | 150% |
-| **Fraqueza menor** (Sagrado → Morte, Sombra → Vida, Gelo → Plasma, Raio → Gravidade) | 150% | 150% | 125% | 125% |
+| **Fraqueza menor** (Lava → Morte, Sombra → Vida, Gelo → Plasma, Raio → Gravidade) | 150% | 150% | 125% | 125% |
 | Tier acima, 2 degraus (3 → 1) | 140% | 130% | 120% | 120% |
 | Tier acima, 1 degrau (2 → 1, 3 → 2) | 120% | 120% | 110% | 110% |
 | Mesmo tier, sem relação | 100% | 100% | 100% | 100% |
@@ -841,9 +936,13 @@ ter um **segundo efeito** no mesmo alvo (um golpe que também paralisa; uma
 barreira física que também protege de magia) e acertar **N inimigos
 aleatórios** (ex.: Cross-cutter, 2 alvos).
 
-O efeito visual do Distraído é o avatar virado de costas: como os avatares são
-montados por peças, cada um ganha uma variante "de costas" gerada pelas mesmas
-peças (nuca, cabelo, roupa).
+O Distraído aparece só pelo ícone do status (e, numa emboscada, pela
+mensagem na batalha); o retrato não muda.
+
+**Retratos:** cada herói, NPC e monstro tem um retrato em SVG, desenhado num
+disco (azul para a party e os NPCs, vermelho para os inimigos), na batalha,
+nos cartões do menu, no diálogo e na wiki. Quem ainda não tem desenho mostra
+as iniciais do nome.
 
 ### IA dos inimigos
 
@@ -868,7 +967,9 @@ chamado X caiu pelos heróis", "todos os aliados chamados X caíram") são lidas
 de novo **no instante** em que um aliado cai: a reação vira a próxima ação do
 monstro, trocando a que ele já anunciava. Uma condição pode juntar várias
 (**todas** precisam valer) e pode exigir que o monstro esteja **sozinho**
-(nenhum aliado de pé).
+(nenhum aliado de pé). Uma regra que poria **nele mesmo um status que ele
+ainda tem** (Voo da Harpia de Prata ainda ativo, Foco, Haste) é pulada, e vale
+a próxima: o monstro nunca gasta a vez renovando o que já tem.
 
 Um monstro pode **chamar reforços**: uma técnica traz uma criatura nova para o
 lado dele, com HP cheio, enquanto houver menos de N de pé (o próprio
@@ -907,8 +1008,8 @@ e **o quê** (Atacar, uma magia/técnica que conhece, um item).
 ```ts
 // exemplo (Arqueira)
 [
-  { quem: "Aliado", quando: "nocauteado",        faz: "Pena da Revivência" },
-  { quem: "Aliado", quando: "HP < 30%",          faz: "Poção" },
+  { quem: "Aliado", quando: "nocauteado",        faz: "Revival Stone" },
+  { quem: "Aliado", quando: "HP < 30%",          faz: "Health Potion" },
   { quem: "Inimigo", quando: "3+ inimigos de pé", faz: "Chuva de Flechas" },
   { quem: "Inimigo", quando: "não o mais resistente", faz: "Tiro Certeiro" },
   { quem: "Inimigo", quando: "HP ≥ 50%",          faz: "Flecha Venenosa" },
@@ -1018,7 +1119,7 @@ máximo).
 | 2 | 1 | +dano **ou** +efeito |
 | 3 | 2 | +1 alvo (e +MP) **ou** +golpe **ou** +crítico/+eco **ou** +status **ou** +duração **ou** −MP |
 | 4 | 2 | ++dano **ou** ++efeito |
-| 5 | 3 | +1 alvo (e +MP) **ou** ++golpe **ou** +crítico/+eco **ou** ++status **ou** ++duração **ou** −−MP **ou** +++dano |
+| 5 | 3 | +1 alvo (e +MP) **ou** ++golpe **ou** ++crítico/++eco **ou** ++status **ou** ++duração **ou** −−MP **ou** +++dano |
 
 - **Quem escolhe:** onde há "ou", o **jogador escolhe** ao subir o nível, entre
   as opções que a habilidade oferece (uma magia sem efeito secundário não
@@ -1043,18 +1144,28 @@ máximo).
 - **+golpe / ++golpe** (níveis 3 e 5): mais golpes na mesma ação (+1, ou +2),
   com mais MP, no lugar do +alvo nas habilidades de vários disparos.
 - **+duração / ++duração** (níveis 3 e 5): o buff em si mesmo dura mais, no
-  lugar do +alvo (os buffs do Archer só valem nele mesmo).
+  lugar do +alvo (os buffs do Archer só valem nele mesmo). Num status
+  inimigo que causa dano ao longo do tempo (a Queimadura da Erupção), a
+  +duração fica ao lado do +status: confiabilidade (chance) contra mais
+  pulsos, que só rendem em luta longa. Nos níveis 2 e 4 ela empataria com o
+  +efeito (os dois são "mais dano de queimadura", 2–7% de diferença).
 - **Linha de dano e de efeito: um passo por ponto.** +dano/+efeito no nível 2
   (1 ponto) dá 1 passo; ++dano/++efeito no nível 4 (2 pontos), 2 passos;
   +++dano no nível 5 (3 pontos), 3 passos. Assim nenhuma escolha fica pior por
   vir mais tarde. Só de dano são 6 passos: o passo é 1/3 da base sem elemento
   (100 → 133 → 200 → 300) e ~13% com elemento (100 → 113 → 140 → 180).
-- **Os traços do nível 3 dobram no nível 5** (++status, ++duração, +crítico
-  20%, −−MP): quem pega só o nível 3 ganha 1×, só o nível 5 ganha 2×, os dois
+- **Os traços do nível 3 dobram no nível 5** (++status, ++duração, ++crítico
+  e ++eco 20%, −−MP): quem pega só o nível 3 ganha 1×, só o nível 5 ganha 2×, os dois
   ganham 3×. Os números de cada traço são **incrementos** sobre o que a
   habilidade já tinha.
 - **Chance de status:** a base + o `+status` + o `++status` nunca passa de 100%;
   quando a intenção é não chegar a 100% (atordoar, paralisar), a base é menor.
+  Um status que vem junto com dano só rola se o alvo sobreviver ao golpe, e
+  o golpe costuma matar; por isso a base dele é generosa: Raio 55%, Golpe de
+  Escudo 45%, Golpe Esmagador, Consagração e Torrente 55%, Erupção, Tremor e
+  Garra das Sombras 60%; nas de vários alvos ao acaso, Tempestade e Chuva de
+  Meteoros 20%, Vulcão 25%, Abismo 35%. O Congelado fica de fora (raro de
+  propósito).
 - **−MP** tira 1/5 do custo e **−−MP** o dobro: com os dois, a habilidade custa
   40% do original, nunca 0.
 - **+crítico / +eco:** no lugar do +alvo, nas habilidades em que mais alvos
@@ -1088,11 +1199,12 @@ ou 3 (ex.: três habilidades no nível 2). Não é uma linha reta.
 - **Objetivo:** classes únicas e equilibradas na sua função; nenhuma classe
   superior, obrigatória na party, nem um trio que vença todos os outros.
 
-**Instrutor:** o nível 1 de cada habilidade é **comprado uma vez** com o
-instrutor da classe, numa cidade. A cidade e o preço seguram as habilidades
-mais fortes para mais tarde na história, e a compra drena dinheiro. A compra
-é **permanente**, mesmo depois de um reset; os níveis seguintes custam só
-pontos.
+**Ordem livre:** nenhuma habilidade é comprada; o jogador sobe as que quiser,
+na ordem que quiser, dentro dos pré-requisitos e dos pontos. Correr atrás de
+uma habilidade muito forte logo cedo é permitido. Se uma delas virar abuso, a
+correção é **subir o custo de MP** dela ou pedir também um **nível de Mastery
+mínimo** além do pré-requisito de habilidade (essa segunda ainda não existe;
+entra quando a primeira habilidade precisar).
 
 **Habilidades de história:** 2 ou 3 por herói, só no Modo História. O herói as
 libera num acontecimento marcante da história; são de graça (sem pontos) e só
@@ -1110,17 +1222,36 @@ Um item especial dá um reset de graça.
 **Monstros:** as habilidades deles não têm nível nem seguem o padrão (podem ser
 de área, ter qualquer custo); o padrão vale só para os jogadores.
 
-**Validação no servidor:** pontos, pré-requisitos, compra no instrutor, classe
-e escolhas de cada nível.
+**Validação no servidor:** pontos, pré-requisitos, classe e escolhas de cada
+nível.
 
 **Onde fica:** as árvores são dados (`content/world/trees.json`), com os
 textos em `locales/*/skills.ftl`. O `content-check` confere o padrão dos 5
 níveis, os pré-requisitos (sem ciclo, nível 1 a 3), o MP (o −MP tira 1/5 do
 custo e o −−MP o dobro, então nada fica abaixo de 40%) e as regras de
 orçamento. A wiki (`/sandbox/wiki/classes`) desenha cada árvore com as setas
-de pré-requisito e mostra cada habilidade nível a nível. A batalha ainda não
-lê a árvore: as classes seguem aprendendo por nível até as 4 do capítulo 1
-(Warrior, Archer, Paladin, Mage) estarem desenhadas.
+de pré-requisito e mostra cada habilidade nível a nível.
+
+**Na batalha:** cada herói luta com a **própria versão** de cada habilidade: a
+ação do conteúdo (`content/actions.json`, o nível 1) mais as escolhas de cada
+nível que ele subiu. Passivas viram bônus de atributo (HP e MP máximos,
+dano e precisão da arma) ou passivas do motor (Contra-ataque, Leitura de
+Tamanho, Aura Protetora…). Uma habilidade só aparece se a arma em mãos
+servir (arco, besta, zarabatana, escudo, arma com elemento).
+
+**Na campanha:**
+- **Mastery EXP:** toda vitória dá também Mastery EXP (a mesma quantia). O
+  nível de Mastery vai até 75; a curva é `77 × (m+1)³`. Os pontos de Mastery
+  são `m + ⌊m/5⌋` no nível `m`.
+- **Janela de Mastery** (botão no topo do jogo): por herói, o nível, a EXP e
+  os pontos livres; por habilidade, o nível atual e as escolhas do próximo
+  nível, cada uma um botão que gasta os pontos. O que falta (um
+  pré-requisito, pontos) aparece no lugar.
+- **Instrutores:** a Loja de Técnicas de Valcrest treina Warrior, Archer e
+  Paladin; a Loja de Magias, o Mage. Eles **resetam** a árvore de um herói
+  dessas classes (500 kalds; todos os pontos voltam).
+- Os heróis que entram com a história já trazem o Mastery deles (Aldren e
+  Rain no nível 8 de Mastery, com as habilidades que usam na cena).
 
 **Ideias de balanceamento anotadas (não aplicar por ora):**
 - O chefe fica mais resistente a um status a cada vez que o recebe.
@@ -1277,7 +1408,7 @@ fora das 9 e sem árvore.
   MP. Usar um item pelo comando Item não gasta MP.
 - Também tem algumas técnicas e magias comuns.
 
-**Tamanho × tipo de arma** (plano aprovado, ainda não implementado): todo
+**Tamanho × tipo de arma:** todo
 monstro e personagem tem um tamanho (Pequeno, Médio, Grande; personagens são
 Médios), e o tipo da arma multiplica o dano conforme o tamanho do alvo. A
 tabela é a do Ragnarok Online pré-renewal, copiada de propósito (já testada
@@ -1301,6 +1432,30 @@ em jogo); besta e zarabatana são nossas.
 
 Sem livro, chicote, instrumento, arma de fogo nem shuriken (nenhuma classe
 os usa).
+
+**Identidade de cada tipo de arma:** além do tamanho, cada tipo tem um
+Attack próprio (um multiplicador sobre a espada do mesmo nível: espada nível
+1 = 8, 3 = 13, 6 = 19, 10 = 28, 15 = 38, 20 = 48, 21 = 50) e uma
+**assinatura** que vale para quem a empunha (`WeaponKind::signature`):
+
+| Arma | Attack | Acerto | Assinatura |
+| --- | --- | --- | --- |
+| Adaga | ×0,65 | 100% | +15% de crítico |
+| Espada | ×1,0 | 100% | +5% de crítico; deixa usar escudo |
+| Espadão | ×1,4 | 90% | o maior Attack corpo a corpo; duas mãos |
+| Lança | ×1,25 | 100% | +10% de crítico (estocada) |
+| Machado | ×1,45 | 85% | +50% de dano no crítico |
+| Maça | ×1,15 | 95% | ignora 30% da Defense (esmaga armadura) |
+| Arco | ×1,05 | 100% | +5% de crítico |
+| Besta | ×1,3 | 90% | ignora 15% da Defense (virote perfurante) |
+| Zarabatana | ×0,55 | 100% | +15 pontos na chance dos status que o usuário causa |
+| Cajado | ×0,5 | — | Magic Defense; o Attack dele pesa ×5 no Magic Attack |
+
+Exemplo (Warrior ou Archer nível 15, arma do nível 15, ataque básico, dano
+médio sem crítico): contra um alvo médio, a maça (403) e a besta (428) lideram
+por ignorar armadura; contra um grande, o machado (461) e o espadão (449);
+contra um pequeno, o arco (390). A adaga e a zarabatana batem pouco, e
+compensam no crítico e nos status.
 
 - **Cajados e cetros:** os neutros são corpo a corpo (Mage, Priest, Shaman; o
   Warrior também pode usar). Os elementais são de longo alcance, só para
@@ -1334,9 +1489,9 @@ A história, a linha do tempo, as fichas e o enredo cena a cena estão em
 | --- | --- | --- |
 | **Brookhollow** (início) | O vilarejo: casa de Tauryen, praça, trigais, moinho, cemitério da colina | Nenhum: a primeira luta é na floresta |
 | **Floresta de Burrowood** | A estrada (mais segura), a toca escondida, a nascente, a margem do riacho, o toco velho, o carvalho caído, o mirante, a mata fechada e o **acampamento goblin** de **Grosk Dente-Quebrado** (o chefe hobgoblin; abre quando Lyra entra); a **Ravina**, entrada das Ravinas de Burrowood (precisa da Corda, vendida no mercado de Valcrest); secreto: o **Covil Escuro** (Lanterna), uma instância própria com Hobgoblins comuns, Morcegos e Trolls da Caverna (mais fortes que o resto da floresta), salão e covil com lutas fixas, poço de descanso no meio e tesouro no fim | Goblin, Goblin Arqueiro, Goblin Xamã (níveis 2–5), Lobo da Floresta, Saqueador; chefe **Hobgoblin** (nível 10, com 2 goblins) |
-| **Valcrest** (cidade de fronteira) | A cidade (Guilda, quadro de missões, Arsenal, Boticário, Mercado, Pousada, Templo; lojas de Magias e Técnicas, Taverna e Castelo fechados por ora; na chegada com Lyra, só o posto do exército até o relatório: ela avisa ao tentar outro caminho) e o **Esgoto de Valcrest**, 2 instâncias subterrâneas (guardas barram a entrada até a caçada aos ratos começar) | Nível 1 (Bronze, 6–9): ratos, gosma, barata; nível 2 (Prata iniciante, 14–18): rato mutante, sanguessuga, rastejador; chefe **Lich Ferido** (nível 56, atributos −65%, 2000/14000 HP), com dois Zumbis. Esgoto 1: depósito (Pé de Cabra), tanque de transbordo, sala das goteiras e o **cano antigo** secreto (Pé de Cabra). Esgoto 2: casa de bombas, galeria alagada, a **parede quebrada** (zona segura, sem monstros), descanso no meio do nível, a secreta **cisterna escura** (Lanterna) e a **grade enferrujada** (Pé de Cabra, só depois do Lich; antes, um lembrete do objetivo) que leva às **Galerias Gradeadas** (Morcegos do Esgoto, Gosmas Ácidas, Troll do Esgoto; altar de descanso no meio, tesouro no fim). Um **Rio Subterrâneo** secreto liga as Galerias ao Covil Escuro da floresta, nos dois sentidos; como o esgoto fecha depois do Lich, o rio é a entrada das Galerias, e só abre **depois do Lich e de uma quest futura** (investigar a passagem secreta do Covil, flag `den-passage-quest`), que ainda não existe. Encontros no esgoto: média de ~2 monstros, grupos de 4 raros; ratos deixam Poções |
-| **Planícies de Valcrest** (oeste da cidade) | Entrada pelo **portão oeste** de Valcrest (os guardas barram até a missão das ervas: alguém importante está chegando). O **rio** ao sul, com 4 nodes seguindo para oeste (a margem das ervas entre eles); a **bifurcação** no centro, com saídas para oeste e noroeste (cidades futuras; fechadas: "Ainda tenho negócios em Valcrest"); ao norte/nordeste a entrada do **pântano** (fechada durante a missão: "O rio fica para o sul"; a instância vem depois) | 3 tipos de rio (crocodilo e outros) e 4 de campo, níveis ~14–18; o **Elemental da Água** (nível 33) vem com a história |
-| **Ravinas de Burrowood** (entrada no node Ravina da floresta, com Corda) | 18 nodes subindo: a trilha se divide em 2 ramos, um deles em mais 2, e o mais longo fecha um círculo; o **ninho** no alto (sempre aberto; a Harpia só aparece nele durante a caça); descanso no meio, baús | 6 tipos, níveis 19–28, mais fortes conforme se sobe; chefe **Harpia de Prata** (nível 28, 5600 HP, sozinha, imune a Terra): Splendid Barrier (Barrier + Magic Barrier 60 s, renova 3 turnos depois de acabar), Harpie Shriek (Silêncio em todos, 30 s), Flight (Voo 120 s aos 70% e aos 30% do HP, renovando), Cross-cutter (2 alvos, só voando, a cada ~3 turnos), Thunderous Feather (Raio num alvo + Paralisia 15 s), Vendaval Cortante (Vento em todos + Slow 15 s, uma vez, com HP ≤ 20%) |
+| **Valcrest** (cidade de fronteira) | A cidade (Guilda, quadro de missões, Arsenal, Boticário, Mercado, Pousada, Templo; lojas de Magias e Técnicas, Taverna e Castelo fechados por ora; na chegada com Lyra, só o posto do exército até o relatório: ela avisa ao tentar outro caminho) e o **Esgoto de Valcrest**, 2 instâncias subterrâneas (guardas barram a entrada até a caçada aos ratos começar) | Nível 1 (Bronze, 6–9): ratos, gosma, barata; nível 2 (Prata iniciante, 14–18): rato mutante, sanguessuga, rastejador; chefe **Lich Ferido** (nível 56, atributos −65%, 5880/41165 HP), com dois Zumbis. Esgoto 1: depósito (Pé de Cabra), tanque de transbordo, sala das goteiras e o **cano antigo** secreto (Pé de Cabra). Esgoto 2: casa de bombas, galeria alagada, a **parede quebrada** (zona segura, sem monstros), descanso no meio do nível, a secreta **cisterna escura** (Lanterna) e a **grade enferrujada** (Pé de Cabra, só depois do Lich; antes, um lembrete do objetivo) que leva às **Galerias Gradeadas** (Morcegos do Esgoto, Gosmas Ácidas, Troll do Esgoto; altar de descanso no meio, tesouro no fim). Um **Rio Subterrâneo** secreto liga as Galerias ao Covil Escuro da floresta, nos dois sentidos; como o esgoto fecha depois do Lich, o rio é a entrada das Galerias, e só abre **depois do Lich e de uma quest futura** (investigar a passagem secreta do Covil, flag `den-passage-quest`), que ainda não existe. Encontros no esgoto: média de ~2 monstros, grupos de 4 raros; ratos deixam Poções |
+| **Planícies de Valcrest** (oeste da cidade) | Entrada pelo **portão oeste** de Valcrest (os guardas barram até a missão das ervas: alguém importante está chegando). O **rio** ao sul, com 4 nodes seguindo para oeste (a margem das ervas entre eles); a **bifurcação** no centro, com saídas para oeste e noroeste (cidades futuras; fechadas: "Ainda tenho negócios em Valcrest"); ao norte/nordeste a entrada do **pântano** (fechada durante a missão: "O rio fica para o sul"; a instância vem depois) | 3 tipos de rio (crocodilo e outros; o crocodilo é o mais comum: ~metade dos grupos nas trilhas do rio, 70% na margem das ervas) e 4 de campo, níveis ~14–18; o **Elemental da Água** (nível 33) vem com a história |
+| **Ravinas de Burrowood** (entrada no node Ravina da floresta, com Corda) | 18 nodes subindo: a trilha se divide em 2 ramos, um deles em mais 2, e o mais longo fecha um círculo; o **ninho** no alto (sempre aberto; a Harpia só aparece nele durante a caça); descanso no meio, baús | 6 tipos, níveis 19–28, mais fortes conforme se sobe; chefe **Harpia de Prata** (nível 28, 7595 HP, sozinha, imune a Terra): Splendid Barrier (Barrier + Magic Barrier 60 s, renova 3 turnos depois de acabar), Harpie Shriek (Silêncio em todos, 30 s), Flight (Voo 45 s aos 70% e aos 30% do HP; não renova enquanto ainda voa), Cross-cutter (2 alvos, só voando, a cada ~3 turnos), Thunderous Feather (Raio num alvo + Paralisia 15 s), Vendaval Cortante (Vento em todos + Slow 15 s, uma vez, com HP ≤ 20%) |
 
 As **Catacumbas** (sob o castelo; Platina a Diamante) aparecem só como "???"
 no salão do esgoto; a instância vem depois.
@@ -1346,8 +1501,9 @@ no salão do esgoto; a instância vem depois.
 de Valcrest. **Cenas e mecânicas pendentes** da continuação (depois das fichas
 dos irmãos Ashby, em `STORY.md`): conselho de Delia e a regra de subir de rank,
 a coleta de ervas (2–4 por coleta, cada uma com uma batalha sem emboscada;
-chuva a partir de 6), o Elemental da Água (só dano mágico, Focus, fuga com
-timer de 15 s ao perder 30% do HP), o quarto na Guilda e o pesadelo, e a caça
+chuva a partir de 6), o Elemental da Água (ataca só com magia, mas golpes
+físicos o ferem normalmente, sem imunidade; Focus; fuga com timer de 15 s ao
+perder 30% do HP), o quarto na Guilda e o pesadelo, e a caça
 da Harpia de Prata.
 
 **Heróis e convidados:**
@@ -1359,16 +1515,60 @@ da Harpia de Prata.
 | **Cabo Merrick** | Guarda (Cover) | Convidado no esgoto, nível 20 |
 | **Tobin** | Soldado | Convidado no esgoto, nível 10 |
 
-**Equipamento:** três slots por herói: **Arma**, **Armadura** e
-**Acessório** (amuletos, anéis, capas). Um equipamento pode aumentar o dano de
-um elemento (a capa de Rain: +20% em Raio; o Amuleto de Água: +20% em Água).
-Monstros podem deixar equipamento.
+**Equipamento:** oito slots por herói: **mão direita** (arma), **mão
+esquerda** (escudo; vazia sob arma de duas mãos), **cabeça, peito, pernas,
+pés** (armadura), **capa** e **acessório**.
+- **Armas:** adaga, espada, espada grande, lança, machado, maça, arco, besta,
+  zarabatana e cajado. São de duas mãos: espada grande, lança, machado,
+  arco, besta e cajado.
+- **Armaduras:** três tipos, Metal (mais Defense), Leather (as duas, e
+  esquiva) e Fabric (mais Magic Defense); cada classe veste um. A partir do
+  nível 6, cada peça tem uma versão **rúnica** (menos Defense, mais Magic
+  Defense): o que mais varia entre peças do mesmo tipo é a defesa física e a
+  mágica.
+- **Escudos:** Heavy (mais Defense), Sturdy (as duas) e Light (pouca, e
+  esquiva).
+- **Por classe:**
+
+  | Classe | Armadura | Escudos | Armas |
+  | --- | --- | --- | --- |
+  | Warrior | Metal | Sturdy, Light | Adaga, espada, espada grande, lança, machado, maça |
+  | Archer | Leather | Light (só com zarabatana) | Arco, besta, zarabatana |
+  | Paladin | Metal | Heavy, Sturdy, Light | Espada, maça |
+  | Mage | Fabric | — | Cajado |
+
+- **Nível base mínimo** para vestir: **1, 3, 6, 10, 15, 21, 28, 36, 45, 55,
+  66, 78, 91**; **especiais** (efeito extra, muito raros, Epic) nos níveis
+  **20, 35, 50, 65, 80, 95**; **únicos** (os melhores, de raid) no **99**.
+  Vale para qualquer tipo de equipamento. Feitos por enquanto: até o 21 (e os
+  especiais do 20: Lâmina Ardente, Arco Coração-do-Vento, Cajado Chama-Marés).
+- **Capa e acessório:** no mínimo Rare; só caem de monstros (nunca à venda).
+  Um equipamento pode aumentar o dano de um elemento (a Capa da Tempestade de
+  Rain: +20% em Raio; o Amuleto da Água: +20% em Água).
+- **Janela da loja:** uma tela como as do menu. No topo, Comprar ou Vender
+  (Tab), o dinheiro e Sair. Embaixo, três colunas: os tipos (←/→), agrupados
+  em Armas (Espadas, Lanças, Machados…), Armaduras, Escudos e Outros
+  (Acessórios, Ferramentas, Loot), mais Itens, só os que têm algo; o que há
+  no tipo, com o preço; e o que está sob o cursor: preço, quantos o
+  jogador tem e o que é (o efeito de um item; os números de uma peça, o dano
+  por tamanho de uma arma e quem da party pode usar). Enter compra ou vende um.
+- **Lojas:** vendem até o nível 15, a preços **absurdos**: vale mais tentar
+  o drop. Qualquer loja compra qualquer item ou equipamento por **20% do
+  preço listado**, e itens etc pelo preço deles.
+- **Drops:** até os monstros iniciais deixam peças simples e comuns (que quase
+  nada valem); chefes deixam peças boas com frequência.
+
+**Missões de item:** as missões do mural pedem um **item de missão** dos
+monstros dela (Rabo de Rato, Insígnia Goblin, Cauda de Lobo): ele só cai com a
+missão aceita e não completa, e a missão conta quantos caíram. A caçada dos
+irmãos também (Escama de Crocodilo). O texto diz **"Obtenha"** (ex.: "Obtenha
+10 rabos de rato"), nunca "Mate". Só a caçada da Harpia de Prata conta mortes.
 
 **Missões de coleta:** um node de coleta (ex.: a margem das ervas) só
 funciona com a missão ativa; cada coleta sorteia uma quantidade (ex.: 2–4) e
 traz uma batalha (sem emboscada); o que foi colhido só conta se a batalha for
-vencida. Uma missão pode começar já com progresso (a caçada dos irmãos chega
-em 5/15).
+vencida. Uma missão pode começar já com progresso (os irmãos entram na party
+com 2 escamas: a caçada começa em 2/8).
 
 **Lutas de node com condição:** um node de batalha pode ter `when`; fora
 dela o lugar fica aberto, sem a luta (a Harpia de Prata no ninho só durante a
@@ -1380,9 +1580,16 @@ portões sul e oeste devolvem o jogador para dentro (um node pode ter vários
 eventos de chegada; vale o primeiro cuja condição vale), e o esgoto segue
 fechado.
 
+**Convidados são só leitura:** cada convidado tem uma Mastery Tree só dele,
+com as habilidades que traz no **nível 1**; a cena que o traz diz quais
+(sem dizer, valem as do herói). Ele não ganha EXP nem Mastery EXP, não sobe
+nenhuma habilidade e o jogador não troca o equipamento dele; se voltar
+noutra cena, pode trazer outras. O menu mostra tudo dele, sem editar.
+
 **Convidados usam a própria bolsa**, nunca a mochila do jogador: cada um
 entra em toda batalha com os itens dele, renovados a cada luta (Merrick: 3
-Poções, 1 Superpoção, 1 Pena da Revivência; Tobin: 3 Poções, 1 Antídoto).
+Health Potions, 1 Strong Health Potion, 1 Revival Stone; Tobin: 3 Health
+Potions, 1 Antidote).
 
 **Regras do capítulo (implementação)** — valores iniciais, calibrados no
 simulador:
@@ -1393,19 +1600,30 @@ simulador:
 - **Nodes:** caminho, saída, batalha fixa (uma vez), chefe, baú (uma vez), NPC,
   loja, templo, **pousada** (cura pagando) e **lugar fechado**; um NPC pode
   ter um **mural de missões** (o da Guilda fica no próprio node da Guilda:
-  botão "Ver missões", tecla B) (uma porta trancada, uma loja que ainda não abre; o nome pode ser
+  botão "Ver missões", tecla B; o mural lista as missões à esquerda, com o
+  rank ou a situação, e mostra à direita a que está sob o cursor: quem
+  derrotar ou quem dropa o item, com retrato, nível e chance de drop; onde
+  esses monstros aparecem, ou onde se colhe; o progresso e a recompensa;
+  Enter aceita) (uma porta trancada, uma loja que ainda não abre; o nome pode ser
   "???"). Um node pode disparar uma cena ao chegar. Trilhas e nodes podem
   exigir ou proibir **flags** da história.
+- **Lugar de descanso é seguro:** uma trilha que chega a um templo, altar
+  ou pousada não tem encontros (nem dá para emboscar ali); o
+  `content-check` recusa. Os monstros ficam nas trilhas vizinhas: nas Ravinas,
+  os do Quebra-Vento passaram para as trilhas além do Zigue-Zague; nas
+  Galerias Gradeadas, o Altar e o que só se alcança por ele (desmoronamento,
+  poço do troll, foz do rio) ficaram sem encontros, e as trilhas da galeria
+  dos morcegos subiram de 40% para 50%.
 - **Encontros ao andar:** cada trilha tem chance de 0–100% e uma lista de
   **grupos fixos** (combinações escolhidas à mão, com peso), montados pelo
   nível médio da área: monstros fortes vêm em número limitado (ex.: no máximo
   1 Goblin Xamã, 1 Saqueador ou 1 Rastejador por batalha). Só entram grupos de
   **até 3 inimigos**, ou até o tamanho da party quando ela é maior (party de
-  4: grupos de 4). 5% dos encontros são emboscada inimiga; em batalhas fixas o
+  4: grupos de 4). Um grupo pode ter condição (`when`): em Burrowood, os
+  grupos de 3 só aparecem depois de encontrar a Lyra. 5% dos encontros são emboscada inimiga; em batalhas fixas o
   jogador pode tentar **Emboscada** (efeito em 20%).
-- **Furtar** (Saqueador): chance de `40% + (DES dele − DES do alvo) + 3 ×
-  (nível dele − nível do alvo)`, entre 5% e 80%, de levar 1 item aleatório da
-  mochila; o item furtado aparece sobre quem foi roubado ("Furtado: Poção").
+- **Furtar** (Saqueador): a chance é a da habilidade (40%) de levar 1 item
+  aleatório da mochila; o item furtado aparece sobre quem foi roubado ("Furtado: Poção").
   Com o item na mão, a próxima ação dele é **Fugir** (anunciada enquanto a
   barra enche, como qualquer ação): ao sair, vai embora com o item. Derrubá-lo
   antes devolve o item ("Recuperado: Poção" sobre ele). Quem foge não dá EXP, Kalds, itens nem conta para
@@ -1432,7 +1650,7 @@ simulador:
   **continuam entre batalhas**.
 - **Moeda:** **Kald** (plural Kalds), a mesma em todos os reinos; número na
   HUD.
-- **Equipamento:** arma e armadura por herói (acessório fica para depois).
+- **Equipamento:** ver Equipamento acima (oito slots).
 - **Derrota:**
   - **Campaign:** tela de **Game Over** e volta ao último **auto save** (o
     que veio depois se perde; a sorte dos encontros segue, sem repetir a
@@ -1486,10 +1704,34 @@ a trilha até ele acendem no mapa, Enter vai, Esc/X ou Tab fecham.
   - **Ações:** as que algum herói da party conheceu, mais as dos monstros e
     itens já liberados.
   - **Batalha** (status e elementos): tudo liberado desde o começo.
+  - **Lugares:** cada instância com os nodes que o jogador já pisou. No
+    topo, um **minimapa** do lugar com o terreno, as trilhas e os nodes
+    numerados como no índice; os vizinhos ainda não pisados aparecem como
+    "?". Em cada node: a descrição; para onde a saída leva; quem conversa (e
+    as missões postadas); o conteúdo do baú; os monstros que podem aparecer,
+    com o nível (das trilhas que tocam o node, da luta fixa ou da coleta; os
+    ainda não enfrentados só contados). Abaixo, as **cenas da história** e as
+    **conversas da party** escritas fala por fala (`Personagem: "fala"`), só
+    as já vistas, com as não vistas contadas entre parênteses; por último,
+    todos os pensamentos do **Olhar ao redor**, mesmo os não vistos. A conta
+    guarda as cenas vistas; um save de antes disso conta como vistas as cenas
+    que definiram flags que ele tem e as conversas que já teve. Na wiki
+    completa, tudo.
   - O que o jogador conhece fica no progresso compartilhado da conta; o Game
     Over não o tira.
 - **Wiki completa** (`/sandbox/wiki`, só nas builds com sandbox): tudo o que
   o conteúdo tem, para o autor.
+- **Calculadora de dano** (seção das regras, nas duas wikis): escolhe classe,
+  nível, atributos (o crescimento da classe ou distribuídos à mão, com o
+  orçamento de pontos do nível: o que a distribuição da classe custaria
+  naquele nível), equipamento por slot, habilidade (com o nível dela, pegando
+  a opção de dano onde houver) e monstro (ou um alvo neutro: sem Defesa, sem
+  elemento, médio). O servidor responde com os números da própria batalha
+  (a prévia sobre um inimigo analisado: sem crítico), e a página desenha
+  **Dano × Nível** do 1 ao 99 com o mesmo equipamento, habilidade e monstro:
+  a faixa do menor ao maior sorteio, a média, o ponto da build no nível dela,
+  e o HP do monstro tracejado; mostra também Attack, Magic Attack, chance de
+  acerto e quantos golpes derrubam o monstro.
 - **Formato:** um site de banco de dados profissional, claro, à parte do
   visual do jogo (no estilo do RateMyServer para Ragnarok).
   - **Cabeçalho** com busca em tudo (monstros, itens, equipamentos,
@@ -1534,8 +1776,8 @@ Online):
 - Monstros e missões dão experiência de base e de Mastery.
 - Meta de balanceamento: ao chegar no nível base 99, o personagem está por volta
   do Mastery 60–63; os últimos pontos vêm depois.
-- Equipamento por classe, em 8 slots: **mão direita, mão esquerda, cabeça,
-  peito, calça, pés, capa e acessório**. Sem crafting no MVP.
+- Equipamento por classe, em 8 slots (ver Equipamento, no capítulo 1). Sem
+  crafting no MVP.
 
 ### Áreas de caça
 
@@ -2195,7 +2437,7 @@ entram quando o jogo sair do sandbox para o Modo História.
 - [ ] Nome do jogo.
 - [ ] **Raças de monstros** (base: as do Tibia, escolhendo as que combinam com o jogo): para que servem em batalha (bônus de habilidades e equipamentos contra uma raça) e na wiki.
 - [ ] O resto do capítulo 1 depois do esgoto (`STORY.md`, enredo).
-- [ ] Mastery Tree (regras fechadas, ver §4): as 9 classes, as árvores, os instrutores (no lugar das lojas de Magias e de Técnicas, hoje fechadas) e o preço dos resets; runas.
+- [ ] Mastery Tree (as 4 classes do capítulo 1 feitas, ADRs 0031 e 0032): as outras 5 classes, os três tipos de reset e o item de reset grátis; runas.
 - [ ] Penalidade da ressurreição no Templo, no Multiplayer.
 - [ ] Arte de verdade para mapas, nodes, avatares e cenas (hoje: formas SVG provisórias).
 - [x] Contas: username e senha próprios, recovery key no cadastro (ver Contas, §5). E-mail e login social ficam para depois.

@@ -103,9 +103,9 @@ objective-valcrest = Leve Lyra de volta a Valcrest
 objective-guild = Inscreva-se na Guilda de Aventureiros
 objective-lich-clues = Procure pistas do Lich no esgoto
 objective-lich-trail = Siga a trilha do Lich
-quest-sewer-rats = Mate 20 ratos
-quest-burrowood-goblins = Mate 10 goblins em Burrowood
-quest-burrowood-wolves = Mate 6 lobos em Burrowood
+quest-sewer-rats = Obtenha 10 rabos de rato
+quest-burrowood-goblins = Obtenha 10 insígnias goblin em Burrowood
+quest-burrowood-wolves = Obtenha 6 caudas de lobo em Burrowood
 
 ## Cenas
 
@@ -211,7 +211,7 @@ dialogue-sewer-squad-6 = Não sou civil. Sou da Guilda de Aventureiros, e membro
 dialogue-sewer-squad-7 = Tauryen mostra a insígnia de Bronze.
 dialogue-sewer-squad-8 = Missões do próprio rank ou abaixo, novato. Caçar um Lich é missão de rank Platina.
 dialogue-sewer-squad-9 = Eu não falei em caçar Lich. Eu vim caçar os ratos do esgoto.
-dialogue-sewer-squad-10 = Tauryen mostra a folha da missão que pegou no quadro da Guilda: "Mate 20 ratos". Rank Bronze.
+dialogue-sewer-squad-10 = Tauryen mostra a folha da missão que pegou no quadro da Guilda: "Obtenha 10 rabos de rato". Rank Bronze.
 dialogue-sewer-squad-11 = ...Isso é...
 dialogue-sewer-squad-12 = Mas eu também não posso deixar as pessoas da cidade em perigo. Vou fazer o melhor pra achar pistas de onde foi o Lich ferido.
 dialogue-sewer-squad-13 = Ferido? O Lich está ferido?!
@@ -221,7 +221,7 @@ dialogue-sewer-squad-16 = ...Um Lich ferido muda tudo. Muito bem, aventureiro. F
 dialogue-sewer-squad-17 = Sim, senhor!
 
 dialogue-delia-board-1 = Enquanto isso, na Guilda...
-dialogue-delia-board-2 = Delia passa pelo quadro de missões. Falta uma folha: "Mate 20 ratos".
+dialogue-delia-board-2 = Delia passa pelo quadro de missões. Falta uma folha: "Obtenha 10 rabos de rato".
 dialogue-delia-board-3 = ...Então foi isso que você fez, novato.
 dialogue-delia-board-4 = Ela sorri.
 
@@ -314,6 +314,39 @@ label-harpy-nest = Ninho no Topo
 label-eyrie-rim = Beira do Penhasco
 label-bone-shelf = Prateleira de Ossos
 label-echo-gorge = Garganta do Eco
+label-village-edge = Saída da Vila
+label-clawed-tunnel = Túnel Arranhado
+label-den-crossing = Cruzamento dos Túneis
+label-ravine-floor = Fundo da Ravina
+label-east-scree = Cascalheira Leste
+label-west-ledge = Saliência Oeste
+label-boulder-path = Passagem das Rochas
+label-switchback = Zigue-Zague
+label-summit-path = Trilha do Vento
+label-east-ridge = Crista Leste
+label-crumbling-ledge = Saliência Esfarelada
+label-forest-road = Estrada da Floresta
+label-cart-tracks = Marcas de Carroça
+label-forest-fork = Bifurcação da Floresta
+label-camp-trail = Trilha dos Goblins
+label-north-stretch = Trecho Norte
+label-rapids = Corredeiras
+label-dirt-road = Estrada de Terra
+label-riverside-path = Trilha do Rio
+label-windy-meadow = Campina dos Ventos
+label-tall-grass = Capim Alto
+label-grassy-hill = Colina Gramada
+label-ladder-landing = Pé da Escada
+label-low-tunnel = Túnel Baixo
+label-channel-tunnel = Túnel do Canal
+label-vaulted-junction = Cruzamento Abobadado
+label-slime-trail = Trilha de Gosma
+label-rat-run = Corredor dos Ratos
+label-clawed-passage = Passagem Arranhada
+label-dripping-crossing = Cruzamento das Goteiras
+label-central-crossing = Cruzamento Central
+label-crawler-run = Corredor dos Rastejadores
+label-bat-gallery = Galeria dos Morcegos
 
 ## Chapter 1, scenes 15–21
 
@@ -324,7 +357,7 @@ objective-back-to-guild = Entregue as missões a Delia, na Guilda
 objective-sleep = Volte à Guilda quando quiser dormir
 objective-silver-harpy = Cace a Harpia de Prata nas Ravinas de Burrowood
 quest-herb-gathering = Colha 10 Erva-Ribeira
-quest-crocodile-hunt = Mate 15 crocodilos do rio
+quest-crocodile-hunt = Obtenha 8 escamas de crocodilo do rio
 quest-silver-harpy-hunt = Cace a Harpia de Prata
 
 dialogue-delia-advice-1 = Tauryen volta à Guilda. Atrás do balcão, Delia ergue os olhos e abre um sorriso.
@@ -361,7 +394,7 @@ dialogue-herbs-rain-2 = Melhor terminarmos logo. Chuva na beira do rio não é b
 dialogue-herbs-done-1 = Dez punhados de Erva-Ribeira, bem guardados no saco.
 dialogue-herbs-done-2 = As ervas estão completas!
 
-dialogue-crocodiles-done-1 = Quinze. Com esse, a nossa missão está cumprida.
+dialogue-crocodiles-done-1 = Oito escamas. Com essa, a nossa missão está cumprida.
 
 dialogue-elemental-ambush-1 = As duas missões estão cumpridas. A chuva já cai forte, e o rio corre agitado, barrento.
 dialogue-elemental-ambush-2 = Graças à sua ajuda, terminamos a tempo, Tauryen. Com o rio desse jeito, seria muito difícil continuar.

@@ -4,6 +4,7 @@ use serde::Serialize;
 
 use crate::action::Affinity;
 use crate::battle::Outcome;
+use crate::element::Element;
 use crate::ids::{ActionId, CombatantId, ItemId};
 use crate::status::StatusKind;
 
@@ -88,6 +89,9 @@ pub enum BattleEvent {
         guarded: bool,
         /// Elemental affinity that changed the damage, if any.
         affinity: Option<Affinity>,
+        /// The element it struck with (an action's own, a weapon's, an
+        /// arrow's); `None` for a plain blow.
+        element: Option<Element>,
     },
     /// HP restored by an action.
     Healed {
@@ -95,6 +99,13 @@ pub enum BattleEvent {
         target: CombatantId,
         /// HP actually restored (capped at max HP).
         amount: u32,
+    },
+    /// MP taken by a Mana Drain.
+    MpDrained {
+        /// From whom.
+        target: CombatantId,
+        /// MP taken.
+        amount: u16,
     },
     /// MP restored by an action.
     MpRestored {
@@ -154,6 +165,16 @@ pub enum BattleEvent {
         target: CombatantId,
         /// HP lost.
         amount: u32,
+    },
+    /// Burn pulse: Fire damage, through the elemental table and a Magic
+    /// Barrier.
+    BurnDamaged {
+        /// Who.
+        target: CombatantId,
+        /// HP lost (0 when its element is immune to Fire).
+        amount: u32,
+        /// Elemental affinity that changed the damage, if any.
+        affinity: Option<Affinity>,
     },
     /// Regen pulse.
     Regenerated {
@@ -291,4 +312,8 @@ pub enum StatusEndReason {
     Hit,
     /// The combatant's own gauge filled (Distracted).
     GaugeFull,
+    /// A foe's action took it off (a buff).
+    Dispelled,
+    /// It did its work and is gone (an Aegis that spared a killing blow).
+    Spent,
 }

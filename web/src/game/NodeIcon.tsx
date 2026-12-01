@@ -65,6 +65,13 @@ export function NodeIcon({ node }: Props) {
           <path d="M-9 11 a9 8 0 0 1 18 0" />
         </g>
       )
+    case 'trainer':
+      return (
+        <g className="node-icon node-icon--shop">
+          <circle r="18" />
+          <path className="node-icon__line" d="M-7 6l7-13 7 13zM0 -1v5" />
+        </g>
+      )
     case 'shop':
       return (
         <g className="node-icon node-icon--shop">

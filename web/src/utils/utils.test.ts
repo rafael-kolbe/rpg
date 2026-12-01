@@ -21,9 +21,27 @@ describe('percentOf', () => {
 })
 
 describe('initialsOf', () => {
-  test('takes the first letters of the first words', () => {
-    expect(initialsOf('Forest Wolf')).toBe('FW')
-    expect(initialsOf('Lobo da Floresta', 3)).toBe('LDF')
+  test('takes the first letter of the first two words', () => {
+    expect(initialsOf('Goblin Archer')).toBe('GA')
+    expect(initialsOf('Tauryen')).toBe('T')
+  })
+
+  test('skips lowercase connectives', () => {
+    expect(initialsOf('Lobo da Floresta')).toBe('LF')
+    expect(initialsOf('Abutre do Despenhadeiro')).toBe('AD')
+  })
+
+  test('splits hyphenated names', () => {
+    expect(initialsOf('Caranguejo-de-Pedra')).toBe('CP')
+    expect(initialsOf('Rã-Touro Gigante')).toBe('RT')
+  })
+
+  test('drops accents', () => {
+    expect(initialsOf('Gosma Ácida')).toBe('GA')
+    expect(initialsOf('Élan')).toBe('E')
+  })
+
+  test('falls back to every word when none is capitalized', () => {
     expect(initialsOf('  slime ')).toBe('S')
   })
 })

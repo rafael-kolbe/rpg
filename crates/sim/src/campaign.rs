@@ -27,6 +27,16 @@ const MAX_BATTLE_TICKS: u32 = 6000;
 const MAX_TRIES: u32 = 12;
 /// Wins to grind after a defeat.
 const GRIND_WINS: u32 = 4;
+/// Kalds a gear purchase leaves for potions, beyond a night at the inn.
+const GEAR_RESERVE: u32 = 400;
+
+/// A party member's name, for the log.
+fn state_name(game: &Game, hero: usize) -> String {
+    game.save()
+        .party
+        .get(hero)
+        .map_or_else(String::new, |h| h.hero.to_string())
+}
 
 /// What to do at a node.
 #[derive(Debug, Clone, Copy)]
@@ -54,7 +64,7 @@ const ROUTE: &[(&str, &str, Goal)] = &[
     ("burrowood", "brook-bank", Goal::Use),
     ("burrowood", "old-stump", Goal::Use),
     ("burrowood", "clearing", Goal::Visit),
-    ("burrowood", "fork", Goal::TrainTo(5)),
+    ("burrowood", "fork", Goal::TrainTo(6)),
     ("burrowood", "spring", Goal::Use),
     ("burrowood", "camp", Goal::Use),
     ("burrowood", "north-edge", Goal::Use),
@@ -84,6 +94,8 @@ const ROUTE: &[(&str, &str, Goal)] = &[
     ("valcrest-sewer-2", "hall", Goal::Visit),
     // Scenes 15–21: Delia's advice, the Plains with the Ashby siblings, the
     // Water Elemental (the bot takes the escape), the night, the hunt.
+    // Technics cost MP: the Plains have no shop, so the bag is filled first.
+    ("valcrest", "apothecary", Goal::Shop),
     ("valcrest", "guild", Goal::Use),
     ("valcrest", "west-gate", Goal::Use),
     ("valcrest-plains", "river-ford", Goal::Visit),
@@ -165,6 +177,9 @@ struct Bot {
     game: Game,
     report: Report,
     log: bool,
+    /// Walking to rest: the way keeps off places where a scene waits (a
+    /// boss ambush), like a player who will not meet it drained.
+    wary: bool,
 }
 
 /// Plays the arc with `seed`. Fails when the bot gets stuck or keeps losing.
@@ -180,6 +195,7 @@ pub(crate) fn play(world: Arc<World>, seed: u64, log: bool) -> anyhow::Result<Re
         world,
         game,
         report: Report::default(),
+        wary: false,
         log,
     };
     bot.settle()?;
@@ -281,6 +297,7 @@ impl Bot {
     }
 
     fn attempt(&mut self, target: &Position, goal: Goal) -> anyhow::Result<Result<(), Stop>> {
+        self.spend_mastery();
         self.rest_when_hurt()?;
         // Resting may have walked into a scene that took the party past this
         // place (out of town, into an area the story locks): it is skipped.
@@ -288,7 +305,20 @@ impl Bot {
             self.say(&format!("  skipped {target:?}: the story moved on"));
             return Ok(Ok(()));
         }
-        if let Err(stop) = self.walk_to(target)? {
+        // Going to a temple to rest keeps off a waiting scene when it can.
+        let to_temple = self
+            .world
+            .map
+            .instances
+            .get(&target.instance)
+            .and_then(|instance| instance.nodes.get(&target.node))
+            .is_some_and(|node| node.kind == NodeKind::Temple);
+        self.wary = to_temple;
+        let wary_way = self.routes().contains_key(target);
+        self.wary = to_temple && wary_way;
+        let walked = self.walk_to(target);
+        self.wary = false;
+        if let Err(stop) = walked? {
             return Ok(Err(stop));
         }
         if self.here() != *target {
@@ -310,6 +340,62 @@ impl Bot {
         }
     }
 
+    // --- Mastery -------------------------------------------------------------
+
+    /// The skills of a hero's build, in order, each with the level the step
+    /// takes it to and the option chosen there.
+    fn build_of(&self, hero: usize) -> Vec<(world::SkillId, u8, u8)> {
+        let save = self.game.save();
+        let Some(state) = save.party.get(hero) else {
+            return Vec::new();
+        };
+        let Some(class) = self
+            .world
+            .map
+            .heroes
+            .get(&state.hero)
+            .and_then(|def| self.world.map.classes.get(&def.class))
+        else {
+            return Vec::new();
+        };
+        let mut reached: BTreeMap<world::SkillId, u8> = BTreeMap::new();
+        class
+            .build
+            .iter()
+            .map(|raise| {
+                let level = reached.entry(raise.skill.clone()).or_insert(0);
+                *level += 1;
+                (raise.skill.clone(), *level, raise.pick)
+            })
+            .collect()
+    }
+
+    /// Spends every hero's Mastery points in its class's build order, like a
+    /// player who planned the build; it stops at the first step the points
+    /// do not pay for.
+    fn spend_mastery(&mut self) {
+        for hero in 0..self.game.save().party.len() {
+            for (skill, level, pick) in self.build_of(hero) {
+                if self.game.save().party[hero].mastery.level_of(&skill) >= level {
+                    continue;
+                }
+                let command = GameCommand::RaiseSkill {
+                    hero: u8::try_from(hero).unwrap_or(u8::MAX),
+                    skill: skill.clone(),
+                    pick,
+                };
+                match self.game.act(command) {
+                    Ok(_) => self.say(&format!(
+                        "  {} raises {skill} to {level}",
+                        state_name(&self.game, hero)
+                    )),
+                    Err(world::GameError::NoPoints) => break,
+                    Err(_) => {}
+                }
+            }
+        }
+    }
+
     /// Rests at the nearest temple of this instance when the party is below
     /// half of its HP, like a player keeping its training safe.
     fn rest_when_hurt(&mut self) -> anyhow::Result<()> {
@@ -325,8 +411,12 @@ impl Bot {
         if hp * 2 >= max && mp * 2 >= max_mp {
             return Ok(());
         }
+        // The way to the temple may cross that boss: patched up first.
+        self.brace()?;
         let here = self.here();
+        self.wary = true;
         let routes = self.routes();
+        self.wary = false;
         let Some(instance) = self.world.map.instances.get(&here.instance) else {
             return Ok(());
         };
@@ -340,10 +430,13 @@ impl Bot {
             })
             .filter_map(|position| routes.get(&position).map(|(d, _)| (*d, position)))
             .min_by_key(|(distance, _)| *distance);
-        if let Some((_, temple)) = temple
-            && self.walk_to(&temple)?.is_ok()
-            && self.here() == temple
-        {
+        let Some((_, temple)) = temple else {
+            return Ok(());
+        };
+        self.wary = true;
+        let walked = self.walk_to(&temple);
+        self.wary = false;
+        if walked?.is_ok() && self.here() == temple {
             self.command(GameCommand::Interact { ambush: false })?.ok();
         }
         Ok(())
@@ -451,7 +544,9 @@ impl Bot {
                     // the next try.
                     return Ok(Err(Stop::Defeated));
                 }
-                SceneView::Shop { .. } | SceneView::Battle => bail!("unexpected scene"),
+                SceneView::Shop { .. } | SceneView::Trainer { .. } | SceneView::Battle => {
+                    bail!("unexpected scene")
+                }
                 SceneView::Dialogue { .. }
                 | SceneView::Victory { .. }
                 | SceneView::Rested
@@ -532,10 +627,10 @@ impl Bot {
             return Vec::new();
         };
         let exists = |node: &NodeId| {
-            instance
-                .nodes
-                .get(node)
-                .is_some_and(|n| self.holds(&n.when))
+            instance.nodes.get(node).is_some_and(|n| {
+                self.holds(&n.when)
+                    && !(self.wary && n.events.iter().any(|event| self.holds(&event.when)))
+            })
         };
         let mut out = Vec::new();
         for trail in instance.trails.iter().filter(|t| self.holds(&t.when)) {
@@ -614,6 +709,42 @@ impl Bot {
 
     /// Drinks potions outside battle for heroes below half HP, where no
     /// temple of this instance offers a free rest instead.
+    /// Drinks a potion for each hero below half of its HP and an ether for
+    /// each below a third of its MP, keeping one of each for battle.
+    fn brace(&mut self) -> anyhow::Result<()> {
+        for index in 0..self.game.view().party.len() {
+            let view = self.game.view();
+            let hero = &view.party[index];
+            let owned = |id: &str| view.inventory.get(&ItemId::new(id)).copied().unwrap_or(0);
+            let mut drinks = Vec::new();
+            if hero.hp * 2 < hero.max_hp {
+                let potion = [
+                    "strong-health-potion",
+                    "health-potion",
+                    "light-health-potion",
+                ]
+                .into_iter()
+                .find(|&id| owned(id) > 1);
+                drinks.extend(potion);
+            }
+            if u32::from(hero.mp) * 3 < u32::from(hero.max_mp) {
+                let ether = ["mana-potion", "light-mana-potion"]
+                    .into_iter()
+                    .find(|&id| owned(id) > 1);
+                drinks.extend(ether);
+            }
+            for item in drinks {
+                self.game
+                    .act(GameCommand::UseItem {
+                        item: ItemId::new(item),
+                        hero: u8::try_from(index)?,
+                    })
+                    .ok();
+            }
+        }
+        Ok(())
+    }
+
     fn patch_up(&mut self) -> anyhow::Result<()> {
         let instance_id = self.here().instance;
         let temple_near = self
@@ -630,10 +761,17 @@ impl Bot {
         if temple_near {
             return Ok(());
         }
-        let potion = ItemId::new("potion");
         let view = self.game.view();
+        let owned = |id: &ItemId| view.inventory.get(id).copied().unwrap_or(0);
+        let Some(potion) = ["health-potion", "light-health-potion"]
+            .map(ItemId::new)
+            .into_iter()
+            .find(|id| owned(id) > 1)
+        else {
+            return Ok(());
+        };
         for (index, hero) in view.party.iter().enumerate() {
-            if hero.hp * 2 < hero.max_hp && view.inventory.get(&potion).copied().unwrap_or(0) > 1 {
+            if hero.hp * 2 < hero.max_hp {
                 let hero = u8::try_from(index)?;
                 self.game
                     .act(GameCommand::UseItem {
@@ -718,31 +856,27 @@ impl Bot {
         let SceneView::Shop { goods, .. } = self.game.view().scene else {
             bail!("not in a shop");
         };
-        // Gear first: better weapon and armor for each hero, when affordable.
-        for hero in self.game.view().party {
-            for slot in [Slot::Weapon, Slot::Armor, Slot::Accessory] {
-                let worn = match slot {
-                    Slot::Weapon => hero.weapon.clone(),
-                    Slot::Armor => hero.armor.clone(),
-                    Slot::Accessory => hero.accessory.clone(),
-                };
-                let score = |id: &EquipmentId| self.score(id);
-                let current = worn.as_ref().map_or(0, &score);
+        // Gear first: a better piece for each hero and slot, when the purse
+        // can spare it beside the inn and the potions.
+        for (index, hero) in self.game.view().party.iter().enumerate() {
+            for slot in self.open_slots(hero) {
+                let current = hero.gear.get(&slot).map_or(0, |id| self.score(id));
                 let best = goods
                     .iter()
                     .filter_map(|entry| match &entry.good {
                         ShopGood::Equipment { id } => Some((id.clone(), entry.price)),
-                        ShopGood::Item { .. } | ShopGood::Tool { .. } => None,
+                        _ => None,
                     })
-                    .filter(|(id, _)| {
-                        self.world.map.equipment.get(id).is_some_and(|def| {
-                            def.slot == slot && def.classes.iter().any(|c| c.as_str() == hero.class)
-                        })
-                    })
-                    .filter(|(id, _)| score(id) > current)
-                    .max_by_key(|(id, _)| score(id));
+                    .filter(|(id, _)| self.wearable(index, slot, id))
+                    .filter(|(id, _)| self.score(id) > current)
+                    .max_by_key(|(id, _)| self.score(id));
+                let spendable = self
+                    .game
+                    .save()
+                    .kalds
+                    .saturating_sub(self.priciest_inn() + GEAR_RESERVE);
                 if let Some((id, price)) = best
-                    && price <= self.game.save().kalds
+                    && price <= spendable
                 {
                     self.game.act(GameCommand::Buy {
                         good: ShopGood::Equipment { id },
@@ -754,10 +888,11 @@ impl Bot {
         self.equip_best()?;
         // Then consumables.
         for (item, wanted) in [
-            ("potion", 8_u16),
-            ("hi-potion", 4),
+            ("health-potion", 8_u16),
+            ("light-health-potion", 6),
             ("antidote", 3),
-            ("ether", 2),
+            ("mana-potion", 20),
+            ("light-mana-potion", 10),
         ] {
             let good = ShopGood::Item {
                 id: ItemId::new(item),
@@ -804,23 +939,53 @@ impl Bot {
         })
     }
 
+    /// The slots a hero fills: all but the left hand under a two-handed
+    /// weapon.
+    fn open_slots(&self, hero: &world::view::HeroView) -> Vec<Slot> {
+        let two_handed = hero
+            .gear
+            .get(&Slot::RightHand)
+            .and_then(|id| self.world.map.equipment.get(id))
+            .and_then(|def| def.weapon)
+            .is_some_and(engine::WeaponKind::two_handed);
+        Slot::ALL
+            .into_iter()
+            .filter(|&slot| !(two_handed && slot == Slot::LeftHand))
+            .collect()
+    }
+
+    /// Whether party member `index` may wear `id` in `slot` now: its class,
+    /// its level.
+    fn wearable(&self, index: usize, slot: Slot, id: &EquipmentId) -> bool {
+        let save = self.game.save();
+        let Some(state) = save.party.get(index) else {
+            return false;
+        };
+        let class = self
+            .world
+            .map
+            .heroes
+            .get(&state.hero)
+            .and_then(|def| self.world.map.classes.get(&def.class));
+        self.world.map.equipment.get(id).is_some_and(|def| {
+            def.slot == slot
+                && def.level <= state.level
+                && class.is_some_and(|class| class.gear.fits(def))
+        })
+    }
+
     /// Puts on the best piece in the bag for each hero and slot.
     fn equip_best(&mut self) -> anyhow::Result<()> {
         for (index, hero) in self.game.view().party.iter().enumerate() {
-            for slot in [Slot::Weapon, Slot::Armor, Slot::Accessory] {
-                let worn = match slot {
-                    Slot::Weapon => hero.weapon.clone(),
-                    Slot::Armor => hero.armor.clone(),
-                    Slot::Accessory => hero.accessory.clone(),
-                };
-                let current = worn.as_ref().map_or(0, |id| self.score(id));
+            for slot in self.open_slots(hero) {
+                let current = hero.gear.get(&slot).map_or(0, |id| self.score(id));
                 let best = self
                     .game
                     .view()
                     .bag
                     .iter()
-                    .filter(|entry| entry.slot == slot && entry.classes.contains(&hero.class))
                     .map(|entry| entry.id.clone())
+                    .filter(|id| self.wearable(index, slot, id))
                     .max_by_key(|id| self.score(id));
                 if let Some(id) = best.filter(|id| self.score(id) > current) {
                     self.game.act(GameCommand::Equip {

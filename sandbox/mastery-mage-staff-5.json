@@ -1,0 +1,2532 @@
+{
+ "campaign": {
+  "party": [
+   {
+    "hero": "tauryen",
+    "level": 70,
+    "mastery": [
+     {
+      "skill": "blade-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "polearm-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "axe-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "impact-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-strike",
+      "pick": 0
+     },
+     {
+      "skill": "armor-break",
+      "pick": 0
+     },
+     {
+      "skill": "battle-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "provoke",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-cut",
+      "pick": 0
+     },
+     {
+      "skill": "blade-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "polearm-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "axe-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "impact-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "true-strike",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-strike",
+      "pick": 0
+     },
+     {
+      "skill": "armor-break",
+      "pick": 0
+     },
+     {
+      "skill": "battle-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "provoke",
+      "pick": 0
+     },
+     {
+      "skill": "counterattack",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-cut",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-affinity",
+      "pick": 0
+     },
+     {
+      "skill": "blade-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "polearm-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "axe-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "impact-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "true-strike",
+      "pick": 0
+     },
+     {
+      "skill": "size-reading",
+      "pick": 0
+     },
+     {
+      "skill": "smashing-blow",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-strike",
+      "pick": 0
+     },
+     {
+      "skill": "armor-break",
+      "pick": 0
+     },
+     {
+      "skill": "onslaught",
+      "pick": 0
+     },
+     {
+      "skill": "twin-cleave",
+      "pick": 0
+     },
+     {
+      "skill": "battle-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "provoke",
+      "pick": 0
+     },
+     {
+      "skill": "counterattack",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-cut",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-affinity",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-charge",
+      "pick": 0
+     },
+     {
+      "skill": "discipline",
+      "pick": 0
+     },
+     {
+      "skill": "blade-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "polearm-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "axe-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "impact-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "true-strike",
+      "pick": 0
+     },
+     {
+      "skill": "disarm",
+      "pick": 0
+     },
+     {
+      "skill": "size-reading",
+      "pick": 0
+     },
+     {
+      "skill": "smashing-blow",
+      "pick": 1
+     },
+     {
+      "skill": "heavy-strike",
+      "pick": 0
+     },
+     {
+      "skill": "armor-break",
+      "pick": 0
+     },
+     {
+      "skill": "onslaught",
+      "pick": 1
+     },
+     {
+      "skill": "twin-cleave",
+      "pick": 0
+     },
+     {
+      "skill": "battle-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "provoke",
+      "pick": 0
+     },
+     {
+      "skill": "counterattack",
+      "pick": 0
+     },
+     {
+      "skill": "iron-skin",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-cut",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-affinity",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-ward",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-charge",
+      "pick": 0
+     },
+     {
+      "skill": "discipline",
+      "pick": 0
+     },
+     {
+      "skill": "blade-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "polearm-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "axe-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "impact-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "true-strike",
+      "pick": 0
+     },
+     {
+      "skill": "disarm",
+      "pick": 1
+     },
+     {
+      "skill": "size-reading",
+      "pick": 0
+     },
+     {
+      "skill": "smashing-blow",
+      "pick": 0
+     },
+     {
+      "skill": "master-art",
+      "pick": 0
+     },
+     {
+      "skill": "armor-break",
+      "pick": 0
+     },
+     {
+      "skill": "onslaught",
+      "pick": 0
+     },
+     {
+      "skill": "twin-cleave",
+      "pick": 0
+     },
+     {
+      "skill": "battle-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "provoke",
+      "pick": 0
+     },
+     {
+      "skill": "counterattack",
+      "pick": 0
+     },
+     {
+      "skill": "iron-skin",
+      "pick": 0
+     },
+     {
+      "skill": "battle-cry",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-cut",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-affinity",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-ward",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-charge",
+      "pick": 0
+     },
+     {
+      "skill": "discipline",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-seal",
+      "pick": 0
+     },
+     {
+      "skill": "cutting-wave",
+      "pick": 0
+     },
+     {
+      "skill": "true-strike",
+      "pick": 0
+     },
+     {
+      "skill": "disarm",
+      "pick": 0
+     },
+     {
+      "skill": "size-reading",
+      "pick": 0
+     },
+     {
+      "skill": "smashing-blow",
+      "pick": 1
+     },
+     {
+      "skill": "master-art",
+      "pick": 0
+     },
+     {
+      "skill": "onslaught",
+      "pick": 1
+     },
+     {
+      "skill": "twin-cleave",
+      "pick": 0
+     },
+     {
+      "skill": "counterattack",
+      "pick": 0
+     },
+     {
+      "skill": "iron-skin",
+      "pick": 0
+     },
+     {
+      "skill": "battle-cry",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-affinity",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-ward",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-charge",
+      "pick": 0
+     },
+     {
+      "skill": "discipline",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-seal",
+      "pick": 0
+     },
+     {
+      "skill": "cutting-wave",
+      "pick": 0
+     },
+     {
+      "skill": "resonant-blade",
+      "pick": 0
+     },
+     {
+      "skill": "disarm",
+      "pick": 1
+     },
+     {
+      "skill": "size-reading",
+      "pick": 0
+     },
+     {
+      "skill": "smashing-blow",
+      "pick": 0
+     },
+     {
+      "skill": "master-art",
+      "pick": 0
+     },
+     {
+      "skill": "onslaught",
+      "pick": 0
+     },
+     {
+      "skill": "twin-cleave",
+      "pick": 0
+     },
+     {
+      "skill": "iron-skin",
+      "pick": 0
+     },
+     {
+      "skill": "battle-cry",
+      "pick": 0
+     },
+     {
+      "skill": "devastating-blow",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-ward",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-charge",
+      "pick": 0
+     },
+     {
+      "skill": "discipline",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-seal",
+      "pick": 0
+     },
+     {
+      "skill": "cutting-wave",
+      "pick": 0
+     },
+     {
+      "skill": "resonant-blade",
+      "pick": 1
+     },
+     {
+      "skill": "disarm",
+      "pick": 0
+     },
+     {
+      "skill": "master-art",
+      "pick": 0
+     },
+     {
+      "skill": "iron-skin",
+      "pick": 0
+     },
+     {
+      "skill": "battle-cry",
+      "pick": 0
+     },
+     {
+      "skill": "devastating-blow",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-ward",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-seal",
+      "pick": 0
+     },
+     {
+      "skill": "cutting-wave",
+      "pick": 0
+     },
+     {
+      "skill": "resonant-blade",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-tempest",
+      "pick": 0
+     },
+     {
+      "skill": "master-art",
+      "pick": 0
+     },
+     {
+      "skill": "battle-cry",
+      "pick": 0
+     },
+     {
+      "skill": "devastating-blow",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-seal",
+      "pick": 0
+     },
+     {
+      "skill": "cutting-wave",
+      "pick": 0
+     },
+     {
+      "skill": "resonant-blade",
+      "pick": 1
+     },
+     {
+      "skill": "elemental-tempest",
+      "pick": 0
+     },
+     {
+      "skill": "devastating-blow",
+      "pick": 0
+     },
+     {
+      "skill": "resonant-blade",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-tempest",
+      "pick": 0
+     },
+     {
+      "skill": "devastating-blow",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-tempest",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-tempest",
+      "pick": 0
+     }
+    ],
+    "gear": {
+     "right_hand": "ember-blade",
+     "left_hand": "starsteel-round-shield",
+     "head": "starsteel-helm",
+     "chest": "starsteel-cuirass",
+     "legs": "starsteel-greaves",
+     "feet": "starsteel-boots"
+    }
+   },
+   {
+    "hero": "lyra",
+    "level": 70,
+    "mastery": [
+     {
+      "skill": "precise-shot",
+      "pick": 0
+     },
+     {
+      "skill": "bow-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "eagle-eye",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "crossbow-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "poison-dart",
+      "pick": 0
+     },
+     {
+      "skill": "blowpipe-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "precise-shot",
+      "pick": 0
+     },
+     {
+      "skill": "bow-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "double-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "arrow-rain",
+      "pick": 0
+     },
+     {
+      "skill": "eagle-eye",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "quick-reload",
+      "pick": 0
+     },
+     {
+      "skill": "crossbow-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "poison-dart",
+      "pick": 1
+     },
+     {
+      "skill": "sleep-dart",
+      "pick": 0
+     },
+     {
+      "skill": "blowpipe-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "precise-shot",
+      "pick": 0
+     },
+     {
+      "skill": "bow-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "double-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "arrow-rain",
+      "pick": 0
+     },
+     {
+      "skill": "eagle-eye",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "double-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "quick-reload",
+      "pick": 0
+     },
+     {
+      "skill": "crossbow-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "steady-aim",
+      "pick": 0
+     },
+     {
+      "skill": "serrated-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "poison-dart",
+      "pick": 0
+     },
+     {
+      "skill": "sleep-dart",
+      "pick": 1
+     },
+     {
+      "skill": "silence-dart",
+      "pick": 0
+     },
+     {
+      "skill": "blowpipe-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "camouflage",
+      "pick": 0
+     },
+     {
+      "skill": "precise-shot",
+      "pick": 0
+     },
+     {
+      "skill": "bow-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "double-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "arrow-rain",
+      "pick": 0
+     },
+     {
+      "skill": "piercing-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "eagle-eye",
+      "pick": 0
+     },
+     {
+      "skill": "explosive-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "double-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "quick-reload",
+      "pick": 0
+     },
+     {
+      "skill": "crossbow-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "steady-aim",
+      "pick": 0
+     },
+     {
+      "skill": "serrated-bolt",
+      "pick": 1
+     },
+     {
+      "skill": "poison-dart",
+      "pick": 1
+     },
+     {
+      "skill": "sleep-dart",
+      "pick": 0
+     },
+     {
+      "skill": "paralysis-dart",
+      "pick": 0
+     },
+     {
+      "skill": "silence-dart",
+      "pick": 1
+     },
+     {
+      "skill": "exhaust-dart",
+      "pick": 0
+     },
+     {
+      "skill": "blowpipe-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "camouflage",
+      "pick": 0
+     },
+     {
+      "skill": "bow-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "double-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "arrow-rain",
+      "pick": 0
+     },
+     {
+      "skill": "piercing-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "eagle-eye",
+      "pick": 0
+     },
+     {
+      "skill": "explosive-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "double-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "piercing-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "quick-reload",
+      "pick": 0
+     },
+     {
+      "skill": "triple-volley",
+      "pick": 0
+     },
+     {
+      "skill": "crossbow-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "steady-aim",
+      "pick": 0
+     },
+     {
+      "skill": "light-step",
+      "pick": 0
+     },
+     {
+      "skill": "serrated-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "poison-dart",
+      "pick": 0
+     },
+     {
+      "skill": "sleep-dart",
+      "pick": 1
+     },
+     {
+      "skill": "paralysis-dart",
+      "pick": 1
+     },
+     {
+      "skill": "silence-dart",
+      "pick": 0
+     },
+     {
+      "skill": "exhaust-dart",
+      "pick": 1
+     },
+     {
+      "skill": "blowpipe-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "camouflage",
+      "pick": 0
+     },
+     {
+      "skill": "plague-dart",
+      "pick": 0
+     },
+     {
+      "skill": "double-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "arrow-rain",
+      "pick": 0
+     },
+     {
+      "skill": "piercing-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "explosive-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "celestial-rain",
+      "pick": 0
+     },
+     {
+      "skill": "double-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "piercing-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "quick-reload",
+      "pick": 0
+     },
+     {
+      "skill": "triple-volley",
+      "pick": 0
+     },
+     {
+      "skill": "steady-aim",
+      "pick": 0
+     },
+     {
+      "skill": "light-step",
+      "pick": 0
+     },
+     {
+      "skill": "serrated-bolt",
+      "pick": 1
+     },
+     {
+      "skill": "sleep-dart",
+      "pick": 0
+     },
+     {
+      "skill": "paralysis-dart",
+      "pick": 0
+     },
+     {
+      "skill": "silence-dart",
+      "pick": 1
+     },
+     {
+      "skill": "exhaust-dart",
+      "pick": 0
+     },
+     {
+      "skill": "toxic-cocktail",
+      "pick": 0
+     },
+     {
+      "skill": "camouflage",
+      "pick": 0
+     },
+     {
+      "skill": "plague-dart",
+      "pick": 1
+     },
+     {
+      "skill": "patient-hunter",
+      "pick": 0
+     },
+     {
+      "skill": "piercing-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "explosive-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "celestial-rain",
+      "pick": 0
+     },
+     {
+      "skill": "double-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "piercing-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "triple-volley",
+      "pick": 0
+     },
+     {
+      "skill": "ballista",
+      "pick": 0
+     },
+     {
+      "skill": "steady-aim",
+      "pick": 0
+     },
+     {
+      "skill": "light-step",
+      "pick": 0
+     },
+     {
+      "skill": "serrated-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "paralysis-dart",
+      "pick": 1
+     },
+     {
+      "skill": "silence-dart",
+      "pick": 0
+     },
+     {
+      "skill": "exhaust-dart",
+      "pick": 1
+     },
+     {
+      "skill": "toxic-cocktail",
+      "pick": 1
+     },
+     {
+      "skill": "camouflage",
+      "pick": 0
+     },
+     {
+      "skill": "plague-dart",
+      "pick": 0
+     },
+     {
+      "skill": "patient-hunter",
+      "pick": 0
+     },
+     {
+      "skill": "piercing-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "explosive-arrow",
+      "pick": 0
+     },
+     {
+      "skill": "celestial-rain",
+      "pick": 0
+     },
+     {
+      "skill": "piercing-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "triple-volley",
+      "pick": 0
+     },
+     {
+      "skill": "ballista",
+      "pick": 0
+     },
+     {
+      "skill": "light-step",
+      "pick": 0
+     },
+     {
+      "skill": "paralysis-dart",
+      "pick": 0
+     },
+     {
+      "skill": "exhaust-dart",
+      "pick": 0
+     },
+     {
+      "skill": "toxic-cocktail",
+      "pick": 0
+     },
+     {
+      "skill": "plague-dart",
+      "pick": 1
+     },
+     {
+      "skill": "patient-hunter",
+      "pick": 0
+     },
+     {
+      "skill": "celestial-rain",
+      "pick": 0
+     },
+     {
+      "skill": "piercing-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "triple-volley",
+      "pick": 0
+     },
+     {
+      "skill": "ballista",
+      "pick": 0
+     },
+     {
+      "skill": "light-step",
+      "pick": 0
+     },
+     {
+      "skill": "toxic-cocktail",
+      "pick": 1
+     },
+     {
+      "skill": "plague-dart",
+      "pick": 0
+     },
+     {
+      "skill": "patient-hunter",
+      "pick": 0
+     },
+     {
+      "skill": "celestial-rain",
+      "pick": 0
+     },
+     {
+      "skill": "ballista",
+      "pick": 0
+     },
+     {
+      "skill": "toxic-cocktail",
+      "pick": 0
+     },
+     {
+      "skill": "patient-hunter",
+      "pick": 0
+     },
+     {
+      "skill": "ballista",
+      "pick": 0
+     }
+    ],
+    "gear": {
+     "right_hand": "heartwood-bow",
+     "head": "wyvern-cap",
+     "chest": "wyvern-jerkin",
+     "legs": "wyvern-leggings",
+     "feet": "wyvern-boots"
+    }
+   },
+   {
+    "hero": "aldren",
+    "level": 70,
+    "mastery": [
+     {
+      "skill": "shield-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-armor",
+      "pick": 0
+     },
+     {
+      "skill": "cover",
+      "pick": 0
+     },
+     {
+      "skill": "shield-bash",
+      "pick": 1
+     },
+     {
+      "skill": "protective-aura",
+      "pick": 0
+     },
+     {
+      "skill": "holy-light",
+      "pick": 0
+     },
+     {
+      "skill": "devotion",
+      "pick": 0
+     },
+     {
+      "skill": "grace",
+      "pick": 0
+     },
+     {
+      "skill": "blessed-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "resolve",
+      "pick": 0
+     },
+     {
+      "skill": "shield-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-armor",
+      "pick": 0
+     },
+     {
+      "skill": "cover",
+      "pick": 0
+     },
+     {
+      "skill": "shield-bash",
+      "pick": 0
+     },
+     {
+      "skill": "protective-aura",
+      "pick": 0
+     },
+     {
+      "skill": "holy-light",
+      "pick": 0
+     },
+     {
+      "skill": "devotion",
+      "pick": 0
+     },
+     {
+      "skill": "sacred-weapon",
+      "pick": 0
+     },
+     {
+      "skill": "grace",
+      "pick": 0
+     },
+     {
+      "skill": "mending",
+      "pick": 0
+     },
+     {
+      "skill": "blessed-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "resolve",
+      "pick": 0
+     },
+     {
+      "skill": "shield-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-armor",
+      "pick": 0
+     },
+     {
+      "skill": "shield-block",
+      "pick": 0
+     },
+     {
+      "skill": "cover",
+      "pick": 0
+     },
+     {
+      "skill": "shield-bash",
+      "pick": 1
+     },
+     {
+      "skill": "fortress",
+      "pick": 0
+     },
+     {
+      "skill": "protective-aura",
+      "pick": 0
+     },
+     {
+      "skill": "unbreakable-oath",
+      "pick": 0
+     },
+     {
+      "skill": "holy-light",
+      "pick": 0
+     },
+     {
+      "skill": "devotion",
+      "pick": 0
+     },
+     {
+      "skill": "sacred-weapon",
+      "pick": 0
+     },
+     {
+      "skill": "holy-blade",
+      "pick": 0
+     },
+     {
+      "skill": "grace",
+      "pick": 0
+     },
+     {
+      "skill": "mending",
+      "pick": 0
+     },
+     {
+      "skill": "blinding-flash",
+      "pick": 0
+     },
+     {
+      "skill": "blessed-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "blessing",
+      "pick": 0
+     },
+     {
+      "skill": "resolve",
+      "pick": 0
+     },
+     {
+      "skill": "reflect-shield",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-armor",
+      "pick": 0
+     },
+     {
+      "skill": "shield-block",
+      "pick": 0
+     },
+     {
+      "skill": "shield-bash",
+      "pick": 0
+     },
+     {
+      "skill": "fortress",
+      "pick": 0
+     },
+     {
+      "skill": "protective-aura",
+      "pick": 0
+     },
+     {
+      "skill": "unbreakable-oath",
+      "pick": 0
+     },
+     {
+      "skill": "judgment",
+      "pick": 0
+     },
+     {
+      "skill": "devotion",
+      "pick": 0
+     },
+     {
+      "skill": "sacred-weapon",
+      "pick": 0
+     },
+     {
+      "skill": "holy-blade",
+      "pick": 0
+     },
+     {
+      "skill": "grace",
+      "pick": 0
+     },
+     {
+      "skill": "mending",
+      "pick": 0
+     },
+     {
+      "skill": "blinding-flash",
+      "pick": 0
+     },
+     {
+      "skill": "blessed-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "blessing",
+      "pick": 0
+     },
+     {
+      "skill": "resolve",
+      "pick": 0
+     },
+     {
+      "skill": "reflect-shield",
+      "pick": 0
+     },
+     {
+      "skill": "bane-of-darkness",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-armor",
+      "pick": 0
+     },
+     {
+      "skill": "shield-block",
+      "pick": 0
+     },
+     {
+      "skill": "fortress",
+      "pick": 0
+     },
+     {
+      "skill": "redemption",
+      "pick": 0
+     },
+     {
+      "skill": "protective-aura",
+      "pick": 0
+     },
+     {
+      "skill": "unbreakable-oath",
+      "pick": 0
+     },
+     {
+      "skill": "martyrdom",
+      "pick": 0
+     },
+     {
+      "skill": "judgment",
+      "pick": 0
+     },
+     {
+      "skill": "devotion",
+      "pick": 0
+     },
+     {
+      "skill": "sacred-weapon",
+      "pick": 0
+     },
+     {
+      "skill": "holy-blade",
+      "pick": 0
+     },
+     {
+      "skill": "purifying-strike",
+      "pick": 0
+     },
+     {
+      "skill": "mending",
+      "pick": 0
+     },
+     {
+      "skill": "blinding-flash",
+      "pick": 0
+     },
+     {
+      "skill": "blessed-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "blessing",
+      "pick": 0
+     },
+     {
+      "skill": "resolve",
+      "pick": 0
+     },
+     {
+      "skill": "reflect-shield",
+      "pick": 0
+     },
+     {
+      "skill": "bane-of-darkness",
+      "pick": 0
+     },
+     {
+      "skill": "shield-block",
+      "pick": 0
+     },
+     {
+      "skill": "fortress",
+      "pick": 0
+     },
+     {
+      "skill": "redemption",
+      "pick": 0
+     },
+     {
+      "skill": "unbreakable-oath",
+      "pick": 0
+     },
+     {
+      "skill": "martyrdom",
+      "pick": 0
+     },
+     {
+      "skill": "judgment",
+      "pick": 0
+     },
+     {
+      "skill": "consecration",
+      "pick": 0
+     },
+     {
+      "skill": "sacred-weapon",
+      "pick": 0
+     },
+     {
+      "skill": "holy-blade",
+      "pick": 0
+     },
+     {
+      "skill": "purifying-strike",
+      "pick": 0
+     },
+     {
+      "skill": "mending",
+      "pick": 0
+     },
+     {
+      "skill": "blinding-flash",
+      "pick": 0
+     },
+     {
+      "skill": "blessing",
+      "pick": 0
+     },
+     {
+      "skill": "aegis",
+      "pick": 0
+     },
+     {
+      "skill": "reflect-shield",
+      "pick": 0
+     },
+     {
+      "skill": "bane-of-darkness",
+      "pick": 0
+     },
+     {
+      "skill": "shield-block",
+      "pick": 0
+     },
+     {
+      "skill": "fortress",
+      "pick": 0
+     },
+     {
+      "skill": "redemption",
+      "pick": 0
+     },
+     {
+      "skill": "unbreakable-oath",
+      "pick": 0
+     },
+     {
+      "skill": "martyrdom",
+      "pick": 0
+     },
+     {
+      "skill": "judgment",
+      "pick": 0
+     },
+     {
+      "skill": "consecration",
+      "pick": 1
+     },
+     {
+      "skill": "holy-blade",
+      "pick": 0
+     },
+     {
+      "skill": "purifying-strike",
+      "pick": 0
+     },
+     {
+      "skill": "light-lance",
+      "pick": 0
+     },
+     {
+      "skill": "blinding-flash",
+      "pick": 0
+     },
+     {
+      "skill": "blessing",
+      "pick": 0
+     },
+     {
+      "skill": "aegis",
+      "pick": 0
+     },
+     {
+      "skill": "reflect-shield",
+      "pick": 0
+     },
+     {
+      "skill": "bane-of-darkness",
+      "pick": 0
+     },
+     {
+      "skill": "redemption",
+      "pick": 0
+     },
+     {
+      "skill": "martyrdom",
+      "pick": 0
+     },
+     {
+      "skill": "judgment",
+      "pick": 0
+     },
+     {
+      "skill": "consecration",
+      "pick": 0
+     },
+     {
+      "skill": "divine-judgment",
+      "pick": 0
+     },
+     {
+      "skill": "purifying-strike",
+      "pick": 0
+     },
+     {
+      "skill": "light-lance",
+      "pick": 0
+     },
+     {
+      "skill": "aegis",
+      "pick": 0
+     },
+     {
+      "skill": "bane-of-darkness",
+      "pick": 0
+     },
+     {
+      "skill": "redemption",
+      "pick": 0
+     },
+     {
+      "skill": "martyrdom",
+      "pick": 0
+     },
+     {
+      "skill": "consecration",
+      "pick": 1
+     },
+     {
+      "skill": "divine-judgment",
+      "pick": 0
+     },
+     {
+      "skill": "purifying-strike",
+      "pick": 0
+     },
+     {
+      "skill": "light-lance",
+      "pick": 0
+     },
+     {
+      "skill": "aegis",
+      "pick": 0
+     },
+     {
+      "skill": "consecration",
+      "pick": 0
+     },
+     {
+      "skill": "divine-judgment",
+      "pick": 0
+     },
+     {
+      "skill": "light-lance",
+      "pick": 0
+     },
+     {
+      "skill": "aegis",
+      "pick": 0
+     },
+     {
+      "skill": "divine-judgment",
+      "pick": 0
+     },
+     {
+      "skill": "light-lance",
+      "pick": 0
+     },
+     {
+      "skill": "divine-judgment",
+      "pick": 0
+     }
+    ],
+    "gear": {
+     "right_hand": "starsteel-sword",
+     "left_hand": "starsteel-tower-shield",
+     "head": "starsteel-helm",
+     "chest": "starsteel-cuirass",
+     "legs": "starsteel-greaves",
+     "feet": "starsteel-boots"
+    }
+   },
+   {
+    "hero": "rain",
+    "level": 70,
+    "mastery": [
+     {
+      "skill": "fire-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "fire-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "fire-burst",
+      "pick": 0
+     },
+     {
+      "skill": "water-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "water-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "tidal-pulse",
+      "pick": 0
+     },
+     {
+      "skill": "wind-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "wind-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "cyclone",
+      "pick": 0
+     },
+     {
+      "skill": "thunderbolt",
+      "pick": 0
+     },
+     {
+      "skill": "conductivity",
+      "pick": 0
+     },
+     {
+      "skill": "stone-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "earth-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "vast-mind",
+      "pick": 0
+     },
+     {
+      "skill": "mana-drain",
+      "pick": 0
+     },
+     {
+      "skill": "fire-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "fire-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "fire-burst",
+      "pick": 0
+     },
+     {
+      "skill": "explosion",
+      "pick": 0
+     },
+     {
+      "skill": "eruption",
+      "pick": 0
+     },
+     {
+      "skill": "water-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "water-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "tidal-pulse",
+      "pick": 0
+     },
+     {
+      "skill": "torrent",
+      "pick": 0
+     },
+     {
+      "skill": "ice-shard",
+      "pick": 0
+     },
+     {
+      "skill": "wind-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "wind-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "cyclone",
+      "pick": 0
+     },
+     {
+      "skill": "gale",
+      "pick": 0
+     },
+     {
+      "skill": "thunderbolt",
+      "pick": 0
+     },
+     {
+      "skill": "conductivity",
+      "pick": 0
+     },
+     {
+      "skill": "stone-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "earth-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "stone-spikes",
+      "pick": 0
+     },
+     {
+      "skill": "vast-mind",
+      "pick": 0
+     },
+     {
+      "skill": "mana-drain",
+      "pick": 0
+     },
+     {
+      "skill": "arcane-focus",
+      "pick": 0
+     },
+     {
+      "skill": "fire-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "fire-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "fire-burst",
+      "pick": 0
+     },
+     {
+      "skill": "explosion",
+      "pick": 0
+     },
+     {
+      "skill": "eruption",
+      "pick": 1
+     },
+     {
+      "skill": "combustion",
+      "pick": 0
+     },
+     {
+      "skill": "water-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "water-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "tidal-pulse",
+      "pick": 0
+     },
+     {
+      "skill": "torrent",
+      "pick": 0
+     },
+     {
+      "skill": "ice-shard",
+      "pick": 0
+     },
+     {
+      "skill": "glacial-heart",
+      "pick": 0
+     },
+     {
+      "skill": "wind-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "cyclone",
+      "pick": 0
+     },
+     {
+      "skill": "gale",
+      "pick": 0
+     },
+     {
+      "skill": "thunderbolt",
+      "pick": 0
+     },
+     {
+      "skill": "conductivity",
+      "pick": 0
+     },
+     {
+      "skill": "stone-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "earth-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "stone-spikes",
+      "pick": 0
+     },
+     {
+      "skill": "quake",
+      "pick": 0
+     },
+     {
+      "skill": "shadow-grasp",
+      "pick": 0
+     },
+     {
+      "skill": "vast-mind",
+      "pick": 0
+     },
+     {
+      "skill": "mana-drain",
+      "pick": 0
+     },
+     {
+      "skill": "arcane-barrier",
+      "pick": 0
+     },
+     {
+      "skill": "mana-transfer",
+      "pick": 0
+     },
+     {
+      "skill": "arcane-focus",
+      "pick": 0
+     },
+     {
+      "skill": "mind-elevation",
+      "pick": 0
+     },
+     {
+      "skill": "fire-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "fire-burst",
+      "pick": 0
+     },
+     {
+      "skill": "explosion",
+      "pick": 0
+     },
+     {
+      "skill": "eruption",
+      "pick": 0
+     },
+     {
+      "skill": "combustion",
+      "pick": 0
+     },
+     {
+      "skill": "volcano",
+      "pick": 0
+     },
+     {
+      "skill": "water-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "water-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "tidal-pulse",
+      "pick": 0
+     },
+     {
+      "skill": "torrent",
+      "pick": 0
+     },
+     {
+      "skill": "ice-shard",
+      "pick": 0
+     },
+     {
+      "skill": "glacial-heart",
+      "pick": 0
+     },
+     {
+      "skill": "blizzard",
+      "pick": 0
+     },
+     {
+      "skill": "wind-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "cyclone",
+      "pick": 0
+     },
+     {
+      "skill": "gale",
+      "pick": 0
+     },
+     {
+      "skill": "thunderbolt",
+      "pick": 0
+     },
+     {
+      "skill": "conductivity",
+      "pick": 0
+     },
+     {
+      "skill": "thunderstorm",
+      "pick": 0
+     },
+     {
+      "skill": "stone-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "earth-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "stone-spikes",
+      "pick": 0
+     },
+     {
+      "skill": "quake",
+      "pick": 0
+     },
+     {
+      "skill": "shadow-grasp",
+      "pick": 1
+     },
+     {
+      "skill": "deep-bond",
+      "pick": 0
+     },
+     {
+      "skill": "vast-mind",
+      "pick": 0
+     },
+     {
+      "skill": "mana-drain",
+      "pick": 0
+     },
+     {
+      "skill": "arcane-barrier",
+      "pick": 0
+     },
+     {
+      "skill": "mana-transfer",
+      "pick": 0
+     },
+     {
+      "skill": "arcane-focus",
+      "pick": 0
+     },
+     {
+      "skill": "mind-elevation",
+      "pick": 0
+     },
+     {
+      "skill": "resonance",
+      "pick": 0
+     },
+     {
+      "skill": "fire-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "fire-burst",
+      "pick": 0
+     },
+     {
+      "skill": "explosion",
+      "pick": 0
+     },
+     {
+      "skill": "eruption",
+      "pick": 1
+     },
+     {
+      "skill": "combustion",
+      "pick": 0
+     },
+     {
+      "skill": "volcano",
+      "pick": 0
+     },
+     {
+      "skill": "water-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "tidal-pulse",
+      "pick": 0
+     },
+     {
+      "skill": "torrent",
+      "pick": 0
+     },
+     {
+      "skill": "ice-shard",
+      "pick": 0
+     },
+     {
+      "skill": "glacial-heart",
+      "pick": 0
+     },
+     {
+      "skill": "blizzard",
+      "pick": 0
+     },
+     {
+      "skill": "wind-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "cyclone",
+      "pick": 0
+     },
+     {
+      "skill": "gale",
+      "pick": 0
+     },
+     {
+      "skill": "conductivity",
+      "pick": 0
+     },
+     {
+      "skill": "thunderstorm",
+      "pick": 0
+     },
+     {
+      "skill": "stone-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "earth-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "stone-spikes",
+      "pick": 0
+     },
+     {
+      "skill": "quake",
+      "pick": 0
+     },
+     {
+      "skill": "shadow-grasp",
+      "pick": 0
+     },
+     {
+      "skill": "deep-bond",
+      "pick": 0
+     },
+     {
+      "skill": "abyss",
+      "pick": 0
+     },
+     {
+      "skill": "vast-mind",
+      "pick": 0
+     },
+     {
+      "skill": "mana-drain",
+      "pick": 0
+     },
+     {
+      "skill": "arcane-barrier",
+      "pick": 0
+     },
+     {
+      "skill": "mana-transfer",
+      "pick": 0
+     },
+     {
+      "skill": "arcane-focus",
+      "pick": 0
+     },
+     {
+      "skill": "mind-elevation",
+      "pick": 0
+     },
+     {
+      "skill": "resonance",
+      "pick": 0
+     },
+     {
+      "skill": "explosion",
+      "pick": 0
+     },
+     {
+      "skill": "eruption",
+      "pick": 0
+     },
+     {
+      "skill": "combustion",
+      "pick": 0
+     },
+     {
+      "skill": "volcano",
+      "pick": 0
+     },
+     {
+      "skill": "torrent",
+      "pick": 0
+     },
+     {
+      "skill": "ice-shard",
+      "pick": 0
+     },
+     {
+      "skill": "glacial-heart",
+      "pick": 0
+     },
+     {
+      "skill": "blizzard",
+      "pick": 0
+     },
+     {
+      "skill": "gale",
+      "pick": 0
+     },
+     {
+      "skill": "thunderstorm",
+      "pick": 0
+     },
+     {
+      "skill": "stone-spikes",
+      "pick": 0
+     },
+     {
+      "skill": "quake",
+      "pick": 0
+     },
+     {
+      "skill": "shadow-grasp",
+      "pick": 1
+     },
+     {
+      "skill": "deep-bond",
+      "pick": 0
+     },
+     {
+      "skill": "abyss",
+      "pick": 0
+     },
+     {
+      "skill": "arcane-barrier",
+      "pick": 0
+     },
+     {
+      "skill": "mana-transfer",
+      "pick": 0
+     },
+     {
+      "skill": "arcane-focus",
+      "pick": 0
+     },
+     {
+      "skill": "mind-elevation",
+      "pick": 0
+     },
+     {
+      "skill": "resonance",
+      "pick": 0
+     },
+     {
+      "skill": "meteor-shower",
+      "pick": 0
+     },
+     {
+      "skill": "combustion",
+      "pick": 0
+     },
+     {
+      "skill": "volcano",
+      "pick": 0
+     },
+     {
+      "skill": "glacial-heart",
+      "pick": 0
+     },
+     {
+      "skill": "blizzard",
+      "pick": 0
+     },
+     {
+      "skill": "thunderstorm",
+      "pick": 0
+     },
+     {
+      "skill": "quake",
+      "pick": 0
+     },
+     {
+      "skill": "shadow-grasp",
+      "pick": 0
+     },
+     {
+      "skill": "deep-bond",
+      "pick": 0
+     },
+     {
+      "skill": "abyss",
+      "pick": 0
+     },
+     {
+      "skill": "arcane-barrier",
+      "pick": 0
+     },
+     {
+      "skill": "mana-transfer",
+      "pick": 0
+     },
+     {
+      "skill": "mind-elevation",
+      "pick": 0
+     },
+     {
+      "skill": "resonance",
+      "pick": 0
+     },
+     {
+      "skill": "meteor-shower",
+      "pick": 0
+     },
+     {
+      "skill": "volcano",
+      "pick": 0
+     },
+     {
+      "skill": "blizzard",
+      "pick": 0
+     },
+     {
+      "skill": "thunderstorm",
+      "pick": 0
+     },
+     {
+      "skill": "deep-bond",
+      "pick": 0
+     },
+     {
+      "skill": "abyss",
+      "pick": 0
+     },
+     {
+      "skill": "resonance",
+      "pick": 0
+     },
+     {
+      "skill": "meteor-shower",
+      "pick": 0
+     },
+     {
+      "skill": "abyss",
+      "pick": 0
+     },
+     {
+      "skill": "meteor-shower",
+      "pick": 0
+     },
+     {
+      "skill": "meteor-shower",
+      "pick": 0
+     }
+    ],
+    "gear": {
+     "right_hand": "starwood-staff",
+     "head": "starweave-hood",
+     "chest": "starweave-robe",
+     "legs": "starweave-trousers",
+     "feet": "starweave-shoes"
+    },
+    "gambits": [
+     {
+      "who": "ally",
+      "when": {
+       "type": "knocked_out"
+      },
+      "act": {
+       "type": "item",
+       "id": "revival-stone"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "hp_below",
+       "percent": 35
+      },
+      "act": {
+       "type": "item",
+       "id": "strong-health-potion"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "mp_below",
+       "percent": 15
+      },
+      "act": {
+       "type": "item",
+       "id": "strong-mana-potion"
+      }
+     },
+     {
+      "who": "user",
+      "when": {
+       "type": "lacks_status",
+       "status": "arcane_barrier"
+      },
+      "act": {
+       "type": "action",
+       "id": "arcane-barrier"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "mp_below",
+       "percent": 50
+      },
+      "act": {
+       "type": "action",
+       "id": "mana-transfer"
+      }
+     },
+     {
+      "who": "user",
+      "when": {
+       "type": "lacks_status",
+       "status": "focus"
+      },
+      "act": {
+       "type": "action",
+       "id": "arcane-focus"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "lacks_status",
+       "status": "mind_elevation"
+      },
+      "act": {
+       "type": "action",
+       "id": "mind-elevation"
+      }
+     },
+     {
+      "who": "foe",
+      "when": {
+       "type": "hp_at_least",
+       "percent": 80
+      },
+      "act": {
+       "type": "action",
+       "id": "stone-spikes"
+      }
+     },
+     {
+      "who": "foe",
+      "when": {
+       "type": "hp_at_least",
+       "percent": 55
+      },
+      "act": {
+       "type": "action",
+       "id": "quake"
+      }
+     },
+     {
+      "who": "foe",
+      "when": {
+       "type": "hp_at_least",
+       "percent": 30
+      },
+      "act": {
+       "type": "action",
+       "id": "shadow-grasp"
+      }
+     },
+     {
+      "who": "foe",
+      "when": {
+       "type": "hp_at_least",
+       "percent": 0
+      },
+      "act": {
+       "type": "action",
+       "id": "abyss"
+      }
+     },
+     {
+      "who": "foe",
+      "act": {
+       "type": "attack"
+      }
+     }
+    ]
+   }
+  ],
+  "enemies": [
+   "silver-harpy",
+   "stone-gargoyle",
+   "water-elemental"
+  ],
+  "enemyPercent": 300,
+  "enemyHpPercent": 2000,
+  "inventory": {
+   "strong-health-potion": 6,
+   "strong-mana-potion": 6,
+   "revival-stone": 3
+  }
+ }
+}

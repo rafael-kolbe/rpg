@@ -11,13 +11,13 @@ pub(crate) const MAX_ATTRIBUTE: u16 = 255;
 pub const MAX_HP: u32 = 999_999;
 /// Highest max MP: no cap of its own, only the number's.
 pub const MAX_MP: u16 = u16::MAX;
-/// Highest Defense / Magic Defense. 512 would mean immunity in the damage
-/// formula, so it is never reachable.
+/// Highest Defense / Magic Defense.
 pub(crate) const MAX_DEFENSE: u16 = 511;
 /// Weapon accuracy when the equipment does not say otherwise.
 pub(crate) const DEFAULT_WEAPON_ACCURACY: u8 = 95;
 
 /// Primary attributes, each in `1..=255`.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Attributes {
@@ -61,7 +61,8 @@ impl Attributes {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields, default)]
 pub struct Equipment {
-    /// Added to Strength to form Attack.
+    /// The weapon's Attack: weighs six times in a blow's Attack, five in a
+    /// spell's ([`Stats::attack`], [`Stats::magic_attack`]).
     pub weapon_attack: u16,
     /// Base hit chance of physical attacks, in percent (`1..=100`; 95 by
     /// default, light weapons higher, heavy ones lower).
@@ -78,6 +79,21 @@ pub struct Equipment {
     /// Extra critical damage, in basis points on top of the 130% base
     /// (e.g. `1000` makes criticals deal 140%).
     pub critical_damage: u16,
+    /// The kind of weapon in hand: its size multipliers.
+    pub weapon: crate::size::WeaponKind,
+    /// The element of the weapon or ammunition in hand: the attack and the
+    /// plain blows strike with it.
+    pub element: Option<crate::element::Element>,
+    /// A shield in the other hand (shield skills need one).
+    pub shield: bool,
+    /// Physical damage added by the mastery of the weapon in hand, percent.
+    pub damage_percent: u8,
+    /// Share of the target's Defense a physical blow ignores, percent (a
+    /// mace crushes armor, a crossbow bolt pierces it).
+    pub ignore_defense: u8,
+    /// Points added to the chance of the statuses its user causes (a
+    /// blowpipe's toxins).
+    pub status_chance: u8,
 }
 
 impl Default for Equipment {
@@ -90,6 +106,12 @@ impl Default for Equipment {
             armor_magic_defense: 0,
             critical_chance: 0,
             critical_damage: 0,
+            weapon: crate::size::WeaponKind::Unarmed,
+            element: None,
+            shield: false,
+            damage_percent: 0,
+            ignore_defense: 0,
+            status_chance: 0,
         }
     }
 }
@@ -112,17 +134,59 @@ pub struct Stats {
     pub equipment: Equipment,
 }
 
+/// How much each part weighs in an Attack, in quarters.
+struct Weights {
+    main: u32,
+    second: u32,
+    level: u32,
+    weapon: u32,
+}
+
+/// A blow: main × 2, other × 0.75, level × 4, weapon × 6.
+const PHYSICAL: Weights = Weights {
+    main: 8,
+    second: 3,
+    level: 16,
+    weapon: 24,
+};
+
+/// A spell: Magic × 1.5, Spirit × 0.5, level × 2.5, weapon × 5. A little
+/// below a blow's: the Mage ends with both Magic and Spirit at the top.
+const MAGICAL: Weights = Weights {
+    main: 6,
+    second: 2,
+    level: 10,
+    weapon: 20,
+};
+
+/// The Attack by `weights`, rounded down.
+fn attack_of(weights: &Weights, main: u16, second: u16, level: u8, weapon: u16) -> u32 {
+    (weights.main * u32::from(main)
+        + weights.second * u32::from(second)
+        + weights.level * u32::from(level)
+        + weights.weapon * u32::from(weapon))
+        / 4
+}
+
 impl Stats {
-    /// The attribute behind a physical blow plus the weapon: Strength up
-    /// close, Dexterity from afar (a bow, a crossbow, a blowpipe).
+    /// The Attack of a physical blow: the main attribute × 2, the other
+    /// × 0.75, the level × 4 and the weapon × 6 (Strength then Dexterity up
+    /// close, Dexterity then Strength from afar: a bow, a crossbow, a
+    /// blowpipe). Each point of an action's power adds a tenth of it.
     #[must_use]
-    pub fn attack(&self, melee: bool) -> u16 {
-        let power = if melee {
-            self.attributes.strength
+    pub fn attack(&self, melee: bool) -> u32 {
+        let (main, second) = if melee {
+            (self.attributes.strength, self.attributes.dexterity)
         } else {
-            self.attributes.dexterity
+            (self.attributes.dexterity, self.attributes.strength)
         };
-        power.saturating_add(self.equipment.weapon_attack)
+        attack_of(
+            &PHYSICAL,
+            main,
+            second,
+            self.level,
+            self.equipment.weapon_attack,
+        )
     }
 
     /// Vitality + armor, at most 511.
@@ -134,10 +198,17 @@ impl Stats {
             .min(MAX_DEFENSE)
     }
 
-    /// Magic.
+    /// The Attack of a spell: Magic × 1.5, Spirit × 0.5, the level × 2.5
+    /// and the weapon × 5 (a staff), as [`Stats::attack`] for blows.
     #[must_use]
-    pub fn magic_attack(&self) -> u16 {
-        self.attributes.magic
+    pub fn magic_attack(&self) -> u32 {
+        attack_of(
+            &MAGICAL,
+            self.attributes.magic,
+            self.attributes.spirit,
+            self.level,
+            self.equipment.weapon_attack,
+        )
     }
 
     /// Spirit + armor, at most 511.
@@ -199,9 +270,10 @@ pub fn max_from_toughness(base: u32, points: u16, cap: u32) -> u32 {
 }
 
 /// HP (or MP) an item restores to someone of `points` Vitality (or
-/// Spirit): 1% more every 5 points.
-pub(crate) fn from_item(amount: u64, points: u16) -> u64 {
-    amount * (100 + u64::from(points / 5)) / 100
+/// Spirit): 1.5% more every 5 points.
+#[must_use]
+pub fn from_item(amount: u64, points: u16) -> u64 {
+    amount * (200 + 3 * u64::from(points / 5)) / 200
 }
 
 #[cfg(test)]
@@ -210,7 +282,7 @@ mod tests {
     use crate::test_support::stats;
 
     #[test]
-    fn derived_stats_add_equipment_to_attributes() {
+    fn armor_adds_to_defenses() {
         let mut s = stats(10, 50);
         s.attributes.strength = 30;
         s.attributes.vitality = 20;
@@ -219,11 +291,25 @@ mod tests {
         s.equipment.armor_defense = 8;
         s.equipment.armor_magic_defense = 5;
 
-        assert_eq!(s.attack(true), 42);
-        s.attributes.dexterity = 20;
-        assert_eq!(s.attack(false), 32);
         assert_eq!(s.defense(), 28);
         assert_eq!(s.magic_defense(), 30);
+    }
+
+    #[test]
+    fn attack_weighs_the_main_attribute_the_other_the_level_and_the_weapon() {
+        // A Warrior at level 16, Strength 46, Dexterity 21, a Steel
+        // Greatsword (31): 92 + 15.75 + 64 + 186.
+        let mut s = stats(16, 50);
+        s.attributes.strength = 46;
+        s.attributes.dexterity = 21;
+        s.equipment.weapon_attack = 31;
+        assert_eq!(s.attack(true), 357);
+        // From afar the two attributes swap.
+        assert_eq!(s.attack(false), (8 * 21 + 3 * 46 + 16 * 16 + 24 * 31) / 4);
+        // A spell: Magic × 1.5, Spirit × 0.5, level × 2.5, weapon × 5.
+        s.attributes.magic = 40;
+        s.attributes.spirit = 20;
+        assert_eq!(s.magic_attack(), 60 + 10 + 40 + 155);
     }
 
     #[test]
@@ -254,8 +340,8 @@ mod tests {
     #[test]
     fn items_restore_one_percent_more_every_5_points() {
         assert_eq!(from_item(500, 4), 500);
-        assert_eq!(from_item(500, 100), 600);
-        assert_eq!(from_item(500, 255), 755);
+        assert_eq!(from_item(500, 100), 650);
+        assert_eq!(from_item(500, 255), 882);
     }
 
     #[test]

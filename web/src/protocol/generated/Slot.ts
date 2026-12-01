@@ -3,4 +3,4 @@
 /**
  * Where a piece of equipment goes.
  */
-export type Slot = "weapon" | "armor" | "accessory";
+export type Slot = "right_hand" | "left_hand" | "head" | "chest" | "legs" | "feet" | "cape" | "accessory";

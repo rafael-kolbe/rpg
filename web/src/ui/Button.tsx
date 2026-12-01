@@ -11,6 +11,8 @@ interface Props {
   disabled?: boolean
   /** Makes it a toggle: on (`true`) or off (`false`). */
   pressed?: boolean
+  /** What it does, shown on hover. */
+  hint?: string
   testId?: string
 }
 
@@ -21,6 +23,7 @@ export function Button({
   submit = false,
   disabled = false,
   pressed,
+  hint,
   testId,
 }: Props) {
   return (
@@ -30,6 +33,7 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={pressed}
+      title={hint}
       data-testid={testId}
     >
       {children}

@@ -29,7 +29,7 @@ name: string,
 /**
  * Missions are posted here too ([`crate::GameCommand::Board`]).
  */
-board: boolean, } | { "type": "shop" } | { "type": "temple" } | { "type": "inn", 
+board: boolean, } | { "type": "shop" } | { "type": "trainer" } | { "type": "temple" } | { "type": "inn", 
 /**
  * Kalds per night.
  */

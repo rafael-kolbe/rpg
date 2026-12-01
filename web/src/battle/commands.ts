@@ -46,6 +46,19 @@ function mpCostOf(action: ActionInfo, actor: CombatantState, state: BattleState)
   return action.mpCost * reached
 }
 
+/**
+ * An action's power, beside its MP: "Power 24", or "Power 24 × 2" for one
+ * of several blows; `undefined` when it neither strikes nor heals.
+ */
+export function powerOf(
+  t: Translate,
+  numbers: Partial<Record<string, number>>,
+): string | undefined {
+  const { power, hits = 1 } = numbers
+  if (power === undefined || power === 0) return undefined
+  return hits > 1 ? t('ui-power-hits', { power, hits }) : t('ui-power', { power })
+}
+
 /** The description of action `id`, with its fixed numbers filled in. */
 export function describeAction(t: Translate, catalog: Catalog, id: ActionId): string {
   return t(`action-${id}.description`, catalog.actions[id]?.numbers ?? {})

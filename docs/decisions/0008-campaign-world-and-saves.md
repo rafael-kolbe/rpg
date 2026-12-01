@@ -54,5 +54,5 @@ content that will keep changing.
   every second while time flows, and when the connection closes. If the
   content changed under a saved battle and the record no longer fits, the
   battle starts over.
-- Placeholder art: nodes, maps and avatars are simple SVG shapes until the
-  art pass.
+- Placeholder art: nodes and maps are simple SVG shapes until the art pass;
+  portraits got theirs in 0038.

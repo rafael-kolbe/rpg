@@ -9,6 +9,7 @@ const info = {
   mpCost: 0,
   targetsKnockedOut: false,
   mpPerTarget: false,
+  modifiers: {},
   melee: false,
   numbers: {},
 } as const
@@ -37,6 +38,7 @@ const damaged = (critical = false, guarded = false): BattleEvent => ({
   distracted: false,
   guarded,
   affinity: null,
+  element: null,
 })
 
 const struck = (affinity: 'weak' | 'resist' | 'immune'): string[] =>
@@ -51,6 +53,7 @@ const struck = (affinity: 'weak' | 'resist' | 'immune'): string[] =>
         distracted: false,
         guarded: false,
         affinity,
+        element: null,
       },
     ],
     catalog,

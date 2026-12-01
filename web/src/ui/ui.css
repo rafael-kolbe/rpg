@@ -76,6 +76,14 @@
   background: #5d8fe0;
 }
 
+.gauge--xp > span {
+  background: linear-gradient(90deg, #b56a8a, #f0a6c4);
+}
+
+.gauge--mastery > span {
+  background: linear-gradient(90deg, #8a6ad0, #c8b0ff);
+}
+
 .gauge--highlight > span {
   background: var(--color-warning);
 }
@@ -116,4 +124,20 @@
 
 .menu-list__entry--cursor > span:first-child::before {
   content: '▶ ';
+}
+
+/* A Mastery Tree choice's icon (wiki and Mastery window). */
+.trait-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  vertical-align: -3px;
+}
+
+.trait-icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
 }

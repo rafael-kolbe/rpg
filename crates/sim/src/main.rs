@@ -118,7 +118,7 @@ fn name(battle: &Battle, id: CombatantId) -> String {
         .map_or_else(|| id.to_string(), |c| format!("{} {id}", c.name()))
 }
 
-/// The log line of a rarer event: a thief's, an escape offer, a summon.
+/// The log line of a rarer event: a thief's, a burn, an escape offer, a summon.
 fn describe_rare(battle: &Battle, event: &BattleEvent) -> Option<String> {
     let n = |id| name(battle, id);
     Some(match event {
@@ -130,6 +130,14 @@ fn describe_rare(battle: &Battle, event: &BattleEvent) -> Option<String> {
         BattleEvent::Echoed { actor, targets } => {
             let names: Vec<String> = targets.iter().map(|t| n(*t)).collect();
             format!("  {}'s spell echoes on {}", n(*actor), names.join(", "))
+        }
+        BattleEvent::BurnDamaged {
+            target,
+            amount,
+            affinity,
+        } => {
+            let tag = affinity.map_or(String::new(), |a| format!(" [{a:?}]").to_lowercase());
+            format!("{} loses {amount} HP to its burn{tag}", n(*target))
         }
         BattleEvent::Fled { combatant } => format!("{} flees", n(*combatant)),
         BattleEvent::Recovered { combatant, item } => {
@@ -179,6 +187,7 @@ fn describe(battle: &Battle, event: &BattleEvent) -> Option<String> {
             distracted,
             guarded,
             affinity,
+            ..
         } => {
             let mut tags: Vec<String> = [
                 (*critical, "critical"),

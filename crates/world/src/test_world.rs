@@ -18,8 +18,8 @@ use engine::{
 use crate::World;
 use crate::def::{
     ChoiceDef, ClassDef, Condition, DialogueDef, EncounterGroup, EquipmentDef, EventDef, HeroDef,
-    InstanceDef, Learn, MonsterDef, NodeDef, NodeKind, Priced, QuestDef, QuestEvent, QuestGoal,
-    Rank, RegionDef, ShopDef, Slot, StartDef, StatLine, StoryEffect, TalkDef, Terrain, ThoughtsDef,
+    InstanceDef, MonsterDef, NodeDef, NodeKind, Priced, QuestDef, QuestEvent, QuestGoal, Rank,
+    RegionDef, ShopDef, Slot, StartDef, StoryEffect, TalkDef, Targets, Terrain, ThoughtsDef,
     TrailDef, WorldDef,
 };
 use crate::ids::{
@@ -70,6 +70,7 @@ fn trail(a: &str, b: &str, chance: u8) -> TrailDef {
             .map(|count| EncounterGroup {
                 weight: 1,
                 monsters: vec![MonsterId::new("slime"); count],
+                when: Condition::default(),
             })
             .collect(),
         when: Condition::default(),
@@ -97,6 +98,7 @@ fn actions() -> BTreeMap<ActionId, ActionDef> {
                 melee: false,
                 hits: 1,
                 secondary: None,
+                shape: engine::Shape::default(),
                 effect: Effect::PhysicalDamage {
                     power: 16,
                     element: None,
@@ -115,43 +117,42 @@ fn actions() -> BTreeMap<ActionId, ActionDef> {
                 melee: false,
                 hits: 1,
                 secondary: None,
-                effect: Effect::RestoreHp { amount: 100 },
+                shape: engine::Shape::default(),
+                effect: Effect::RestoreHp {
+                    amount: 100,
+                    up_to: None,
+                },
             },
         ),
     ])
 }
 
 fn class() -> ClassDef {
-    let attack = ActionId::new("attack");
-    let line = |hp, value| StatLine {
-        max_hp: hp,
-        max_mp: 10,
-        strength: value,
-        dexterity: value,
-        agility: value,
-        vitality: value,
-        magic: value,
-        spirit: value,
-        luck: value,
+    // Vitality and Spirit stay at 1, so HP and MP are the curve's own; the
+    // story places no points.
+    let targets = Targets {
+        strength: 10,
+        dexterity: 10,
+        agility: 10,
+        vitality: 1,
+        magic: 10,
+        spirit: 1,
+        luck: 10,
     };
-    // Vitality and Spirit stay at 1, so HP and MP are the curve's own.
     ClassDef {
-        base: StatLine {
-            vitality: 1,
-            spirit: 1,
-            ..line(100, 10)
-        },
-        growth: StatLine {
-            vitality: 0,
-            spirit: 0,
-            ..line(100, 10)
-        },
-        attack: attack.clone(),
-        learns: vec![Learn {
-            level: 2,
-            action: attack.clone(),
-        }],
+        hp: [100, 9900],
+        mp: [10, 10],
+        curve: targets,
+        story: targets,
+        ranged: false,
+        attack: ActionId::new("attack"),
+        build: Vec::new(),
         gambits: Vec::new(),
+        gear: crate::def::ClassGear {
+            armor: None,
+            shields: Vec::new(),
+            weapons: vec![engine::WeaponKind::Sword],
+        },
     }
 }
 
@@ -185,6 +186,10 @@ fn slime() -> MonsterDef {
             lines: Vec::new(),
             escape_offer: None,
             status_immunities: Vec::new(),
+            size: engine::Size::Medium,
+            sturdy: false,
+            ranged: false,
+            skills: BTreeMap::new(),
             passives: Vec::new(),
             ai: Some(Ai::Script(ai())),
             hp: None,
@@ -200,6 +205,8 @@ fn slime() -> MonsterDef {
             count: crate::def::DropCount::default(),
         }],
         quest_items: vec![QuestItemId::new("slime-core")],
+        loot: Vec::new(),
+        quest_drop: None,
         equipment_drops: Vec::new(),
     }
 }
@@ -226,6 +233,7 @@ fn herb_bed() -> NodeDef {
             encounters: vec![EncounterGroup {
                 weight: 1,
                 monsters: vec![MonsterId::new("slime")],
+                when: Condition::default(),
             }],
         },
     )
@@ -284,6 +292,7 @@ fn field() -> InstanceDef {
                             hero: HeroId::new("bea"),
                             level: None,
                             guest: false,
+                            skills: None,
                         }],
                     },
                 ),
@@ -476,6 +485,32 @@ fn quests() -> BTreeMap<QuestId, QuestDef> {
     ])
 }
 
+/// Ann, the hero, and Bea, a guest with a potion of her own.
+fn heroes() -> BTreeMap<HeroId, HeroDef> {
+    BTreeMap::from([
+        (
+            HeroId::new("ann"),
+            HeroDef {
+                class: ClassId::new("fighter"),
+                gear: BTreeMap::new(),
+                guest_items: BTreeMap::new(),
+                mastery: crate::def::MasteryStart::default(),
+                guest_skills: Vec::new(),
+            },
+        ),
+        (
+            HeroId::new("bea"),
+            HeroDef {
+                class: ClassId::new("fighter"),
+                gear: BTreeMap::new(),
+                guest_items: BTreeMap::from([(ItemId::new("potion"), 1)]),
+                mastery: crate::def::MasteryStart::default(),
+                guest_skills: Vec::new(),
+            },
+        ),
+    ])
+}
+
 pub(crate) fn world() -> Arc<World> {
     let potion = ItemId::new("potion");
     let items = BTreeMap::from([(
@@ -483,6 +518,7 @@ pub(crate) fn world() -> Arc<World> {
         ItemDef {
             action: ActionId::new("potion"),
             rarity: engine::Rarity::Common,
+            price: 30,
         },
     )]);
     let (actions, class, slime, field, cave) = (actions(), class(), slime(), field(), cave());
@@ -494,7 +530,7 @@ pub(crate) fn world() -> Arc<World> {
             kalds: 100,
             inventory: BTreeMap::from([(potion.clone(), 1)]),
         },
-        trees: BTreeMap::new(),
+        trees: BTreeMap::default(),
         regions: BTreeMap::from([(
             RegionId::new("land"),
             RegionDef {
@@ -507,28 +543,7 @@ pub(crate) fn world() -> Arc<World> {
             (InstanceId::new("cave"), cave),
         ]),
         classes: BTreeMap::from([(ClassId::new("fighter"), class)]),
-        heroes: BTreeMap::from([
-            (
-                HeroId::new("ann"),
-                HeroDef {
-                    class: ClassId::new("fighter"),
-                    weapon: None,
-                    armor: None,
-                    accessory: None,
-                    guest_items: BTreeMap::new(),
-                },
-            ),
-            (
-                HeroId::new("bea"),
-                HeroDef {
-                    class: ClassId::new("fighter"),
-                    weapon: None,
-                    armor: None,
-                    accessory: None,
-                    guest_items: BTreeMap::from([(ItemId::new("potion"), 1)]),
-                },
-            ),
-        ]),
+        heroes: heroes(),
         monsters: BTreeMap::from([(MonsterId::new("slime"), slime)]),
         dialogues: dialogues(),
         shops: BTreeMap::from([(
@@ -551,8 +566,10 @@ pub(crate) fn world() -> Arc<World> {
         equipment: BTreeMap::from([(
             EquipmentId::new("sword"),
             EquipmentDef {
-                slot: Slot::Weapon,
-                classes: vec![ClassId::new("fighter")],
+                slot: Slot::RightHand,
+                level: 1,
+                price: 60,
+                armor: None,
                 attack: 12,
                 accuracy: None,
                 critical_chance: 0,
@@ -561,8 +578,12 @@ pub(crate) fn world() -> Arc<World> {
                 evasion: 0,
                 element_boost: BTreeMap::new(),
                 rarity: engine::Rarity::Common,
+                weapon: Some(engine::WeaponKind::Sword),
+                element: None,
+                shield: None,
             },
         )]),
+        loot: BTreeMap::new(),
         quests: quests(),
         tools: BTreeSet::from([ToolId::new("rope")]),
         quest_items: BTreeSet::from([QuestItemId::new("slime-core")]),

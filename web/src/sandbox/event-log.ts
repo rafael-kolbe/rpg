@@ -34,6 +34,8 @@ export function describeEvent(
       return t('ui-log-heal', { target: name(event.target), amount: event.amount })
     case 'mp_restored':
       return t('ui-log-mp', { target: name(event.target), amount: event.amount })
+    case 'mp_drained':
+      return t('ui-log-mp-drained', { target: name(event.target), amount: event.amount })
     case 'revived':
       return t('ui-log-revive', { target: name(event.target), hp: event.hp })
     case 'escape_offered':
@@ -46,6 +48,8 @@ export function describeEvent(
       return t('ui-log-summon', { actor: name(event.actor), target: name(event.combatant) })
     case 'poison_damaged':
       return t('ui-log-poison', { target: name(event.target), amount: event.amount })
+    case 'burn_damaged':
+      return t('ui-log-burn', { target: name(event.target), amount: event.amount })
     case 'regenerated':
       return t('ui-log-regen', { target: name(event.target), amount: event.amount })
     case 'missed':

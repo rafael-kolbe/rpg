@@ -34,7 +34,19 @@ shop: ShopId,
 /**
  * Its goods.
  */
-goods: Array<ShopEntry>, } | { "type": "battle" } | { "type": "victory", 
+goods: Array<ShopEntry>, 
+/**
+ * What the party can sell here and for how much each.
+ */
+sales: Array<ShopEntry>, } | { "type": "trainer", 
+/**
+ * Party indices of the heroes it can reset (its classes).
+ */
+heroes: Array<number>, 
+/**
+ * Kalds a Mastery reset costs here.
+ */
+resetPrice: number, } | { "type": "battle" } | { "type": "victory", 
 /**
  * The rewards.
  */

@@ -14,7 +14,10 @@ function stat(e: WikiEquipment, name: string): number {
   return e.stats[name] ?? 0
 }
 
-/** Every weapon, armor and accessory: slot, rarity, who can use it, its numbers. */
+/**
+ * Every piece of equipment: level, slot, kind, rarity, who can use it, its
+ * numbers.
+ */
 export function EquipmentList({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
@@ -44,10 +47,23 @@ export function EquipmentList({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
             ),
           },
           {
+            key: 'level',
+            label: t('ui-wiki-col-level'),
+            sortBy: (e) => e.level,
+            numeric: true,
+            render: (e) => e.level,
+          },
+          {
             key: 'slot',
             label: t('ui-wiki-col-slot'),
             sortBy: (e) => e.slot,
             render: (e) => t(`ui-wiki-slot-${e.slot}`),
+          },
+          {
+            key: 'kind',
+            label: t('ui-wiki-col-kind'),
+            sortBy: (e) => e.kind ?? '',
+            render: (e) => (e.kind === null ? '—' : t(`ui-wiki-kind-${e.kind}`)),
           },
           {
             key: 'attack',

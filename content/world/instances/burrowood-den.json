@@ -10,6 +10,7 @@
       "thoughts": [{"key": "default", "count": 1}]
     },
     "tunnel": {
+      "label": "label-clawed-tunnel",
       "x": 500,
       "y": 790,
       "kind": {"type": "path"},
@@ -19,10 +20,11 @@
       "x": 230,
       "y": 700,
       "label": "label-bat-roost",
-      "kind": {"type": "chest", "flag": "bat-roost-chest", "items": {"potion": 2}, "equipment": ["leather-vest"]},
+      "kind": {"type": "chest", "flag": "bat-roost-chest", "items": {"health-potion": 2}, "equipment": ["leather-jerkin"]},
       "thoughts": [{"key": "with-lyra", "count": 1, "when": {"party": ["lyra"]}}, {"key": "default", "count": 2}]
     },
     "crossing": {
+      "label": "label-den-crossing",
       "x": 520,
       "y": 610,
       "kind": {"type": "path"},
@@ -32,7 +34,7 @@
       "x": 820,
       "y": 660,
       "label": "label-bone-pile",
-      "kind": {"type": "chest", "flag": "bone-pile-chest", "items": {"ether": 1}, "kalds": 120},
+      "kind": {"type": "chest", "flag": "bone-pile-chest", "items": {"mana-potion": 1}, "kalds": 120},
       "thoughts": [{"key": "default", "count": 2}]
     },
     "still-pool": {
@@ -60,7 +62,7 @@
       "x": 520,
       "y": 90,
       "label": "label-hoard",
-      "kind": {"type": "chest", "flag": "den-hoard-chest", "items": {"hi-potion": 2}, "equipment": ["iron-sword"], "kalds": 300},
+      "kind": {"type": "chest", "flag": "den-hoard-chest", "items": {"strong-health-potion": 2}, "equipment": ["iron-sword"], "kalds": 300},
       "thoughts": [{"key": "default", "count": 2}]
     },
     "river-bank": {

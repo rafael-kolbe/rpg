@@ -101,20 +101,16 @@ fn custom_of(battle: &CampaignBattle) -> CustomBattle {
 ///
 /// A message when a hero or monster does not exist.
 pub(crate) fn custom_encounter(world: &World, battle: &CustomBattle) -> Result<Encounter, String> {
-    let campaign = CampaignBattle {
-        party: battle
+    let campaign = CampaignBattle::plain(
+        battle
             .party
             .iter()
-            .map(|hero| Member {
-                hero: hero.hero.clone(),
-                level: hero.level,
-                guest: hero.guest,
-            })
+            .map(|hero| Member::plain(hero.hero.clone(), hero.level, hero.guest))
             .collect(),
-        enemies: battle.enemies.clone(),
-        inventory: battle.inventory.clone(),
-        opening: battle.opening,
-    };
+        battle.enemies.clone(),
+        battle.inventory.clone(),
+        battle.opening,
+    );
     Scenario::Campaign(campaign).encounter(world, None)
 }
 
@@ -164,14 +160,15 @@ mod tests {
         let world = content.load_world(&root.join("content")).unwrap();
         let mut known = world::Known::default();
         known.monsters.insert(world::MonsterId::new("goblin"));
-        known.items.insert(engine::ItemId::new("potion"));
+        known.items.insert(engine::ItemId::new("health-potion"));
 
-        let wiki = protocol::Wiki::known_to(&world, &known);
+        let wiki = protocol::Wiki::known_to(&world, &known, &std::collections::BTreeSet::new());
 
         let monsters: Vec<_> = wiki.monsters.iter().map(|m| m.id.as_str()).collect();
         assert_eq!(monsters, ["goblin"]);
         assert_eq!(wiki.items.len(), 1);
         assert_eq!(wiki.equipment, Vec::new());
+        assert_eq!(wiki.instances, Vec::new());
         let goblin = &wiki.monsters[0];
         assert!(
             wiki.actions.iter().any(|a| a.id == goblin.attack),

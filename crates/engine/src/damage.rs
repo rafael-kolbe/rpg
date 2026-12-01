@@ -1,4 +1,4 @@
-//! Damage and healing formulas (FF7 structure, see `PLAN.md` §3 "Dano").
+//! Damage and healing formulas (see `PLAN.md` §3 "Dano").
 //!
 //! Pure integer functions. Multipliers are basis points: 10 000 = 100%.
 //! [`crate::effects`] decides which of them apply to a given hit.
@@ -18,22 +18,36 @@ pub(crate) const DISTRACTED_BP: u64 = 15_000;
 /// Halving: elemental resistance, Guard, Barrier, Magic Barrier.
 pub(crate) const HALF_BP: u64 = 5_000;
 
-/// Physical base: `Attack + ⌊(Attack + Level) / 32⌋ × ⌊(Attack × Level) / 32⌋`.
-pub(crate) fn physical_base(attack: u16, level: u8) -> u64 {
-    let attack = u64::from(attack);
-    let level = u64::from(level);
-    attack + (attack + level) / 32 * (attack * level / 32)
+/// A monster's Attack for a physical blow: the FF7 base of its main
+/// attribute and level, `A + ⌊(A + Level) / 32⌋ × ⌊(A × Level) / 32⌋`.
+/// Monsters keep the damage the HP of the game was tuned to; heroes use
+/// [`crate::Stats::attack`].
+pub(crate) fn monster_physical_attack(main: u16, level: u8) -> u32 {
+    let main = u32::from(main);
+    let level = u32::from(level);
+    main + (main + level) / 32 * (main * level / 32)
 }
 
-/// Magical base: `6 × (Magic Attack + Level)`.
-pub(crate) fn magical_base(magic_attack: u16, level: u8) -> u64 {
-    6 * (u64::from(magic_attack) + u64::from(level))
+/// A monster's Attack for a spell: `1.5 × (Magic + Level)`.
+pub(crate) fn monster_magic_attack(magic: u16, level: u8) -> u32 {
+    3 * (u32::from(magic) + u32::from(level)) / 2
 }
 
-/// Defense reduction: `Power × (512 − Defense) × base / (16 × 512)`.
-pub(crate) fn after_defense(power: u16, defense: u16, base: u64) -> u64 {
-    let remaining = 512 - u64::from(defense.min(511));
-    u64::from(power) * remaining * base / (16 * 512)
+/// What softens a blow: the share `Defense / (Defense + 100)` is taken off,
+/// each point worth a little less than the one before (30 takes 23%, 70
+/// takes 41%, 300 takes 75%), never all of it.
+pub(crate) const DEFENSE_HALF: u64 = 100;
+
+/// `value` after `defense` took its share: `value × 100 / (100 + Defense)`.
+pub(crate) fn soften(value: u64, defense: u16) -> u64 {
+    value * DEFENSE_HALF / (DEFENSE_HALF + u64::from(defense))
+}
+
+/// A blow's damage before its modifiers: `Attack × (1 + Power / 10)`,
+/// softened by the Defense ([`soften`]). A basic attack has no power: the
+/// Attack alone; each point of power adds a tenth of it, at any level.
+pub(crate) fn after_defense(attack: u32, power: u16, defense: u16) -> u64 {
+    soften(u64::from(attack) * (10 + u64::from(power)) / 10, defense)
 }
 
 /// How far a hit strays from the formula, either way, in basis points: 15%,
@@ -68,11 +82,6 @@ pub(crate) fn scale(value: u64, bp: u64) -> u64 {
 pub(crate) fn critical_chance(luck: u16, level: u8, target_level: u8, bonus: u8) -> u8 {
     let raw = (i32::from(luck) + i32::from(level) - i32::from(target_level)) / 4 + i32::from(bonus);
     clamp_to_u8(raw, 0, 100)
-}
-
-/// Guard chance in percent: `base + Luck / 10`, at most 100.
-pub(crate) fn guard_chance(base: u8, luck: u16) -> u8 {
-    clamp_to_u8(i32::from(base) + i32::from(luck / 10), 0, 100)
 }
 
 /// Lowest hit chance of a physical attack: never impossible.
@@ -135,19 +144,6 @@ pub(crate) fn life_drain(damage: u64, level: crate::element::ElementLevel) -> u6
     damage * u64::from(level.get())
 }
 
-/// Chance of stealing an item, in percent: `40 + (thief Dexterity − target
-/// Agility) + 3 × (thief level − target level)`, clamped to 5..=80.
-pub(crate) fn steal_chance(
-    thief_dex: u16,
-    thief_level: u8,
-    target_agility: u16,
-    target_level: u8,
-) -> u8 {
-    let raw = 40 + i32::from(thief_dex) - i32::from(target_agility)
-        + 3 * (i32::from(thief_level) - i32::from(target_level));
-    clamp_to_u8(raw, 5, 80)
-}
-
 /// Chance, in basis points, that a paralyzed combatant's action fails: 70%,
 /// less 0.2% per point of Vitality (none from 350 on).
 pub(crate) fn paralysis_fail_bp(vitality: u16) -> u64 {
@@ -159,42 +155,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn stealing_grows_with_dexterity_and_level_within_5_and_80_percent() {
-        assert_eq!(steal_chance(20, 5, 20, 4), 43);
-        assert_eq!(steal_chance(20, 5, 20, 8), 31);
-        assert_eq!(steal_chance(20, 5, 40, 20), 5);
-        assert_eq!(steal_chance(90, 30, 20, 1), 80);
-    }
-
-    #[test]
-    fn guard_chance_gains_a_point_per_10_luck() {
-        assert_eq!(guard_chance(15, 0), 15);
-        assert_eq!(guard_chance(15, 99), 24);
-        assert_eq!(guard_chance(15, 255), 40);
-        assert_eq!(guard_chance(95, 255), 100);
-    }
-
-    #[test]
-    fn physical_base_matches_the_formula() {
+    fn a_monster_keeps_the_old_bases() {
         // 200 + ⌊299 / 32⌋ × ⌊19800 / 32⌋ = 200 + 9 × 618
-        assert_eq!(physical_base(200, 99), 5762);
-        // Low level: 20 + ⌊30 / 32⌋ × … = 20
-        assert_eq!(physical_base(20, 10), 20);
+        assert_eq!(monster_physical_attack(200, 99), 5762);
+        assert_eq!(monster_physical_attack(20, 10), 20);
+        assert_eq!(monster_magic_attack(40, 10), 75);
     }
 
     #[test]
-    fn magical_base_matches_the_formula() {
-        assert_eq!(magical_base(40, 10), 300);
-    }
-
-    #[test]
-    fn defense_scales_from_full_damage_to_almost_nothing() {
-        // Basic attack (power 16) against Defense 0 keeps the whole base.
-        assert_eq!(after_defense(16, 0, 5762), 5762);
-        // Defense 100: 16 × 412 × 5762 / 8192
-        assert_eq!(after_defense(16, 100, 5762), 4636);
-        // Defense 511: only 1/512 remains.
-        assert_eq!(after_defense(16, 511, 5762), 11);
+    fn each_point_of_power_adds_a_tenth_of_the_attack_and_defense_takes_a_share() {
+        // A basic attack (no power) against Defense 0: the Attack itself.
+        assert_eq!(after_defense(288, 0, 0), 288);
+        // Heavy Strike (power 5): half as much again.
+        assert_eq!(after_defense(288, 5, 0), 432);
+        // Defense 100 takes half; 300 three quarters.
+        assert_eq!(after_defense(288, 5, 100), 216);
+        assert_eq!(after_defense(288, 5, 300), 108);
+        // Never all of it.
+        assert_eq!(after_defense(288, 5, 511), 70);
     }
 
     #[test]

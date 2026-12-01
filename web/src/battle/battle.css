@@ -38,6 +38,12 @@
   transform: translate(-50%, -50%) scale(var(--scale));
 }
 
+/* Three rows or fewer: as far apart as the field allows, a tall card (name,
+   bars, intent, statuses) between them. */
+.battle__slot[data-rows='few'] {
+  --pitch-y: min(160px, calc((100% - 150px) / 2));
+}
+
 .battle__side--party .battle__slot {
   left: calc(100% - var(--inner) - (2 - var(--column)) * var(--pitch-x));
 }
@@ -170,15 +176,18 @@
 
 /* --- combatant ------------------------------------------------------------ */
 
-/* Compact, avatar beside its details, so one fits a row of the 5×3 grid. */
+/* Compact, avatar beside its details, so one fits a row of the 5×3 grid.
+   The avatar shares the HP and MP row, both centered on it: the middle of
+   the disc meets the line between the two bars. */
 .combatant {
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas:
-    'avatar name'
+    '. name'
     'avatar vitals'
-    'avatar statuses';
+    '. atb'
+    '. statuses';
   align-items: center;
   justify-items: start;
   column-gap: 6px;
@@ -192,10 +201,16 @@
   cursor: default;
 }
 
+/* A ring around the avatar, not the whole card: cards of a crowded side
+   may overlap a little, rings never do. */
 .combatant--targetable {
   cursor: pointer;
-  border-color: var(--color-warning);
-  animation: pulse 1s ease-in-out infinite;
+}
+
+.combatant--targetable .combatant__avatar {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--color-warning);
+  animation: ring-pulse 1s ease-in-out infinite;
 }
 
 .combatant__avatar {
@@ -206,34 +221,12 @@
   transition: transform 200ms;
 }
 
-.combatant__avatar svg {
-  width: 100%;
-  height: 100%;
+.combatant--party {
+  --portrait-disc: #3e6ea8;
 }
 
-.combatant__avatar circle {
-  stroke: #0d0f15;
-  stroke-width: 3;
-}
-
-.combatant--party circle {
-  fill: #3e6ea8;
-}
-
-.combatant--enemies circle {
-  fill: #a8483e;
-}
-
-.combatant__avatar text {
-  fill: #fff;
-  font-size: 22px;
-  font-weight: 700;
-}
-
-/* Distracted: the avatar is turned away. */
-.combatant--distracted .combatant__avatar {
-  transform: scaleX(-1);
-  opacity: 0.7;
+.combatant--enemies {
+  --portrait-disc: #a8483e;
 }
 
 .combatant--knocked-out {
@@ -389,10 +382,33 @@
   animation: float-up 1200ms ease-out forwards;
 }
 
-/* Colors by what hit: white physical, red critical, then by element. */
+/* Colors by what hit: white physical (a critical bigger, with "!!!"), then
+   by element; red would read as Lava. */
 .popup--critical {
-  color: #ff3b30;
   font-size: 1.75rem;
+}
+
+/* The combo of an action's blows on one target ("2x COMBO 167"): yellow,
+   above them, standing still while it grows (each one replaces the last),
+   then fading. The element of the blows does not color it. */
+.popup.popup--total {
+  /* Clear of the white numbers, which rise 18px from the middle. */
+  top: calc(50% - 18px - 1.75rem);
+  transform: translateY(-50%);
+  color: #ffe066;
+  font-size: 1.6rem;
+  animation: total-hold 1200ms ease-out forwards;
+}
+
+@keyframes total-hold {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 /* Damage and Immune in their element's color (`index.css`). */
@@ -551,9 +567,9 @@
   }
 }
 
-@keyframes pulse {
+@keyframes ring-pulse {
   50% {
-    border-color: transparent;
+    box-shadow: 0 0 0 3px transparent;
   }
 }
 
@@ -595,12 +611,15 @@
   filter: drop-shadow(0 0 6px var(--color-warning));
 }
 
-.combatant--cursor::before {
+/* The cursor points at the middle of the avatar. */
+.combatant--cursor .combatant__avatar::after {
   content: '▶';
   position: absolute;
-  top: 26px;
-  left: -14px;
+  top: 50%;
+  right: calc(100% + 4px);
   color: var(--color-warning);
+  line-height: 1;
+  transform: translateY(-50%);
 }
 
 .combatant__vitals {
@@ -612,9 +631,18 @@
   text-align: left;
 }
 
-/* The ATB gauge matches the HP and MP bars: one height for every bar. */
-.combatant__vitals > .gauge {
-  height: calc(1em + 4px);
+/* The ATB gauge, half as tall as the HP and MP bars: a timer, not a pool. */
+.combatant__atb {
+  grid-area: atb;
+  display: grid;
+  width: 100%;
+  font-size: 0.68rem;
+  line-height: 1;
+  text-align: left;
+}
+
+.combatant__atb > .gauge {
+  height: calc(0.5em + 2px);
   margin: 1px 0;
   border-radius: 3px;
   background: #565b6b;
@@ -705,21 +733,13 @@
   opacity: 0.35;
 }
 
-/* Small chevrons along the line show which way it goes. */
+/* Small chevrons travel along the line, toward the target. */
 .target-line__arrows path {
   fill: none;
   stroke: var(--line-color);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.8;
-  animation: target-line-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes target-line-pulse {
-  50% {
-    opacity: 0.45;
-  }
 }
 
 .combatant--party .combatant__intent {
@@ -731,24 +751,117 @@
 .combatant--party {
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    'name avatar'
+    'name .'
     'vitals avatar'
-    'statuses avatar';
+    'atb .'
+    'statuses .';
   justify-items: end;
 }
 
-.combatant--party .combatant__vitals {
+.combatant--party .combatant__vitals,
+.combatant--party .combatant__atb {
   text-align: right;
 }
 
-.combatant--party.combatant--cursor::before {
+.combatant--party.combatant--cursor .combatant__avatar::after {
   content: '◀';
-  right: -14px;
-  left: auto;
+  right: auto;
+  left: calc(100% + 4px);
 }
 
 /* The party faces the field on its right. */
 .combatant--party .popup {
   right: auto;
   left: calc(100% + 4px);
+}
+
+/* An analyzed foe's element (its level in the corner) and size, hung under
+   its avatar: out of the card's flow, so the card keeps its height and the
+   avatar its place. */
+.analysis {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+
+.analysis__element {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--element);
+  color: #15161c;
+}
+
+.analysis__element svg {
+  width: 12px;
+  height: 12px;
+}
+
+.analysis__level {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  min-width: 10px;
+  padding: 0 1px;
+  border-radius: 3px;
+  background: #0d0f15;
+  color: #fff;
+  font-size: 0.55rem;
+  font-weight: 800;
+  line-height: 10px;
+  text-align: center;
+  text-shadow: none;
+}
+
+.analysis__size {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 12px;
+  margin-left: 3px;
+}
+
+.analysis__size span {
+  width: 3px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 25%);
+}
+
+.analysis__size span:nth-child(1) {
+  height: 5px;
+}
+
+.analysis__size span:nth-child(2) {
+  height: 8px;
+}
+
+.analysis__size span:nth-child(3) {
+  height: 12px;
+}
+
+.analysis__size .analysis__bar--on {
+  background: #f3d27a;
+}
+
+/* What the hero's traits added to a skill, under its MP cost; a long list
+   fills two columns. */
+.command-help__modifiers {
+  display: grid;
+  gap: 1px 24px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #9be89b;
+  font-size: 0.85rem;
+}
+
+.command-help__modifiers--wide {
+  grid-template-columns: repeat(2, max-content);
 }

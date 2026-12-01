@@ -2,15 +2,21 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Ticks between two Poison or Regen pulses (3 s).
+/// Ticks between two Regen, Bleeding or Burn pulses (3 s).
 pub(crate) const PULSE_INTERVAL_TICKS: u16 = 30;
-/// Share of max HP lost to Poison, or restored by Regen, per pulse.
+/// Ticks between two Poison pulses (2 s): little, often, for long.
+pub(crate) const POISON_INTERVAL_TICKS: u16 = 20;
+/// Share of max HP restored by Regen per pulse.
 pub(crate) const PULSE_PERCENT: u16 = 5;
+/// A Poison pulse's base, before the poisoner's level and Magic.
+pub(crate) const POISON_BASE: u16 = 5;
+/// A Burn pulse's base, before the burner's level and Magic.
+pub(crate) const BURN_BASE: u32 = 200;
 /// Chance that Cover takes a single-target attack meant for an ally, in
 /// percent.
 pub(crate) const COVER_PERCENT: u8 = 70;
-/// Chance that Guard halves a physical hit, in percent, before Luck adds
-/// one point per 10 ([`crate::damage::guard_chance`]).
+/// Chance that the Guard status halves a physical hit, in percent; a Guard
+/// passive brings its own.
 pub(crate) const GUARD_PERCENT: u8 = 15;
 
 /// A status condition.
@@ -18,7 +24,8 @@ pub(crate) const GUARD_PERCENT: u8 = 15;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum StatusKind {
-    /// Loses 5% of max HP every 3 s.
+    /// Every 2 s, `5 + Level / 2 + 3 × Magic` of whoever gave it: no
+    /// element, no defense. Little, often, for long (a Burn is the opposite).
     Poison,
     /// Recovers 5% of max HP every 3 s.
     Regen,
@@ -42,7 +49,7 @@ pub enum StatusKind {
     /// Guards the allies: a single-target attack on one of them has a 70%
     /// chance to hit this combatant instead.
     Cover,
-    /// On guard: a physical hit has a chance (15%, more with Luck) to be
+    /// On guard: a physical hit has a chance (15%) to be
     /// halved. The status form of the [`Passive::Guard`] technique.
     Guard,
     /// The ATB gauge empties when it takes hold and fills 25% slower (on top
@@ -65,11 +72,65 @@ pub enum StatusKind {
     /// the other side. Lasts the whole battle, through a knockout and a revival; a
     /// creature raised into another form loses it.
     Analyzed,
+    /// Stunned: the ATB gauge empties and stands still until it ends (a hit does not wake it).
+    Stun,
+    /// Provoked: its attacks and technics go only at whoever provoked it (whoever placed it), past any Cover.
+    Provoked,
+    /// Armor broken: Defense 6% lower for each stack, up to 5, until the battle ends.
+    Break,
+    /// Bleeding: loses 10% of max HP every 3 s (at most 50 a pulse), and healing it receives is halved.
+    Bleeding,
+    /// Diseased: its Luck no longer resists statuses, and a status it is immune to still takes hold, for a share of the time (its potency). It passes to a nearby ally when it falls.
+    Disease,
+    /// Blinded: its attacks and technics lose 50 points of accuracy. Spells are not hindered.
+    Blind,
+    /// Burning: every 3 s, Fire damage of `200 + 2 × Level + 3 × Magic` of whoever lit it, at its action's strength (percent) and raised by Combustion and Fire boosts (softened by Magic Defense; the elemental table and a Magic Barrier count), and Magic Defense 20% lower.
+    Burn,
+    /// Frozen: the gauge stands still; the next blow taken deals triple damage and breaks the ice.
+    Freeze,
+    /// Electrified: every blow taken sends a Lightning strike, by the Magic of whoever electrified it, at another of its side, at random.
+    Electrified,
+    /// Shadow-bound: damage dealt to it reaches every other bound combatant at a share (its potency), 10% less for each later blow of the same action.
+    ShadowBind,
+    /// Weakened: physical damage it deals is 20% lower.
+    Weakened,
+    /// Redeemed: damage it takes goes to the Paladin who redeemed it (whoever placed it), softened by its potency in percent.
+    Redemption,
+    /// A share of the damage aimed at it (its potency, percent) goes back to the attacker as Neutral damage.
+    ReflectShield,
+    /// Spares it a killing blow once: it stays at 1 HP, the rest of that action deals 0, and its max MP drops by 40% of what it began with. Drains MP; never ends on its own.
+    Aegis,
+    /// Vitality and Spirit raised by its potency in points (past 255 if need be), with everything they give.
+    Blessing,
+    /// Magic raised by its potency in points.
+    MindElevation,
+    /// Defense and Magic Defense its potency in percent higher.
+    Fortress,
+    /// Critical chance and accuracy raised by its potency.
+    EagleEye,
+    /// The ATB gauge fills its potency in percent faster.
+    QuickReload,
+    /// Damage it deals its potency in percent higher.
+    SteadyAim,
+    /// Evasion raised by its potency in points.
+    LightStep,
+    /// Foes pick it at its potency in percent of the usual chance (never below 20%).
+    Camouflage,
+    /// Physical damage it deals its potency in percent higher.
+    BattleCry,
+    /// Its plain blows become Holy, its potency in percent stronger.
+    SacredWeapon,
+    /// Damage it takes its potency in percent lower; drains MP while it lasts.
+    ArcaneBarrier,
+    /// No hostile status takes hold, and damage it takes is its potency in percent lower.
+    UnbreakableOath,
+    /// Marked: blows of the element it names hit it its potency in percent harder, from anyone.
+    ElementalSeal,
 }
 
 impl StatusKind {
     /// Every status, in the order the wiki lists them.
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 45] = [
         Self::Poison,
         Self::Regen,
         Self::Sleep,
@@ -88,6 +149,33 @@ impl StatusKind {
         Self::Timeless,
         Self::Death,
         Self::Analyzed,
+        Self::Stun,
+        Self::Provoked,
+        Self::Break,
+        Self::Bleeding,
+        Self::Disease,
+        Self::Blind,
+        Self::Burn,
+        Self::Freeze,
+        Self::Electrified,
+        Self::ShadowBind,
+        Self::Weakened,
+        Self::Redemption,
+        Self::ReflectShield,
+        Self::Aegis,
+        Self::Blessing,
+        Self::MindElevation,
+        Self::Fortress,
+        Self::EagleEye,
+        Self::QuickReload,
+        Self::SteadyAim,
+        Self::LightStep,
+        Self::Camouflage,
+        Self::BattleCry,
+        Self::SacredWeapon,
+        Self::ArcaneBarrier,
+        Self::UnbreakableOath,
+        Self::ElementalSeal,
     ];
 
     /// Whether the status hurts whoever has it (shown with its time left).
@@ -102,7 +190,19 @@ impl StatusKind {
             | Self::Distracted
             | Self::Paralyze
             | Self::Timeless
-            | Self::Death => true,
+            | Self::Death
+            | Self::Stun
+            | Self::Provoked
+            | Self::Break
+            | Self::Bleeding
+            | Self::Disease
+            | Self::Blind
+            | Self::Burn
+            | Self::Freeze
+            | Self::Electrified
+            | Self::ShadowBind
+            | Self::Weakened
+            | Self::ElementalSeal => true,
             Self::Regen
             | Self::Haste
             | Self::Barrier
@@ -111,24 +211,128 @@ impl StatusKind {
             | Self::Guard
             | Self::Flight
             | Self::Focus
-            | Self::Analyzed => false,
+            | Self::Analyzed
+            | Self::Redemption
+            | Self::ReflectShield
+            | Self::Aegis
+            | Self::Blessing
+            | Self::MindElevation
+            | Self::Fortress
+            | Self::EagleEye
+            | Self::QuickReload
+            | Self::SteadyAim
+            | Self::LightStep
+            | Self::Camouflage
+            | Self::BattleCry
+            | Self::SacredWeapon
+            | Self::ArcaneBarrier
+            | Self::UnbreakableOath => false,
         }
     }
 
     /// Whether the status must be given a duration when applied.
     #[must_use]
     pub fn needs_duration(self) -> bool {
-        !matches!(self, Self::Distracted | Self::Analyzed)
+        !matches!(
+            self,
+            Self::Distracted | Self::Analyzed | Self::Break | Self::Aegis
+        )
     }
 }
 
-/// A technique a combatant always has, not an action it uses.
+/// A technique a combatant always has, not an action it uses: what the
+/// passive skills of the Mastery Tree become in battle. The ones that only
+/// change a number for good (max HP, a weapon mastery) are folded into the
+/// stats before the battle; these act on the moment.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(
+    tag = "type",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase"
+)]
 pub enum Passive {
-    /// A physical hit has a chance (15%, more with Luck) to be halved.
-    Guard,
+    /// A physical hit has a chance (`percent`, more with Luck) to be halved.
+    Guard {
+        /// Base chance.
+        percent: u8,
+    },
+    /// The weapon's size penalty shrinks by `points` (75% becomes 75% +
+    /// points, never past 100%).
+    SizeReading {
+        /// Points.
+        points: u8,
+    },
+    /// After a physical hit taken, a chance to strike back with the attack.
+    Counterattack {
+        /// Chance.
+        percent: u8,
+    },
+    /// Defense and Magic Defense raised by a share (Iron Skin, Shield
+    /// Mastery with a shield).
+    Toughness {
+        /// Defense, percent.
+        defense: u8,
+        /// Magic Defense, percent.
+        magic_defense: u8,
+    },
+    /// Damage of `element` taken is lower.
+    ElementWard {
+        /// The element.
+        element: crate::element::Element,
+        /// Percent.
+        percent: u8,
+    },
+    /// Its statuses take hold more often.
+    StatusChance {
+        /// Percent added to the chance.
+        percent: u8,
+    },
+    /// Hostile statuses take hold less often on it.
+    StatusResist {
+        /// Percent taken off the chance.
+        percent: u8,
+    },
+    /// More damage on a foe with a hostile status.
+    DamageVsAfflicted {
+        /// Percent.
+        percent: u8,
+    },
+    /// More damage on a foe of an element.
+    DamageVsElement {
+        /// The element.
+        element: crate::element::Element,
+        /// Percent.
+        percent: u8,
+    },
+    /// More healing received.
+    HealReceived {
+        /// Percent.
+        percent: u8,
+    },
+    /// While it stands, its allies take less damage.
+    ProtectiveAura {
+        /// Percent.
+        percent: u8,
+    },
+    /// Below half its HP, Defense and Magic Defense raised.
+    Martyrdom {
+        /// Percent.
+        percent: u8,
+    },
+    /// Its spells echo more often.
+    EchoChance {
+        /// Percent added.
+        percent: u8,
+    },
+    /// A status it causes works harder (a burn burns more, a frozen foe
+    /// breaks harder).
+    StatusBoost {
+        /// The status.
+        status: StatusKind,
+        /// Percent.
+        percent: u8,
+    },
 }
 
 /// Time left on a timed status.
@@ -148,8 +352,23 @@ pub(crate) struct ActiveStatus {
     pub(crate) kind: StatusKind,
     /// `None` for statuses that end on an event rather than a timer.
     pub(crate) timer: Option<StatusTimer>,
-    /// Ticks since the last Poison/Regen pulse.
+    /// Ticks since the last pulse (Poison, Regen, Bleeding, Burn, an MP
+    /// drain).
     pub(crate) pulse_ticks: u16,
+    /// How strong it is, as the status says (percent, points, damage).
+    pub(crate) potency: u16,
+    /// Stacks, for the statuses that pile up (Break).
+    pub(crate) stacks: u8,
+    /// Who put it there, for the statuses that point back (Provoked,
+    /// Redemption, Electrified).
+    pub(crate) by: Option<crate::ids::CombatantId>,
+    /// The element it is about (Elemental Seal).
+    pub(crate) element: Option<crate::element::Element>,
+    /// MP it drains every 5 s (Aegis, Arcane Barrier).
+    pub(crate) drain: u16,
+    /// Max HP and MP it added (a Blessing), taken back when it ends.
+    pub(crate) hp_boost: u32,
+    pub(crate) mp_boost: u16,
 }
 
 impl ActiveStatus {
@@ -161,6 +380,13 @@ impl ActiveStatus {
                 duration_ticks: ticks,
             }),
             pulse_ticks: 0,
+            potency: 0,
+            stacks: 1,
+            by: None,
+            element: None,
+            drain: 0,
+            hp_boost: 0,
+            mp_boost: 0,
         }
     }
 }
@@ -191,6 +417,33 @@ mod tests {
             StatusKind::Timeless => 15,
             StatusKind::Death => 16,
             StatusKind::Analyzed => 17,
+            StatusKind::Stun => 18,
+            StatusKind::Provoked => 19,
+            StatusKind::Break => 20,
+            StatusKind::Bleeding => 21,
+            StatusKind::Disease => 22,
+            StatusKind::Blind => 23,
+            StatusKind::Burn => 24,
+            StatusKind::Freeze => 25,
+            StatusKind::Electrified => 26,
+            StatusKind::ShadowBind => 27,
+            StatusKind::Weakened => 28,
+            StatusKind::Redemption => 29,
+            StatusKind::ReflectShield => 30,
+            StatusKind::Aegis => 31,
+            StatusKind::Blessing => 32,
+            StatusKind::MindElevation => 33,
+            StatusKind::Fortress => 34,
+            StatusKind::EagleEye => 35,
+            StatusKind::QuickReload => 36,
+            StatusKind::SteadyAim => 37,
+            StatusKind::LightStep => 38,
+            StatusKind::Camouflage => 39,
+            StatusKind::BattleCry => 40,
+            StatusKind::SacredWeapon => 41,
+            StatusKind::ArcaneBarrier => 42,
+            StatusKind::UnbreakableOath => 43,
+            StatusKind::ElementalSeal => 44,
         };
         for (index, kind) in StatusKind::ALL.into_iter().enumerate() {
             assert_eq!(position(kind), index);

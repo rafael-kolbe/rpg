@@ -26,6 +26,7 @@ interface Props {
   initialKey?: string
   /** Told the entry under the cursor whenever it changes. */
   onCursor?: (key: string) => void
+  /** The list's test id; each entry gets `<testId>-<key>`. */
   testId?: string
 }
 
@@ -63,11 +64,16 @@ export function MenuList({
 
   // Keeps the keyboard cursor visible when the list scrolls inside its
   // window; only when the cursor moves, so the mouse wheel stays free.
+  // At the first or last entry the window scrolls all the way, so its
+  // margin shows too.
+  const atEdge = current === 0 ? 'top' : current === entries.length - 1 ? 'bottom' : null
   useEffect(() => {
-    if (keyboard && cursorKey !== undefined) {
-      cursorEntry.current?.scrollIntoView({ block: 'nearest' })
-    }
-  }, [keyboard, cursorKey])
+    if (!keyboard || cursorKey === undefined) return
+    const entry = cursorEntry.current
+    const box = atEdge === null ? null : scrollingParent(entry)
+    if (box) box.scrollTop = atEdge === 'top' ? 0 : box.scrollHeight
+    else entry?.scrollIntoView({ block: 'nearest' })
+  }, [keyboard, cursorKey, atEdge])
 
   useEffect(() => {
     if (cursorKey !== undefined) onCursor?.(cursorKey)
@@ -110,7 +116,9 @@ export function MenuList({
           // A gap holds its cell; only its position tells it apart.
           <li key={`gap-${index}`} className="menu-list__gap" aria-hidden="true" />
         ) : (
-          <li key={entry.key}>
+          // On the item, not the button: a disabled button gets no mouse events,
+          // and a disabled entry is still pointed at.
+          <li key={entry.key} onMouseEnter={() => setCursor(index)}>
             <button
               type="button"
               className={classNames(
@@ -120,7 +128,7 @@ export function MenuList({
               ref={index === current ? cursorEntry : undefined}
               disabled={entry.disabled}
               onClick={entry.onSelect}
-              onMouseEnter={() => setCursor(index)}
+              data-testid={testId === undefined ? undefined : `${testId}-${entry.key}`}
             >
               <span>{entry.label}</span>
               {entry.detail !== undefined && <span>{entry.detail}</span>}
@@ -130,4 +138,15 @@ export function MenuList({
       )}
     </ul>
   )
+}
+
+/** The nearest ancestor of `element` that scrolls, if any. */
+function scrollingParent(element: HTMLElement | null): HTMLElement | null {
+  for (let at = element?.parentElement ?? null; at !== null; at = at.parentElement) {
+    const { overflowY } = getComputedStyle(at)
+    if ((overflowY === 'auto' || overflowY === 'scroll') && at.scrollHeight > at.clientHeight) {
+      return at
+    }
+  }
+  return null
 }

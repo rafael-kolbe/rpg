@@ -27,6 +27,7 @@ function combatant(
     intent: target && { command: { type: 'action', id: 'bite' }, target },
     attack: 'attack',
     actions: [],
+    analysis: null,
   }
 }
 

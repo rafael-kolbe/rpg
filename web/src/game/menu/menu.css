@@ -1,0 +1,856 @@
+/* The game menu: the party on the left, the commands on the right, money and
+   place below them; each command opens a screen of its own. */
+.game-menu,
+.menu-screen {
+  position: absolute;
+  inset: 16px;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  max-width: 1100px;
+  margin: 0 auto;
+  /* The map behind steps back. */
+  box-shadow: 0 0 0 100vmax rgb(6 8 18 / 75%);
+}
+
+/* A list entry holding a hero card gives it the whole width. */
+.game-menu .menu-list__entry > span:first-child,
+.menu-screen .menu-list__entry > span:first-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Heroes listed for show (no hero is being chosen) keep their colors. */
+.game-menu__heroes .menu-list__entry:disabled,
+.menu-screen__side .menu-list__entry:disabled {
+  color: inherit;
+}
+
+.game-menu {
+  grid-template:
+    'party commands' 1fr
+    'party info' auto
+    'party place' auto / minmax(0, 1fr) 220px;
+}
+
+.game-menu > .window,
+.menu-screen > .window {
+  box-shadow: 0 12px 40px rgb(0 0 0 / 60%);
+}
+
+.game-menu__party {
+  grid-area: party;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 0;
+}
+
+/* Six heroes show at once; from the seventh the list scrolls in the window. */
+.game-menu__heroes--many {
+  max-height: calc(6 * 112px);
+  overflow-y: auto;
+}
+
+.hero-card__guest {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid #e8a23a;
+  border-radius: 999px;
+  color: #f3c27a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.item-about {
+  min-height: 3em;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  font-size: 0.9rem;
+}
+
+.game-menu__prompt {
+  margin: 0;
+  color: var(--color-accent, #f3d27a);
+}
+
+.game-menu__commands {
+  grid-area: commands;
+}
+
+.game-menu__info {
+  grid-area: info;
+  display: grid;
+  gap: 4px;
+}
+
+.game-menu__place {
+  grid-area: place;
+}
+
+/* A hero at a glance: portrait, vitals, growth. */
+.hero-card {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 96px;
+  text-align: left;
+}
+
+.hero-card__portrait.portrait {
+  width: 64px;
+  height: 64px;
+  border-color: #8a93b8;
+}
+
+.hero-card__vitals,
+.hero-card__growth {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hero-card__name {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.hero-card__name small,
+.hero-card__label {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+/* A screen: a head across, the side and the main parts below. */
+.menu-screen {
+  grid-template:
+    'head head' auto
+    'side main' 1fr / minmax(0, 1fr) minmax(0, 1.3fr);
+}
+
+.menu-screen__head {
+  grid-area: head;
+  display: grid;
+  gap: 6px;
+}
+
+.menu-screen__side {
+  grid-area: side;
+  overflow-y: auto;
+}
+
+.menu-screen__main {
+  grid-area: main;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.menu-screen__wide {
+  grid-area: side / side / main / main;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.menu-screen h3 {
+  margin: 4px 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+}
+
+.menu-screen__tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.menu-screen__hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.hero-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-switch__name {
+  min-width: 140px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.hero-switch__hint {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.equip-slot {
+  display: grid;
+}
+
+.equip-slot small,
+.status__numbers dt,
+.status__gear dt {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.equip-compare,
+.status__numbers,
+.status__gear {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.equip-compare div,
+.status__numbers div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.equip-compare dd,
+.status__numbers dd,
+.status__gear dd {
+  margin: 0;
+}
+
+.equip-compare .up {
+  color: #7be08a;
+}
+
+.equip-compare .down {
+  color: #f08080;
+}
+
+.status__actions {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+@media (width <= 760px) {
+  .game-menu {
+    grid-template:
+      'commands' auto
+      'party' minmax(0, 1fr)
+      'info' auto
+      'place' auto / 1fr;
+  }
+
+  .menu-screen {
+    grid-template:
+      'head' auto
+      'side' auto
+      'main' 1fr / 1fr;
+  }
+
+  .menu-screen__wide {
+    grid-area: side / side / main / main;
+  }
+
+  .hero-card {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .hero-card__portrait.portrait {
+    width: 48px;
+    height: 48px;
+  }
+
+  .hero-card__growth {
+    grid-column: 1 / -1;
+  }
+}
+
+.guest-skills {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guest-skills small {
+  color: var(--color-muted);
+}
+
+.growth {
+  display: grid;
+  gap: 2px;
+  cursor: help;
+}
+
+.growth__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.growth__value {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.status__class {
+  margin: 8px 0 4px;
+}
+
+/* The Mastery Tree: icons on a grid, the skill's details beside it. */
+.skill-tree {
+  display: grid;
+  grid-template:
+    'grid info' minmax(0, 1fr)
+    'foot foot' auto / minmax(0, 1fr) 340px;
+  gap: 12px;
+  min-height: 0;
+}
+
+.skill-tree__grid {
+  grid-area: grid;
+  display: grid;
+  grid-auto-columns: 96px;
+  grid-auto-rows: auto;
+  align-content: start;
+  gap: 2px 6px;
+  overflow: auto;
+}
+
+.skill-tree__path {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.skill-cell {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.skill-cell:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+.skill-cell--cursor {
+  border-color: #f3d27a;
+  background: rgb(255 255 255 / 10%);
+}
+
+.skill-cell__name {
+  overflow: hidden;
+  max-width: 88px;
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-cell__level {
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.skill-cell--dim {
+  opacity: 0.3;
+}
+
+.skill-cell--needed {
+  border-color: #e8a23a;
+  box-shadow: 0 0 10px rgb(232 162 58 / 60%);
+}
+
+.skill-cell--source {
+  border-color: #e8a23a;
+  border-style: dashed;
+}
+
+.skill-cell--unlearned .skill-cell__name,
+.skill-cell--unlearned .skill-cell__level {
+  color: var(--color-muted);
+}
+
+.skill-cell--needed .skill-cell__level {
+  color: #e8a23a;
+}
+
+.skill-tree__info {
+  grid-area: info;
+  overflow-y: auto;
+}
+
+.skill-info {
+  display: grid;
+  gap: 8px;
+}
+
+.skill-info__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.skill-info__head small {
+  color: var(--color-muted);
+}
+
+.skill-info__mp {
+  margin-left: auto;
+  color: #8fb8ff;
+  font-weight: 700;
+}
+
+.skill-info__about {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.skill-info__levels {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.skill-info__levels th,
+.skill-info__levels td {
+  padding: 3px 4px;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.skill-info__cost {
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.skill-info__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.skill-info__row--next th {
+  color: #f3d27a;
+}
+
+.skill-info__row--staged th {
+  color: #7be08a;
+}
+
+.trait-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 25%);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.trait-choice:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.trait-choice--taken {
+  border-color: #7be08a;
+  opacity: 1;
+}
+
+.trait-choice:not(:disabled):hover,
+.trait-choice--cursor {
+  border-color: #f3d27a;
+  background: rgb(243 210 122 / 15%);
+}
+
+.skill-tree__foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.skill-tree__foot .menu-screen__hint {
+  margin-right: auto;
+}
+
+@media (width <= 760px) {
+  .skill-tree {
+    grid-template:
+      'grid' minmax(0, 1fr)
+      'info' auto
+      'foot' auto / 1fr;
+  }
+}
+
+/* Only the tree scrolls: the details and the buttons stay in view. */
+.menu-screen--skills .menu-screen__wide {
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+  overflow: hidden;
+}
+
+.menu-screen--skills .skill-tree {
+  height: 100%;
+}
+
+/* A skill's icon: its element's color behind a dark drawing, white for a
+   passive (round), dark and padlocked while not learned. */
+.skill-icon {
+  --tone: var(--element-neutral);
+  --ink: #15161c;
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid rgb(0 0 0 / 45%);
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 45%), transparent 60%), var(--tone);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 25%);
+  color: var(--ink);
+}
+
+.skill-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.skill-icon[data-tone='passive'] {
+  --tone: #fff;
+
+  border-radius: 50%;
+}
+
+.skill-icon[data-tone='fire'] {
+  --tone: var(--element-fire);
+}
+.skill-icon[data-tone='water'] {
+  --tone: var(--element-water);
+  --ink: #fff;
+}
+.skill-icon[data-tone='wind'] {
+  --tone: var(--element-wind);
+}
+.skill-icon[data-tone='earth'] {
+  --tone: var(--element-earth);
+}
+.skill-icon[data-tone='lava'] {
+  --tone: var(--element-lava);
+  --ink: #fff;
+}
+.skill-icon[data-tone='ice'] {
+  --tone: var(--element-ice);
+}
+.skill-icon[data-tone='lightning'] {
+  --tone: var(--element-lightning);
+}
+.skill-icon[data-tone='shadow'] {
+  --tone: var(--element-shadow);
+}
+.skill-icon[data-tone='holy'] {
+  --tone: var(--element-holy);
+}
+.skill-icon[data-tone='dark'] {
+  --tone: var(--element-dark);
+  --ink: #fff;
+}
+.skill-icon[data-tone='ghost'] {
+  --tone: var(--element-ghost);
+}
+.skill-icon[data-tone='life'] {
+  --tone: var(--element-life);
+}
+.skill-icon[data-tone='gravity'] {
+  --tone: var(--element-gravity);
+  --ink: #fff;
+}
+.skill-icon[data-tone='plasma'] {
+  --tone: var(--element-plasma);
+}
+.skill-icon[data-tone='death'] {
+  --tone: var(--element-death);
+}
+
+.skill-icon--locked {
+  --tone: #24262e;
+  --ink: #5d6170;
+
+  border-color: #3a3d48;
+  background: repeating-linear-gradient(135deg, #24262e 0 6px, #2b2e37 6px 12px);
+  box-shadow: none;
+}
+
+.skill-icon--locked[data-tone='passive'] {
+  --tone: #24262e;
+}
+
+.skill-icon__lock {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 16px !important;
+  height: 16px !important;
+  padding: 2px;
+  border-radius: 50%;
+  background: #15161c;
+  color: #9aa0b2;
+}
+
+.credits {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits li {
+  display: grid;
+  gap: 2px;
+}
+
+.equip-compare--sizes {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.equip-compare--sizes dt {
+  text-transform: capitalize;
+}
+
+/* A shop: Buy or Sell beside the money, the kinds of goods as tabs. */
+/* Three columns: the kinds of goods, the goods, what the one aimed at is. */
+.menu-screen--shop {
+  grid-template:
+    'head head head' auto
+    'kinds side main' 1fr / 170px minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
+.shop__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shop__top .menu-screen__hint {
+  flex: 1;
+  margin: 0;
+}
+
+.shop__modes {
+  display: flex;
+  gap: 6px;
+}
+
+.shop__kinds {
+  grid-area: kinds;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.shop__group {
+  margin: 8px 0 2px;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.shop__group:first-child {
+  margin-top: 0;
+}
+
+.shop__kind {
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shop__kind:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+.shop__kind--here {
+  border-color: #f3d27a;
+  background: rgb(243 210 122 / 12%);
+  color: #f3d27a;
+}
+
+.shop__purse {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shop__about {
+  display: grid;
+  gap: 6px;
+}
+
+.shop__about h3 {
+  margin: 0;
+}
+
+/* --- mission board ------------------------------------------------------- */
+
+.menu-screen--board {
+  max-width: 980px;
+}
+
+.board__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.board__top h2 {
+  margin: 0;
+}
+
+.board__top .menu-screen__hint {
+  flex: 1;
+}
+
+.board__state {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.board__state--taken {
+  color: #ffe066;
+}
+
+.board__state--done {
+  color: #5fc46a;
+}
+
+.board__about {
+  display: grid;
+  gap: 12px;
+}
+
+.board__about section {
+  display: grid;
+  gap: 6px;
+}
+
+.board__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.board__title h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.board__targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board__target {
+  display: grid;
+  grid-template:
+    'portrait name' auto
+    'portrait info' auto / 44px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  padding: 6px;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 20%);
+}
+
+.board__portrait.portrait {
+  grid-area: portrait;
+  width: 44px;
+  height: 44px;
+  --portrait-disc: #a8483e;
+}
+
+.board__target-name {
+  grid-area: name;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board__target .menu-screen__hint {
+  grid-area: info;
+}
+
+.board__places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board__places li {
+  padding: 2px 8px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.board__progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.board__act {
+  display: flex;
+  justify-content: flex-end;
+}

@@ -1,6 +1,6 @@
 {
   "opening": "normal",
-  "inventory": { "potion": 5, "ether": 2, "antidote": 3, "revive-feather": 2 },
+  "inventory": { "health-potion": 5, "mana-potion": 2, "antidote": 3, "revival-stone": 2 },
   "party": [
     {
       "name": "sandbox-warrior",
@@ -15,7 +15,7 @@
       "actions": ["twin-cleave"],
       "ai": {
         "gambits": [
-          { "who": "user", "when": { "type": "hp_below", "percent": 30 }, "act": { "type": "item", "id": "potion" } },
+          { "who": "user", "when": { "type": "hp_below", "percent": 30 }, "act": { "type": "item", "id": "health-potion" } },
           { "who": "foe", "act": { "type": "action", "id": "twin-cleave" } },
           { "who": "foe", "act": { "type": "attack" } }
         ]
@@ -56,7 +56,7 @@
       "actions": ["cure", "barrier", "haste"],
       "ai": {
         "gambits": [
-          { "who": "ally", "when": { "type": "knocked_out" }, "act": { "type": "item", "id": "revive-feather" } },
+          { "who": "ally", "when": { "type": "knocked_out" }, "act": { "type": "item", "id": "revival-stone" } },
           { "who": "ally", "when": { "type": "hp_below", "percent": 50 }, "act": { "type": "action", "id": "cure" } },
           { "who": "ally", "when": { "type": "has_status", "status": "poison" }, "act": { "type": "item", "id": "antidote" } },
           { "who": "ally", "when": { "type": "lacks_status", "status": "barrier" }, "act": { "type": "action", "id": "barrier" } },

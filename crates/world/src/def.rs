@@ -13,8 +13,8 @@ use engine::{ActionId, CombatantSetup, Gambit, ItemId};
 use serde::{Deserialize, Serialize};
 
 use crate::ids::{
-    ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, MonsterId, NodeId, Position,
-    QuestId, QuestItemId, RegionId, ShopId, ToolId,
+    ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, LootId, MonsterId, NodeId,
+    Position, QuestId, QuestItemId, RegionId, ShopId, ToolId,
 };
 
 /// Everything in `content/world/`.
@@ -38,8 +38,11 @@ pub struct WorldDef {
     pub dialogues: BTreeMap<DialogueId, DialogueDef>,
     /// Shop stocks.
     pub shops: BTreeMap<ShopId, ShopDef>,
-    /// Weapons and armor.
+    /// Weapons, armor, shields, capes and accessories.
     pub equipment: BTreeMap<EquipmentId, EquipmentDef>,
+    /// What monsters leave that is only worth selling
+    /// (`content/world/loot.json`).
+    pub loot: BTreeMap<LootId, LootDef>,
     /// Missions (`content/world/quests.json`).
     pub quests: BTreeMap<QuestId, QuestDef>,
     /// Tools that open secret trails (`content/world/tools.json`).
@@ -97,7 +100,7 @@ impl Rank {
     }
 }
 
-/// A mission (name: `quest-<id>`, e.g. "Kill 20 rats").
+/// A mission (name: `quest-<id>`, e.g. "Obtain 10 rat tails").
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct QuestDef {
@@ -135,6 +138,14 @@ pub enum QuestGoal {
         /// How many.
         count: u16,
     },
+    /// Bring `count` of a quest item that monsters drop only while the
+    /// mission is taken ([`MonsterDef::quest_drop`]).
+    Collect {
+        /// The item.
+        item: QuestItemId,
+        /// How many.
+        count: u16,
+    },
 }
 
 impl QuestGoal {
@@ -142,7 +153,9 @@ impl QuestGoal {
     #[must_use]
     pub fn count(&self) -> u16 {
         match self {
-            Self::Kill { count, .. } | Self::Gather { count } => *count,
+            Self::Kill { count, .. } | Self::Gather { count } | Self::Collect { count, .. } => {
+                *count
+            }
         }
     }
 }
@@ -385,6 +398,12 @@ pub enum NodeKind {
     },
     /// Heals the party for free and becomes the return point after a defeat.
     Temple,
+    /// A class trainer: resets the Mastery Tree of a hero of its classes,
+    /// for kalds.
+    Trainer {
+        /// The classes it trains.
+        classes: Vec<ClassId>,
+    },
     /// Heals the party for a price.
     Inn {
         /// Kalds per night.
@@ -457,6 +476,9 @@ pub struct EncounterGroup {
     pub weight: u16,
     /// The enemies, in order.
     pub monsters: Vec<MonsterId>,
+    /// When it can be met (a group too big before an ally joins).
+    #[serde(default)]
+    pub when: Condition,
 }
 
 /// Something the story does: after a dialogue, a choice or a won fight.
@@ -484,6 +506,10 @@ pub enum StoryEffect {
         /// A guest: fights on its own; the player does not command it.
         #[serde(default)]
         guest: bool,
+        /// A guest's skills for this stay, each at level 1 (none given: the
+        /// hero's own [`HeroDef::guest_skills`]).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        skills: Option<Vec<ActionId>>,
     },
     /// A hero leaves the party, keeping their level and gear for a return.
     Leave {
@@ -569,14 +595,10 @@ pub enum StoryEffect {
     },
 }
 
-/// HP, MP and attributes: a class's level-1 values or its growth.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// The seven attributes, by name: what a class reaches at level 99.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct StatLine {
-    /// Max HP.
-    pub max_hp: u16,
-    /// Max MP.
-    pub max_mp: u16,
+pub struct Targets {
     /// Strength.
     pub strength: u16,
     /// Dexterity.
@@ -593,33 +615,123 @@ pub struct StatLine {
     pub luck: u16,
 }
 
-/// A hero class: how it grows and what it learns.
+impl Targets {
+    /// The seven values, in attribute order.
+    #[must_use]
+    pub fn values(self) -> [u16; 7] {
+        [
+            self.strength,
+            self.dexterity,
+            self.agility,
+            self.vitality,
+            self.magic,
+            self.spirit,
+            self.luck,
+        ]
+    }
+
+    /// From the seven values, in attribute order.
+    #[must_use]
+    pub fn from_values(v: [u16; 7]) -> Self {
+        Self {
+            strength: v[0],
+            dexterity: v[1],
+            agility: v[2],
+            vitality: v[3],
+            magic: v[4],
+            spirit: v[5],
+            luck: v[6],
+        }
+    }
+}
+
+/// One step of a Mastery build: a skill raised one level, and the choice
+/// taken at that level (index among the level's options).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Raise {
+    /// The skill.
+    pub skill: crate::ids::SkillId,
+    /// Which option of the level, 0 for the first.
+    #[serde(default)]
+    pub pick: u8,
+}
+
+/// Where a story hero's Mastery starts when it joins.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MasteryStart {
+    /// Mastery level.
+    #[serde(default)]
+    pub level: u8,
+    /// Skills it already knows, raised in this order, free.
+    #[serde(default)]
+    pub skills: Vec<Raise>,
+}
+
+/// A hero class: how it grows (`PLAN.md` §3, Atributos) and how it fights.
+/// What it learns is its Mastery Tree (`content/world/trees.json`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ClassDef {
-    /// Values at level 1.
-    pub base: StatLine,
-    /// Gained per level, in tenths (`15` = 1.5 per level), so slow
-    /// attributes still grow.
-    pub growth: StatLine,
+    /// Max HP at level 1 and at level 99, before Vitality raises it.
+    pub hp: [u32; 2],
+    /// Max MP at level 1 and at level 99, before Spirit raises it.
+    pub mp: [u32; 2],
+    /// What the class gives on its own at level 99 (about 100, 100, 75, 75,
+    /// 60, 50, 40): every level adds its share, no points spent.
+    pub curve: Targets,
+    /// What a story hero of the class reaches at level 99 once its points
+    /// are placed (two at 255, a third about halfway, the rest a little):
+    /// the story's distribution, and the "grow like the story" option.
+    pub story: Targets,
+    /// Fights from afar: foes pick it less while a close-range ally stands.
+    #[serde(default)]
+    pub ranged: bool,
     /// The class's basic attack.
     pub attack: ActionId,
-    /// Technics and spells, by the level they come at.
-    pub learns: Vec<Learn>,
+    /// The order the engine spends a story hero's Mastery points in (the
+    /// campaign bot; a guest).
+    #[serde(default)]
+    pub build: Vec<Raise>,
     /// The gambits a hero of the class starts with: how it fights when the
     /// engine plays it (auto-battle, guests, simulator). A hero follows the
     /// ones whose actions it knows.
     pub gambits: Vec<Gambit>,
+    /// What it may wear: its armor kind (none: no armor pieces), shield
+    /// kinds and weapon kinds.
+    #[serde(default)]
+    pub gear: ClassGear,
 }
 
-/// An action a class learns at a level.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// The equipment a class may wear (`PLAN.md`, Equipamento).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct Learn {
-    /// The level.
-    pub level: u8,
-    /// The action.
-    pub action: ActionId,
+pub struct ClassGear {
+    /// Its armor kind.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub armor: Option<ArmorKind>,
+    /// Its shield kinds.
+    #[serde(default)]
+    pub shields: Vec<ShieldKind>,
+    /// Its weapon kinds.
+    #[serde(default)]
+    pub weapons: Vec<engine::WeaponKind>,
+}
+
+impl ClassGear {
+    /// Whether a class with this gear may wear `piece`.
+    #[must_use]
+    pub fn fits(&self, piece: &EquipmentDef) -> bool {
+        match piece.slot {
+            Slot::RightHand => piece.weapon.is_some_and(|w| self.weapons.contains(&w)),
+            Slot::LeftHand => piece.shield.is_some_and(|s| self.shields.contains(&s)),
+            Slot::Head | Slot::Chest | Slot::Legs | Slot::Feet => {
+                piece.armor.is_some() && piece.armor == self.armor
+            }
+            Slot::Cape | Slot::Accessory => true,
+        }
+    }
 }
 
 /// A story hero.
@@ -628,19 +740,20 @@ pub struct Learn {
 pub struct HeroDef {
     /// The class.
     pub class: ClassId,
-    /// Weapon on joining.
+    /// What it wears on joining, by slot.
     #[serde(default)]
-    pub weapon: Option<EquipmentId>,
-    /// Armor on joining.
-    #[serde(default)]
-    pub armor: Option<EquipmentId>,
-    /// Accessory on joining.
-    #[serde(default)]
-    pub accessory: Option<EquipmentId>,
+    pub gear: BTreeMap<Slot, EquipmentId>,
     /// What it carries as a guest, renewed for every battle: a guest never
     /// draws on the player's bag.
     #[serde(default)]
     pub guest_items: BTreeMap<ItemId, u16>,
+    /// Its Mastery when it joins: level and the skills it already knows.
+    #[serde(default)]
+    pub mastery: MasteryStart,
+    /// The skills it fights with as a guest, each at level 1, unless the
+    /// scene that brings it names others.
+    #[serde(default)]
+    pub guest_skills: Vec<ActionId>,
 }
 
 /// A monster kind.
@@ -662,6 +775,47 @@ pub struct MonsterDef {
     /// Quest items it always leaves when it falls (Grosk's Healing Pills).
     #[serde(default)]
     pub quest_items: Vec<QuestItemId>,
+    /// What it leaves that is only worth selling.
+    #[serde(default)]
+    pub loot: Vec<LootDrop>,
+    /// What a collecting mission asks of it: it drops only while such a
+    /// mission is taken and not complete.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quest_drop: Option<QuestDrop>,
+}
+
+/// Loot a monster may leave (rolled like a [`Drop`]).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct LootDrop {
+    /// The loot.
+    pub id: LootId,
+    /// Its chance.
+    pub chance: Chance,
+    /// How many come when it drops (1 by default).
+    #[serde(default)]
+    pub count: DropCount,
+}
+
+/// The item a collecting mission asks of a monster, and its chance.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct QuestDrop {
+    /// The quest item.
+    pub item: QuestItemId,
+    /// Its chance.
+    pub chance: Chance,
+}
+
+/// Something only worth selling: a fang, a pelt, a slime's core.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct LootDef {
+    /// Kalds a shop pays for one.
+    pub price: u32,
+    /// How rare it is (its color).
+    #[serde(default)]
+    pub rarity: engine::Rarity,
 }
 
 /// An item a monster may drop. Every drop of a monster rolls on its own: all
@@ -810,22 +964,86 @@ pub struct Priced<T> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Slot {
-    /// Adds attack.
-    Weapon,
-    /// Adds defenses.
-    Armor,
-    /// An amulet, a ring, a cape: what it adds varies (an element's damage).
+    /// The weapon.
+    RightHand,
+    /// A shield; empty under a two-handed weapon.
+    LeftHand,
+    /// Armor: a helm, a hood, a hat.
+    Head,
+    /// Armor: the body.
+    Chest,
+    /// Armor: the legs.
+    Legs,
+    /// Armor: boots, shoes.
+    Feet,
+    /// A cape (rare: never sold).
+    Cape,
+    /// A ring, an amulet (rare: never sold).
     Accessory,
 }
 
-/// A weapon or armor.
+impl Slot {
+    /// Every slot, in the order a hero's gear is listed.
+    pub const ALL: [Self; 8] = [
+        Self::RightHand,
+        Self::LeftHand,
+        Self::Head,
+        Self::Chest,
+        Self::Legs,
+        Self::Feet,
+        Self::Cape,
+        Self::Accessory,
+    ];
+
+    /// Whether it takes a piece of armor (of the class's armor kind).
+    #[must_use]
+    pub fn is_armor(self) -> bool {
+        matches!(self, Self::Head | Self::Chest | Self::Legs | Self::Feet)
+    }
+}
+
+/// What armor is made of; each class wears one kind.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ArmorKind {
+    /// Plates and mail: the most Defense, little Magic Defense.
+    Metal,
+    /// Hides: some of both, and evasion.
+    Leather,
+    /// Cloth and robes: little Defense, the most Magic Defense.
+    Fabric,
+}
+
+/// What a shield is; a class may carry one, two or all three kinds.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ShieldKind {
+    /// A tower of metal: the most Defense.
+    Heavy,
+    /// A sturdy round shield: Defense and Magic Defense.
+    Sturdy,
+    /// A buckler: little Defense, some evasion.
+    Light,
+}
+
+/// A piece of equipment. Who may wear it follows from its kind (weapon,
+/// armor, shield) and the class's [`ClassDef`] gear; capes and accessories
+/// fit anyone.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EquipmentDef {
-    /// Weapon or armor.
+    /// Where it goes.
     pub slot: Slot,
-    /// Classes that can use it.
-    pub classes: Vec<ClassId>,
+    /// The base level needed to wear it (`PLAN.md`, Equipamento: 1, 3, 6,
+    /// 10, 15, 21… and the special levels).
+    pub level: u8,
+    /// Its listed price in kalds: any shop buys it back for a fifth.
+    pub price: u32,
+    /// An armor piece's kind (head, chest, legs, feet).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub armor: Option<ArmorKind>,
     /// Weapon attack.
     #[serde(default)]
     pub attack: u16,
@@ -848,6 +1066,16 @@ pub struct EquipmentDef {
     /// strengthens lightning).
     #[serde(default)]
     pub element_boost: BTreeMap<engine::Element, u8>,
+    /// A weapon's kind (its size multipliers, the skills that need it).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weapon: Option<engine::WeaponKind>,
+    /// An enchanted weapon's (or ammunition's) element: the attack and the
+    /// plain blows strike with it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub element: Option<engine::Element>,
+    /// A shield's kind (shield skills need one).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shield: Option<ShieldKind>,
     /// How rare it is (its color).
     #[serde(default)]
     pub rarity: engine::Rarity,

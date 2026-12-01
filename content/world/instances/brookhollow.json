@@ -75,6 +75,7 @@
       "thoughts": [{"key": "default", "count": 2}]
     },
     "village-gate": {
+      "label": "label-village-edge",
       "x": 470,
       "y": 280,
       "kind": {"type": "path"},

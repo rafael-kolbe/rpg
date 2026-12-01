@@ -1,15 +1,11 @@
 /**
- * The cells of a fixed-place menu: `order` with each entry the hero does not
- * have (yet) left as a gap (`null`), so every spell keeps its place for every
- * hero. Known entries missing from `order` come after it; gaps after the
- * last known entry are dropped.
+ * The entries of a spell, technic or item grid: what the hero has, in the
+ * order of `order` (`content/menus.json`), packed with no gaps. Known
+ * entries missing from `order` come last.
+ *
+ * @example
+ * menuOrder(['fire', 'ice', 'thunder'], ['thunder', 'fire']) // → ['fire', 'thunder']
  */
-export function menuGrid<Id extends string>(
-  order: readonly Id[],
-  known: readonly Id[],
-): (Id | null)[] {
-  const cells: (Id | null)[] = order.map((id) => (known.includes(id) ? id : null))
-  cells.push(...known.filter((id) => !order.includes(id)))
-  while (cells.length > 0 && cells.at(-1) === null) cells.pop()
-  return cells
+export function menuOrder<Id extends string>(order: readonly Id[], known: readonly Id[]): Id[] {
+  return [...order.filter((id) => known.includes(id)), ...known.filter((id) => !order.includes(id))]
 }

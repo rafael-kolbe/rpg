@@ -34,6 +34,17 @@ pub struct CampaignBattle {
     /// How the battle opens.
     #[serde(default)]
     pub opening: Opening,
+    /// Percent of their MP and attributes the monsters fight with: above
+    /// 100 for a test against foes stronger than the campaign's.
+    #[serde(default = "full_strength")]
+    pub enemy_percent: u16,
+    /// Percent of their HP, apart, to make a test fight last.
+    #[serde(default = "full_strength")]
+    pub enemy_hp_percent: u16,
+}
+
+fn full_strength() -> u16 {
+    100
 }
 
 /// A hero of a [`CampaignBattle`].
@@ -47,6 +58,52 @@ pub struct Member {
     /// A guest: fixed level, fights on its own.
     #[serde(default)]
     pub guest: bool,
+    /// Mastery Tree raises on top of the hero's own start, in order, paid
+    /// for free: a build to test.
+    #[serde(default)]
+    pub mastery: Vec<world::def::Raise>,
+    /// Gear in place of the hero's own, slot by slot.
+    #[serde(default)]
+    pub gear: BTreeMap<world::def::Slot, world::EquipmentId>,
+    /// Gambits in place of the class's (to make it use given skills).
+    #[serde(default)]
+    pub gambits: Option<Vec<engine::Gambit>>,
+}
+
+impl Member {
+    /// A hero as the setup screen picks it: own start, own gear and class
+    /// gambits.
+    #[must_use]
+    pub fn plain(hero: HeroId, level: u8, guest: bool) -> Self {
+        Self {
+            hero,
+            level,
+            guest,
+            mastery: Vec::new(),
+            gear: BTreeMap::new(),
+            gambits: None,
+        }
+    }
+}
+
+impl CampaignBattle {
+    /// A battle as the setup screen sets it up, monsters at full strength.
+    #[must_use]
+    pub fn plain(
+        party: Vec<Member>,
+        enemies: Vec<MonsterId>,
+        inventory: BTreeMap<ItemId, u16>,
+        opening: Opening,
+    ) -> Self {
+        Self {
+            party,
+            enemies,
+            inventory,
+            opening,
+            enemy_percent: full_strength(),
+            enemy_hp_percent: full_strength(),
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -75,11 +132,38 @@ impl Scenario {
             };
             let mut state = HeroState::new(world, &member.hero, level.clamp(1, 99));
             state.guest = member.guest;
-            party.push(
-                world
-                    .hero_setup(&state)
-                    .ok_or_else(|| format!("unknown hero `{}`", member.hero))?,
-            );
+            for raise in &member.mastery {
+                let level = state.mastery.level_of(&raise.skill);
+                let options = world
+                    .tree_of(&state)
+                    .and_then(|tree| tree.skills.get(&raise.skill))
+                    .and_then(|skill| skill.levels.get(usize::from(level)))
+                    .map_or(0, Vec::len);
+                if usize::from(raise.pick) >= options {
+                    return Err(format!(
+                        "`{}` cannot raise `{}` to level {} with option {}",
+                        member.hero,
+                        raise.skill,
+                        level + 1,
+                        raise.pick
+                    ));
+                }
+                state
+                    .mastery
+                    .skills
+                    .entry(raise.skill.clone())
+                    .or_default()
+                    .push(raise.pick);
+            }
+            state.gear.extend(member.gear.clone());
+            state.heal(world);
+            let mut setup = world
+                .hero_setup(&state)
+                .ok_or_else(|| format!("unknown hero `{}`", member.hero))?;
+            if let Some(gambits) = &member.gambits {
+                setup.ai = Some(engine::Ai::Gambits(gambits.clone()));
+            }
+            party.push(setup);
         }
         let enemies = battle
             .enemies
@@ -87,6 +171,7 @@ impl Scenario {
             .map(|id| {
                 world
                     .monster_setup(id)
+                    .map(|setup| strengthened(setup, battle.enemy_percent, battle.enemy_hp_percent))
                     .ok_or_else(|| format!("unknown monster `{id}`"))
             })
             .collect::<Result<Vec<_>, _>>()?;
@@ -98,6 +183,36 @@ impl Scenario {
             enemies,
         })
     }
+}
+
+/// A monster at `percent` of its MP and attributes and `hp_percent` of its
+/// HP.
+fn strengthened(
+    mut setup: engine::CombatantSetup,
+    percent: u16,
+    hp_percent: u16,
+) -> engine::CombatantSetup {
+    let scaled = |value: u32, by: u16| {
+        u32::try_from(u64::from(value) * u64::from(by) / 100).unwrap_or(u32::MAX)
+    };
+    let scale = |value: u32| scaled(value, percent);
+    let scale_u16 = |value: u16| u16::try_from(scale(u32::from(value))).unwrap_or(u16::MAX);
+    let stats = &mut setup.stats;
+    stats.max_hp = scaled(stats.max_hp, hp_percent).max(1);
+    stats.max_mp = scale_u16(stats.max_mp);
+    let a = &mut stats.attributes;
+    for value in [
+        &mut a.strength,
+        &mut a.dexterity,
+        &mut a.agility,
+        &mut a.vitality,
+        &mut a.magic,
+        &mut a.spirit,
+        &mut a.luck,
+    ] {
+        *value = scale_u16(*value);
+    }
+    setup
 }
 
 /// Loads a sandbox scenario: a written [`Encounter`], or `{"campaign": …}`.

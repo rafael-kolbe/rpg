@@ -13,6 +13,7 @@ const catalog: Catalog = {
       mpCost: 0,
       targetsKnockedOut: false,
       mpPerTarget: false,
+      modifiers: {},
       melee: false,
       numbers: {},
       element: null,
@@ -23,6 +24,7 @@ const catalog: Catalog = {
       mpCost: 8,
       targetsKnockedOut: false,
       mpPerTarget: false,
+      modifiers: {},
       melee: false,
       numbers: {},
       element: null,
@@ -33,6 +35,7 @@ const catalog: Catalog = {
       mpCost: 6,
       targetsKnockedOut: false,
       mpPerTarget: false,
+      modifiers: {},
       melee: false,
       numbers: {},
       element: null,
@@ -43,6 +46,7 @@ const catalog: Catalog = {
       mpCost: 0,
       targetsKnockedOut: false,
       mpPerTarget: false,
+      modifiers: {},
       melee: false,
       numbers: {},
       element: null,
@@ -71,6 +75,7 @@ function combatant(id: number, side: 'party' | 'enemies', hp = 100): CombatantSt
     intent: null,
     attack: 'attack',
     actions: ['fire', 'twin-cleave'],
+    analysis: null,
   }
 }
 

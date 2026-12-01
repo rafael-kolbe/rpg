@@ -8,11 +8,11 @@ use std::collections::BTreeMap;
 use engine::{ActionId, ItemId};
 use serde::Serialize;
 
-use crate::def::{NodeKind, Rank, Sky, Slot, Terrain};
+use crate::def::{NodeKind, QuestDef, QuestGoal, Rank, Sky, Slot, Terrain};
 use crate::game::{Game, Loot, Rewards, Scene};
 use crate::ids::{
-    DialogueId, EquipmentId, HeroId, InstanceId, NodeId, Position, QuestId, QuestItemId, RegionId,
-    ShopId, ToolId,
+    DialogueId, EquipmentId, HeroId, InstanceId, MonsterId, NodeId, Position, QuestId, QuestItemId,
+    RegionId, ShopId, ToolId,
 };
 use crate::save::GameMode;
 use crate::{ShopGood, progression};
@@ -38,8 +38,12 @@ pub struct GameView {
     pub kalds: u32,
     /// Items.
     pub inventory: BTreeMap<ItemId, u16>,
-    /// Weapons and armor not worn.
+    /// Equipment not worn.
     pub bag: Vec<BagEntry>,
+    /// What each piece held or worn is and gives.
+    pub pieces: BTreeMap<EquipmentId, PieceView>,
+    /// Loot carried (name: `loot-<id>`), only worth selling.
+    pub loot: BTreeMap<crate::LootId, u16>,
     /// Tools carried (name: `tool-<id>`).
     pub tools: Vec<ToolId>,
     /// Quest items carried (name: `quest-item-<id>`).
@@ -78,8 +82,34 @@ pub struct BoardEntry {
     pub rank: Rank,
     /// Progress that completes it.
     pub count: u16,
+    /// Progress so far (0 until taken, `count` once done).
+    pub progress: u16,
     /// Where the player stands with it.
     pub status: BoardStatus,
+    /// Kalds paid when it is completed.
+    pub kalds: u32,
+    /// The quest item it asks for (name: `quest-item-<id>`).
+    pub item: Option<QuestItemId>,
+    /// The monsters it is about: those to defeat, or those that drop the
+    /// item.
+    pub targets: Vec<QuestTarget>,
+    /// Where it is done: where the targets are met, or where it is
+    /// gathered (name: `instance-<id>`).
+    pub places: Vec<InstanceId>,
+}
+
+/// A monster a mission is about.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct QuestTarget {
+    /// The monster (name: `monster-<id>`).
+    pub monster: MonsterId,
+    /// Its level.
+    pub level: u8,
+    /// Its chance to drop the mission's item, in hundredths of a percent;
+    /// `None` when defeating it is what counts.
+    pub chance: Option<u16>,
 }
 
 /// Whether a board mission can be taken.
@@ -185,6 +215,8 @@ pub enum NodeKindView {
     },
     /// A shop.
     Shop,
+    /// A class trainer.
+    Trainer,
     /// Heal and return point.
     Temple,
     /// Paid rest.
@@ -249,6 +281,8 @@ pub struct HeroView {
     pub xp: u32,
     /// Experience the next level needs.
     pub xp_next: u32,
+    /// Experience gathered in all, every level included.
+    pub xp_total: u32,
     /// HP.
     pub hp: u32,
     /// Max HP.
@@ -257,16 +291,32 @@ pub struct HeroView {
     pub mp: u16,
     /// Max MP.
     pub max_mp: u16,
+    /// A guest: fights on its own, keeps its own gear and skills.
+    pub guest: bool,
     /// Attack, Defense, Magic Attack, Magic Defense, Agility, Luck.
     pub stats: HeroStatsView,
-    /// Worn weapon.
-    pub weapon: Option<EquipmentId>,
-    /// Worn armor.
-    pub armor: Option<EquipmentId>,
-    /// Worn accessory.
-    pub accessory: Option<EquipmentId>,
+    /// Its seven attributes, gear and passives counted.
+    pub attributes: engine::Attributes,
+    /// What it wears, by slot.
+    pub gear: BTreeMap<Slot, EquipmentId>,
     /// Technics and spells.
     pub actions: Vec<ActionId>,
+    /// Its class (its Mastery Tree in the wiki's data).
+    pub class_id: crate::ClassId,
+    /// Mastery level.
+    pub mastery_level: u8,
+    /// Mastery experience toward the next level.
+    pub mastery_xp: u32,
+    /// Mastery experience the next level needs.
+    pub mastery_xp_next: u32,
+    /// Mastery experience gathered in all, every Mastery level included.
+    pub mastery_xp_total: u32,
+    /// Mastery points not spent yet.
+    pub mastery_points: u32,
+    /// Mastery points spent (what a reset gives back).
+    pub mastery_points_spent: u32,
+    /// Its skills and, for each level reached, the option taken.
+    pub skills: BTreeMap<crate::SkillId, Vec<u8>>,
 }
 
 /// Derived stats for the party menu.
@@ -274,19 +324,77 @@ pub struct HeroView {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HeroStatsView {
-    /// The attribute behind the hero's attack (Strength up close, Dexterity
-    /// from afar) + weapon.
-    pub attack: u16,
+    /// The Attack of the hero's blows ([`engine::Stats::attack`]).
+    pub attack: u32,
     /// Vitality + armor.
     pub defense: u16,
-    /// Magic.
-    pub magic_attack: u16,
+    /// The Attack of the hero's spells ([`engine::Stats::magic_attack`]).
+    pub magic_attack: u32,
     /// Spirit + armor.
     pub magic_defense: u16,
     /// ATB speed, evasion.
     pub agility: u16,
     /// Criticals, status resistance.
     pub luck: u16,
+}
+
+/// A piece of equipment as the menu shows it.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PieceView {
+    /// Where it goes.
+    pub slot: Slot,
+    /// The base level needed to wear it.
+    pub level: u8,
+    /// How rare it is.
+    pub rarity: engine::Rarity,
+    /// Its numbers by name (`attack`, `defense`, `magicDefense`, `evasion`,
+    /// `criticalChance`, `accuracy`), the non-zero ones.
+    pub stats: BTreeMap<String, u16>,
+    /// A weapon's damage against small, medium and large foes, in percent
+    /// ([`engine::WeaponKind::against`]); none for the rest.
+    pub vs_size: Option<[u8; 3]>,
+    /// A weapon's kind.
+    pub weapon: Option<engine::WeaponKind>,
+    /// An armor's kind.
+    pub armor: Option<crate::def::ArmorKind>,
+    /// A shield's kind.
+    pub shield: Option<crate::def::ShieldKind>,
+}
+
+impl PieceView {
+    fn of(def: &crate::def::EquipmentDef) -> Self {
+        let stats = [
+            ("attack", def.attack),
+            ("defense", def.defense),
+            ("magicDefense", def.magic_defense),
+            ("evasion", u16::from(def.evasion)),
+            ("criticalChance", u16::from(def.critical_chance)),
+            ("accuracy", def.accuracy.map_or(0, u16::from)),
+        ]
+        .into_iter()
+        .filter(|&(_, value)| value > 0)
+        .map(|(name, value)| (name.to_owned(), value))
+        .collect();
+        Self {
+            slot: def.slot,
+            level: def.level,
+            rarity: def.rarity,
+            stats,
+            vs_size: def.weapon.map(|weapon| {
+                [
+                    engine::Size::Small,
+                    engine::Size::Medium,
+                    engine::Size::Large,
+                ]
+                .map(|size| weapon.against(size))
+            }),
+            weapon: def.weapon,
+            armor: def.armor,
+            shield: def.shield,
+        }
+    }
 }
 
 /// Unworn equipment.
@@ -296,10 +404,12 @@ pub struct HeroStatsView {
 pub struct BagEntry {
     /// Which (name: `equipment-<id>`).
     pub id: EquipmentId,
-    /// Weapon or armor.
+    /// Where it goes.
     pub slot: Slot,
-    /// Classes that can wear it.
-    pub classes: Vec<String>,
+    /// The base level needed to wear it.
+    pub level: u8,
+    /// The party members whose class may wear it.
+    pub wearers: Vec<HeroId>,
     /// How many.
     pub count: u16,
 }
@@ -333,6 +443,15 @@ pub enum SceneView {
         shop: ShopId,
         /// Its goods.
         goods: Vec<ShopEntry>,
+        /// What the party can sell here and for how much each.
+        sales: Vec<ShopEntry>,
+    },
+    /// A class trainer.
+    Trainer {
+        /// Party indices of the heroes it can reset (its classes).
+        heroes: Vec<u8>,
+        /// Kalds a Mastery reset costs here.
+        reset_price: u32,
     },
     /// A battle runs (the battle messages carry it).
     Battle,
@@ -379,10 +498,14 @@ pub enum SceneView {
 pub struct ShopEntry {
     /// What.
     pub good: ShopGood,
-    /// Price in kalds (selling gives half).
+    /// Price in kalds: what it costs, or (a sale) what the shop pays.
     pub price: u32,
     /// How many the player has.
     pub owned: u16,
+    /// A piece of equipment's numbers.
+    pub piece: Option<PieceView>,
+    /// The party members whose class may wear it (equipment only).
+    pub wearers: Vec<HeroId>,
 }
 
 impl Game {
@@ -412,10 +535,12 @@ impl Game {
                         level: hero.level,
                         xp: hero.xp,
                         xp_next: progression::xp_to_next(hero.level),
+                        xp_total: progression::total_xp(hero.level, hero.xp),
                         hp: hero.hp,
                         max_hp: stats.max_hp,
                         mp: hero.mp,
                         max_mp: stats.max_mp,
+                        guest: hero.guest,
                         stats: HeroStatsView {
                             attack: stats
                                 .attack(world.actions.get(&class.attack).is_none_or(|a| a.melee)),
@@ -425,29 +550,38 @@ impl Game {
                             agility: stats.attributes.agility,
                             luck: stats.attributes.luck,
                         },
-                        weapon: hero.weapon.clone(),
-                        armor: hero.armor.clone(),
-                        accessory: hero.accessory.clone(),
-                        actions: progression::known_actions(class, hero.level),
+                        attributes: stats.attributes,
+                        gear: hero.gear.clone(),
+                        actions: world.hero_skills(hero).into_keys().collect(),
+                        class_id,
+                        mastery_level: hero.mastery.level,
+                        mastery_xp: hero.mastery.xp,
+                        mastery_xp_next: crate::mastery::mastery_xp_to_next(hero.mastery.level),
+                        mastery_xp_total: crate::mastery::total_mastery_xp(
+                            hero.mastery.level,
+                            hero.mastery.xp,
+                        ),
+                        mastery_points: world
+                            .tree_of(hero)
+                            .map_or(0, |tree| hero.mastery.free_points(tree)),
+                        mastery_points_spent: world
+                            .tree_of(hero)
+                            .map_or(0, |tree| hero.mastery.spent(tree)),
+                        skills: hero.mastery.skills.clone(),
                     })
                 })
                 .collect(),
             kalds: self.save.kalds,
             inventory,
-            bag: self
+            bag: self.bag_entries(),
+            pieces: self
                 .save
                 .bag
-                .iter()
-                .filter_map(|(id, &count)| {
-                    let def = world.map.equipment.get(id)?;
-                    Some(BagEntry {
-                        id: id.clone(),
-                        slot: def.slot,
-                        classes: def.classes.iter().map(ToString::to_string).collect(),
-                        count,
-                    })
-                })
+                .keys()
+                .chain(self.save.party.iter().flat_map(|hero| hero.gear.values()))
+                .filter_map(|id| Some((id.clone(), PieceView::of(world.map.equipment.get(id)?))))
                 .collect(),
+            loot: self.save.loot.clone(),
             tools: self.save.tools.iter().cloned().collect(),
             quest_items: self.save.quest_items.iter().cloned().collect(),
             sky: self.save.sky,
@@ -469,9 +603,109 @@ impl Game {
         }
     }
 
+    /// The party members whose class may wear `def`.
+    fn wearers(&self, def: &crate::def::EquipmentDef) -> Vec<HeroId> {
+        let world = &self.world;
+        self.save
+            .party
+            .iter()
+            .filter(|hero| {
+                world
+                    .map
+                    .heroes
+                    .get(&hero.hero)
+                    .and_then(|h| world.map.classes.get(&h.class))
+                    .is_some_and(|class| class.gear.fits(def))
+            })
+            .map(|hero| hero.hero.clone())
+            .collect()
+    }
+
+    /// A line of a shop: for a piece of equipment, its numbers and who may
+    /// wear it too.
+    fn shop_entry(&self, good: ShopGood, price: u32, owned: u16) -> ShopEntry {
+        let def = match &good {
+            ShopGood::Equipment { id } => self.world.map.equipment.get(id),
+            _ => None,
+        };
+        ShopEntry {
+            piece: def.map(PieceView::of),
+            wearers: def.map_or_else(Vec::new, |def| self.wearers(def)),
+            good,
+            price,
+            owned,
+        }
+    }
+
+    /// The pieces in the bag, each with the party members who may wear it.
+    fn bag_entries(&self) -> Vec<BagEntry> {
+        let world = &self.world;
+        self.save
+            .bag
+            .iter()
+            .filter_map(|(id, &count)| {
+                let def = world.map.equipment.get(id)?;
+                Some(BagEntry {
+                    id: id.clone(),
+                    slot: def.slot,
+                    level: def.level,
+                    wearers: self.wearers(def),
+                    count,
+                })
+            })
+            .collect()
+    }
+
+    /// Everything the party carries that a shop buys, with what it pays:
+    /// items, pieces in the bag, loot.
+    fn sales(&self) -> Vec<ShopEntry> {
+        let held = |good: ShopGood, owned: u16| {
+            Game::sale_price(&self.world, &good).map(|price| self.shop_entry(good, price, owned))
+        };
+        let items = self
+            .save
+            .inventory
+            .iter()
+            .filter_map(|(id, &n)| held(ShopGood::Item { id: id.clone() }, n));
+        let equipment = self
+            .save
+            .bag
+            .iter()
+            .filter_map(|(id, &n)| held(ShopGood::Equipment { id: id.clone() }, n));
+        let loot = self
+            .save
+            .loot
+            .iter()
+            .filter_map(|(id, &n)| held(ShopGood::Loot { id: id.clone() }, n));
+        items.chain(equipment).chain(loot).collect()
+    }
+
+    /// The party members a trainer of `classes` trains (no guest).
+    fn trained(&self, classes: &[crate::ClassId]) -> Vec<u8> {
+        self.save
+            .party
+            .iter()
+            .enumerate()
+            .filter(|(_, hero)| {
+                !hero.guest
+                    && self
+                        .world
+                        .map
+                        .heroes
+                        .get(&hero.hero)
+                        .is_some_and(|def| classes.contains(&def.class))
+            })
+            .map(|(index, _)| u8::try_from(index).unwrap_or(u8::MAX))
+            .collect()
+    }
+
     fn scene_view(&self) -> SceneView {
         match &self.scene {
             Scene::Map => SceneView::Map,
+            Scene::Trainer { classes } => SceneView::Trainer {
+                heroes: self.trained(classes),
+                reset_price: crate::game::RESET_PRICE,
+            },
             Scene::Dialogue { dialogue, line } => {
                 let def = self.world.map.dialogues.get(dialogue);
                 let lines = def.map_or(0, |def| def.lines.len());
@@ -489,33 +723,22 @@ impl Game {
             }
             Scene::Shop { shop } => {
                 let def = self.world.map.shops.get(shop);
-                let items = def
-                    .into_iter()
-                    .flat_map(|def| &def.items)
-                    .map(|p| ShopEntry {
-                        good: ShopGood::Item { id: p.id.clone() },
-                        price: p.price,
-                        owned: self.save.inventory.get(&p.id).copied().unwrap_or(0),
-                    });
-                let equipment = def
-                    .into_iter()
-                    .flat_map(|def| &def.equipment)
-                    .map(|p| ShopEntry {
-                        good: ShopGood::Equipment { id: p.id.clone() },
-                        price: p.price,
-                        owned: self.save.bag.get(&p.id).copied().unwrap_or(0),
-                    });
-                let tools = def
-                    .into_iter()
-                    .flat_map(|def| &def.tools)
-                    .map(|p| ShopEntry {
-                        good: ShopGood::Tool { id: p.id.clone() },
-                        price: p.price,
-                        owned: u16::from(self.save.tools.contains(&p.id)),
-                    });
+                let items = def.into_iter().flat_map(|def| &def.items).map(|p| {
+                    let owned = self.save.inventory.get(&p.id).copied().unwrap_or(0);
+                    self.shop_entry(ShopGood::Item { id: p.id.clone() }, p.price, owned)
+                });
+                let equipment = def.into_iter().flat_map(|def| &def.equipment).map(|p| {
+                    let owned = self.save.bag.get(&p.id).copied().unwrap_or(0);
+                    self.shop_entry(ShopGood::Equipment { id: p.id.clone() }, p.price, owned)
+                });
+                let tools = def.into_iter().flat_map(|def| &def.tools).map(|p| {
+                    let owned = u16::from(self.save.tools.contains(&p.id));
+                    self.shop_entry(ShopGood::Tool { id: p.id.clone() }, p.price, owned)
+                });
                 SceneView::Shop {
                     shop: shop.clone(),
                     goods: items.chain(equipment).chain(tools).collect(),
+                    sales: self.sales(),
                 }
             }
             Scene::Battle => SceneView::Battle,
@@ -547,15 +770,77 @@ impl Game {
                         } else {
                             BoardStatus::Locked
                         };
-                        Some(BoardEntry {
-                            quest: quest.clone(),
-                            rank: def.rank,
-                            count: def.goal.count(),
-                            status,
-                        })
+                        Some(self.board_entry(quest, def, status))
                     })
                     .collect(),
             },
+        }
+    }
+
+    /// A mission as a board shows it: whom it is about, where, and what
+    /// it pays.
+    fn board_entry(&self, quest: &QuestId, def: &QuestDef, status: BoardStatus) -> BoardEntry {
+        let world = &self.world;
+        let target = |monster: &MonsterId, chance: Option<u16>| {
+            world.map.monsters.get(monster).map(|m| QuestTarget {
+                monster: monster.clone(),
+                level: m.battle.stats.level,
+                chance,
+            })
+        };
+        let (item, targets): (Option<QuestItemId>, Vec<QuestTarget>) = match &def.goal {
+            QuestGoal::Kill { monsters, .. } => (
+                None,
+                monsters.iter().filter_map(|m| target(m, None)).collect(),
+            ),
+            QuestGoal::Collect { item, .. } => (
+                Some(item.clone()),
+                world
+                    .map
+                    .monsters
+                    .iter()
+                    .filter_map(|(id, m)| {
+                        let drop = m.quest_drop.as_ref().filter(|d| d.item == *item)?;
+                        target(id, Some(drop.chance.basis_points()))
+                    })
+                    .collect(),
+            ),
+            QuestGoal::Gather { .. } => (None, Vec::new()),
+        };
+        let mut places: Vec<InstanceId> = Vec::new();
+        if let QuestGoal::Gather { .. } = def.goal {
+            for (id, instance) in &world.map.instances {
+                let gathered = instance.nodes.values().any(
+                    |node| matches!(&node.kind, NodeKind::Gather { quest: q, .. } if q == quest),
+                );
+                if gathered {
+                    places.push(id.clone());
+                }
+            }
+        } else {
+            let found = world.places_of_monsters();
+            for t in &targets {
+                for place in found.get(&t.monster).map_or(&[][..], |(p, _)| p.as_slice()) {
+                    if !places.contains(place) {
+                        places.push(place.clone());
+                    }
+                }
+            }
+        }
+        let count = def.goal.count();
+        BoardEntry {
+            quest: quest.clone(),
+            rank: def.rank,
+            count,
+            progress: match status {
+                BoardStatus::Done => count,
+                _ => self.save.quests.get(quest).copied().unwrap_or(0),
+            },
+            status,
+            kalds: def.kalds,
+            item,
+            targets,
+            places,
         }
     }
 
@@ -652,6 +937,7 @@ impl Game {
                 board: !quests.is_empty(),
             },
             NodeKind::Shop { .. } => NodeKindView::Shop,
+            NodeKind::Trainer { .. } => NodeKindView::Trainer,
             NodeKind::Temple => NodeKindView::Temple,
             NodeKind::Inn { price } => NodeKindView::Inn { price: *price },
             NodeKind::Sealed => NodeKindView::Sealed,

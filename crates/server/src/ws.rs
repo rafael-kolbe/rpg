@@ -757,7 +757,7 @@ fn error(code: ErrorCode) -> ServerMessage {
 
 #[cfg(all(test, feature = "sandbox"))]
 mod tests {
-    use engine::{CombatantId, Command, CommandKind};
+    use engine::{CombatantId, Command, CommandKind, StatusKind};
     use protocol::DebugAction;
 
     use super::*;
@@ -859,17 +859,17 @@ mod tests {
         let state = sandbox_state();
         let mut connection = Connection::new(None);
         start(&mut connection, &state).await;
-        let cure = |actor| ClientMessage::Preview {
+        let barrier = |actor| ClientMessage::Preview {
             actor: CombatantId(actor),
             command: CommandKind::Action {
-                id: engine::ActionId::new("cure"),
+                id: engine::ActionId::new("barrier"),
             },
             target: Some(CombatantId(0)),
         };
 
-        // The cleric heals the warrior; the wolf is the engine's.
-        let hero = connection.handle(&state, cure(2)).await;
-        let wolf = connection.handle(&state, cure(3)).await;
+        // The cleric shields the warrior; the wolf is the engine's.
+        let hero = connection.handle(&state, barrier(2)).await;
+        let wolf = connection.handle(&state, barrier(3)).await;
 
         let [ServerMessage::Preview { previews, .. }] = &hero[..] else {
             panic!("expected a preview, got {hero:?}");
@@ -877,7 +877,7 @@ mod tests {
         assert!(matches!(
             previews[..],
             [engine::TargetPreview {
-                preview: engine::Preview::Heal { .. },
+                preview: engine::Preview::Status { percent: 100, .. },
                 ..
             }]
         ));
@@ -911,6 +911,37 @@ mod tests {
         };
         assert_eq!(battle.combatants[0].atb, 0);
         assert_eq!(nothing_left, vec![reject(RejectReason::NothingToWithdraw)]);
+    }
+
+    #[tokio::test]
+    async fn only_an_analyzed_foe_shows_its_element_and_size() {
+        let state = sandbox_state();
+        let mut connection = Connection::new(None);
+        let started = start(&mut connection, &state).await;
+        let [ServerMessage::BattleStarted { state: before, .. }] = &started[..] else {
+            panic!("expected the battle, got {started:?}");
+        };
+        assert!(before.combatants.iter().all(|c| c.analysis.is_none()));
+        let analyze = |target| ClientMessage::Debug {
+            action: DebugAction::ApplyStatus {
+                target: CombatantId(target),
+                status: StatusKind::Analyzed,
+            },
+        };
+        connection.handle(&state, analyze(0)).await;
+
+        let replies = connection.handle(&state, analyze(3)).await;
+
+        let Some(ServerMessage::BattleUpdate { state: after, .. }) = replies.last() else {
+            panic!("expected an update, got {replies:?}");
+        };
+        let shown: Vec<CombatantId> = after
+            .combatants
+            .iter()
+            .filter(|c| c.analysis.is_some())
+            .map(|c| c.id)
+            .collect();
+        assert_eq!(shown, vec![CombatantId(3)]);
     }
 
     #[tokio::test]

@@ -1,8 +1,8 @@
 import type { DialogueId } from '../protocol/generated/DialogueId.ts'
+import { Portrait } from '../avatars/Portrait.tsx'
 import { useTranslation } from '../i18n/use-translation.ts'
 import { MenuList } from '../ui/MenuList.tsx'
 import { useMenuKeys } from '../ui/use-menu-keys.ts'
-import { initialsOf } from '../utils/initials.ts'
 
 interface Props {
   dialogue: DialogueId
@@ -29,11 +29,7 @@ export function DialogueBox({ dialogue, line, speaker, choices, onNext, onChoose
 
   return (
     <div className="dialogue" data-testid="dialogue">
-      {name !== null && (
-        <span className="dialogue__avatar" aria-hidden="true">
-          {initialsOf(name)}
-        </span>
-      )}
+      {speaker !== null && <Portrait nameId={speaker} className="dialogue__avatar" />}
       <div
         className="dialogue__box"
         onClick={choices === 0 ? onNext : undefined}

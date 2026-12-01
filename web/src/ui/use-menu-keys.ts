@@ -4,7 +4,8 @@ import { useEffect } from 'react'
  * What a key means to a menu, whatever key sent it. `confirm-held` is a
  * confirm key still down after the first press (keyboard auto-repeat);
  * `memory` switches the action memory; `withdraw` takes back a battle command;
- * `ambush` ambushes from the map.
+ * `ambush` ambushes from the map; `hero-prev`/`hero-next` turn a menu
+ * screen's hero carousel.
  */
 export type MenuKey =
   | 'up'
@@ -22,6 +23,8 @@ export type MenuKey =
   | 'time'
   | 'board'
   | 'escape'
+  | 'hero-prev'
+  | 'hero-next'
 
 // Z/X beside Enter/Escape: the classic console layout, reachable with one hand.
 const KEYS: Record<string, MenuKey> = {
@@ -51,6 +54,13 @@ const KEYS: Record<string, MenuKey> = {
   B: 'board',
   f: 'escape',
   F: 'escape',
+  // A menu screen's hero carousel.
+  q: 'hero-prev',
+  Q: 'hero-prev',
+  e: 'hero-next',
+  E: 'hero-next',
+  PageUp: 'hero-prev',
+  PageDown: 'hero-next',
 }
 
 const MOVES = new Set<MenuKey>(['up', 'down', 'left', 'right'])

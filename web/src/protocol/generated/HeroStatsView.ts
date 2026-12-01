@@ -5,8 +5,7 @@
  */
 export type HeroStatsView = { 
 /**
- * The attribute behind the hero's attack (Strength up close, Dexterity
- * from afar) + weapon.
+ * The Attack of the hero's blows ([`engine::Stats::attack`]).
  */
 attack: number, 
 /**
@@ -14,7 +13,7 @@ attack: number,
  */
 defense: number, 
 /**
- * Magic.
+ * The Attack of the hero's spells ([`engine::Stats::magic_attack`]).
  */
 magicAttack: number, 
 /**

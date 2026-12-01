@@ -15,7 +15,7 @@
     ],
     "effects": [
       {"type": "set_flag", "flag": "farewell-done"},
-      {"type": "give", "item": "potion", "count": 2},
+      {"type": "give", "item": "health-potion", "count": 2},
       {"type": "objective", "message": "objective-road-north"},
       {"type": "autosave"}
     ]
@@ -230,7 +230,7 @@
   "banter-sewer2-debts": {"lines": ["hero-lyra", "hero-tauryen", "hero-lyra", "hero-tauryen", "hero-lyra", "hero-tauryen", "hero-lyra"]},
   "west-gate-guards": {"lines": [null, "npc-gate-guard"]},
   "delia-advice": {"lines": [null, "hero-tauryen", "npc-delia", "npc-delia", "hero-tauryen", "npc-delia", "npc-delia", "hero-tauryen", "npc-delia", null, "npc-delia", "npc-delia", "npc-delia", "npc-delia", "hero-tauryen", null, "hero-tauryen"], "effects": [{"type": "start_quest", "quest": "herb-gathering"}, {"type": "set_flag", "flag": "herb-quest"}, {"type": "objective", "message": "objective-herbs"}, {"type": "autosave"}]},
-  "ashby-meeting": {"lines": [null, null, "hero-tauryen", "hero-aldren", "hero-rain", "hero-tauryen", null, "hero-aldren", "hero-rain"], "effects": [{"type": "join", "hero": "aldren", "level": 15}, {"type": "join", "hero": "rain", "level": 14}, {"type": "start_quest", "quest": "crocodile-hunt", "progress": 5}, {"type": "set_flag", "flag": "ashby-met"}, {"type": "objective", "message": "objective-river-missions"}, {"type": "autosave"}]},
+  "ashby-meeting": {"lines": [null, null, "hero-tauryen", "hero-aldren", "hero-rain", "hero-tauryen", null, "hero-aldren", "hero-rain"], "effects": [{"type": "join", "hero": "aldren", "level": 15}, {"type": "join", "hero": "rain", "level": 14}, {"type": "start_quest", "quest": "crocodile-hunt", "progress": 2}, {"type": "set_flag", "flag": "ashby-met"}, {"type": "objective", "message": "objective-river-missions"}, {"type": "autosave"}]},
   "herbs-rain": {"lines": [null, "hero-rain"], "effects": [{"type": "sky", "sky": "rain"}, {"type": "set_flag", "flag": "raining"}]},
   "herbs-done": {"lines": [null, "hero-tauryen"], "effects": [{"type": "set_flag", "flag": "herb-quest-done"}]},
   "crocodiles-done": {"lines": ["hero-aldren"], "effects": [{"type": "set_flag", "flag": "crocodile-hunt-done"}]},

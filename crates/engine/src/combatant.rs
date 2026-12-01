@@ -28,6 +28,10 @@ pub enum TurnState {
 }
 
 /// A combatant in a battle. Read-only outside the engine.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent yes/no traits from content, not states of a machine"
+)]
 #[derive(Debug, Clone)]
 pub struct Combatant {
     pub(crate) id: CombatantId,
@@ -44,6 +48,20 @@ pub struct Combatant {
     pub(crate) player_controlled: bool,
     /// Its fall ends the battle for its side ([`CombatantSetup::leader`]).
     pub(crate) leader: bool,
+    /// Its own versions of actions ([`CombatantSetup::skills`]).
+    pub(crate) skills: BTreeMap<ActionId, crate::action::ActionDef>,
+    /// Its body size ([`CombatantSetup::size`]).
+    pub(crate) size: crate::size::Size,
+    /// A boss's firmness ([`CombatantSetup::sturdy`]).
+    pub(crate) sturdy: bool,
+    /// Fights from afar ([`CombatantSetup::ranged`]).
+    pub(crate) ranged: bool,
+    /// Max MP it began the battle with (what an Aegis save takes 40% of).
+    pub(crate) initial_max_mp: u16,
+    /// Statuses a sturdy boss shrugs off until a tick, after one ended.
+    pub(crate) sturdy_until: BTreeMap<StatusKind, u32>,
+    /// A sturdy boss resists another Mana Drain until this tick.
+    pub(crate) drained_until: u32,
 
     pub(crate) hp: u32,
     pub(crate) mp: u16,
@@ -106,6 +124,13 @@ impl Combatant {
             passives: setup.passives,
             ai: setup.ai,
             leader: setup.leader,
+            skills: setup.skills,
+            size: setup.size,
+            sturdy: setup.sturdy,
+            ranged: setup.ranged,
+            initial_max_mp: setup.stats.max_mp,
+            sturdy_until: BTreeMap::new(),
+            drained_until: 0,
             player_controlled,
             atb: 0,
             state: TurnState::Charging,
@@ -132,6 +157,28 @@ impl Combatant {
         self.id
     }
 
+    /// The Attack behind its blow: a hero's from [`Stats::attack`] or
+    /// [`Stats::magic_attack`]; a monster's (the enemies' side) from the
+    /// reduced bases, so its damage stays where the game's HP was tuned.
+    pub(crate) fn blow_attack(&self, physical: bool, melee: bool) -> u32 {
+        let stats = &self.stats;
+        match (self.side, physical) {
+            (Side::Enemies, true) => crate::damage::monster_physical_attack(
+                if melee {
+                    stats.attributes.strength
+                } else {
+                    stats.attributes.dexterity
+                },
+                stats.level,
+            ),
+            (Side::Enemies, false) => {
+                crate::damage::monster_magic_attack(stats.attributes.magic, stats.level)
+            }
+            (_, true) => stats.attack(melee),
+            (_, false) => stats.magic_attack(),
+        }
+    }
+
     /// Side it fights on.
     #[must_use]
     pub fn side(&self) -> Side {
@@ -142,6 +189,18 @@ impl Combatant {
     #[must_use]
     pub fn name(&self) -> &str {
         &self.name
+    }
+
+    /// The element it defends with, and that element's level.
+    #[must_use]
+    pub fn attunement(&self) -> Attunement {
+        self.element
+    }
+
+    /// How big it is.
+    #[must_use]
+    pub fn size(&self) -> crate::size::Size {
+        self.size
     }
 
     /// Level, max HP/MP, attributes and equipment.
@@ -192,12 +251,39 @@ impl Combatant {
         &self.passives
     }
 
-    /// Whether a physical hit may be guarded: the Guard passive or status,
-    /// and awake to raise the guard.
-    pub(crate) fn can_guard(&self) -> bool {
-        (self.passives.contains(&Passive::Guard) || self.has_status(StatusKind::Guard))
-            && !self.has_status(StatusKind::Sleep)
-            && !self.has_status(StatusKind::Distracted)
+    /// The base chance a physical hit is guarded, when it can be: the Guard
+    /// passive's or the Guard status's, and awake to raise the guard.
+    pub(crate) fn guard_base(&self) -> Option<u8> {
+        if self.has_status(StatusKind::Sleep)
+            || self.has_status(StatusKind::Distracted)
+            || self.has_status(StatusKind::Stun)
+            || self.has_status(StatusKind::Freeze)
+        {
+            return None;
+        }
+        let passive = self.passives.iter().find_map(|p| match p {
+            Passive::Guard { percent } => Some(*percent),
+            _ => None,
+        });
+        passive.or_else(|| {
+            self.has_status(StatusKind::Guard)
+                .then_some(crate::status::GUARD_PERCENT)
+        })
+    }
+
+    /// The status of `kind` on it, if any.
+    pub(crate) fn status(&self, kind: StatusKind) -> Option<&ActiveStatus> {
+        self.statuses.iter().find(|status| status.kind == kind)
+    }
+
+    /// The potency of its `kind` status, 0 without it.
+    pub(crate) fn potency(&self, kind: StatusKind) -> u16 {
+        self.status(kind).map_or(0, |status| status.potency)
+    }
+
+    /// What its passives of one sort add up to.
+    pub(crate) fn passive_sum(&self, of: impl Fn(&Passive) -> Option<u8>) -> u16 {
+        self.passives.iter().filter_map(of).map(u16::from).sum()
     }
 
     /// Statuses currently on it, with the time left on timed ones.

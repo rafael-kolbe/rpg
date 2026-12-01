@@ -7,10 +7,14 @@ import { ActionList } from './ActionList.tsx'
 import { ActionPage } from './ActionPage.tsx'
 import { ClassList } from './ClassList.tsx'
 import { ClassPage } from './ClassPage.tsx'
+import { DamageCalculator } from './DamageCalculator.tsx'
 import { ElementsPage } from './ElementsPage.tsx'
 import { EquipmentList } from './EquipmentList.tsx'
 import { EquipmentPage } from './EquipmentPage.tsx'
+import { InstanceList } from './InstanceList.tsx'
+import { InstancePage } from './InstancePage.tsx'
 import { ItemList } from './ItemList.tsx'
+import { LootList } from './LootList.tsx'
 import { ItemPage } from './ItemPage.tsx'
 import { MonsterList } from './MonsterList.tsx'
 import { MonsterPage } from './MonsterPage.tsx'
@@ -85,6 +89,8 @@ export function WikiPage({ route, query }: Props) {
         ) : (
           <EquipmentPage id={id} wiki={wiki} whole={whole} />
         )
+      case 'loot':
+        return <LootList wiki={wiki} whole={whole} />
       case 'actions':
         return id === null ? (
           <ActionList wiki={wiki} whole={whole} />
@@ -97,10 +103,18 @@ export function WikiPage({ route, query }: Props) {
         ) : (
           <ClassPage id={id} wiki={wiki} whole={whole} />
         )
+      case 'instances':
+        return id === null ? (
+          <InstanceList wiki={wiki} whole={whole} />
+        ) : (
+          <InstancePage id={id} wiki={wiki} whole={whole} />
+        )
       case 'elements':
         return <ElementsPage wiki={wiki} />
       case 'statuses':
         return <StatusesPage wiki={wiki} />
+      case 'calculator':
+        return <DamageCalculator wiki={wiki} />
       case 'search':
         return <SearchPage wiki={wiki} whole={whole} query={query} />
     }

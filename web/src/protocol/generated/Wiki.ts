@@ -7,7 +7,9 @@ import type { WikiAction } from "./WikiAction";
 import type { WikiClass } from "./WikiClass";
 import type { WikiElement } from "./WikiElement";
 import type { WikiEquipment } from "./WikiEquipment";
+import type { WikiInstance } from "./WikiInstance";
 import type { WikiItem } from "./WikiItem";
+import type { WikiLoot } from "./WikiLoot";
 import type { WikiMonster } from "./WikiMonster";
 
 /**
@@ -27,9 +29,13 @@ actions: Array<WikiAction>,
  */
 items: { [key in ItemId]: WikiItem }, 
 /**
- * Weapons and armor.
+ * Weapons, armor, shields, capes and accessories.
  */
 equipment: Array<WikiEquipment>, 
+/**
+ * What monsters leave that is only worth selling.
+ */
+loot: Array<WikiLoot>, 
 /**
  * Every status (battle rules show whole in every wiki).
  */
@@ -45,4 +51,8 @@ chart: Array<AtLevel<ChartRow>>,
 /**
  * Every class and its Mastery Tree (rules: shown whole in every wiki).
  */
-classes: Array<WikiClass>, };
+classes: Array<WikiClass>, 
+/**
+ * Places and what each node holds.
+ */
+instances: Array<WikiInstance>, };

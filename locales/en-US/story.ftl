@@ -103,9 +103,9 @@ objective-valcrest = Take Lyra back to Valcrest
 objective-guild = Join the Adventurers’ Guild
 objective-lich-clues = Look for signs of the Lich in the sewer
 objective-lich-trail = Follow the Lich’s trail
-quest-sewer-rats = Kill 20 rats
-quest-burrowood-goblins = Kill 10 goblins in Burrowood
-quest-burrowood-wolves = Kill 6 wolves in Burrowood
+quest-sewer-rats = Obtain 10 rat tails
+quest-burrowood-goblins = Obtain 10 goblin insignias in Burrowood
+quest-burrowood-wolves = Obtain 6 wolf tails in Burrowood
 
 ## Scenes
 
@@ -211,7 +211,7 @@ dialogue-sewer-squad-6 = I’m not a civilian. I’m with the Adventurers’ Gui
 dialogue-sewer-squad-7 = Tauryen shows his Bronze insignia.
 dialogue-sewer-squad-8 = Missions of your own rank or below, rookie. Hunting a Lich is a Platinum-rank mission.
 dialogue-sewer-squad-9 = I didn’t say anything about hunting a Lich. I came to hunt the sewer rats.
-dialogue-sewer-squad-10 = Tauryen shows the mission sheet he took from the Guild board: "Kill 20 rats". Bronze rank.
+dialogue-sewer-squad-10 = Tauryen shows the mission sheet he took from the Guild board: "Obtain 10 rat tails". Bronze rank.
 dialogue-sewer-squad-11 = ...That’s...
 dialogue-sewer-squad-12 = But I can’t leave the people of this town in danger, either. I’ll do my best to find out where the wounded Lich went.
 dialogue-sewer-squad-13 = Wounded? The Lich is wounded?!
@@ -221,7 +221,7 @@ dialogue-sewer-squad-16 = ...A wounded Lich changes everything. Very well, adven
 dialogue-sewer-squad-17 = Yes, sir!
 
 dialogue-delia-board-1 = Meanwhile, at the Guild...
-dialogue-delia-board-2 = Delia walks past the mission board. One sheet is missing: "Kill 20 rats".
+dialogue-delia-board-2 = Delia walks past the mission board. One sheet is missing: "Obtain 10 rat tails".
 dialogue-delia-board-3 = ...So that’s what you did, rookie.
 dialogue-delia-board-4 = She smiles.
 
@@ -314,6 +314,39 @@ label-harpy-nest = Nest at the Top
 label-eyrie-rim = Cliff Rim
 label-bone-shelf = Bone Shelf
 label-echo-gorge = Echo Gorge
+label-village-edge = Village Edge
+label-clawed-tunnel = Clawed Tunnel
+label-den-crossing = Tunnel Crossing
+label-ravine-floor = Ravine Floor
+label-east-scree = East Scree
+label-west-ledge = West Ledge
+label-boulder-path = Boulder Pass
+label-switchback = Switchback
+label-summit-path = Windswept Path
+label-east-ridge = East Ridge
+label-crumbling-ledge = Crumbling Ledge
+label-forest-road = Forest Road
+label-cart-tracks = Cart Tracks
+label-forest-fork = Forest Fork
+label-camp-trail = Goblin Trail
+label-north-stretch = Northern Stretch
+label-rapids = Rapids
+label-dirt-road = Dirt Road
+label-riverside-path = Riverside Path
+label-windy-meadow = Windy Meadow
+label-tall-grass = Tall Grass
+label-grassy-hill = Grassy Hill
+label-ladder-landing = Ladder Landing
+label-low-tunnel = Low Tunnel
+label-channel-tunnel = Channel Tunnel
+label-vaulted-junction = Vaulted Junction
+label-slime-trail = Slime Trail
+label-rat-run = Rat Run
+label-clawed-passage = Clawed Passage
+label-dripping-crossing = Dripping Crossing
+label-central-crossing = Central Crossing
+label-crawler-run = Crawler Run
+label-bat-gallery = Bat Gallery
 
 ## Chapter 1, scenes 15–21
 
@@ -324,7 +357,7 @@ objective-back-to-guild = Hand in the missions to Delia at the Guild
 objective-sleep = Go back to the Guild when you want to sleep
 objective-silver-harpy = Hunt the Silver Harpy in the Burrowood Ravines
 quest-herb-gathering = Gather 10 Riverleaf
-quest-crocodile-hunt = Kill 15 river crocodiles
+quest-crocodile-hunt = Obtain 8 river crocodile scales
 quest-silver-harpy-hunt = Hunt the Silver Harpy
 
 dialogue-delia-advice-1 = Tauryen comes back to the Guild. Behind the counter, Delia looks up and smiles.
@@ -361,7 +394,7 @@ dialogue-herbs-rain-2 = We’d better finish soon. Rain by the river is poor com
 dialogue-herbs-done-1 = Ten bunches of Riverleaf, safely packed away.
 dialogue-herbs-done-2 = That’s all the herbs!
 
-dialogue-crocodiles-done-1 = Fifteen. With that one, our mission is done.
+dialogue-crocodiles-done-1 = Eight scales. With that one, our mission is done.
 
 dialogue-elemental-ambush-1 = Both missions are done. The rain is heavy now, and the river runs rough and muddy.
 dialogue-elemental-ambush-2 = Thanks to your help, we finished in time, Tauryen. With the river like this, it would be very hard to go on.

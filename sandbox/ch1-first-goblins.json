@@ -12,7 +12,7 @@
       "goblin"
     ],
     "inventory": {
-      "potion": 3
+      "health-potion": 3
     }
   }
 }

@@ -7,7 +7,8 @@ use std::collections::BTreeMap;
 
 use engine::{
     ATB_FULL, ActionCategory, ActionId, AnnouncedIntent, Battle, CombatantId, Effect, Element,
-    ItemId, MenuOrder, Opening, Outcome, Side, StatusKind, StatusTimer, TargetRule, TurnState,
+    ItemId, MenuOrder, Opening, Outcome, Side, Size, StatusKind, StatusTimer, TargetRule,
+    TurnState,
 };
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -105,6 +106,21 @@ pub struct CombatantState {
     pub attack: ActionId,
     /// Spells and abilities it knows.
     pub actions: Vec<ActionId>,
+    /// What analyzing it revealed: only a foe under Analyzed has it.
+    pub analysis: Option<Analysis>,
+}
+
+/// What an analyzed foe shows beside its name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct Analysis {
+    /// Its element; none for Neutral.
+    pub element: Option<Element>,
+    /// That element's level, 1 to 4.
+    pub element_level: u8,
+    /// Its body size.
+    pub size: Size,
 }
 
 /// An inventory line.
@@ -156,6 +172,42 @@ pub struct ActionInfo {
     /// `amount` (HP or MP restored), `percent` (HP of a revival), `seconds`
     /// (how long a status lasts).
     pub numbers: BTreeMap<String, u32>,
+    /// What the hero's chosen traits changed from the skill's level 1, each
+    /// number once and summed ([`MODIFIERS`]): `power`, `targets`, `hits`,
+    /// `mp`, `critical` (a technic's), `echo` (a spell's), `percent`,
+    /// `seconds`, `amount`, `statuses`. Empty for anything else.
+    pub modifiers: BTreeMap<String, i32>,
+}
+
+/// The numbers a trait can change, as [`ActionInfo::modifiers`] names them.
+pub const MODIFIERS: [&str; 10] = [
+    "power", "targets", "hits", "mp", "critical", "echo", "percent", "seconds", "amount",
+    "statuses",
+];
+
+/// What `own` (a hero's version of a skill) changed from `base`.
+fn modifiers_of(own: &engine::ActionDef, base: &engine::ActionDef) -> BTreeMap<String, i32> {
+    let numbers = |def: &engine::ActionDef| {
+        let mut numbers = numbers_of_action(def);
+        numbers.insert("targets".to_owned(), u32::from(def.shape.extra_targets));
+        let critical = if def.category == ActionCategory::Magic {
+            "echo"
+        } else {
+            "critical"
+        };
+        numbers.insert(critical.to_owned(), u32::from(def.shape.critical_bonus));
+        numbers
+    };
+    let (own, base) = (numbers(own), numbers(base));
+    MODIFIERS
+        .iter()
+        .filter_map(|&name| {
+            let now = i64::from(own.get(name).copied().unwrap_or(0));
+            let was = i64::from(base.get(name).copied().unwrap_or(0));
+            let change = i32::try_from(now - was).unwrap_or(0);
+            (change != 0).then(|| (name.to_owned(), change))
+        })
+        .collect()
 }
 
 /// The menu-relevant part of an item.
@@ -243,6 +295,16 @@ impl BattleState {
                 intent: battle.announced_intent(c.id()),
                 attack: c.attack_action().clone(),
                 actions: c.known_actions().to_vec(),
+                analysis: (c.side() == Side::Enemies && c.has_status(StatusKind::Analyzed)).then(
+                    || {
+                        let attunement = c.attunement();
+                        Analysis {
+                            element: attunement.kind,
+                            element_level: attunement.level.get(),
+                            size: c.size(),
+                        }
+                    },
+                ),
             })
             .collect();
         let inventory = battle
@@ -278,30 +340,97 @@ impl BattleState {
 /// effect's for what the first lacks (a strike that also paralyzes shows how
 /// long the paralysis lasts).
 pub(crate) fn numbers_of_action(def: &engine::ActionDef) -> BTreeMap<String, u32> {
-    let mut numbers = numbers_of(&def.effect);
+    let own_side = def.target.on_own_side();
+    let mut numbers = numbers_of(&def.effect, own_side);
     if let Some(also) = def.also.as_deref() {
-        for (name, value) in numbers_of(also) {
+        for (name, value) in numbers_of(also, own_side) {
             numbers.entry(name).or_insert(value);
+        }
+    }
+    let mut put = |name: &str, value: u32| {
+        numbers.insert(name.to_owned(), value);
+    };
+    put("mp", u32::from(def.mp_cost));
+    put("hits", u32::from(def.hits));
+    let shape = &def.shape;
+    for (name, value) in [
+        ("percent", shape.ignore_defense),
+        ("percent", shape.gauge_after),
+        ("percent", shape.weakness_bonus),
+        ("per", shape.mastery_power),
+    ] {
+        if value > 0 {
+            put(name, u32::from(value));
         }
     }
     numbers
 }
 
-/// The fixed numbers of an effect, for its description.
-fn numbers_of(effect: &Effect) -> BTreeMap<String, u32> {
-    let seconds =
-        |ticks: &Option<u16>| ticks.map(|ticks| u32::from(ticks) * engine::TICK_MS / 1000);
-    let pairs: Vec<(&str, Option<u32>)> = match effect {
-        Effect::RestoreHp { amount } | Effect::RestoreMp { amount } => {
-            vec![("amount", Some(u32::from(*amount)))]
+/// The fixed numbers of an effect, for its description: `power`,
+/// `seconds`, `amount`, `statuses`, and what a status carries (`percent`
+/// for a chance on a foe or a buff's strength, `burn`, `share`, `drain`,
+/// `points`).
+fn numbers_of(effect: &Effect, own_side: bool) -> BTreeMap<String, u32> {
+    let seconds = |ticks: u16| u32::from(ticks) * engine::TICK_MS / 1000;
+    let mut pairs: Vec<(&str, u32)> = Vec::new();
+    match effect {
+        Effect::RestoreHp { amount, up_to } | Effect::RestoreMp { amount, up_to } => {
+            let (least, most) = engine::restore_range(*amount, *up_to);
+            pairs.push(("amount", u32::from(least)));
+            pairs.push(("upTo", u32::from(most)));
         }
-        Effect::Revive { hp_percent } => vec![("percent", Some(u32::from(*hp_percent)))],
-        Effect::ApplyStatus { duration_ticks, .. } => vec![("seconds", seconds(duration_ticks))],
-        _ => Vec::new(),
-    };
+        Effect::DrainMp { amount } | Effect::GiveMp { amount } => {
+            pairs.push(("amount", u32::from(*amount)));
+        }
+        Effect::Revive { hp_percent } => pairs.push(("percent", u32::from(*hp_percent))),
+        Effect::Steal { chance } => pairs.push(("percent", u32::from(*chance))),
+        Effect::PhysicalDamage { power, .. }
+        | Effect::MagicalDamage { power, .. }
+        | Effect::Heal { power } => pairs.push(("power", u32::from(*power))),
+        Effect::ApplyStatus {
+            status,
+            duration_ticks,
+            accuracy,
+            potency,
+        } => {
+            if let Some(ticks) = duration_ticks {
+                pairs.push(("seconds", seconds(*ticks)));
+            }
+            let potency = u32::from(*potency);
+            let carried = match status {
+                engine::StatusKind::Burn => Some("burn"),
+                engine::StatusKind::ShadowBind => Some("share"),
+                engine::StatusKind::Aegis | engine::StatusKind::ArcaneBarrier => Some("drain"),
+                engine::StatusKind::Blessing | engine::StatusKind::MindElevation => Some("points"),
+                _ => None,
+            };
+            if let Some(name) = carried {
+                pairs.push((name, potency));
+            }
+            match status {
+                engine::StatusKind::Aegis => pairs.push(("percent", 40)),
+                engine::StatusKind::ElementalSeal => pairs.push(("percent", potency)),
+                engine::StatusKind::ArcaneBarrier => pairs.push(("percent", 50)),
+                _ if own_side => pairs.push(("percent", potency)),
+                _ => pairs.push(("percent", u32::from(*accuracy))),
+            }
+        }
+        Effect::ApplyRandomStatuses {
+            count,
+            duration_ticks,
+            accuracy,
+            ..
+        } => {
+            pairs.push(("statuses", u32::from(*count)));
+            pairs.push(("seconds", seconds(*duration_ticks)));
+            pairs.push(("percent", u32::from(*accuracy)));
+        }
+        Effect::Dispel { accuracy, .. } => pairs.push(("percent", u32::from(*accuracy))),
+        _ => {}
+    }
     pairs
         .into_iter()
-        .filter_map(|(name, value)| Some((name.to_owned(), value?)))
+        .map(|(name, value)| (name.to_owned(), value))
         .collect()
 }
 
@@ -311,27 +440,33 @@ impl Catalog {
     #[must_use]
     pub fn of(battle: &Battle, menu: &MenuOrder) -> Self {
         let mut actions = BTreeMap::new();
+        let info = |def: &engine::ActionDef, base: Option<&engine::ActionDef>| ActionInfo {
+            category: def.category,
+            target: def.target,
+            mp_cost: def.mp_cost,
+            targets_knocked_out: def.effect.targets_knocked_out(),
+            element: def.effect.element(),
+            mp_per_target: def.mp_per_target,
+            melee: def.melee,
+            numbers: numbers_of_action(def),
+            modifiers: base.map_or_else(BTreeMap::new, |base| modifiers_of(def, base)),
+        };
+        // The party comes first: a hero's own version of a skill (its level
+        // and choices) is what its menu shows.
+        for c in battle.combatants() {
+            for id in std::iter::once(c.attack_action()).chain(c.known_actions()) {
+                if let Some(def) = battle.def_of(c.id(), id) {
+                    actions
+                        .entry(id.clone())
+                        .or_insert_with(|| info(def, battle.action(id)));
+                }
+            }
+        }
         let mut add = |id: &ActionId| {
             if let Some(def) = battle.action(id) {
-                actions.insert(
-                    id.clone(),
-                    ActionInfo {
-                        category: def.category,
-                        target: def.target,
-                        mp_cost: def.mp_cost,
-                        targets_knocked_out: def.effect.targets_knocked_out(),
-                        element: def.effect.element(),
-                        mp_per_target: def.mp_per_target,
-                        melee: def.melee,
-                        numbers: numbers_of_action(def),
-                    },
-                );
+                actions.entry(id.clone()).or_insert_with(|| info(def, None));
             }
         };
-        for c in battle.combatants() {
-            add(c.attack_action());
-            c.known_actions().iter().for_each(&mut add);
-        }
 
         let mut items = BTreeMap::new();
         for id in battle.inventory().keys() {
@@ -356,6 +491,34 @@ impl Catalog {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn traits_show_as_summed_changes_from_level_one() {
+        let base: engine::ActionDef = serde_json::from_str(
+            r#"{"category": "technic", "target": "single_enemy", "mpCost": 10,
+                "durationTicks": 8, "effect": {"type": "physical_damage", "power": 24}}"#,
+        )
+        .unwrap();
+        let mut own = base.clone();
+        own.mp_cost = 7;
+        own.shape.extra_targets = 1;
+        own.shape.critical_bonus = 20;
+        if let Effect::PhysicalDamage { power, .. } = &mut own.effect {
+            *power = 32;
+        }
+
+        let changes = modifiers_of(&own, &base);
+
+        assert_eq!(
+            changes,
+            BTreeMap::from([
+                ("critical".to_owned(), 20),
+                ("mp".to_owned(), -3),
+                ("power".to_owned(), 8),
+                ("targets".to_owned(), 1),
+            ])
+        );
+    }
 
     #[test]
     fn statuses_serialize_in_snake_case() {

@@ -158,7 +158,9 @@ test('the wiki lists the monsters as the content has them', async ({ page }) => 
   await page.getByTestId('wiki-filter').fill('goblin')
   await expect(page.getByTestId('wiki-monster-silver-harpy')).toHaveCount(0)
   await page.getByTestId('wiki-nav-actions').click()
-  await expect(page.getByTestId('wiki-action-attack')).toBeVisible()
+  await expect(page.getByTestId('wiki-action-heavy-strike')).toBeVisible()
+  // Abilities are technics and spells: no plain attack, no item.
+  await expect(page.getByTestId('wiki-action-attack')).toHaveCount(0)
 
   // Each monster has its own page: its data, and what each element does.
   await page.goto('/sandbox/wiki')
@@ -171,7 +173,11 @@ test('the wiki lists the monsters as the content has them', async ({ page }) => 
   // The search looks through every section.
   await page.getByTestId('wiki-search').fill('potion')
   await page.getByTestId('wiki-search').press('Enter')
-  await expect(page.getByTestId('wiki-results')).toContainText('Hi-Potion')
+  await expect(page.getByTestId('wiki-results')).toContainText('Strong Health Potion')
+
+  // Loot has its own list: what a shop pays, who leaves it.
+  await page.getByTestId('wiki-nav-loot').click()
+  await expect(page.getByTestId('wiki-loot-goblin-ear')).toContainText('Goblin')
 })
 
 test('every battle rule shows in the wiki, and a player’s own wiki asks for a login', async ({
@@ -188,6 +194,23 @@ test('every battle rule shows in the wiki, and a player’s own wiki asks for a 
   await expect(page.getByTestId('wiki-chart')).not.toContainText('200%')
   await expect(page.getByTestId('wiki-chart')).toContainText('150%')
 
+  // Places: every point of an instance, with what is there.
+  await page.getByTestId('wiki-nav-instances').click()
+  await page.getByTestId('wiki-instance-burrowood').getByRole('link').click()
+  await expect(page.getByTestId('wiki-node-camp')).toContainText('Goblin')
+  await expect(page.getByTestId('wiki-node-hollow')).toContainText('Chest')
+
   await page.goto('/wiki')
   await expect(page.getByTestId('wiki-login')).toBeVisible()
+})
+
+test('the wiki calculator draws the damage of a build by level', async ({ page }) => {
+  await page.goto('/sandbox/wiki/calculator')
+  await page.getByTestId('calc-class').selectOption('warrior')
+  await page.getByTestId('calc-gear-right_hand').selectOption('steel-greatsword')
+  await page.getByTestId('calc-monster').selectOption('river-crocodile')
+  await expect(page.getByTestId('calc-damage')).toContainText('average')
+  await expect(page.getByTestId('damage-chart')).toBeVisible()
+  await page.getByTestId('calc-skill').selectOption('heavy-strike')
+  await expect(page.getByTestId('calc-skill-level')).toBeVisible()
 })

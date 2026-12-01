@@ -193,15 +193,35 @@ fn pays_its_way(def: &ActionDef) -> bool {
     !spends || free_by_rule || def.mp_cost > 0
 }
 
-/// Every spell and technic a class learns has its place in the menus.
+/// Every spell and technic a hero can have has its place in the menus: the
+/// active skills of every tree (each an action of its own id), and what a
+/// class knows outside a tree.
 fn check_learned_in_menu(world: &world::World, problems: &mut Vec<String>) {
     let menu = &world.menu;
-    for (class, def) in &world.map.classes {
-        for learn in &def.learns {
-            let action = &learn.action;
-            if !menu.magic.contains(action) && !menu.technic.contains(action) {
+    let listed =
+        |action: &engine::ActionId| menu.magic.contains(action) || menu.technic.contains(action);
+    for (class, tree) in &world.map.trees {
+        for (id, skill) in &tree.skills {
+            if skill.kind == world::mastery::SkillKind::Passive {
+                continue;
+            }
+            let action = engine::ActionId::new(id.as_str());
+            if !world.actions.contains_key(&action) {
                 problems.push(format!(
-                    "menus.json: `{action}` (learned by class `{class}`) is missing"
+                    "actions.json: skill `{id}` of class `{class}` has no action"
+                ));
+            } else if !listed(&action) {
+                problems.push(format!(
+                    "menus.json: `{id}` (a skill of class `{class}`) is missing"
+                ));
+            }
+        }
+    }
+    for (hero, def) in &world.map.heroes {
+        for action in &def.guest_skills {
+            if !listed(action) {
+                problems.push(format!(
+                    "menus.json: `{action}` (a guest skill of `{hero}`) is missing"
                 ));
             }
         }
@@ -316,6 +336,7 @@ mod tests {
             melee: false,
             hits: 1,
             secondary: None,
+            shape: engine::Shape::default(),
         };
         let blow = || Effect::PhysicalDamage {
             power: 20,

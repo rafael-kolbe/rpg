@@ -1246,6 +1246,7 @@ dependencies = [
 name = "protocol"
 version = "0.1.0"
 dependencies = [
+ "content",
  "engine",
  "serde",
  "serde_json",

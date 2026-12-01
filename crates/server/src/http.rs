@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use axum::extract::State;
 use axum::http::StatusCode;
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::{Json, Router};
 use protocol::{HealthResponse, ServiceStatus};
 use sqlx::{Connection, PgPool};
@@ -40,6 +40,7 @@ pub(crate) fn router(state: AppState, web_dir: &Path) -> Router {
         .route("/health", get(health))
         .route("/game", get(game_summary))
         .route("/wiki", get(player_wiki))
+        .route("/wiki/damage", post(wiki_damage))
         .merge(crate::accounts::routes());
     #[cfg(feature = "sandbox")]
     let api = api
@@ -116,12 +117,22 @@ async fn player_wiki(
         Ok(progress) => Ok(Json(protocol::Wiki::known_to(
             &state.world,
             &progress.known,
+            &progress.explored,
         ))),
         Err(db_error) => {
             tracing::error!(%db_error, "cannot read the progress for the wiki");
             Err(StatusCode::SERVICE_UNAVAILABLE)
         }
     }
+}
+
+/// `POST /api/wiki/damage`: the wiki's damage calculator, by the battle's
+/// own numbers. Open to anyone: it reads only the content.
+async fn wiki_damage(
+    State(state): State<AppState>,
+    Json(query): Json<protocol::DamageQuery>,
+) -> Json<protocol::DamageCurve> {
+    Json(protocol::DamageCurve::of(&state.world, &query))
 }
 
 /// `GET /api/sandbox/wiki`: the content as the author's wiki shows it.

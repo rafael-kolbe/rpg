@@ -4,7 +4,10 @@
 //!
 //! - Tier 1: Fire, Water, Wind, Earth, in a cycle where each beats the next:
 //!   Fire → Wind → Earth → Water → Fire.
-//! - Tier 2: Lava, Ice, Lightning, Shadow (equal among themselves), Holy and
+//! - Tier 2: Lava, Ice, Lightning, Shadow (equal among themselves; each
+//!   also beats what its tier 1 relative beats: Lava and Fire beat Wind,
+//!   Lightning and Wind beat Earth, Shadow and Earth beat Water, Ice and
+//!   Water beat Fire, though the tier 1 element is not immune back), Holy and
 //!   Dark (each strong against the other), and Ghost, which beats itself
 //!   (Ghost → Ghost: double damage, never absorbed) and cannot be hurt by
 //!   Neutral attacks.
@@ -34,16 +37,15 @@ pub enum Element {
     Wind,
     /// Tier 1; beats Water.
     Earth,
-    /// Tier 2.
+    /// Tier 2; beats Wind, like Fire; a minor weakness of Death.
     Lava,
-    /// Tier 2; a minor weakness of Plasma.
+    /// Tier 2; beats Fire, like Water; a minor weakness of Plasma.
     Ice,
-    /// Tier 2; a minor weakness of Gravity.
+    /// Tier 2; beats Earth, like Wind; a minor weakness of Gravity.
     Lightning,
-    /// Tier 2; a minor weakness of Life.
+    /// Tier 2; beats Water, like Earth; a minor weakness of Life.
     Shadow,
-    /// Tier 2; strong against Dark, and Dark against it; a minor weakness
-    /// of Death.
+    /// Tier 2; strong against Dark, and Dark against it.
     Holy,
     /// Tier 2; strong against Holy, and Holy against it.
     Dark,
@@ -108,6 +110,20 @@ impl Element {
         }
     }
 
+    /// The tier 1 element this tier 2 one beats, as its tier 1 relative does
+    /// (Lava, like Fire, beats Wind). Unlike [`Element::beats`], the beaten
+    /// element is not immune back: it only strikes a tier below.
+    #[must_use]
+    pub fn overwhelms(self) -> Option<Self> {
+        match self {
+            Self::Lava => Some(Self::Wind),
+            Self::Lightning => Some(Self::Earth),
+            Self::Shadow => Some(Self::Water),
+            Self::Ice => Some(Self::Fire),
+            _ => None,
+        }
+    }
+
     /// The element paired with this one: each is strong against the other.
     #[must_use]
     pub fn pair(self) -> Option<Self> {
@@ -127,7 +143,7 @@ impl Element {
     #[must_use]
     pub fn undermines(self) -> Option<Self> {
         match self {
-            Self::Holy => Some(Self::Death),
+            Self::Lava => Some(Self::Death),
             Self::Shadow => Some(Self::Life),
             Self::Ice => Some(Self::Plasma),
             Self::Lightning => Some(Self::Gravity),
@@ -294,9 +310,9 @@ const NEUTRAL_TIER: u8 = 1;
 ///
 /// | Relation | Lv 1 | Lv 2 | Lv 3 | Lv 4 |
 /// | --- | --- | --- | --- | --- |
-/// | Beats (Fire → Wind, Ghost → Ghost) | 200% | 200% | 175% | 150% |
+/// | Beats (Fire → Wind, Lava → Wind, Ghost → Ghost) | 200% | 200% | 175% | 150% |
 /// | Pair (Holy ↔ Dark…) | 200% | 175% | 150% | 150% |
-/// | Minor weakness (Holy → Death…) | 150% | 150% | 125% | 125% |
+/// | Minor weakness (Lava → Death…) | 150% | 150% | 125% | 125% |
 /// | Tier 2 above (3 → 1) | 140% | 130% | 120% | 120% |
 /// | Tier 1 above (2 → 1, 3 → 2) | 120% | 120% | 110% | 110% |
 /// | Same tier, no relation | 100% | 100% | 100% | 100% |
@@ -353,7 +369,7 @@ fn relation(attack: Option<Element>, defending: Element) -> Relation {
     let Some(attack) = attack else {
         return by_tier(NEUTRAL_TIER, defending.tier());
     };
-    if attack.beats() == Some(defending) {
+    if attack.beats() == Some(defending) || attack.overwhelms() == Some(defending) {
         Relation::Beats
     } else if attack == defending {
         Relation::Same
@@ -475,12 +491,23 @@ mod tests {
     fn a_minor_weakness_opens_a_tier_3_foe_to_a_tier_2_blow() {
         assert_eq!(percent(Some(Element::Ice), Element::Plasma, 4), 125);
         assert_eq!(percent(Some(Element::Lava), Element::Plasma, 4), 60);
-        assert_eq!(percent(Some(Element::Holy), Element::Death, 1), 150);
+        assert_eq!(percent(Some(Element::Lava), Element::Death, 1), 150);
+        assert_eq!(percent(Some(Element::Holy), Element::Death, 1), 90);
+    }
+
+    #[test]
+    fn a_tier_2_element_beats_what_its_tier_1_relative_beats() {
+        assert_eq!(percent(Some(Element::Lava), Element::Wind, 1), 200);
+        assert_eq!(percent(Some(Element::Lightning), Element::Earth, 1), 200);
+        assert_eq!(percent(Some(Element::Shadow), Element::Water, 1), 200);
+        assert_eq!(percent(Some(Element::Ice), Element::Fire, 4), 150);
+        // The beaten element is not immune back: it strikes a tier below.
+        assert_eq!(percent(Some(Element::Wind), Element::Lava, 1), 90);
     }
 
     #[test]
     fn tiers_raise_and_lower_by_their_distance() {
-        assert_eq!(percent(Some(Element::Ice), Element::Fire, 1), 120);
+        assert_eq!(percent(Some(Element::Lava), Element::Fire, 1), 120);
         assert_eq!(percent(Some(Element::Plasma), Element::Earth, 4), 120);
         assert_eq!(percent(Some(Element::Fire), Element::Ice, 4), 60);
         assert_eq!(percent(Some(Element::Fire), Element::Death, 1), 80);

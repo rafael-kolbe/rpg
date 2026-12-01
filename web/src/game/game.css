@@ -32,12 +32,38 @@
 }
 
 .rank-badge {
+  --rank-color: #e0a86a;
+
   padding: 2px 8px;
-  border: 1px solid #c48a4a;
+  border: 1px solid var(--rank-color);
   border-radius: var(--radius);
-  color: #e0a86a;
+  color: var(--rank-color);
   font-size: 0.85rem;
   font-weight: 700;
+}
+
+.rank-badge--silver {
+  --rank-color: #c9d1dc;
+}
+
+.rank-badge--gold {
+  --rank-color: #f0d77a;
+}
+
+.rank-badge--platinum {
+  --rank-color: #9fe0d8;
+}
+
+.rank-badge--diamond {
+  --rank-color: #9cc8ff;
+}
+
+.rank-badge--orichalcum {
+  --rank-color: #ff9f6a;
+}
+
+.rank-badge--dracite {
+  --rank-color: #d48cff;
 }
 
 /* --- missions ------------------------------------------------------------ */
@@ -76,27 +102,6 @@
 
 .quest-tracker__progress {
   color: var(--color-muted);
-}
-
-.board__entries {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.board__entry {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: 12px;
-}
-
-.board__rank,
-.board__status {
-  color: var(--color-muted);
-  font-size: 0.85rem;
 }
 
 .node-panel__sealed {
@@ -153,19 +158,19 @@
 }
 
 .instance-map--fields .instance-map__ground {
-  fill: #4f7a3a;
+  fill: var(--terrain-fields);
 }
 
 .instance-map--forest .instance-map__ground {
-  fill: #23452a;
+  fill: var(--terrain-forest);
 }
 
 .instance-map--town .instance-map__ground {
-  fill: #7d7461;
+  fill: var(--terrain-town);
 }
 
 .instance-map--crypt .instance-map__ground {
-  fill: #2f2b33;
+  fill: var(--terrain-crypt);
 }
 
 .instance-map__fog {
@@ -406,11 +411,6 @@
   color: var(--color-muted);
 }
 
-.shop__modes {
-  display: flex;
-  gap: 8px;
-}
-
 .notice__lines {
   margin: 0;
   padding-left: 20px;
@@ -425,16 +425,10 @@
   gap: 12px;
 }
 
-.dialogue__avatar {
-  display: grid;
-  place-content: center;
+.dialogue__avatar.portrait {
   width: 84px;
   height: 84px;
-  border: 2px solid #8a93b8;
-  border-radius: var(--radius);
-  background: #23306a;
-  font-size: 1.6rem;
-  font-weight: 800;
+  border-color: #8a93b8;
 }
 
 .dialogue__box {
@@ -475,70 +469,6 @@
   50% {
     transform: translateY(4px);
   }
-}
-
-/* --- party window ---------------------------------------------------------- */
-
-.party-window {
-  width: min(980px, calc(100% - 32px));
-}
-
-.party-window__heroes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 300px));
-  justify-content: center;
-  gap: 12px;
-}
-
-.hero-card {
-  display: grid;
-  gap: 6px;
-  padding: 10px;
-  border: 1px solid rgb(255 255 255 / 15%);
-  border-radius: var(--radius);
-}
-
-.hero-card h3 {
-  margin: 0;
-}
-
-.hero-card h3 small {
-  color: var(--color-muted);
-  font-weight: 400;
-}
-
-.hero-card__xp,
-.hero-card__actions {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--color-muted);
-}
-
-.hero-card__stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px 8px;
-  margin: 0;
-  font-size: 0.85rem;
-}
-
-.hero-card__stats div {
-  display: flex;
-  justify-content: space-between;
-}
-
-.hero-card__stats dt {
-  color: var(--color-muted);
-}
-
-.hero-card__stats dd {
-  margin: 0;
-}
-
-.hero-card__items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 
 /* --- world map ------------------------------------------------------------- */
@@ -609,4 +539,23 @@
   .instance-map {
     width: min(100%, 68vh);
   }
+}
+
+/* Trainers */
+.trainer__heroes small {
+  opacity: 0.7;
+}
+
+.trainer__heroes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trainer__heroes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
 }

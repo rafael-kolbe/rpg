@@ -67,6 +67,10 @@ pub enum Opening {
 /// One combatant as it enters the battle.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent yes/no traits from content, not states of a machine"
+)]
 pub struct CombatantSetup {
     /// Fluent message id of the display name (e.g. `monster-forest-wolf`).
     pub name: String,
@@ -105,6 +109,21 @@ pub struct CombatantSetup {
     /// Statuses that never take hold.
     #[serde(default)]
     pub status_immunities: Vec<StatusKind>,
+    /// Its body size: weapons hit each size differently.
+    #[serde(default)]
+    pub size: crate::size::Size,
+    /// A boss's firmness: when a hostile status ends on it, the same status
+    /// cannot take hold again for 30 s (and a Mana Drain takes half).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sturdy: bool,
+    /// Fights from afar (a bow, an elemental staff): while a close-range ally
+    /// stands, foes pick it less often.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ranged: bool,
+    /// Its own versions of actions (a hero's skills at their level and
+    /// traits), used instead of the shared definition of the same id.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub skills: BTreeMap<ActionId, ActionDef>,
     /// Techniques it always has (a hero's mastery).
     #[serde(default)]
     pub passives: Vec<Passive>,
@@ -438,6 +457,7 @@ impl BattleSetup {
                 }
                 TargetRule::User => gambit.who == GambitSubject::User,
                 TargetRule::SingleAlly | TargetRule::AllAllies => gambit.who != GambitSubject::Foe,
+                TargetRule::OtherAlly => gambit.who == GambitSubject::Ally,
             } && action.effect.targets_knocked_out() == gambit.when.wants_knocked_out();
             if !fits {
                 return Err(SetupError::InvalidAi {
@@ -545,7 +565,7 @@ fn validate_action(id: &ActionId, action: &ActionDef) -> Result<(), SetupError> 
             invalid("upTo and count must be 1..=8")
         }
         Effect::Flee if action.target != TargetRule::User => invalid("flee targets the user"),
-        Effect::Steal if action.target != TargetRule::SingleEnemy => {
+        Effect::Steal { .. } if action.target != TargetRule::SingleEnemy => {
             invalid("steal targets a single enemy")
         }
         Effect::ApplyStatus { accuracy, .. } if !(1..=100).contains(accuracy) => {
@@ -596,6 +616,10 @@ fn pick_fits(pick: &TargetPick, action: &ActionDef) -> bool {
         TargetRule::SingleAlly if revive => matches!(
             pick,
             TargetPick::KnockedOutAlly | TargetPick::KnockedOutAllyNamed { .. }
+        ),
+        TargetRule::OtherAlly => matches!(
+            pick,
+            TargetPick::RandomAlly | TargetPick::LowestHpAlly | TargetPick::AllyNamed { .. }
         ),
         TargetRule::SingleAlly => matches!(
             pick,
@@ -727,6 +751,7 @@ mod tests {
             status: StatusKind::Haste,
             duration_ticks: None,
             accuracy: 100,
+            potency: 0,
         };
 
         assert!(matches!(

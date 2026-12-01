@@ -1,4 +1,5 @@
 import type { Wiki } from '../protocol/generated/Wiki.ts'
+import { powerOf } from '../battle/commands.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
 import { InfoTable } from './InfoTable.tsx'
 import { rawText } from './raw-text.ts'
@@ -29,6 +30,7 @@ export function ActionPage({ id, wiki, whole }: { id: string; wiki: Wiki; whole:
             `${t(`ui-wiki-target-${action.target}`)}${action.hits > 1 ? ` ×${action.hits}` : ''}`,
           ],
           [t('ui-stat-mp'), action.mpCost || '—'],
+          [t('ui-wiki-col-power'), powerOf(t, action.numbers) ?? '—'],
           [t('ui-wiki-col-duration'), `${(action.durationTicks / 10).toFixed(1)} s`],
           [t('ui-wiki-melee'), t(action.melee ? 'ui-wiki-yes' : 'ui-wiki-no')],
           [

@@ -1,0 +1,40 @@
+import type { PieceView } from '../../protocol/generated/PieceView.ts'
+import { useTranslation } from '../../i18n/use-translation.ts'
+import { PIECE_STATS, SIZES } from './slots.ts'
+
+/**
+ * What a piece of equipment is: its slot and level, its numbers and, for a
+ * weapon, its damage against each size.
+ */
+export function PieceInfo({ piece }: { piece: PieceView }) {
+  const { t } = useTranslation()
+  const shown = PIECE_STATS.filter((name) => (piece.stats[name] ?? 0) > 0)
+  return (
+    <div className="piece-info" data-testid="piece-info">
+      <p className="menu-screen__hint">
+        {t(`ui-party-${piece.slot}`)} · {t('ui-menu-level', { level: piece.level })}
+      </p>
+      <dl className="equip-compare">
+        {shown.map((name) => (
+          <div key={name}>
+            <dt>{t(`ui-wiki-stat-${name}`)}</dt>
+            <dd>{piece.stats[name]}</dd>
+          </div>
+        ))}
+      </dl>
+      {piece.vsSize !== null && (
+        <>
+          <p className="menu-screen__hint">{t('ui-menu-size-damage')}</p>
+          <dl className="equip-compare equip-compare--sizes">
+            {SIZES.map((size, index) => (
+              <div key={size}>
+                <dt>{t(`ui-size-${size}`)}</dt>
+                <dd>{piece.vsSize?.[index]}%</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+    </div>
+  )
+}

@@ -1,35 +1,79 @@
 {
   "sewer-rats": {
     "rank": "bronze",
-    "goal": {"type": "kill", "monsters": ["sewer-rat", "giant-rat", "mutant-rat"], "count": 20},
+    "goal": {
+      "type": "collect",
+      "item": "rat-tail",
+      "count": 10
+    },
     "kalds": 200,
-    "events": [{"at": 6, "dialogue": "sewer-squad"}]
+    "events": [
+      {
+        "at": 3,
+        "dialogue": "sewer-squad"
+      }
+    ]
   },
   "burrowood-goblins": {
     "rank": "bronze",
-    "goal": {"type": "kill", "monsters": ["goblin", "goblin-archer", "goblin-shaman"], "count": 10},
+    "goal": {
+      "type": "collect",
+      "item": "goblin-insignia",
+      "count": 10
+    },
     "kalds": 150
   },
   "burrowood-wolves": {
     "rank": "bronze",
-    "goal": {"type": "kill", "monsters": ["forest-wolf"], "count": 6},
+    "goal": {
+      "type": "collect",
+      "item": "wolf-tail",
+      "count": 6
+    },
     "kalds": 120
   },
   "herb-gathering": {
     "rank": "bronze",
-    "goal": {"type": "gather", "count": 10},
+    "goal": {
+      "type": "gather",
+      "count": 10
+    },
     "kalds": 180,
-    "events": [{"at": 6, "dialogue": "herbs-rain"}, {"at": 10, "dialogue": "herbs-done"}]
+    "events": [
+      {
+        "at": 6,
+        "dialogue": "herbs-rain"
+      },
+      {
+        "at": 10,
+        "dialogue": "herbs-done"
+      }
+    ]
   },
   "crocodile-hunt": {
     "rank": "bronze",
-    "goal": {"type": "kill", "monsters": ["river-crocodile"], "count": 15},
+    "goal": {
+      "type": "collect",
+      "item": "crocodile-scale",
+      "count": 8
+    },
     "kalds": 220,
-    "events": [{"at": 15, "dialogue": "crocodiles-done"}]
+    "events": [
+      {
+        "at": 8,
+        "dialogue": "crocodiles-done"
+      }
+    ]
   },
   "silver-harpy-hunt": {
     "rank": "silver",
-    "goal": {"type": "kill", "monsters": ["silver-harpy"], "count": 1},
+    "goal": {
+      "type": "kill",
+      "monsters": [
+        "silver-harpy"
+      ],
+      "count": 1
+    },
     "kalds": 600
   }
 }

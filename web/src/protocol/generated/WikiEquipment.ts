@@ -11,9 +11,22 @@ export type WikiEquipment = {
  */
 id: string, 
 /**
- * Weapon or armor.
+ * Where it goes.
  */
 slot: Slot, 
+/**
+ * The base level needed to wear it.
+ */
+level: number, 
+/**
+ * Its listed price (shops buy it back for a fifth).
+ */
+price: number, 
+/**
+ * Its kind: the weapon, armor or shield kind (name:
+ * `ui-wiki-kind-<kind>`); none for capes and accessories.
+ */
+kind: string | null, 
 /**
  * Classes that can use it.
  */

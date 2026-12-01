@@ -1,6 +1,6 @@
 # 0027 — The elemental table by defender level
 
-- **Status:** accepted
+- **Status:** accepted; Death's minor weakness changed by 0033
 - **Date:** 2026-11-27
 - **Supersedes:** the multiplier of 0023 (tiers, relations and tier 3 effects stay)
 

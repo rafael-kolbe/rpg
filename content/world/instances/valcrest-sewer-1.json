@@ -10,12 +10,14 @@
       "thoughts": [{"key": "default", "count": 1}]
     },
     "landing": {
+      "label": "label-ladder-landing",
       "x": 500,
       "y": 860,
       "kind": {"type": "path"},
       "thoughts": [{"key": "hunt", "count": 2, "when": {"requires": ["sewer-hunt"], "forbids": ["squad-formed"]}}, {"key": "squad", "count": 1, "when": {"requires": ["squad-formed"], "forbids": ["lich-fought"]}}, {"key": "after-lich", "count": 1, "when": {"requires": ["lich-fought"]}}, {"key": "default", "count": 2}]
     },
     "tunnel-a": {
+      "label": "label-low-tunnel",
       "x": 300,
       "y": 760,
       "kind": {"type": "path"},
@@ -23,12 +25,14 @@
       "banter": [{"dialogue": "banter-sewer-1-letter-of-the-rule", "when": {"party": ["lyra", "merrick"], "requires": ["squad-formed"], "forbids": ["lich-fought"]}}]
     },
     "tunnel-b": {
+      "label": "label-channel-tunnel",
       "x": 700,
       "y": 760,
       "kind": {"type": "path"},
       "thoughts": [{"key": "squad", "count": 1, "when": {"requires": ["squad-formed"], "forbids": ["lich-fought"]}}, {"key": "default", "count": 2}]
     },
     "junction": {
+      "label": "label-vaulted-junction",
       "x": 500,
       "y": 540,
       "kind": {"type": "path"},
@@ -43,6 +47,7 @@
       "thoughts": [{"key": "default", "count": 1}]
     },
     "slime-trail": {
+      "label": "label-slime-trail",
       "x": 280,
       "y": 400,
       "kind": {"type": "path"},
@@ -76,24 +81,25 @@
       "x": 900,
       "y": 860,
       "label": "label-overflow",
-      "kind": {"type": "chest", "flag": "overflow-chest", "items": {"potion": 2}, "kalds": 50},
+      "kind": {"type": "chest", "flag": "overflow-chest", "items": {"health-potion": 2}, "kalds": 50},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "old-pipe": {
       "x": 90,
       "y": 540,
       "label": "label-old-pipe",
-      "kind": {"type": "chest", "flag": "old-pipe-chest", "items": {"ether": 1}, "equipment": ["chain-mail"]},
+      "kind": {"type": "chest", "flag": "old-pipe-chest", "items": {"mana-potion": 1}, "equipment": ["iron-cuirass"]},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "drip-room": {
       "x": 900,
       "y": 280,
       "label": "label-drip-room",
-      "kind": {"type": "chest", "flag": "drip-room-chest", "items": {"hi-potion": 1}, "kalds": 60},
+      "kind": {"type": "chest", "flag": "drip-room-chest", "items": {"strong-health-potion": 1}, "kalds": 60},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "rat-run": {
+      "label": "label-rat-run",
       "x": 300,
       "y": 630,
       "kind": {"type": "path"},
@@ -124,7 +130,7 @@
       "x": 300,
       "y": 230,
       "label": "label-vermin-den",
-      "kind": {"type": "chest", "flag": "vermin-den-chest", "items": {"potion": 2, "antidote": 1}, "kalds": 40},
+      "kind": {"type": "chest", "flag": "vermin-den-chest", "items": {"health-potion": 2, "antidote": 1}, "kalds": 40},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "high-channel": {

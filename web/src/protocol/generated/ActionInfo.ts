@@ -41,4 +41,11 @@ melee: boolean,
  * `amount` (HP or MP restored), `percent` (HP of a revival), `seconds`
  * (how long a status lasts).
  */
-numbers: { [key in string]: number }, };
+numbers: { [key in string]: number }, 
+/**
+ * What the hero's chosen traits changed from the skill's level 1, each
+ * number once and summed ([`MODIFIERS`]): `power`, `targets`, `hits`,
+ * `mp`, `critical` (a technic's), `echo` (a spell's), `percent`,
+ * `seconds`, `amount`, `statuses`. Empty for anything else.
+ */
+modifiers: { [key in string]: number }, };

@@ -32,6 +32,8 @@ export function nodeAction(node: NodeView | null): NodeAction | null {
       return { message: 'ui-node-npc', args: { name: kind.name }, ambush: false }
     case 'shop':
       return { message: 'ui-node-shop', args: {}, ambush: false }
+    case 'trainer':
+      return { message: 'ui-node-trainer', args: {}, ambush: false }
     case 'temple':
       return { message: 'ui-node-temple', args: {}, ambush: false }
     case 'gather':

@@ -9,8 +9,10 @@ interface Props {
 const SVG = 'http://www.w3.org/2000/svg'
 /** Room left around each avatar before the first and after the last arrow. */
 const AVATAR_ROOM = 26
-/** Distance between two arrows along a line. */
-const ARROW_GAP = 18
+/** About this far apart along a line, evened out to fit it exactly. */
+const ARROW_GAP = 72
+/** How fast the arrows travel toward the target, in pixels per second. */
+const ARROW_SPEED = 20
 /** How far a curved line bends away, as a share of its length… */
 const BEND = 0.07
 /** …but never more than this, so long lines stay close to straight. */
@@ -46,19 +48,48 @@ function pathBetween(from: Point, to: Point, curved: boolean): string {
   return `M ${from.x} ${from.y} Q ${control.x} ${control.y} ${to.x} ${to.y}`
 }
 
-/** Chevrons along `path`, each pointing the way it runs. */
+/** An SVG element with its attributes. */
+function svgElement(name: string, attributes: Record<string, string>): SVGElement {
+  const element = document.createElementNS(SVG, name)
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value)
+  return element
+}
+
+/**
+ * Chevrons travelling along `path` (its `id` set) toward its end, evenly
+ * spaced, fading in by the user's avatar and out by the target's. Each one
+ * runs the whole line, started a share of the trip later than the one ahead.
+ */
 function placeArrows(path: SVGPathElement, arrows: SVGGElement) {
   arrows.replaceChildren()
   // Layout-free environments (unit tests) cannot measure paths.
   if (typeof path.getTotalLength !== 'function') return
   const length = path.getTotalLength()
-  for (let at = AVATAR_ROOM; at <= length - AVATAR_ROOM; at += ARROW_GAP) {
-    const here = path.getPointAtLength(at)
-    const ahead = path.getPointAtLength(at + 1)
-    const angle = (Math.atan2(ahead.y - here.y, ahead.x - here.x) * 180) / Math.PI
-    const arrow = document.createElementNS(SVG, 'path')
-    arrow.setAttribute('d', 'M -2.5 -3 L 0.5 0 L -2.5 3')
-    arrow.setAttribute('transform', `translate(${here.x} ${here.y}) rotate(${angle})`)
+  const span = length - 2 * AVATAR_ROOM
+  if (span <= 0) return
+  const count = Math.max(1, Math.round(span / ARROW_GAP))
+  const seconds = span / ARROW_SPEED
+  const timing = { dur: `${seconds}s`, repeatCount: 'indefinite' }
+  for (let index = 0; index < count; index++) {
+    const begin = `${(-index * seconds) / count}s`
+    const arrow = svgElement('path', { d: 'M -2.5 -3 L 0.5 0 L -2.5 3', opacity: '0' })
+    const motion = svgElement('animateMotion', {
+      ...timing,
+      begin,
+      rotate: 'auto',
+      calcMode: 'linear',
+      keyPoints: `${AVATAR_ROOM / length};${1 - AVATAR_ROOM / length}`,
+      keyTimes: '0;1',
+    })
+    motion.append(svgElement('mpath', { href: `#${path.id}` }))
+    const fade = svgElement('animate', {
+      ...timing,
+      begin,
+      attributeName: 'opacity',
+      values: '0;0.85;0.85;0',
+      keyTimes: '0;0.15;0.85;1',
+    })
+    arrow.append(motion, fade)
     arrows.append(arrow)
   }
 }
@@ -75,7 +106,12 @@ function placeLines(svg: SVGSVGElement) {
     const arrows = line.querySelector<SVGGElement>('.target-line__arrows')
     line.style.visibility = from && to ? 'visible' : 'hidden'
     if (!from || !to || !path || !arrows) continue
-    path.setAttribute('d', pathBetween(from, to, line.dataset.curved === 'true'))
+    const d = pathBetween(from, to, line.dataset.curved === 'true')
+    // The battle renders every tick: rebuilding unmoved arrows would restart
+    // their trip each time.
+    if (path.getAttribute('d') === d) continue
+    path.setAttribute('d', d)
+    path.id = `target-line-${line.dataset.from}-${line.dataset.to}`
     placeArrows(path, arrows)
   }
 }

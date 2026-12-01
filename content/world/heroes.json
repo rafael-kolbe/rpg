@@ -1,8 +1,8 @@
 {
-  "tauryen": {"class": "warrior", "weapon": "bronze-sword", "armor": "cloth-tunic"},
-  "lyra": {"class": "archer", "weapon": "short-bow", "armor": "leather-vest"},
-  "merrick": {"class": "guard", "weapon": "iron-sword", "armor": "chain-mail", "guestItems": {"potion": 3, "hi-potion": 1, "revive-feather": 1}},
-  "tobin": {"class": "soldier", "weapon": "iron-sword", "armor": "leather-vest", "guestItems": {"potion": 3, "antidote": 1}},
-  "aldren": {"class": "paladin", "weapon": "knight-sword", "armor": "knight-armor-and-shield"},
-  "rain": {"class": "mage", "weapon": "oak-staff", "armor": "mage-robe", "accessory": "storm-cape"}
+  "tauryen": {"class": "warrior", "gear": {"right_hand": "copper-sword", "chest": "copper-cuirass"}, "mastery": {"level": 1, "skills": [{"skill": "heavy-strike", "pick": 0}]}},
+  "lyra": {"class": "archer", "gear": {"right_hand": "willow-bow", "chest": "leather-jerkin"}, "mastery": {"level": 1, "skills": [{"skill": "precise-shot", "pick": 0}]}},
+  "merrick": {"class": "guard", "gear": {"right_hand": "steel-sword", "left_hand": "iron-round-shield", "head": "iron-helm", "chest": "steel-cuirass"}, "guestItems": {"health-potion": 3, "strong-health-potion": 1, "revival-stone": 1}, "guestSkills": ["cover"]},
+  "tobin": {"class": "soldier", "gear": {"right_hand": "iron-spear", "chest": "bronze-cuirass", "head": "bronze-helm"}, "guestItems": {"health-potion": 3, "antidote": 1}},
+  "aldren": {"class": "paladin", "gear": {"right_hand": "steel-sword", "left_hand": "iron-round-shield", "head": "steel-helm", "chest": "steel-cuirass"}, "mastery": {"level": 8, "skills": [{"skill": "shield-mastery", "pick": 0}, {"skill": "shield-mastery", "pick": 0}, {"skill": "cover", "pick": 0}, {"skill": "cover", "pick": 0}, {"skill": "shield-bash", "pick": 0}, {"skill": "holy-light", "pick": 0}, {"skill": "holy-light", "pick": 0}, {"skill": "grace", "pick": 0}]}},
+  "rain": {"class": "mage", "gear": {"right_hand": "crystal-staff", "chest": "silk-robe", "head": "silk-hood", "cape": "storm-cape"}, "mastery": {"level": 8, "skills": [{"skill": "fire-bolt", "pick": 0}, {"skill": "wind-bolt", "pick": 0}, {"skill": "wind-bolt", "pick": 0}, {"skill": "wind-bolt", "pick": 0}, {"skill": "thunderbolt", "pick": 0}, {"skill": "water-bolt", "pick": 0}, {"skill": "fire-bolt", "pick": 0}]}}
 }

@@ -13,10 +13,11 @@
       "x": 240,
       "y": 780,
       "label": "label-slime-pool",
-      "kind": {"type": "chest", "flag": "slime-pool-chest", "items": {"antidote": 3, "potion": 2}},
+      "kind": {"type": "chest", "flag": "slime-pool-chest", "items": {"antidote": 3, "health-potion": 2}},
       "thoughts": [{"key": "default", "count": 2}]
     },
     "gallery": {
+      "label": "label-bat-gallery",
       "x": 500,
       "y": 700,
       "kind": {"type": "path"},
@@ -26,7 +27,7 @@
       "x": 800,
       "y": 760,
       "label": "label-roost",
-      "kind": {"type": "chest", "flag": "roost-chest", "items": {"hi-potion": 2}},
+      "kind": {"type": "chest", "flag": "roost-chest", "items": {"strong-health-potion": 2}},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "forgotten-altar": {
@@ -40,7 +41,7 @@
       "x": 230,
       "y": 420,
       "label": "label-collapse",
-      "kind": {"type": "chest", "flag": "collapse-chest", "items": {"ether": 2}, "equipment": ["scout-coat"]},
+      "kind": {"type": "chest", "flag": "collapse-chest", "items": {"mana-potion": 2}, "equipment": ["studded-jerkin"]},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "troll-pit": {
@@ -54,7 +55,7 @@
       "x": 500,
       "y": 110,
       "label": "label-hoard",
-      "kind": {"type": "chest", "flag": "undercroft-hoard-chest", "items": {"hi-potion": 3}, "equipment": ["steel-sword"], "kalds": 800},
+      "kind": {"type": "chest", "flag": "undercroft-hoard-chest", "items": {"strong-health-potion": 3}, "equipment": ["steel-sword"], "kalds": 800},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "river-mouth": {
@@ -69,7 +70,7 @@
     {
       "a": "grate",
       "b": "gallery",
-      "chance": 40,
+      "chance": 50,
       "encounters": [
         {"weight": 3, "monsters": ["sewer-bat"]},
         {"weight": 2, "monsters": ["acid-slime"]},
@@ -82,7 +83,7 @@
     {
       "a": "gallery",
       "b": "slime-pool",
-      "chance": 40,
+      "chance": 50,
       "encounters": [
         {"weight": 3, "monsters": ["sewer-bat"]},
         {"weight": 2, "monsters": ["acid-slime"]},
@@ -95,7 +96,7 @@
     {
       "a": "gallery",
       "b": "roost",
-      "chance": 40,
+      "chance": 50,
       "encounters": [
         {"weight": 3, "monsters": ["sewer-bat"]},
         {"weight": 2, "monsters": ["acid-slime"]},
@@ -106,45 +107,9 @@
       ]
     },
     {"a": "gallery", "b": "forgotten-altar"},
-    {
-      "a": "forgotten-altar",
-      "b": "collapse",
-      "chance": 40,
-      "encounters": [
-        {"weight": 3, "monsters": ["sewer-bat"]},
-        {"weight": 2, "monsters": ["acid-slime"]},
-        {"weight": 3, "monsters": ["sewer-bat", "sewer-bat"]},
-        {"weight": 3, "monsters": ["acid-slime", "sewer-bat"]},
-        {"weight": 1, "monsters": ["sewer-bat", "sewer-bat", "acid-slime"]},
-        {"weight": 1, "monsters": ["sewer-troll"]}
-      ]
-    },
-    {
-      "a": "forgotten-altar",
-      "b": "troll-pit",
-      "chance": 45,
-      "encounters": [
-        {"weight": 3, "monsters": ["sewer-bat"]},
-        {"weight": 2, "monsters": ["acid-slime"]},
-        {"weight": 3, "monsters": ["sewer-bat", "sewer-bat"]},
-        {"weight": 3, "monsters": ["acid-slime", "sewer-bat"]},
-        {"weight": 1, "monsters": ["sewer-bat", "sewer-bat", "acid-slime"]},
-        {"weight": 1, "monsters": ["sewer-troll"]}
-      ]
-    },
+    {"a": "forgotten-altar", "b": "collapse"},
+    {"a": "forgotten-altar", "b": "troll-pit"},
     {"a": "troll-pit", "b": "hoard", "when": {"requires": ["undercroft-troll-won"]}},
-    {
-      "a": "forgotten-altar",
-      "b": "river-mouth",
-      "chance": 40,
-      "encounters": [
-        {"weight": 3, "monsters": ["sewer-bat"]},
-        {"weight": 2, "monsters": ["acid-slime"]},
-        {"weight": 3, "monsters": ["sewer-bat", "sewer-bat"]},
-        {"weight": 3, "monsters": ["acid-slime", "sewer-bat"]},
-        {"weight": 1, "monsters": ["sewer-bat", "sewer-bat", "acid-slime"]},
-        {"weight": 1, "monsters": ["sewer-troll"]}
-      ]
-    }
+    {"a": "forgotten-altar", "b": "river-mouth"}
   ]
 }

@@ -4,19 +4,16 @@
       "name": "monster-goblin",
       "stats": {
         "level": 2,
-        "maxHp": 26,
-        "maxMp": 1,
+        "maxHp": 35,
+        "maxMp": 10,
         "attributes": {
-          "strength": 8,
-          "dexterity": 18,
-          "agility": 18,
+          "strength": 11,
+          "dexterity": 17,
+          "agility": 17,
           "vitality": 6,
           "magic": 3,
           "spirit": 5,
           "luck": 8
-        },
-        "equipment": {
-          "weaponAttack": 3
         }
       },
       "attack": "attack",
@@ -44,29 +41,58 @@
     "kalds": 12,
     "drops": [
       {
-        "item": "potion",
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "copper-dagger",
+        "chance": "3%"
+      },
+      {
+        "id": "hide-cap",
+        "chance": "3%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "goblin-ear",
+        "chance": "40%"
+      },
+      {
+        "id": "crude-trinket",
         "chance": "10%"
       }
-    ]
+    ],
+    "questDrop": {
+      "item": "goblin-insignia",
+      "chance": "50%"
+    }
   },
   "goblin-archer": {
     "battle": {
       "name": "monster-goblin-archer",
       "stats": {
         "level": 3,
-        "maxHp": 30,
+        "maxHp": 70,
         "maxMp": 10,
         "attributes": {
-          "strength": 10,
-          "dexterity": 10,
-          "agility": 22,
+          "strength": 11,
+          "dexterity": 15,
+          "agility": 23,
           "vitality": 5,
           "magic": 3,
           "spirit": 5,
-          "luck": 8
-        },
-        "equipment": {
-          "weaponAttack": 4
+          "luck": 9
         }
       },
       "attack": "arrow-shot",
@@ -105,23 +131,65 @@
       }
     },
     "xp": 30,
-    "kalds": 15
+    "kalds": 15,
+    "drops": [
+      {
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "willow-bow",
+        "chance": "3%"
+      },
+      {
+        "id": "hide-boots",
+        "chance": "3%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "goblin-ear",
+        "chance": "40%"
+      },
+      {
+        "id": "broken-arrow",
+        "chance": "35%",
+        "count": [
+          1,
+          2
+        ]
+      }
+    ],
+    "questDrop": {
+      "item": "goblin-insignia",
+      "chance": "50%"
+    }
   },
   "goblin-shaman": {
     "battle": {
       "name": "monster-goblin-shaman",
       "stats": {
         "level": 5,
-        "maxHp": 40,
-        "maxMp": 24,
+        "maxHp": 180,
+        "maxMp": 20,
         "attributes": {
-          "strength": 7,
-          "dexterity": 18,
-          "agility": 18,
-          "vitality": 6,
-          "magic": 10,
-          "spirit": 10,
-          "luck": 8
+          "strength": 8,
+          "dexterity": 20,
+          "agility": 20,
+          "vitality": 7,
+          "magic": 11,
+          "spirit": 11,
+          "luck": 9
         }
       },
       "attack": "attack",
@@ -163,26 +231,70 @@
     "kalds": 25,
     "drops": [
       {
-        "item": "ether",
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
         "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      },
+      {
+        "item": "antidote",
+        "chance": "10%"
       }
-    ]
+    ],
+    "equipmentDrops": [
+      {
+        "id": "oak-staff",
+        "chance": "3%"
+      },
+      {
+        "id": "linen-hood",
+        "chance": "3%"
+      },
+      {
+        "id": "lucky-charm",
+        "chance": "0.5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "goblin-ear",
+        "chance": "40%"
+      },
+      {
+        "id": "bone-charm",
+        "chance": "15%"
+      },
+      {
+        "id": "shaman-feather",
+        "chance": "5%"
+      }
+    ],
+    "questDrop": {
+      "item": "goblin-insignia",
+      "chance": "50%"
+    }
   },
   "forest-wolf": {
     "battle": {
       "name": "monster-forest-wolf",
       "stats": {
         "level": 3,
-        "maxHp": 38,
+        "maxHp": 85,
         "maxMp": 15,
         "attributes": {
-          "strength": 10,
-          "dexterity": 24,
-          "agility": 24,
-          "vitality": 6,
+          "strength": 9,
+          "dexterity": 22,
+          "agility": 22,
+          "vitality": 5,
           "magic": 3,
           "spirit": 5,
-          "luck": 10
+          "luck": 9
         }
       },
       "attack": "bite",
@@ -221,17 +333,55 @@
       ]
     },
     "xp": 32,
-    "kalds": 8
+    "kalds": 8,
+    "drops": [
+      {
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "hide-leggings",
+        "chance": "3%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "wolf-pelt",
+        "chance": "35%"
+      },
+      {
+        "id": "wolf-fang",
+        "chance": "30%",
+        "count": [
+          1,
+          2
+        ]
+      }
+    ],
+    "questDrop": {
+      "item": "wolf-tail",
+      "chance": "60%"
+    }
   },
   "bandit": {
     "battle": {
       "name": "monster-bandit",
       "stats": {
         "level": 5,
-        "maxHp": 70,
-        "maxMp": 30,
+        "maxHp": 200,
+        "maxMp": 20,
         "attributes": {
-          "strength": 13,
+          "strength": 19,
           "dexterity": 20,
           "agility": 20,
           "vitality": 9,
@@ -240,7 +390,6 @@
           "luck": 10
         },
         "equipment": {
-          "weaponAttack": 6,
           "armorDefense": 2
         }
       },
@@ -307,7 +456,39 @@
     "kalds": 45,
     "drops": [
       {
-        "item": "potion",
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "copper-sword",
+        "chance": "4%"
+      },
+      {
+        "id": "copper-helm",
+        "chance": "3%"
+      },
+      {
+        "id": "wicker-buckler",
+        "chance": "3%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "coin-pouch",
+        "chance": "20%"
+      },
+      {
+        "id": "bandit-mask",
         "chance": "25%"
       }
     ]
@@ -317,10 +498,10 @@
       "name": "monster-grosk",
       "stats": {
         "level": 10,
-        "maxHp": 800,
+        "maxHp": 1555,
         "maxMp": 150,
         "attributes": {
-          "strength": 16,
+          "strength": 19,
           "dexterity": 20,
           "agility": 20,
           "vitality": 4,
@@ -329,7 +510,6 @@
           "luck": 10
         },
         "equipment": {
-          "weaponAttack": 6,
           "armorDefense": 2
         }
       },
@@ -515,12 +695,63 @@
             }
           ]
         }
-      }
+      },
+      "sturdy": true
     },
     "xp": 300,
     "kalds": 200,
     "questItems": [
       "healing-pills"
+    ],
+    "drops": [
+      {
+        "item": "strong-health-potion",
+        "chance": "60%"
+      },
+      {
+        "item": "strong-mana-potion",
+        "chance": "30%"
+      },
+      {
+        "item": "revival-stone",
+        "chance": "20%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "bronze-axe",
+        "chance": "25%"
+      },
+      {
+        "id": "bronze-cuirass",
+        "chance": "15%"
+      },
+      {
+        "id": "lucky-charm",
+        "chance": "5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "grosk-tooth",
+        "chance": "50%"
+      },
+      {
+        "id": "hobgoblin-hide",
+        "chance": "60%",
+        "count": [
+          1,
+          2
+        ]
+      }
     ]
   },
   "sewer-rat": {
@@ -528,16 +759,16 @@
       "name": "monster-sewer-rat",
       "stats": {
         "level": 6,
-        "maxHp": 80,
+        "maxHp": 160,
         "maxMp": 15,
         "attributes": {
-          "strength": 17,
-          "dexterity": 28,
-          "agility": 28,
-          "vitality": 10,
-          "magic": 3,
-          "spirit": 6,
-          "luck": 10
+          "strength": 13,
+          "dexterity": 22,
+          "agility": 22,
+          "vitality": 8,
+          "magic": 2,
+          "spirit": 5,
+          "luck": 8
         }
       },
       "attack": "bite",
@@ -573,32 +804,57 @@
       },
       "actions": [
         "gnaw"
-      ]
+      ],
+      "size": "small"
     },
     "xp": 300,
     "kalds": 18,
     "drops": [
       {
-        "item": "potion",
-        "chance": "15%"
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
       }
-    ]
+    ],
+    "equipmentDrops": [
+      {
+        "id": "linen-shoes",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "rat-fur",
+        "chance": "40%"
+      }
+    ],
+    "questDrop": {
+      "item": "rat-tail",
+      "chance": "60%"
+    }
   },
   "giant-rat": {
     "battle": {
       "name": "monster-giant-rat",
       "stats": {
         "level": 8,
-        "maxHp": 120,
+        "maxHp": 335,
         "maxMp": 15,
         "attributes": {
-          "strength": 20,
-          "dexterity": 26,
-          "agility": 26,
-          "vitality": 13,
+          "strength": 19,
+          "dexterity": 24,
+          "agility": 24,
+          "vitality": 12,
           "magic": 3,
           "spirit": 7,
-          "luck": 10
+          "luck": 9
         }
       },
       "attack": "bite",
@@ -634,27 +890,60 @@
             }
           ]
         }
-      }
+      },
+      "size": "small"
     },
     "xp": 420,
     "kalds": 25,
     "drops": [
       {
-        "item": "potion",
-        "chance": "15%"
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
       },
       {
         "item": "antidote",
-        "chance": "20%"
+        "chance": "10%"
       }
-    ]
+    ],
+    "equipmentDrops": [
+      {
+        "id": "bronze-dagger",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "rat-fur",
+        "chance": "50%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "giant-rat-tooth",
+        "chance": "25%"
+      }
+    ],
+    "questDrop": {
+      "item": "rat-tail",
+      "chance": "60%"
+    }
   },
   "sewer-slime": {
     "battle": {
       "name": "monster-sewer-slime",
       "stats": {
         "level": 7,
-        "maxHp": 150,
+        "maxHp": 250,
         "maxMp": 20,
         "attributes": {
           "strength": 15,
@@ -705,26 +994,61 @@
       },
       "actions": [
         "slime-spit"
-      ]
+      ],
+      "size": "small"
     },
     "xp": 360,
-    "kalds": 20
+    "kalds": 20,
+    "drops": [
+      {
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "cotton-hood",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "slime-jelly",
+        "chance": "40%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "slime-core",
+        "chance": "4%"
+      }
+    ]
   },
   "giant-roach": {
     "battle": {
       "name": "monster-giant-roach",
       "stats": {
         "level": 9,
-        "maxHp": 130,
+        "maxHp": 420,
         "maxMp": 20,
         "attributes": {
-          "strength": 21,
-          "dexterity": 32,
-          "agility": 32,
-          "vitality": 12,
+          "strength": 18,
+          "dexterity": 28,
+          "agility": 28,
+          "vitality": 10,
           "magic": 3,
-          "spirit": 6,
-          "luck": 12
+          "spirit": 5,
+          "luck": 10
         }
       },
       "attack": "claw",
@@ -762,26 +1086,61 @@
       },
       "actions": [
         "hard-shell"
-      ]
+      ],
+      "size": "small"
     },
     "xp": 480,
-    "kalds": 22
+    "kalds": 22,
+    "drops": [
+      {
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "leather-cap",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "roach-shell",
+        "chance": "35%"
+      },
+      {
+        "id": "roach-antenna",
+        "chance": "30%",
+        "count": [
+          1,
+          2
+        ]
+      }
+    ]
   },
   "mutant-rat": {
     "battle": {
       "name": "monster-mutant-rat",
       "stats": {
         "level": 15,
-        "maxHp": 240,
+        "maxHp": 900,
         "maxMp": 15,
         "attributes": {
-          "strength": 25,
-          "dexterity": 28,
-          "agility": 28,
-          "vitality": 18,
+          "strength": 26,
+          "dexterity": 30,
+          "agility": 30,
+          "vitality": 19,
           "magic": 4,
-          "spirit": 10,
-          "luck": 12
+          "spirit": 11,
+          "luck": 13
         }
       },
       "attack": "bite",
@@ -817,36 +1176,69 @@
             }
           ]
         }
-      }
+      },
+      "size": "small"
     },
     "xp": 1000,
     "kalds": 60,
     "drops": [
       {
-        "item": "potion",
-        "chance": "20%"
+        "item": "health-potion",
+        "chance": "7%"
       },
       {
-        "item": "hi-potion",
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "iron-dagger",
+        "chance": "2%"
+      },
+      {
+        "id": "hardened-boots",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "rat-fur",
+        "chance": "50%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "mutated-tooth",
+        "chance": "25%"
+      },
+      {
+        "id": "glowing-gland",
         "chance": "5%"
       }
-    ]
+    ],
+    "questDrop": {
+      "item": "rat-tail",
+      "chance": "60%"
+    }
   },
   "giant-leech": {
     "battle": {
       "name": "monster-giant-leech",
       "stats": {
         "level": 14,
-        "maxHp": 280,
+        "maxHp": 760,
         "maxMp": 20,
         "attributes": {
-          "strength": 22,
-          "dexterity": 18,
-          "agility": 18,
-          "vitality": 22,
-          "magic": 4,
-          "spirit": 12,
-          "luck": 8
+          "strength": 27,
+          "dexterity": 22,
+          "agility": 22,
+          "vitality": 27,
+          "magic": 5,
+          "spirit": 15,
+          "luck": 10
         }
       },
       "attack": "bite",
@@ -882,26 +1274,49 @@
       },
       "actions": [
         "numbing-bite"
-      ]
+      ],
+      "size": "small"
     },
     "xp": 900,
-    "kalds": 50
+    "kalds": 50,
+    "drops": [
+      {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "wool-trousers",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "leech-sac",
+        "chance": "30%"
+      }
+    ]
   },
   "sewer-crawler": {
     "battle": {
       "name": "monster-sewer-crawler",
       "stats": {
         "level": 17,
-        "maxHp": 340,
+        "maxHp": 1190,
         "maxMp": 20,
         "attributes": {
-          "strength": 28,
-          "dexterity": 24,
-          "agility": 24,
-          "vitality": 24,
+          "strength": 31,
+          "dexterity": 27,
+          "agility": 27,
+          "vitality": 27,
           "magic": 4,
-          "spirit": 12,
-          "luck": 10
+          "spirit": 13,
+          "luck": 11
         }
       },
       "attack": "attack",
@@ -943,7 +1358,35 @@
     "kalds": 80,
     "drops": [
       {
-        "item": "hi-potion",
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "iron-buckler",
+        "chance": "2%"
+      },
+      {
+        "id": "iron-boots",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "crawler-leg",
+        "chance": "30%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "crawler-mandible",
         "chance": "15%"
       }
     ]
@@ -953,7 +1396,7 @@
       "name": "monster-injured-lich",
       "stats": {
         "level": 56,
-        "maxHp": 14000,
+        "maxHp": 34625,
         "maxMp": 340,
         "attributes": {
           "strength": 21,
@@ -1067,15 +1510,61 @@
           ]
         }
       },
-      "hp": 2000,
-      "leader": true
+      "hp": 4945,
+      "leader": true,
+      "size": "large",
+      "sturdy": true
     },
     "xp": 30000,
     "kalds": 1500,
     "drops": [
       {
-        "item": "hi-potion",
-        "chance": "100%"
+        "item": "strong-health-potion",
+        "chance": "60%"
+      },
+      {
+        "item": "strong-mana-potion",
+        "chance": "30%"
+      },
+      {
+        "item": "revival-stone",
+        "chance": "20%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "crystal-staff",
+        "chance": "40%"
+      },
+      {
+        "id": "runed-silk-robe",
+        "chance": "25%"
+      },
+      {
+        "id": "ward-amulet",
+        "chance": "15%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "lich-dust",
+        "chance": "80%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "phylactery-shard",
+        "chance": "10%"
       }
     ]
   },
@@ -1084,7 +1573,7 @@
       "name": "monster-zombie",
       "stats": {
         "level": 22,
-        "maxHp": 420,
+        "maxHp": 1060,
         "maxMp": 25,
         "attributes": {
           "strength": 26,
@@ -1139,26 +1628,39 @@
       ]
     },
     "xp": 600,
-    "kalds": 0
+    "kalds": 0,
+    "drops": [
+      {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "rotten-bandage",
+        "chance": "40%"
+      }
+    ]
   },
   "skeleton": {
     "battle": {
       "name": "monster-skeleton",
       "stats": {
         "level": 22,
-        "maxHp": 380,
+        "maxHp": 705,
         "maxMp": 15,
         "attributes": {
-          "strength": 28,
+          "strength": 34,
           "dexterity": 22,
           "agility": 22,
           "vitality": 18,
           "magic": 3,
           "spirit": 10,
           "luck": 8
-        },
-        "equipment": {
-          "weaponAttack": 6
         }
       },
       "attack": "attack",
@@ -1214,10 +1716,10 @@
       "name": "monster-hobgoblin",
       "stats": {
         "level": 7,
-        "maxHp": 280,
+        "maxHp": 410,
         "maxMp": 20,
         "attributes": {
-          "strength": 20,
+          "strength": 26,
           "dexterity": 18,
           "agility": 18,
           "vitality": 11,
@@ -1226,7 +1728,6 @@
           "luck": 9
         },
         "equipment": {
-          "weaponAttack": 8,
           "armorDefense": 3
         }
       },
@@ -1269,7 +1770,39 @@
     "kalds": 45,
     "drops": [
       {
-        "item": "potion",
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "bronze-mace",
+        "chance": "3%"
+      },
+      {
+        "id": "bronze-greaves",
+        "chance": "3%"
+      },
+      {
+        "id": "wooden-round-shield",
+        "chance": "3%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "hobgoblin-hide",
+        "chance": "35%"
+      },
+      {
+        "id": "hobgoblin-tusk",
         "chance": "20%"
       }
     ]
@@ -1279,16 +1812,16 @@
       "name": "monster-cave-bat",
       "stats": {
         "level": 6,
-        "maxHp": 80,
+        "maxHp": 165,
         "maxMp": 20,
         "attributes": {
-          "strength": 14,
-          "dexterity": 34,
-          "agility": 34,
-          "vitality": 6,
-          "magic": 3,
-          "spirit": 6,
-          "luck": 12
+          "strength": 10,
+          "dexterity": 25,
+          "agility": 25,
+          "vitality": 4,
+          "magic": 2,
+          "spirit": 4,
+          "luck": 9
         }
       },
       "attack": "bite",
@@ -1324,29 +1857,57 @@
       },
       "actions": [
         "wing-flurry"
-      ]
+      ],
+      "size": "small"
     },
     "xp": 90,
-    "kalds": 8
+    "kalds": 8,
+    "drops": [
+      {
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "leather-boots",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "bat-wing",
+        "chance": "40%",
+        "count": [
+          1,
+          2
+        ]
+      }
+    ]
   },
   "cave-troll": {
     "battle": {
       "name": "monster-cave-troll",
       "stats": {
         "level": 9,
-        "maxHp": 600,
+        "maxHp": 640,
         "maxMp": 20,
         "attributes": {
-          "strength": 27,
-          "dexterity": 12,
-          "agility": 12,
-          "vitality": 18,
+          "strength": 39,
+          "dexterity": 14,
+          "agility": 14,
+          "vitality": 21,
           "magic": 2,
-          "spirit": 6,
-          "luck": 6
-        },
-        "equipment": {
-          "weaponAttack": 12
+          "spirit": 7,
+          "luck": 7
         }
       },
       "attack": "attack",
@@ -1385,14 +1946,47 @@
             }
           ]
         }
-      }
+      },
+      "size": "large"
     },
     "xp": 420,
     "kalds": 60,
     "drops": [
       {
-        "item": "hi-potion",
-        "chance": "10%"
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "iron-greatsword",
+        "chance": "8%"
+      },
+      {
+        "id": "iron-helm",
+        "chance": "6%"
+      },
+      {
+        "id": "guard-ring",
+        "chance": "1%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "troll-hide",
+        "chance": "40%"
+      },
+      {
+        "id": "troll-tooth",
+        "chance": "25%"
       }
     ]
   },
@@ -1401,16 +1995,16 @@
       "name": "monster-sewer-bat",
       "stats": {
         "level": 14,
-        "maxHp": 170,
+        "maxHp": 665,
         "maxMp": 30,
         "attributes": {
-          "strength": 20,
-          "dexterity": 38,
-          "agility": 38,
-          "vitality": 12,
+          "strength": 17,
+          "dexterity": 33,
+          "agility": 33,
+          "vitality": 10,
           "magic": 3,
-          "spirit": 8,
-          "luck": 14
+          "spirit": 7,
+          "luck": 12
         }
       },
       "attack": "bite",
@@ -1446,26 +2040,57 @@
       },
       "actions": [
         "screech"
-      ]
+      ],
+      "size": "small"
     },
     "xp": 850,
-    "kalds": 30
+    "kalds": 30,
+    "drops": [
+      {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "hardened-cap",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "bat-wing",
+        "chance": "40%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "echo-gland",
+        "chance": "15%"
+      }
+    ]
   },
   "acid-slime": {
     "battle": {
       "name": "monster-acid-slime",
       "stats": {
         "level": 15,
-        "maxHp": 420,
+        "maxHp": 690,
         "maxMp": 15,
         "attributes": {
-          "strength": 22,
-          "dexterity": 16,
-          "agility": 16,
-          "vitality": 26,
-          "magic": 10,
-          "spirit": 18,
-          "luck": 6
+          "strength": 25,
+          "dexterity": 19,
+          "agility": 19,
+          "vitality": 30,
+          "magic": 12,
+          "spirit": 21,
+          "luck": 7
         }
       },
       "attack": "attack",
@@ -1513,8 +2138,44 @@
     "kalds": 45,
     "drops": [
       {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      },
+      {
         "item": "antidote",
-        "chance": "30%"
+        "chance": "10%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "wool-hood",
+        "chance": "2%"
+      },
+      {
+        "id": "runed-iron-helm",
+        "chance": "1%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "slime-jelly",
+        "chance": "40%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "acid-vial",
+        "chance": "20%"
+      },
+      {
+        "id": "slime-core",
+        "chance": "6%"
       }
     ]
   },
@@ -1523,19 +2184,16 @@
       "name": "monster-sewer-troll",
       "stats": {
         "level": 18,
-        "maxHp": 850,
-        "maxMp": 40,
+        "maxHp": 1435,
+        "maxMp": 20,
         "attributes": {
-          "strength": 36,
-          "dexterity": 18,
-          "agility": 18,
-          "vitality": 26,
+          "strength": 49,
+          "dexterity": 20,
+          "agility": 20,
+          "vitality": 30,
           "magic": 3,
-          "spirit": 10,
-          "luck": 8
-        },
-        "equipment": {
-          "weaponAttack": 12
+          "spirit": 11,
+          "luck": 9
         }
       },
       "attack": "attack",
@@ -1588,14 +2246,51 @@
             }
           ]
         }
-      }
+      },
+      "size": "large"
     },
     "xp": 2000,
     "kalds": 120,
     "drops": [
       {
-        "item": "hi-potion",
+        "item": "health-potion",
+        "chance": "10%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      },
+      {
+        "item": "strong-health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "steel-axe",
+        "chance": "6%"
+      },
+      {
+        "id": "steel-greaves",
+        "chance": "5%"
+      },
+      {
+        "id": "fur-cape",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "troll-hide",
+        "chance": "40%"
+      },
+      {
+        "id": "troll-tooth",
         "chance": "25%"
+      },
+      {
+        "id": "troll-blood",
+        "chance": "5%"
       }
     ]
   },
@@ -1604,16 +2299,16 @@
       "name": "monster-river-crocodile",
       "stats": {
         "level": 17,
-        "maxHp": 880,
+        "maxHp": 1235,
         "maxMp": 30,
         "attributes": {
-          "strength": 35,
-          "dexterity": 16,
-          "agility": 16,
-          "vitality": 26,
+          "strength": 39,
+          "dexterity": 18,
+          "agility": 18,
+          "vitality": 29,
           "magic": 3,
-          "spirit": 10,
-          "luck": 8
+          "spirit": 11,
+          "luck": 9
         }
       },
       "attack": "bite",
@@ -1652,32 +2347,65 @@
             }
           ]
         }
-      }
+      },
+      "size": "large"
     },
     "xp": 1350,
     "kalds": 70,
     "drops": [
       {
-        "item": "hi-potion",
-        "chance": "10%"
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
       }
-    ]
+    ],
+    "equipmentDrops": [
+      {
+        "id": "studded-leggings",
+        "chance": "2%"
+      },
+      {
+        "id": "crocodile-boots",
+        "chance": "0.5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "crocodile-hide",
+        "chance": "35%"
+      },
+      {
+        "id": "crocodile-tooth",
+        "chance": "30%",
+        "count": [
+          1,
+          2
+        ]
+      }
+    ],
+    "questDrop": {
+      "item": "crocodile-scale",
+      "chance": "60%"
+    }
   },
   "stonecrab": {
     "battle": {
       "name": "monster-stonecrab",
       "stats": {
         "level": 15,
-        "maxHp": 600,
+        "maxHp": 645,
         "maxMp": 30,
         "attributes": {
-          "strength": 29,
-          "dexterity": 18,
-          "agility": 18,
-          "vitality": 30,
+          "strength": 32,
+          "dexterity": 20,
+          "agility": 20,
+          "vitality": 33,
           "magic": 3,
-          "spirit": 14,
-          "luck": 8
+          "spirit": 15,
+          "luck": 9
         }
       },
       "attack": "claw",
@@ -1725,8 +2453,32 @@
     "kalds": 40,
     "drops": [
       {
-        "item": "potion",
-        "chance": "25%"
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "steel-round-shield",
+        "chance": "2%"
+      },
+      {
+        "id": "steel-helm",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "crab-shell",
+        "chance": "35%"
+      },
+      {
+        "id": "river-pearl",
+        "chance": "3%"
       }
     ]
   },
@@ -1735,16 +2487,16 @@
       "name": "monster-giant-bullfrog",
       "stats": {
         "level": 14,
-        "maxHp": 500,
+        "maxHp": 620,
         "maxMp": 15,
         "attributes": {
-          "strength": 26,
-          "dexterity": 24,
-          "agility": 24,
-          "vitality": 18,
+          "strength": 28,
+          "dexterity": 25,
+          "agility": 25,
+          "vitality": 19,
           "magic": 6,
-          "spirit": 12,
-          "luck": 10
+          "spirit": 13,
+          "luck": 11
         }
       },
       "attack": "bite",
@@ -1789,8 +2541,36 @@
     "kalds": 35,
     "drops": [
       {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      },
+      {
         "item": "antidote",
-        "chance": "25%"
+        "chance": "10%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "silk-shoes",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "frog-leg",
+        "chance": "40%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "toxic-skin",
+        "chance": "20%"
       }
     ]
   },
@@ -1799,16 +2579,16 @@
       "name": "monster-plains-boar",
       "stats": {
         "level": 16,
-        "maxHp": 760,
+        "maxHp": 1145,
         "maxMp": 20,
         "attributes": {
-          "strength": 33,
-          "dexterity": 20,
-          "agility": 20,
-          "vitality": 22,
+          "strength": 36,
+          "dexterity": 22,
+          "agility": 22,
+          "vitality": 24,
           "magic": 3,
-          "spirit": 8,
-          "luck": 8
+          "spirit": 9,
+          "luck": 9
         }
       },
       "attack": "attack",
@@ -1844,14 +2624,39 @@
             }
           ]
         }
-      }
+      },
+      "size": "large"
     },
     "xp": 1150,
     "kalds": 55,
     "drops": [
       {
-        "item": "potion",
-        "chance": "20%"
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "steel-spear",
+        "chance": "2%"
+      },
+      {
+        "id": "studded-cap",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "boar-hide",
+        "chance": "35%"
+      },
+      {
+        "id": "boar-tusk",
+        "chance": "30%"
       }
     ]
   },
@@ -1860,16 +2665,16 @@
       "name": "monster-steppe-hawk",
       "stats": {
         "level": 15,
-        "maxHp": 400,
+        "maxHp": 665,
         "maxMp": 20,
         "attributes": {
-          "strength": 27,
-          "dexterity": 27,
-          "agility": 40,
-          "vitality": 12,
+          "strength": 26,
+          "dexterity": 26,
+          "agility": 38,
+          "vitality": 11,
           "magic": 6,
           "spirit": 10,
-          "luck": 16
+          "luck": 15
         }
       },
       "attack": "claw",
@@ -1908,17 +2713,52 @@
             }
           ]
         }
-      }
+      },
+      "size": "small"
     },
     "xp": 900,
-    "kalds": 35
+    "kalds": 35,
+    "drops": [
+      {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "composite-bow",
+        "chance": "2%"
+      },
+      {
+        "id": "fur-cape",
+        "chance": "0.5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "hawk-feather",
+        "chance": "40%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "hawk-talon",
+        "chance": "20%"
+      }
+    ]
   },
   "grass-viper": {
     "battle": {
       "name": "monster-grass-viper",
       "stats": {
         "level": 14,
-        "maxHp": 420,
+        "maxHp": 575,
         "maxMp": 15,
         "attributes": {
           "strength": 26,
@@ -1969,14 +2809,39 @@
             }
           ]
         }
-      }
+      },
+      "size": "small"
     },
     "xp": 800,
     "kalds": 30,
     "drops": [
       {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      },
+      {
         "item": "antidote",
-        "chance": "30%"
+        "chance": "10%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "lacquered-blowpipe",
+        "chance": "2%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "viper-skin",
+        "chance": "35%"
+      },
+      {
+        "id": "venom-sac",
+        "chance": "20%"
       }
     ]
   },
@@ -1985,16 +2850,16 @@
       "name": "monster-wild-ram",
       "stats": {
         "level": 18,
-        "maxHp": 960,
+        "maxHp": 1290,
         "maxMp": 25,
         "attributes": {
-          "strength": 36,
-          "dexterity": 16,
-          "agility": 16,
-          "vitality": 28,
+          "strength": 40,
+          "dexterity": 18,
+          "agility": 18,
+          "vitality": 31,
           "magic": 3,
-          "spirit": 12,
-          "luck": 8
+          "spirit": 13,
+          "luck": 9
         }
       },
       "attack": "attack",
@@ -2033,14 +2898,43 @@
             }
           ]
         }
-      }
+      },
+      "size": "large"
     },
     "xp": 1500,
     "kalds": 80,
     "drops": [
       {
-        "item": "hi-potion",
-        "chance": "10%"
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "steel-mace",
+        "chance": "2%"
+      },
+      {
+        "id": "runed-steel-boots",
+        "chance": "1%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "ram-wool",
+        "chance": "40%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "ram-horn",
+        "chance": "20%"
       }
     ]
   },
@@ -2049,16 +2943,16 @@
       "name": "monster-ravine-harpy",
       "stats": {
         "level": 20,
-        "maxHp": 1100,
+        "maxHp": 820,
         "maxMp": 20,
         "attributes": {
-          "strength": 57,
-          "dexterity": 40,
-          "agility": 40,
-          "vitality": 16,
-          "magic": 12,
-          "spirit": 14,
-          "luck": 14
+          "strength": 46,
+          "dexterity": 32,
+          "agility": 32,
+          "vitality": 13,
+          "magic": 10,
+          "spirit": 11,
+          "luck": 11
         }
       },
       "attack": "claw",
@@ -2104,8 +2998,36 @@
     "kalds": 70,
     "drops": [
       {
-        "item": "potion",
-        "chance": "20%"
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "ironwood-bow",
+        "chance": "1.5%"
+      },
+      {
+        "id": "moonweave-hood",
+        "chance": "1.5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "harpy-feather",
+        "chance": "40%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "harpy-talon",
+        "chance": "15%"
       }
     ]
   },
@@ -2114,16 +3036,16 @@
       "name": "monster-cliff-lizard",
       "stats": {
         "level": 19,
-        "maxHp": 1400,
+        "maxHp": 915,
         "maxMp": 20,
         "attributes": {
-          "strength": 59,
-          "dexterity": 20,
-          "agility": 20,
-          "vitality": 30,
+          "strength": 52,
+          "dexterity": 18,
+          "agility": 18,
+          "vitality": 27,
           "magic": 4,
-          "spirit": 12,
-          "luck": 8
+          "spirit": 11,
+          "luck": 7
         },
         "equipment": {
           "armorDefense": 4
@@ -2172,8 +3094,36 @@
     "kalds": 60,
     "drops": [
       {
-        "item": "potion",
-        "chance": "15%"
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "crocodile-cap",
+        "chance": "1.5%"
+      },
+      {
+        "id": "darksteel-greaves",
+        "chance": "1.5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "lizard-scale",
+        "chance": "40%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "lizard-tail",
+        "chance": "20%"
       }
     ]
   },
@@ -2182,16 +3132,16 @@
       "name": "monster-cliff-vulture",
       "stats": {
         "level": 22,
-        "maxHp": 1150,
+        "maxHp": 935,
         "maxMp": 20,
         "attributes": {
-          "strength": 58,
-          "dexterity": 36,
-          "agility": 36,
-          "vitality": 20,
-          "magic": 6,
-          "spirit": 14,
-          "luck": 14
+          "strength": 52,
+          "dexterity": 32,
+          "agility": 32,
+          "vitality": 18,
+          "magic": 5,
+          "spirit": 13,
+          "luck": 13
         }
       },
       "attack": "claw",
@@ -2237,8 +3187,36 @@
     "kalds": 80,
     "drops": [
       {
-        "item": "hi-potion",
-        "chance": "8%"
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "ironwood-crossbow",
+        "chance": "1.5%"
+      },
+      {
+        "id": "runed-darksteel-helm",
+        "chance": "1%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "vulture-feather",
+        "chance": "40%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "vulture-beak",
+        "chance": "20%"
       }
     ]
   },
@@ -2247,19 +3225,18 @@
       "name": "monster-crag-ram",
       "stats": {
         "level": 23,
-        "maxHp": 1550,
+        "maxHp": 1400,
         "maxMp": 30,
         "attributes": {
-          "strength": 62,
-          "dexterity": 22,
-          "agility": 22,
-          "vitality": 30,
+          "strength": 64,
+          "dexterity": 21,
+          "agility": 21,
+          "vitality": 28,
           "magic": 4,
-          "spirit": 14,
-          "luck": 10
+          "spirit": 13,
+          "luck": 9
         },
         "equipment": {
-          "weaponAttack": 6,
           "armorDefense": 4
         }
       },
@@ -2300,14 +3277,47 @@
             }
           ]
         }
-      }
+      },
+      "size": "large"
     },
     "xp": 2200,
     "kalds": 90,
     "drops": [
       {
-        "item": "hi-potion",
-        "chance": "10%"
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "darksteel-axe",
+        "chance": "1.5%"
+      },
+      {
+        "id": "darksteel-tower-shield",
+        "chance": "1%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "ram-wool",
+        "chance": "40%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "ram-horn",
+        "chance": "25%"
+      },
+      {
+        "id": "crag-stone",
+        "chance": "5%"
       }
     ]
   },
@@ -2316,13 +3326,13 @@
       "name": "monster-stone-gargoyle",
       "stats": {
         "level": 26,
-        "maxHp": 1800,
-        "maxMp": 50,
+        "maxHp": 1590,
+        "maxMp": 30,
         "attributes": {
-          "strength": 55,
+          "strength": 54,
           "dexterity": 18,
           "agility": 18,
-          "vitality": 42,
+          "vitality": 41,
           "magic": 8,
           "spirit": 20,
           "luck": 8
@@ -2387,14 +3397,51 @@
             }
           ]
         }
-      }
+      },
+      "size": "large"
     },
     "xp": 3000,
     "kalds": 140,
     "drops": [
       {
-        "item": "ether",
-        "chance": "15%"
+        "item": "health-potion",
+        "chance": "10%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      },
+      {
+        "item": "strong-health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "darksteel-cuirass",
+        "chance": "3%"
+      },
+      {
+        "id": "ember-cape",
+        "chance": "1%"
+      },
+      {
+        "id": "ember-blade",
+        "chance": "0.3%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "gargoyle-fragment",
+        "chance": "40%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "gargoyle-eye",
+        "chance": "5%"
       }
     ]
   },
@@ -2403,15 +3450,15 @@
       "name": "monster-gale-wisp",
       "stats": {
         "level": 27,
-        "maxHp": 1100,
-        "maxMp": 150,
+        "maxHp": 1210,
+        "maxMp": 40,
         "attributes": {
           "strength": 10,
           "dexterity": 10,
-          "agility": 38,
+          "agility": 39,
           "vitality": 18,
-          "magic": 57,
-          "spirit": 36,
+          "magic": 58,
+          "spirit": 37,
           "luck": 16
         }
       },
@@ -2455,14 +3502,47 @@
             }
           ]
         }
-      }
+      },
+      "size": "small"
     },
     "xp": 3200,
     "kalds": 150,
     "drops": [
       {
-        "item": "ether",
-        "chance": "20%"
+        "item": "health-potion",
+        "chance": "10%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      },
+      {
+        "item": "strong-health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "moonwood-staff",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-moonweave-robe",
+        "chance": "2%"
+      },
+      {
+        "id": "galeheart-bow",
+        "chance": "0.3%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "wisp-essence",
+        "chance": "35%"
+      },
+      {
+        "id": "storm-shard",
+        "chance": "4%"
       }
     ]
   },
@@ -2471,7 +3551,7 @@
       "name": "monster-silver-harpy",
       "stats": {
         "level": 28,
-        "maxHp": 5600,
+        "maxHp": 6205,
         "maxMp": 500,
         "attributes": {
           "strength": 40,
@@ -2810,14 +3890,67 @@
       "statusImmunities": [
         "poison",
         "sleep"
-      ]
+      ],
+      "sturdy": true
     },
     "xp": 9000,
     "kalds": 1200,
     "drops": [
       {
-        "item": "hi-potion",
-        "chance": "100%"
+        "item": "strong-health-potion",
+        "chance": "60%"
+      },
+      {
+        "item": "strong-mana-potion",
+        "chance": "30%"
+      },
+      {
+        "item": "revival-stone",
+        "chance": "20%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "starsteel-sword",
+        "chance": "20%"
+      },
+      {
+        "id": "wyvern-jerkin",
+        "chance": "15%"
+      },
+      {
+        "id": "shadow-cape",
+        "chance": "8%"
+      },
+      {
+        "id": "galeheart-bow",
+        "chance": "3%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "silver-feather",
+        "chance": "70%",
+        "count": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "harpy-talon",
+        "chance": "100%",
+        "count": [
+          2,
+          3
+        ]
       }
     ]
   },
@@ -2826,7 +3959,7 @@
       "name": "monster-water-elemental",
       "stats": {
         "level": 33,
-        "maxHp": 3600,
+        "maxHp": 5545,
         "maxMp": 500,
         "attributes": {
           "strength": 10,
@@ -2915,14 +4048,60 @@
             }
           ]
         }
-      }
+      },
+      "size": "large",
+      "sturdy": true
     },
     "xp": 70000,
     "kalds": 800,
     "equipmentDrops": [
       {
+        "id": "tidecaller-staff",
+        "chance": "5%"
+      },
+      {
+        "id": "starweave-robe",
+        "chance": "15%"
+      },
+      {
+        "id": "flame-ring",
+        "chance": "2%"
+      },
+      {
         "id": "water-amulet",
         "chance": "2%"
+      }
+    ],
+    "drops": [
+      {
+        "item": "strong-health-potion",
+        "chance": "60%"
+      },
+      {
+        "item": "strong-mana-potion",
+        "chance": "30%"
+      },
+      {
+        "item": "revival-stone",
+        "chance": "20%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      }
+    ],
+    "loot": [
+      {
+        "id": "water-essence",
+        "chance": "60%"
+      },
+      {
+        "id": "tide-pearl",
+        "chance": "8%"
       }
     ]
   }

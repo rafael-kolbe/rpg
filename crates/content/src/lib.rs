@@ -129,6 +129,7 @@ impl Content {
                 dialogues: read_json(&world.join("dialogues.json"))?,
                 shops: read_json(&world.join("shops.json"))?,
                 equipment: read_json(&world.join("equipment.json"))?,
+                loot: read_json(&world.join("loot.json"))?,
                 quests: read_json(&world.join("quests.json"))?,
                 tools: read_json(&world.join("tools.json"))?,
                 quest_items: read_json(&world.join("quest-items.json"))?,

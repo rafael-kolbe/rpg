@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import type { Wiki } from '../protocol/generated/Wiki.ts'
 import { LanguageSelect } from '../components/LanguageSelect.tsx'
+import { abilitiesOf } from './abilities.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
 import { wikiHref, type WikiSection } from './wiki-route.ts'
 
@@ -25,10 +26,12 @@ export function WikiLayout({ whole, wiki, section, query, children }: Props) {
     ['monsters', wiki.monsters.length],
     ['items', Object.keys(wiki.items).length],
     ['equipment', wiki.equipment.length],
-    ['actions', wiki.actions.length],
+    ['loot', wiki.loot.length],
+    ['actions', abilitiesOf(wiki).length],
     ['classes', wiki.classes.length],
+    ['instances', wiki.instances.length],
   ]
-  const rules: WikiSection[] = ['elements', 'statuses']
+  const rules: WikiSection[] = ['elements', 'statuses', 'calculator']
   const link = (to: WikiSection, label: ReactNode) => (
     <a
       href={wikiHref(whole, to)}

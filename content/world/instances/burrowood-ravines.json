@@ -10,6 +10,7 @@
       "thoughts": [{"key": "default", "count": 1}]
     },
     "ravine-floor": {
+      "label": "label-ravine-floor",
       "x": 500,
       "y": 820,
       "kind": {"type": "path"},
@@ -17,6 +18,7 @@
       "banter": [{"dialogue": "banter-ravines-rope", "when": {"party": ["aldren", "rain"], "requires": ["harpy-hunt"], "forbids": ["silver-harpy-slain"]}}]
     },
     "east-scree": {
+      "label": "label-east-scree",
       "x": 720,
       "y": 760,
       "kind": {"type": "path"},
@@ -26,7 +28,7 @@
       "x": 880,
       "y": 640,
       "label": "label-sunken-hollow",
-      "kind": {"type": "chest", "flag": "ravine-hollow-chest", "items": {"ether": 1}, "equipment": ["hunting-bow"]},
+      "kind": {"type": "chest", "flag": "ravine-hollow-chest", "items": {"mana-potion": 1}, "equipment": ["yew-bow"]},
       "thoughts": [{"key": "default", "count": 2}]
     },
     "thorn-gully": {
@@ -37,6 +39,7 @@
       "thoughts": [{"key": "default", "count": 1}]
     },
     "west-ledge": {
+      "label": "label-west-ledge",
       "x": 290,
       "y": 760,
       "kind": {"type": "path"},
@@ -47,10 +50,11 @@
       "x": 110,
       "y": 640,
       "label": "label-old-camp",
-      "kind": {"type": "chest", "flag": "ravine-camp-chest", "items": {"hi-potion": 2, "potion": 2}, "kalds": 250},
+      "kind": {"type": "chest", "flag": "ravine-camp-chest", "items": {"strong-health-potion": 2, "health-potion": 2}, "kalds": 250},
       "thoughts": [{"key": "default", "count": 2}]
     },
     "boulder-path": {
+      "label": "label-boulder-path",
       "x": 420,
       "y": 650,
       "kind": {"type": "path"},
@@ -65,6 +69,7 @@
       "banter": [{"dialogue": "banter-ravines-training", "when": {"party": ["aldren", "rain"], "requires": ["harpy-hunt"], "forbids": ["silver-harpy-slain"]}}, {"dialogue": "banter-ravines-bread", "when": {"party": ["aldren", "rain"], "requires": ["silver-harpy-slain"]}}]
     },
     "switchback": {
+      "label": "label-switchback",
       "x": 360,
       "y": 420,
       "kind": {"type": "path"},
@@ -75,10 +80,11 @@
       "x": 200,
       "y": 320,
       "label": "label-high-ledge",
-      "kind": {"type": "chest", "flag": "ravine-ledge-chest", "items": {"ether": 2, "revive-feather": 1}, "kalds": 400},
+      "kind": {"type": "chest", "flag": "ravine-ledge-chest", "items": {"mana-potion": 2, "revival-stone": 1}, "kalds": 400},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "summit-path": {
+      "label": "label-summit-path",
       "x": 470,
       "y": 250,
       "kind": {"type": "path"},
@@ -100,6 +106,7 @@
       "thoughts": [{"key": "default", "count": 1}]
     },
     "east-ridge": {
+      "label": "label-east-ridge",
       "x": 780,
       "y": 330,
       "kind": {"type": "path"},
@@ -109,10 +116,11 @@
       "x": 910,
       "y": 450,
       "label": "label-bone-shelf",
-      "kind": {"type": "chest", "flag": "ravine-bones-chest", "items": {"hi-potion": 3}, "equipment": ["scout-coat"], "kalds": 600},
+      "kind": {"type": "chest", "flag": "ravine-bones-chest", "items": {"strong-health-potion": 3}, "equipment": ["studded-jerkin"], "kalds": 600},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "crumbling-ledge": {
+      "label": "label-crumbling-ledge",
       "x": 700,
       "y": 480,
       "kind": {"type": "path"},
@@ -202,19 +210,7 @@
       ]
     },
     {"a": "boulder-path", "b": "windbreak"},
-    {
-      "a": "windbreak",
-      "b": "switchback",
-      "chance": 40,
-      "encounters": [
-        {"weight": 3, "monsters": ["cliff-vulture"]},
-        {"weight": 2, "monsters": ["crag-ram"]},
-        {"weight": 3, "monsters": ["cliff-vulture", "ravine-harpy"]},
-        {"weight": 3, "monsters": ["crag-ram", "cliff-lizard"]},
-        {"weight": 2, "monsters": ["cliff-vulture", "cliff-vulture"]},
-        {"weight": 1, "monsters": ["crag-ram", "cliff-vulture", "ravine-harpy"]}
-      ]
-    },
+    {"a": "windbreak", "b": "switchback"},
     {
       "a": "switchback",
       "b": "high-ledge",
@@ -225,7 +221,13 @@
         {"weight": 3, "monsters": ["gale-wisp", "cliff-vulture"]},
         {"weight": 2, "monsters": ["stone-gargoyle", "crag-ram"]},
         {"weight": 2, "monsters": ["gale-wisp", "gale-wisp"]},
-        {"weight": 1, "monsters": ["stone-gargoyle", "gale-wisp", "cliff-vulture"]}
+        {"weight": 1, "monsters": ["stone-gargoyle", "gale-wisp", "cliff-vulture"]},
+        {"weight": 3, "monsters": ["cliff-vulture"]},
+        {"weight": 2, "monsters": ["crag-ram"]},
+        {"weight": 3, "monsters": ["cliff-vulture", "ravine-harpy"]},
+        {"weight": 3, "monsters": ["crag-ram", "cliff-lizard"]},
+        {"weight": 2, "monsters": ["cliff-vulture", "cliff-vulture"]},
+        {"weight": 1, "monsters": ["crag-ram", "cliff-vulture", "ravine-harpy"]}
       ]
     },
     {
@@ -238,7 +240,13 @@
         {"weight": 3, "monsters": ["gale-wisp", "cliff-vulture"]},
         {"weight": 2, "monsters": ["stone-gargoyle", "crag-ram"]},
         {"weight": 2, "monsters": ["gale-wisp", "gale-wisp"]},
-        {"weight": 1, "monsters": ["stone-gargoyle", "gale-wisp", "cliff-vulture"]}
+        {"weight": 1, "monsters": ["stone-gargoyle", "gale-wisp", "cliff-vulture"]},
+        {"weight": 3, "monsters": ["cliff-vulture"]},
+        {"weight": 2, "monsters": ["crag-ram"]},
+        {"weight": 3, "monsters": ["cliff-vulture", "ravine-harpy"]},
+        {"weight": 3, "monsters": ["crag-ram", "cliff-lizard"]},
+        {"weight": 2, "monsters": ["cliff-vulture", "cliff-vulture"]},
+        {"weight": 1, "monsters": ["crag-ram", "cliff-vulture", "ravine-harpy"]}
       ]
     },
     {"a": "summit-path", "b": "harpy-nest"},

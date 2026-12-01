@@ -8,6 +8,11 @@
   --color-warning: #e8c56a;
   --color-danger: #e4716b;
   --radius: 8px;
+  /* The ground of each terrain, in the game's map and the wiki's minimap. */
+  --terrain-fields: #4f7a3a;
+  --terrain-forest: #23452a;
+  --terrain-town: #7d7461;
+  --terrain-crypt: #2f2b33;
   /* One color per element (battle numbers, the wiki). Wind and Water share
    * green and blue with restored HP and MP, which say "HP"/"MP". */
   --element-fire: #ff8a1f;

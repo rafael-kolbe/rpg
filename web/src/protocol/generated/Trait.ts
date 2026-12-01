@@ -3,4 +3,4 @@
 /**
  * The kinds of choice a level offers (`PLAN.md`, the five-level pattern).
  */
-export type Trait = "unlock" | "damage" | "effect" | "more_effect" | "status" | "more_status" | "duration" | "more_duration" | "target" | "hit" | "more_hits" | "critical" | "echo" | "less_mp" | "much_less_mp" | "more_damage" | "most_damage";
+export type Trait = "unlock" | "damage" | "effect" | "more_effect" | "status" | "more_status" | "duration" | "more_duration" | "target" | "hit" | "more_hits" | "critical" | "more_critical" | "echo" | "more_echo" | "less_mp" | "much_less_mp" | "more_damage" | "most_damage";

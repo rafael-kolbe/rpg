@@ -20,10 +20,6 @@ hitPercent: number | null, } | { "type": "heal",
 /**
  * HP.
  */
-amount: number, } | { "type": "restore_mp", 
-/**
- * MP.
- */
 amount: number, } | { "type": "revive", 
 /**
  * HP.

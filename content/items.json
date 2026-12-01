@@ -1,8 +1,11 @@
 {
-  "potion": { "action": "potion" },
-  "ether": { "action": "ether" },
-  "antidote": { "action": "antidote" },
-  "revive-feather": { "action": "revive-feather" },
-  "hi-potion": { "action": "hi-potion" },
-  "healing-pills": { "action": "healing-pills" }
+  "light-health-potion": {"action": "light-health-potion", "price": 25},
+  "health-potion": {"action": "health-potion", "price": 60},
+  "strong-health-potion": {"action": "strong-health-potion", "price": 420, "rarity": "rare"},
+  "light-mana-potion": {"action": "light-mana-potion", "price": 40},
+  "mana-potion": {"action": "mana-potion", "price": 110},
+  "strong-mana-potion": {"action": "strong-mana-potion", "price": 480, "rarity": "rare"},
+  "antidote": {"action": "antidote", "price": 30},
+  "revival-stone": {"action": "revival-stone", "price": 500},
+  "healing-pills": {"action": "healing-pills"}
 }

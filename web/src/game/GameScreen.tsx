@@ -9,7 +9,6 @@ import type { TimeMode } from '../protocol/generated/TimeMode.ts'
 import type { NodeId } from '../protocol/generated/NodeId.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
 import { Button } from '../ui/Button.tsx'
-import { Select } from '../ui/Select.tsx'
 import { useMenuKeys } from '../ui/use-menu-keys.ts'
 import { useStoredChoice } from '../ui/use-stored-choice.ts'
 import { DialogueBox } from './DialogueBox.tsx'
@@ -17,17 +16,17 @@ import { InstanceMap } from './InstanceMap.tsx'
 import { monstersAround, neighborToward } from './map-nav.ts'
 import { nodeAction } from './node-action.ts'
 import { NodePanel } from './NodePanel.tsx'
-import { PartyWindow } from './PartyWindow.tsx'
+import { GameMenu } from './menu/GameMenu.tsx'
 import { SceneNotice } from './SceneNotice.tsx'
 import { ShopWindow } from './ShopWindow.tsx'
-import { WorldMapWindow } from './WorldMapWindow.tsx'
+import { TrainerWindow } from './TrainerWindow.tsx'
 import { BoardWindow } from './BoardWindow.tsx'
 import { QuestTracker } from './QuestTracker.tsx'
 import './game.css'
 
 const TIME_MODES: readonly TimeMode[] = ['active', 'wait']
 
-type Panel = 'none' | 'party' | 'world'
+type Panel = 'none' | 'menu'
 
 interface Props {
   mode: GameMode
@@ -101,10 +100,10 @@ export function GameScreen({ mode }: Props) {
         if (here?.kind?.type === 'npc' && here.kind.board) act({ type: 'board' })
         return true
       case 'cancel':
-        setPanel('party')
+        setPanel('menu')
         return true
       case 'memory':
-        setPanel('world')
+        setPanel('menu')
         return true
       case 'next':
         setMoving(true)
@@ -168,22 +167,9 @@ export function GameScreen({ mode }: Props) {
         <span className="kalds" data-testid="kalds">
           {t('ui-kalds', { amount: game.kalds })}
         </span>
-        <Button onClick={() => setPanel('party')} testId="open-party">
-          {t('ui-party-title')}
+        <Button onClick={() => setPanel('menu')} testId="open-menu">
+          {t('ui-menu')}
         </Button>
-        <Button onClick={() => setPanel('world')} testId="open-world-map">
-          {t('ui-world-map')}
-        </Button>
-        <Button onClick={() => window.open('/wiki', '_blank', 'noopener')} testId="open-wiki">
-          {t('ui-wiki-link')}
-        </Button>
-        <Select
-          label={t('ui-time-mode')}
-          value={timeMode}
-          options={TIME_MODES.map((option) => ({ value: option, label: t(`ui-time-${option}`) }))}
-          onChange={changeTimeMode}
-          testId="time-mode"
-        />
       </header>
       {connection === 'closed' && <p className="game__error">{t('ui-battle-disconnected')}</p>}
       {/* `busy` only means a key arrived before the screen caught up. */}
@@ -244,9 +230,20 @@ export function GameScreen({ mode }: Props) {
           {scene?.type === 'shop' && (
             <ShopWindow
               goods={scene.goods}
+              sales={scene.sales}
               kalds={game.kalds}
               onBuy={(good) => act({ type: 'buy', good, count: 1 })}
               onSell={(good) => act({ type: 'sell', good, count: 1 })}
+              onLeave={() => act({ type: 'next' })}
+            />
+          )}
+          {scene?.type === 'trainer' && (
+            <TrainerWindow
+              heroes={scene.heroes}
+              party={game.party}
+              kalds={game.kalds}
+              resetPrice={scene.resetPrice}
+              onReset={(hero) => act({ type: 'reset_mastery', hero })}
               onLeave={() => act({ type: 'next' })}
             />
           )}
@@ -266,21 +263,14 @@ export function GameScreen({ mode }: Props) {
             scene?.type === 'thought') && (
             <SceneNotice scene={scene} onContinue={() => act({ type: 'next' })} />
           )}
-          {panel === 'party' && (
-            <PartyWindow
-              party={game.party}
-              bag={game.bag}
-              inventory={game.inventory}
-              tools={game.tools}
-              questItems={game.questItems}
-              kalds={game.kalds}
-              onEquip={(hero, slot, id) => act({ type: 'equip', hero, slot, id })}
-              onUse={(item, hero) => act({ type: 'use_item', item, hero })}
+          {panel === 'menu' && (
+            <GameMenu
+              game={game}
+              timeMode={timeMode}
+              onTimeMode={changeTimeMode}
+              act={act}
               onClose={() => setPanel('none')}
             />
-          )}
-          {panel === 'world' && (
-            <WorldMapWindow regions={game.regions} onClose={() => setPanel('none')} />
           )}
         </div>
       )}

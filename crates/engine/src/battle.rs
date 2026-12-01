@@ -167,6 +167,11 @@ pub struct Battle {
     /// A line said in battle, waiting for the player to read it: time stands
     /// still until [`Battle::continue_after_line`].
     pub(crate) line: Option<SpokenLine>,
+    /// Blows landed so far in the action running (a Shadow Bind shares less
+    /// with each).
+    pub(crate) blow_index: u8,
+    /// Who an Aegis spared in the action running: later blows deal 0.
+    pub(crate) spared: Vec<CombatantId>,
 }
 
 /// A line said in battle ([`crate::setup::FoeLine`]).
@@ -239,6 +244,8 @@ impl Battle {
             forms: encounter.forms,
             escape: None,
             line: None,
+            blow_index: 0,
+            spared: Vec::new(),
         };
         battle.start_waits();
         battle.open();
@@ -317,6 +324,15 @@ impl Battle {
     #[must_use]
     pub fn action(&self, id: &ActionId) -> Option<&ActionDef> {
         self.actions.get(id)
+    }
+
+    /// The definition `actor` uses for an action: its own version (a hero's
+    /// skill at its level and traits), else the shared one.
+    #[must_use]
+    pub fn def_of(&self, actor: CombatantId, id: &ActionId) -> Option<&ActionDef> {
+        self.combatant(actor)
+            .and_then(|c| c.skills.get(id))
+            .or_else(|| self.actions.get(id))
     }
 
     /// Definition of an item.
@@ -691,7 +707,12 @@ impl Battle {
         target: Option<CombatantId>,
     ) -> Result<(ActionId, Option<ItemId>), CommandError> {
         let (action, item) = self.resolve_command(actor, kind)?;
-        let def = &self.actions[&action];
+        let def = self
+            .def_of(actor, &action)
+            .ok_or_else(|| CommandError::UnknownAction {
+                actor,
+                action: action.clone(),
+            })?;
         self.check_usable(actor, def)?;
         self.check_target(actor, def, target)?;
         Ok((action, item))
@@ -809,6 +830,7 @@ impl Battle {
             && !target.has_fled()
             && target.is_knocked_out() == def.effect.targets_knocked_out()
             && !(def.effect == Effect::Devour && target.id == actor)
+            && !(def.target == TargetRule::OtherAlly && target.id == actor)
             && !(def.melee && target.has_status(StatusKind::Flight))
             && match def.effect {
                 Effect::Summon { up_to, .. } => self.summon_place(actor, up_to).is_some(),
@@ -846,87 +868,60 @@ impl Battle {
                 drawn
             }
             TargetRule::User => eligible.into_iter().filter(|&id| id == actor).collect(),
-            TargetRule::SingleEnemy | TargetRule::SingleAlly => match requested {
-                Some(id) if eligible.contains(&id) => vec![id],
-                // A creature is devoured or raised by choice, never a stand-in.
-                _ if matches!(def.effect, Effect::Devour | Effect::Reanimate { .. }) => Vec::new(),
-                _ => self.rng.pick(&eligible).into_iter().collect(),
-            },
-        }
-    }
-
-    fn tick_statuses(&mut self, events: &mut Vec<BattleEvent>) {
-        for index in 0..self.combatants.len() {
-            let combatant = &mut self.combatants[index];
-            if combatant.is_out() {
-                continue;
-            }
-
-            let mut poison = false;
-            let mut regen = false;
-            let mut expired = Vec::new();
-            for status in &mut combatant.statuses {
-                if matches!(status.kind, StatusKind::Poison | StatusKind::Regen) {
-                    status.pulse_ticks += 1;
-                    if status.pulse_ticks >= crate::status::PULSE_INTERVAL_TICKS {
-                        status.pulse_ticks = 0;
-                        poison |= status.kind == StatusKind::Poison;
-                        regen |= status.kind == StatusKind::Regen;
-                    }
-                }
-                if let Some(timer) = &mut status.timer {
-                    timer.remaining_ticks = timer.remaining_ticks.saturating_sub(1);
-                    if timer.remaining_ticks == 0 {
-                        expired.push(status.kind);
-                    }
-                }
-            }
-            combatant
-                .statuses
-                .retain(|status| status.timer.is_none_or(|timer| timer.remaining_ticks > 0));
-
-            let id = combatant.id;
-            for status in expired {
-                events.push(BattleEvent::StatusRemoved {
-                    target: id,
-                    status,
-                    reason: StatusEndReason::Expired,
-                });
-            }
-            if poison {
-                self.pulse(id, true, events);
-            }
-            if regen {
-                self.pulse(id, false, events);
+            TargetRule::SingleEnemy | TargetRule::SingleAlly | TargetRule::OtherAlly => {
+                // Provoked: only the provoker, while it can be reached.
+                let provoker = self.combatants[usize::from(actor.0)]
+                    .status(StatusKind::Provoked)
+                    .and_then(|s| s.by)
+                    .filter(|by| def.target == TargetRule::SingleEnemy && eligible.contains(by));
+                let chosen = match (provoker, requested) {
+                    (Some(by), _) => Some(by),
+                    (None, Some(id)) if eligible.contains(&id) => Some(id),
+                    // A creature is devoured or raised by choice, never a stand-in.
+                    _ if matches!(def.effect, Effect::Devour | Effect::Reanimate { .. }) => None,
+                    _ => self.rng.pick(&eligible),
+                };
+                let Some(chosen) = chosen else {
+                    return Vec::new();
+                };
+                let mut targets = vec![chosen];
+                targets.extend(self.extra_targets(chosen, def, &eligible));
+                targets
             }
         }
     }
 
-    /// One Poison (damage) or Regen (healing) pulse: 5% of max HP, at least 1.
-    fn pulse(&mut self, id: CombatantId, poison: bool, events: &mut Vec<BattleEvent>) {
-        let combatant = self.combatant_mut(id);
-        if combatant.is_knocked_out() {
-            return;
-        }
-        let amount =
-            (combatant.stats.max_hp * u32::from(crate::status::PULSE_PERCENT) / 100).max(1);
-        if poison {
-            let lost = amount.min(combatant.hp);
-            combatant.hp -= lost;
-            events.push(BattleEvent::PoisonDamaged {
-                target: id,
-                amount: lost,
-            });
-            if combatant.hp == 0 {
-                self.knock_out(id, events);
+    /// The targets beside the chosen one a skill's `+1 target` levels add:
+    /// its neighbors in the line, or others at random.
+    fn extra_targets(
+        &mut self,
+        chosen: CombatantId,
+        def: &ActionDef,
+        eligible: &[CombatantId],
+    ) -> Vec<CombatantId> {
+        let mut others: Vec<CombatantId> = eligible
+            .iter()
+            .copied()
+            .filter(|&id| id != chosen)
+            .collect();
+        let wanted = usize::from(def.shape.extra_targets);
+        match def.shape.spread {
+            crate::action::Spread::Neighbors => {
+                others.sort_by_key(|id| (id.0.abs_diff(chosen.0), id.0));
+                others.truncate(wanted);
+                others
             }
-        } else {
-            let restored = amount.min(combatant.stats.max_hp - combatant.hp);
-            combatant.hp += restored;
-            events.push(BattleEvent::Regenerated {
-                target: id,
-                amount: restored,
-            });
+            crate::action::Spread::Random => {
+                let mut drawn = Vec::new();
+                while drawn.len() < wanted {
+                    let Some(id) = self.rng.pick(&others) else {
+                        break;
+                    };
+                    others.retain(|&other| other != id);
+                    drawn.push(id);
+                }
+                drawn
+            }
         }
     }
 
@@ -945,7 +940,9 @@ impl Battle {
             let combatant = &mut self.combatants[index];
 
             let speed = speed_percent(|status| combatant.has_status(status));
-            let gain = gain_per_tick(combatant.stats.attributes.agility, speed);
+            let reload = u32::from(combatant.potency(StatusKind::QuickReload));
+            let gain =
+                gain_per_tick(combatant.stats.attributes.agility, speed) * (100 + reload) / 100;
             combatant.atb = (combatant.atb + gain).min(ATB_FULL);
             if combatant.atb < ATB_FULL {
                 continue;
@@ -1022,7 +1019,9 @@ impl Battle {
             item,
             target,
         } = queued;
-        let def = self.actions[&action].clone();
+        let Some(def) = self.def_of(actor, &action).cloned() else {
+            return;
+        };
 
         if self
             .combatant(actor)
@@ -1050,10 +1049,12 @@ impl Battle {
         } else {
             Vec::new()
         };
+        let provoked = self.combatants[usize::from(actor.0)].has_status(StatusKind::Provoked);
         if def.target == TargetRule::SingleEnemy
+            && !provoked
             && let [protected] = targets[..]
             && let Some(protector) = self.protector_of(protected)
-            && self.rng.chance_percent(COVER_PERCENT)
+            && self.rng.chance_percent(self.cover_chance(protector))
         {
             targets = vec![protector];
             events.push(BattleEvent::Covered {
@@ -1093,22 +1094,57 @@ impl Battle {
             targets: targets.clone(),
             mp_spent,
         });
+        self.deliver(actor, &def, targets, events);
+        self.busy_ticks = def.duration_ticks;
+    }
+
+    /// An action reaching its targets: every blow on each, then a spell's
+    /// echo, then the gauge it leaves its user with.
+    fn deliver(
+        &mut self,
+        actor: CombatantId,
+        def: &ActionDef,
+        targets: Vec<CombatantId>,
+        events: &mut Vec<BattleEvent>,
+    ) {
         let delivery = crate::effects::Delivery::of(
-            &def,
+            def,
             &self.combatants[usize::from(actor.0)].stats.attributes,
         );
         let aimed = targets.first().copied();
         let reached = targets.len();
+        self.blow_index = 0;
+        self.spared.clear();
+        // A random-target action already drew one target per blow; any other
+        // gives each of its targets every blow.
+        let blows = if def.target == TargetRule::RandomEnemies {
+            1
+        } else {
+            def.hits.max(1)
+        };
         for target in targets {
-            self.land(actor, target, &def, delivery, events);
+            for _ in 0..blows {
+                if self
+                    .combatant(target)
+                    .is_some_and(|c| c.is_out() != def.effect.targets_knocked_out())
+                {
+                    break;
+                }
+                self.land(actor, target, def, delivery, events);
+            }
         }
         if let Some(aimed) = aimed
             && def.category == ActionCategory::Magic
             && def.effect.echoes()
         {
-            self.echo(actor, &def, aimed, reached, delivery, events);
+            self.echo(actor, def, aimed, reached, delivery, events);
         }
-        self.busy_ticks = def.duration_ticks;
+        if def.shape.gauge_after > 0 {
+            let combatant = self.combatant_mut(actor);
+            if !combatant.is_out() {
+                combatant.atb = ATB_FULL * u32::from(def.shape.gauge_after.min(99)) / 100;
+            }
+        }
     }
 
     fn cancel(
@@ -1173,21 +1209,36 @@ impl Battle {
         combatant.reset_turn();
         combatant.state = TurnState::Fled;
         combatant.intent = None;
-        combatant.statuses.clear();
+        let gone = std::mem::take(&mut combatant.statuses);
+        for status in &gone {
+            self.unapply(id, status);
+        }
         events.push(BattleEvent::Fled { combatant: id });
     }
 
     pub(crate) fn knock_out(&mut self, id: CombatantId, events: &mut Vec<BattleEvent>) {
-        let combatant = self.combatant_mut(id);
-        combatant.hp = 0;
+        self.pass_disease(id, events);
         // What the other side learned about it outlives the knockout, and so
-        // do a spent spirit and a stopped clock.
-        combatant.statuses.retain(|status| {
+        // do a spent spirit and a stopped clock; what the rest gave is taken
+        // back.
+        let lasting = |kind: StatusKind| {
             matches!(
-                status.kind,
+                kind,
                 StatusKind::Analyzed | StatusKind::Timeless | StatusKind::Death
             )
-        });
+        };
+        let gone: Vec<_> = self.combatants[usize::from(id.0)]
+            .statuses
+            .iter()
+            .filter(|s| !lasting(s.kind))
+            .copied()
+            .collect();
+        for status in &gone {
+            self.unapply(id, status);
+        }
+        let combatant = self.combatant_mut(id);
+        combatant.hp = 0;
+        combatant.statuses.retain(|status| lasting(status.kind));
         combatant.reset_turn();
         let dropped = std::mem::take(&mut combatant.stolen);
         events.push(BattleEvent::KnockedOut { combatant: id });
@@ -1201,6 +1252,17 @@ impl Battle {
         self.cancel_queued(id, CancelReason::ActorKnockedOut, events);
         self.drop_command(id, CancelReason::ActorKnockedOut, events);
         self.react_to_fall(id);
+    }
+
+    /// The chance `protector`'s Cover takes a hit: its own (a Paladin's
+    /// skill level), or the usual 70%.
+    fn cover_chance(&self, protector: CombatantId) -> u8 {
+        let potency = self.combatants[usize::from(protector.0)].potency(StatusKind::Cover);
+        if potency == 0 {
+            COVER_PERCENT
+        } else {
+            u8::try_from(potency.min(100)).unwrap_or(100)
+        }
     }
 
     /// A standing ally of `protected` whose Cover can take a hit for it.
@@ -1658,7 +1720,7 @@ mod tests {
     #[test]
     fn guard_halves_some_physical_hits() {
         let mut hero = fighter("hero");
-        hero.passives = vec![crate::Passive::Guard];
+        hero.passives = vec![crate::Passive::Guard { percent: 15 }];
         hero.stats.max_hp = 9999;
         let setup = catalog_setup(vec![hero], vec![fighter("wolf")]);
         let mut battle = Battle::new(setup, 9, PartyControl::Player).unwrap();
@@ -1739,21 +1801,24 @@ mod tests {
     }
 
     #[test]
-    fn poison_takes_5_percent_every_3_seconds() {
+    fn poison_takes_5_half_the_level_and_three_times_the_magic_of_its_giver_every_2_seconds() {
         let mut battle = player_battle(1);
-        battle
-            .combatant_mut(HERO)
-            .statuses
-            .push(ActiveStatus::new(StatusKind::Poison, Some(1000)));
+        let mut events = Vec::new();
+        let placement = crate::conditions::Placement {
+            by: Some(WOLF),
+            ..crate::conditions::Placement::plain(StatusKind::Poison, Some(1000))
+        };
+        battle.place_status(HERO, placement, false, &mut events);
 
         let events = run_until(&mut battle, |e| {
             matches!(e, BattleEvent::PoisonDamaged { .. })
         });
 
-        assert_eq!(battle.tick(), 30);
+        assert_eq!(battle.tick(), 20);
+        // The wolf: level 10, Magic 20.
         assert!(events.contains(&BattleEvent::PoisonDamaged {
             target: HERO,
-            amount: 15
+            amount: 5 + 5 + 3 * 20
         }));
     }
 
@@ -1898,7 +1963,10 @@ mod tests {
         let mut knight = knight;
         knight.stats.max_hp = 9999;
         knight.guest = true;
-        let setup = catalog_setup(vec![party, knight], vec![fighter("wolf")]);
+        // A wolf that lasts, so the count is not left to a few blows.
+        let mut wolf = fighter("wolf");
+        wolf.stats.max_hp = 99_999;
+        let setup = catalog_setup(vec![party, knight], vec![wolf]);
         let mut battle = Battle::new(setup, 5, PartyControl::Player).unwrap();
         let knight = CombatantId(1);
 

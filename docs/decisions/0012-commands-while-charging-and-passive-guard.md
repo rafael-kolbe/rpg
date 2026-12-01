@@ -1,6 +1,6 @@
 # 0012 — Commands while the gauge charges; Guard becomes passive
 
-- **Status:** accepted
+- **Status:** accepted; the fixed places in the spell grids are dropped by 0036
 - **Date:** 2026-11-22
 
 ## Context

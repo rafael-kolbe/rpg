@@ -133,13 +133,13 @@ O que acontece no jogo, em ordem. Cada cena entra aqui quando o autor a conta.
    escolhendo acreditar nele, chama alguns membros de sua confiança que estavam
    no andar de cima. *(A cena volta para Tauryen sem mostrar quem são.)*
 7. **O esgoto, nível 1.** Corte direto do node da Guilda para o node do nível
-   1 do esgoto. No canto da tela aparece uma missão: **"Mate 20 ratos"**.
+   1 do esgoto. No canto da tela aparece uma missão: **"Obtenha 10 rabos de rato"**.
    Parece tutorial; é a folha que Tauryen pegou do quadro. Tauryen entende que, se esses monstros subirem, a cidade
    corre grande risco. Se o relato das Lâminas estiver certo, os Carniçais
    morreram e o Lich está enfraquecido; talvez ele tenha até uma chance. Procura
    pistas do Lich enfrentando os monstros do nível 1. Durante essa parte da
    história, o jogador **não pode sair do esgoto**.
-8. **O cabo.** Ao matar o **6º rato**, Tauryen reencontra Lyra, com outro soldado e um cabo, mandados ao
+8. **O cabo.** Ao obter o **3º rabo de rato**, Tauryen reencontra Lyra, com outro soldado e um cabo, mandados ao
    esgoto pelo exército depois dos boatos sobre a Guilda.
    - O cabo manda Tauryen sair: o exército assume dali. Tauryen se recusa; pode
      ajudar.
@@ -152,8 +152,8 @@ O que acontece no jogo, em ordem. Cada cena entra aqui quando o autor a conta.
      **literalmente**, sem malícia: é a missão que o rank dele permite, e ele de
      fato caça os ratos no caminho. O atordoamento vem de a resposta estar
      certa, não de um truque.
-   - **Surpresa para o jogador:** só aqui ele entende que a missão "Mate 20
-     ratos" era a folha que Tauryen pegou do quadro, e por quê: a regra que Delia
+   - **Surpresa para o jogador:** só aqui ele entende que a missão "Obtenha 10
+     rabos de rato" era a folha que Tauryen pegou do quadro, e por quê: a regra que Delia
      explicou na cena 4.
    - Prestes a prendê-lo mesmo assim, ouve Tauryen dizer que não pode deixar as
      pessoas da cidade em perigo e que vai fazer o melhor para achar pistas de
@@ -302,8 +302,8 @@ O que acontece no jogo, em ordem. Cada cena entra aqui quando o autor a conta.
     | Cena | Diálogos | Onde / gatilho | Flags |
     | --- | --- | --- | --- |
     | 15 | `delia-advice` | Delia (Guilda), depois de `sewer-closed` | marca `herb-quest`; missão `herb-gathering` |
-    | 16 | `ashby-meeting` | chegada a `river-ford` ou `reed-bank` (Planícies) | marca `ashby-met`; Aldren (15) e Rain (14) entram; `crocodile-hunt` começa em 5/15 |
-    | coleta | `herbs-rain` (6 ervas), `herbs-done` (10), `crocodiles-done` (15) | eventos das missões | `raining`, `herb-quest-done`, `crocodile-hunt-done` |
+    | 16 | `ashby-meeting` | chegada a `river-ford` ou `reed-bank` (Planícies) | marca `ashby-met`; Aldren (15) e Rain (14) entram; `crocodile-hunt` (8 escamas) começa em 2/8: os irmãos trazem 2 |
+    | coleta | `herbs-rain` (6 ervas), `herbs-done` (10), `crocodiles-done` (8 escamas) | eventos das missões | `raining`, `herb-quest-done`, `crocodile-hunt-done` |
     | 17 | `elemental-ambush` → batalha; `elemental-won` / `elemental-escaped` | chegada a `riverside-path` ou `east-road` com as duas missões cumpridas | `elemental-met`; `elemental-beaten` se vencer |
     | 18 | `plains-gate-closing`; depois `west-gate-closed` | chegada ao portão das Planícies; o portão oeste de Valcrest manda o jogador de volta | `plains-closed` |
     | 19 | `delia-report` | Delia, depois de `plains-closed` | irmãos saem; noite e chuva; `night` |
@@ -342,9 +342,9 @@ Regras de jogo que nascem da história. **Implementadas** (as regras valem no
 - **Missões na tela:** no topo, a **missão de campanha** com o próximo passo
   da história (ex.: "Inscreva-se na Guilda de Aventureiros"); abaixo, as
   missões opcionais que o jogador pegou (ex.: os ratos).
-- **Missão no canto da tela:** objetivo e contador (ex.: "Mate 20 ratos"). Uma
+- **Missão no canto da tela:** objetivo e contador (ex.: "Obtenha 10 rabos de rato"). Uma
   missão pode surgir por história, sem o jogador escolher, e o contador pode
-  disparar um evento no meio do caminho (ex.: o 6º rato).
+  disparar um evento no meio do caminho (ex.: o 3º rabo de rato).
 - **Instâncias subterrâneas** (os níveis do esgoto, as Catacumbas) não
   aparecem no mapa-múndi.
 - **Party desfeita:** ao fim de um trecho, a party volta a ter só o Tauryen, como
@@ -372,7 +372,7 @@ Regras de jogo que nascem da história. **Implementadas** (as regras valem no
 - **Vitória pelo chefe:** a batalha pode acabar quando um inimigo específico
   cai, levando junto quem ele controla.
 - **Chefe: Lich Ferido**, nível 56, atributos **reduzidos em 65%**, começa com
-  **2000/14000 HP** e não tem cura. Vem com **dois Zumbis** (nível 22,
+  **5880/41165 HP** e não tem cura. Vem com **dois Zumbis** (nível 22,
   atributos e HP normais), invocados por ele: ferido, o Lich não consegue
   invocar nada mais forte (fica subentendido para o jogador). Os Zumbis **não**
   estão entre os monstros do esgoto: só aparecem nessa luta.
@@ -736,7 +736,8 @@ importantes no futuro; por ora, só o encontro no esgoto (cena 13).
 ### Tauryen (protagonista, Guerreiro)
 
 - **Papel:** protagonista; o Guerreiro da party, na linha de frente.
-- **Aparência:** *(em aberto)*
+- **Aparência:** **ruivo**, como a família (a mãe, Brenna, e a irmã, Tessa);
+  o resto em aberto.
 - **Nasceu:** 938, em Brookhollow.
 - **Personalidade:**
   - **Forte e corajoso:** encara o perigo sem hesitar; às vezes rápido demais.
@@ -938,7 +939,7 @@ Os nomes podem nunca aparecer no jogo; ficam aqui para registro.
 | Quem | Canon | Em aberto |
 | --- | --- | --- |
 | **Doran** (pai) | Fazendeiro. Morreu em 945 tentando apagar o fogo de Volcanika no trigal; não tinha como saber que fogo de mana não se apaga. | Nascimento. |
-| **Brenna** (mãe) | Nasceu em 915. Criou os dois filhos sozinha. Cuida da casa enquanto Tauryen viaja. | Ficha. |
+| **Brenna** (mãe) | Nasceu em 915. **Ruiva**, como os filhos. Criou os dois filhos sozinha. Cuida da casa enquanto Tauryen viaja. | Ficha. |
 | **Tessa** (irmã) | Nasceu em 941. Muito talento para magia. Em 956 saiu com Lorde Cassian Velmont, que prometeu riqueza à vila se ela se destacasse; não queria deixar a família, mas confiou na promessa. Nunca mais se ouviu falar dela. | Onde está; o que aconteceu. |
 | **Jory** (amigo de infância) | Neto de Bertram, o líder da vila, e futuro dono do vilarejo. Perdeu o pai, Corwin, no ataque de 945, como Tauryen. Tauryen confia muito nele. Prometeu proteger a família de Tauryen enquanto ele viaja. | Nascimento; ficha. |
 
@@ -1047,8 +1048,8 @@ O jogo roda o **capítulo 1 até o fim do esgoto** (cenas 1 a 14): falas em
     Esgoto.
   - **Chefe:** o **Lich Ferido**, com **dois Zumbis** (invocados) e os
     **Esqueletos** (os Zumbis reerguidos, com Cover).
-- **Missões no quadro:** "Mate 10 goblins em Burrowood" e "Mate 6 lobos em
-  Burrowood", além dos 20 ratos.
+- **Missões no quadro:** "Obtenha 10 insígnias goblin em Burrowood" e "Obtenha
+  6 caudas de lobo em Burrowood", além dos 10 rabos de rato.
 - **Falas de quem não tinha voz** (seguindo as fichas): mãe, Vó Hilda e Jory
   na despedida; Garrick, Delia, Hogg, Brann, Sylas, Merrick, Tobin, Roderic e
   Isolde. Vozes registradas abaixo, como rascunho.

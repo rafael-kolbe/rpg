@@ -15,8 +15,6 @@ export function previewText(t: I18nContextValue['t'], preview: Preview): string 
     }
     case 'heal':
       return t('ui-preview-heal', { amount: preview.amount })
-    case 'restore_mp':
-      return t('ui-preview-mp', { amount: preview.amount })
     case 'revive':
       return t('ui-preview-revive', { hp: preview.hp })
     case 'status':

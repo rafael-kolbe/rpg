@@ -23,15 +23,7 @@ import { repeatCommand } from './action-memory.ts'
 import { soundsOf } from './battle-sounds.ts'
 import { CommandMenu, type MenuLevel, type PendingCommand } from './CommandMenu.tsx'
 import { actionIdOf, sameCommand } from './commands.ts'
-import {
-  effectsOf,
-  isText,
-  NUMBER_MS,
-  schedule,
-  TEXT_MS,
-  type Popup,
-  type Strike,
-} from './popups.ts'
+import { effectsOf, schedule, type Popup, type Strike } from './popups.ts'
 import { previewText } from './preview-text.ts'
 import { moveTarget } from './target-cursor.ts'
 import { canTarget, needsTarget } from './targeting.ts'
@@ -40,6 +32,13 @@ import { TargetLines } from './TargetLines.tsx'
 import { useActionMemory } from './use-action-memory.ts'
 import type { Battle, BattleSocket } from './use-battle.ts'
 import './battle.css'
+
+/**
+ * Up to this many on a side stand on three rows only (`formation.ts`): they
+ * spread over the field's height, so a card's intent and statuses never
+ * reach the one below.
+ */
+const SPREAD_OUT = 3
 
 /** How long an ambush is announced at the start of a battle (3 s). */
 const AMBUSH_BANNER_TICKS = 30
@@ -191,13 +190,13 @@ export function BattleScreen({
       )
       if (gone.size > 0) setWithdrawPick((pick) => (pick !== null && gone.has(pick) ? null : pick))
       const effects = effectsOf(batch.id, batch.events, catalog)
-      for (const { popup, delay } of schedule(
+      for (const { popup, delay, lasts } of schedule(
         effects.popups,
         performance.now(),
         popupsFreeAt.current,
       )) {
         later(delay, () => setPopups((existing) => [...existing, popup]))
-        later(delay + (isText(popup) ? TEXT_MS : NUMBER_MS), () =>
+        later(delay + lasts, () =>
           setPopups((existing) => existing.filter((p) => p.key !== popup.key)),
         )
       }
@@ -319,7 +318,14 @@ export function BattleScreen({
       setPending(null)
       return true
     }
-    if (current === null || cursor === null) return false
+    if (current === null) return false
+    // Back works even when no one can be aimed at (a melee blow on a lone
+    // flying foe): the only way out would be the mouse.
+    if (key === 'cancel') {
+      setPending(null)
+      return true
+    }
+    if (cursor === null) return key === 'confirm'
     switch (key) {
       case 'up':
       case 'down':
@@ -331,9 +337,6 @@ export function BattleScreen({
       }
       case 'confirm':
         command(current.kind, cursor.id)
-        return true
-      case 'cancel':
-        setPending(null)
         return true
       default:
         return false
@@ -352,7 +355,12 @@ export function BattleScreen({
     const { column, row } = cellOf(side.length, index)
     const style = { '--column': column, '--row': row } as CSSProperties
     return (
-      <div key={combatant.id} className="battle__slot" style={style}>
+      <div
+        key={combatant.id}
+        className="battle__slot"
+        style={style}
+        data-rows={side.length <= SPREAD_OUT ? 'few' : 'many'}
+      >
         <CombatantView
           combatant={combatant}
           popups={popups.filter((p) => p.target === combatant.id)}

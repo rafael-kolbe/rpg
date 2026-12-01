@@ -27,12 +27,15 @@ export function soundsOf(events: BattleEvent[], catalog: Catalog): SoundName[] {
           sounds.add('immune')
           break
         }
-        sounds.add(element ?? (event.critical ? 'critical' : 'hit'))
+        sounds.add(event.element ?? element ?? (event.critical ? 'critical' : 'hit'))
         if (event.affinity !== null) sounds.add(event.affinity)
         if (event.guarded) sounds.add('guard')
         break
       case 'poison_damaged':
         sounds.add('poison')
+        break
+      case 'burn_damaged':
+        sounds.add(event.affinity === 'immune' ? 'immune' : 'fire')
         break
       case 'missed':
         sounds.add('miss')

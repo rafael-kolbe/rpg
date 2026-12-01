@@ -11,6 +11,7 @@
       "thoughts": [{"key": "default", "count": 1}]
     },
     "road-1": {
+      "label": "label-forest-road",
       "x": 500,
       "y": 800,
       "kind": {"type": "path"},
@@ -20,10 +21,11 @@
       "x": 250,
       "y": 760,
       "label": "label-hollow",
-      "kind": {"type": "chest", "flag": "hollow-chest", "items": {"potion": 2}, "kalds": 40},
+      "kind": {"type": "chest", "flag": "hollow-chest", "items": {"health-potion": 2}, "kalds": 40},
       "thoughts": [{"key": "default", "count": 2}]
     },
     "road-2": {
+      "label": "label-cart-tracks",
       "x": 520,
       "y": 650,
       "kind": {"type": "path"},
@@ -47,12 +49,14 @@
       "banter": [{"dialogue": "banter-burrowood-wellmere", "when": {"party": ["aldren", "rain"], "requires": ["silver-harpy-slain"]}}]
     },
     "fork": {
+      "label": "label-forest-fork",
       "x": 520,
       "y": 390,
       "kind": {"type": "path"},
       "thoughts": [{"key": "lyra-to-camp", "count": 1, "when": {"party": ["lyra"], "forbids": ["camp-destroyed"]}}, {"key": "with-lyra", "count": 1, "when": {"party": ["lyra"]}}, {"key": "default", "count": 1}]
     },
     "camp-path": {
+      "label": "label-camp-trail",
       "x": 290,
       "y": 350,
       "kind": {"type": "path"},
@@ -68,6 +72,7 @@
       "thoughts": [{"key": "with-lyra", "count": 2, "when": {"party": ["lyra"]}}, {"key": "default", "count": 1}]
     },
     "road-north": {
+      "label": "label-north-stretch",
       "x": 570,
       "y": 220,
       "kind": {"type": "path"},
@@ -92,14 +97,14 @@
       "x": 330,
       "y": 580,
       "label": "label-old-stump",
-      "kind": {"type": "chest", "flag": "old-stump-chest", "items": {"potion": 1}, "kalds": 60},
+      "kind": {"type": "chest", "flag": "old-stump-chest", "items": {"health-potion": 1}, "kalds": 60},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "fallen-oak": {
       "x": 110,
       "y": 620,
       "label": "label-fallen-oak",
-      "kind": {"type": "chest", "flag": "fallen-oak-chest", "items": {"potion": 1}},
+      "kind": {"type": "chest", "flag": "fallen-oak-chest", "items": {"health-potion": 1}},
       "thoughts": [{"key": "default", "count": 2}]
     },
     "ravine": {
@@ -121,7 +126,7 @@
       "x": 800,
       "y": 170,
       "label": "label-lookout",
-      "kind": {"type": "chest", "flag": "lookout-chest", "items": {"hi-potion": 1}, "kalds": 80},
+      "kind": {"type": "chest", "flag": "lookout-chest", "items": {"strong-health-potion": 1}, "kalds": 80},
       "thoughts": [{"key": "with-lyra", "count": 1, "when": {"party": ["lyra"]}}, {"key": "default", "count": 2}]
     },
     "den-entrance": {
@@ -144,7 +149,7 @@
         {"weight": 3, "monsters": ["goblin", "goblin"]},
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ],
       "closedNotice": "notice-not-time-home"
     },
@@ -157,8 +162,8 @@
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 2, "monsters": ["bandit"]},
         {"weight": 1, "monsters": ["bandit", "goblin"]},
-        {"weight": 1, "monsters": ["forest-wolf", "forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin-archer", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["forest-wolf", "forest-wolf", "goblin"], "when": {"requires": ["lyra-met"]}},
+        {"weight": 1, "monsters": ["goblin-archer", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ]
     },
     {
@@ -172,7 +177,7 @@
         {"weight": 3, "monsters": ["goblin", "goblin"]},
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ]
     },
     {
@@ -186,7 +191,7 @@
         {"weight": 3, "monsters": ["goblin", "goblin"]},
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ]
     },
     {"a": "road-2", "b": "spring"},
@@ -201,7 +206,7 @@
         {"weight": 3, "monsters": ["goblin", "goblin"]},
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ]
     },
     {
@@ -210,10 +215,10 @@
       "chance": 40,
       "encounters": [
         {"weight": 3, "monsters": ["goblin", "goblin-archer"]},
-        {"weight": 2, "monsters": ["goblin", "goblin", "goblin-archer"]},
+        {"weight": 2, "monsters": ["goblin", "goblin", "goblin-archer"], "when": {"requires": ["lyra-met"]}},
         {"weight": 2, "monsters": ["goblin-shaman"]},
         {"weight": 2, "monsters": ["goblin-shaman", "goblin"]},
-        {"weight": 1, "monsters": ["goblin-shaman", "goblin", "goblin-archer"]}
+        {"weight": 1, "monsters": ["goblin-shaman", "goblin", "goblin-archer"], "when": {"requires": ["lyra-met"]}}
       ],
       "when": {"requires": ["lyra-met"]}
     },
@@ -223,10 +228,10 @@
       "chance": 40,
       "encounters": [
         {"weight": 3, "monsters": ["goblin", "goblin-archer"]},
-        {"weight": 2, "monsters": ["goblin", "goblin", "goblin-archer"]},
+        {"weight": 2, "monsters": ["goblin", "goblin", "goblin-archer"], "when": {"requires": ["lyra-met"]}},
         {"weight": 2, "monsters": ["goblin-shaman"]},
         {"weight": 2, "monsters": ["goblin-shaman", "goblin"]},
-        {"weight": 1, "monsters": ["goblin-shaman", "goblin", "goblin-archer"]}
+        {"weight": 1, "monsters": ["goblin-shaman", "goblin", "goblin-archer"], "when": {"requires": ["lyra-met"]}}
       ],
       "when": {"requires": ["lyra-met"]}
     },
@@ -241,7 +246,7 @@
         {"weight": 3, "monsters": ["goblin", "goblin"]},
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ],
       "when": {"requires": ["camp-destroyed"]}
     },
@@ -256,7 +261,7 @@
         {"weight": 3, "monsters": ["goblin", "goblin"]},
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ]
     },
     {
@@ -268,8 +273,8 @@
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 2, "monsters": ["bandit"]},
         {"weight": 1, "monsters": ["bandit", "goblin"]},
-        {"weight": 1, "monsters": ["forest-wolf", "forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin-archer", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["forest-wolf", "forest-wolf", "goblin"], "when": {"requires": ["lyra-met"]}},
+        {"weight": 1, "monsters": ["goblin-archer", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ]
     },
     {
@@ -283,7 +288,7 @@
         {"weight": 3, "monsters": ["goblin", "goblin"]},
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ]
     },
     {
@@ -295,8 +300,8 @@
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 2, "monsters": ["bandit"]},
         {"weight": 1, "monsters": ["bandit", "goblin"]},
-        {"weight": 1, "monsters": ["forest-wolf", "forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin-archer", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["forest-wolf", "forest-wolf", "goblin"], "when": {"requires": ["lyra-met"]}},
+        {"weight": 1, "monsters": ["goblin-archer", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ]
     },
     {
@@ -308,8 +313,8 @@
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 2, "monsters": ["bandit"]},
         {"weight": 1, "monsters": ["bandit", "goblin"]},
-        {"weight": 1, "monsters": ["forest-wolf", "forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin-archer", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["forest-wolf", "forest-wolf", "goblin"], "when": {"requires": ["lyra-met"]}},
+        {"weight": 1, "monsters": ["goblin-archer", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ],
       "when": {"tools": ["rope"]}
     },
@@ -324,7 +329,7 @@
         {"weight": 3, "monsters": ["goblin", "goblin"]},
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ]
     },
     {"a": "thicket", "b": "den-entrance", "when": {"tools": ["lantern"]}},
@@ -339,7 +344,7 @@
         {"weight": 3, "monsters": ["goblin", "goblin"]},
         {"weight": 2, "monsters": ["goblin", "goblin-archer"]},
         {"weight": 1, "monsters": ["forest-wolf", "goblin"]},
-        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"]}
+        {"weight": 1, "monsters": ["goblin", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ]
     }
   ]

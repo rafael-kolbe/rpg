@@ -10,6 +10,7 @@
       "thoughts": [{"key": "default", "count": 1}]
     },
     "rapids": {
+      "label": "label-rapids",
       "x": 500,
       "y": 250,
       "kind": {"type": "path"},
@@ -19,7 +20,7 @@
       "x": 240,
       "y": 400,
       "label": "label-cave-shore",
-      "kind": {"type": "chest", "flag": "cave-shore-chest", "items": {"ether": 1}, "kalds": 100},
+      "kind": {"type": "chest", "flag": "cave-shore-chest", "items": {"mana-potion": 1}, "kalds": 100},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "stepping-stones": {
@@ -33,7 +34,7 @@
       "x": 800,
       "y": 600,
       "label": "label-glowworm-grotto",
-      "kind": {"type": "chest", "flag": "glowworm-chest", "items": {"hi-potion": 1, "revive-feather": 1}},
+      "kind": {"type": "chest", "flag": "glowworm-chest", "items": {"strong-health-potion": 1, "revival-stone": 1}},
       "thoughts": [{"key": "default", "count": 2}]
     },
     "waterfall": {

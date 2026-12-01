@@ -1,5 +1,6 @@
 import type { Wiki } from '../protocol/generated/Wiki.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
+import { abilitiesOf } from './abilities.ts'
 import { matchesQuery } from './match-query.ts'
 import { wikiHref, type WikiSection } from './wiki-route.ts'
 
@@ -10,7 +11,8 @@ export function SearchPage({ wiki, whole, query }: { wiki: Wiki; whole: boolean;
     ['monsters', wiki.monsters.map((m) => [m.id, t(m.name)])],
     ['items', Object.keys(wiki.items).map((id) => [id, t(`item-${id}`)])],
     ['equipment', wiki.equipment.map((e) => [e.id, t(`equipment-${e.id}`)])],
-    ['actions', wiki.actions.map((a) => [a.id, t(`action-${a.id}`)])],
+    ['loot', wiki.loot.map((l) => [l.id, t(`loot-${l.id}`)])],
+    ['actions', abilitiesOf(wiki).map((a) => [a.id, t(`action-${a.id}`)])],
   ]
   const found = groups
     .map(([section, entries]): [WikiSection, [string, string][]] => [

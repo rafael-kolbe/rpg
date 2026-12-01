@@ -26,9 +26,9 @@ pub(crate) fn gain_per_tick(agility: u16, speed_percent: u32) -> u32 {
 
 /// The gauge speed the statuses a combatant `has` leave, in percent: Haste
 /// doubles it, Slow takes half of the normal speed away and Paralysis a
-/// quarter (the two add up), Sleep stops it.
+/// quarter (the two add up), Sleep, Stun and Freeze stop it.
 pub(crate) fn speed_percent(has: impl Fn(StatusKind) -> bool) -> u32 {
-    if has(StatusKind::Sleep) {
+    if has(StatusKind::Sleep) || has(StatusKind::Stun) || has(StatusKind::Freeze) {
         return 0;
     }
     let mut percent: u32 = if has(StatusKind::Haste) { 200 } else { 100 };

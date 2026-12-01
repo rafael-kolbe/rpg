@@ -19,9 +19,9 @@
       "gale-wisp"
     ],
     "inventory": {
-      "potion": 4,
-      "hi-potion": 2,
-      "ether": 1
+      "health-potion": 4,
+      "strong-health-potion": 2,
+      "mana-potion": 1
     }
   }
 }

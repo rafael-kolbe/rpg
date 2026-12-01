@@ -60,6 +60,49 @@ test('a new player starts the Campaign, walks and talks, and the game is saved',
   await page.getByTestId('interact').click()
   await expect(dialogue).toContainText('north road')
 
+  // One Menu button: the party on the left, the commands on the right.
+  await page.getByTestId('open-menu').click()
+  await expect(page.getByTestId('menu-party')).toContainText('Tauryen')
+  // Skills: Tauryen's Mastery level and points and his Heavy Strike (a party
+  // of one skips choosing the hero).
+  await page.getByTestId('menu-commands-skills').click()
+  // Fluent wraps each number in isolation marks.
+  await expect(page.getByTestId('skill-points')).toContainText(/Mastery\W*1\W/)
+  await expect(page.getByTestId('skill-cell-heavy-strike')).toContainText('1/5')
+  // Twin Cleave's prerequisites light up in the tree, with the level asked.
+  await page.getByTestId('skill-cell-twin-cleave').click()
+  await page.getByTestId('skill-show-needs').click()
+  await expect(page.getByTestId('skill-cell-heavy-strike')).toContainText(/Lv\W*3/)
+  // The cursor walks to a prerequisite while they stay lit; only L leaves.
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('skill-cell-heavy-strike')).toContainText(/Lv\W*3/)
+  await page.keyboard.press('l')
+  await expect(page.getByTestId('skill-cell-heavy-strike')).toContainText('1/5')
+  await page.keyboard.press('Escape')
+  // Equip: choosing a slot lists what fits, with the numbers compared.
+  await page.getByTestId('menu-commands-equip').click()
+  await page.getByTestId('equip-slots-right_hand').click()
+  await expect(page.getByTestId('equip-compare')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  // Items: the light potions Tauryen starts with.
+  await page.getByTestId('menu-commands-items').click()
+  await expect(page.getByTestId('items-items')).toContainText('Light Health Potion')
+  // The item under the cursor is described below the list.
+  await expect(page.getByTestId('item-about')).toContainText('Restores')
+  await page.getByTestId('items-tab-equipment').click()
+  await page.getByTestId('items-tab-items').click()
+  await page.keyboard.press('Escape')
+  // Config → Credits names the icons' authors; Esc steps back one screen.
+  await page.getByTestId('menu-commands-config').click()
+  await page.getByTestId('config-credits').click()
+  await expect(page.getByTestId('credit-game-icons')).toContainText('game-icons.net')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('config-screen')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('game-menu')).toHaveCount(0)
+
   // Saved on the server: a reload continues at the square, scene over.
   await page.reload()
   await expect(modes.getByRole('button', { name: /Continue/ })).toBeVisible()
@@ -72,6 +115,11 @@ test('a new player starts the Campaign, walks and talks, and the game is saved',
   await expect(page.locator('[data-testid^="wiki-monster-"]')).toHaveCount(0)
   await page.getByTestId('wiki-nav-statuses').click()
   await expect(page.getByTestId('wiki-status-poison')).toBeVisible()
+  // Places: only the village, its minimap and the points stood on.
+  await page.goto('/wiki/instances/brookhollow')
+  await expect(page.getByTestId('wiki-minimap')).toBeVisible()
+  await expect(page.getByTestId('wiki-node-square')).toBeVisible()
+  await expect(page.getByTestId('wiki-node-mill')).toHaveCount(0)
 })
 
 test('opening the game in a second tab closes the first one', async ({ page, context }) => {

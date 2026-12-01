@@ -30,7 +30,7 @@ use crate::damage::{MAX_DAMAGE, heal, status_chance};
 use crate::element::{self, Element};
 use crate::ids::CombatantId;
 use crate::preview::{Knowledge, Preview, known, preview_on};
-use crate::status::{PULSE_INTERVAL_TICKS, PULSE_PERCENT, StatusKind};
+use crate::status::{POISON_INTERVAL_TICKS, StatusKind};
 
 /// One line of a hero's auto-battle: who it aims at, when, and what it does.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -143,7 +143,7 @@ impl Battle {
 
     /// The basic attack on the foe it hurts the most, when one is worth it.
     pub(crate) fn best_attack(&self, actor: CombatantId) -> Option<CombatantId> {
-        let def = &self.actions[&self.combatants[usize::from(actor.0)].attack];
+        let def = self.def_of(actor, &self.combatants[usize::from(actor.0)].attack)?;
         self.best_target(actor, def, self.combatants.iter().filter(|c| !c.is_out()))
     }
 
@@ -154,7 +154,7 @@ impl Battle {
     ) -> Option<(CommandKind, Option<CombatantId>)> {
         let kind = gambit.act.command();
         let (action, _) = self.resolve_command(actor, &kind).ok()?;
-        let def = &self.actions[&action];
+        let def = self.def_of(actor, &action)?;
         self.check_usable(actor, def).ok()?;
         // One healer at a time: while an ally restores HP, the others fight.
         if restores_hp(&def.effect) && self.healing_underway(actor) {
@@ -240,7 +240,9 @@ impl Battle {
             return false;
         }
         let same = |action: &crate::ids::ActionId| {
-            discriminant(&self.actions[action].effect) == discriminant(&def.effect)
+            self.actions
+                .get(action)
+                .is_some_and(|a| discriminant(&a.effect) == discriminant(&def.effect))
         };
         self.allies_plans(actor)
             .any(|(planned_target, action)| planned_target == Some(target) && same(&action))
@@ -249,8 +251,11 @@ impl Battle {
     /// Whether an ally already restores HP: an action in the queue, or the
     /// plan of an ally who acts first.
     fn healing_underway(&self, actor: CombatantId) -> bool {
-        self.allies_plans(actor)
-            .any(|(_, action)| restores_hp(&self.actions[&action].effect))
+        self.allies_plans(actor).any(|(_, action)| {
+            self.actions
+                .get(&action)
+                .is_some_and(|a| restores_hp(&a.effect))
+        })
     }
 
     /// What the actor's allies are about to do: their queued actions, and
@@ -312,8 +317,8 @@ impl Battle {
                 target,
                 heal(*power, user.stats.level, user.stats.attributes.magic),
             ),
-            Effect::RestoreHp { amount } => restore_worth(target, u64::from(*amount)),
-            Effect::RestoreMp { amount } => {
+            Effect::RestoreHp { amount, .. } => restore_worth(target, u64::from(*amount)),
+            Effect::RestoreMp { amount, .. } => {
                 let casts = target
                     .actions
                     .iter()
@@ -335,8 +340,9 @@ impl Battle {
                 status,
                 duration_ticks,
                 accuracy,
+                ..
             } => status_worth(
-                target,
+                (user, target),
                 known(user, target),
                 hostile,
                 *status,
@@ -365,10 +371,37 @@ impl Battle {
                     0
                 }
             }
-            Effect::Steal => u64::from(hostile),
+            Effect::Steal { .. } => u64::from(hostile),
+            Effect::DrainMp { .. }
+            | Effect::GiveMp { .. }
+            | Effect::Dispel { .. }
+            | Effect::ApplyRandomStatuses { .. } => utility_worth(&def.effect, target, hostile),
             Effect::Flee => 0,
             Effect::Reanimate { .. } | Effect::Summon { .. } => 1,
         }
+    }
+}
+
+/// What MP moved, a buff taken off, or statuses drawn are worth on
+/// `target`.
+fn utility_worth(effect: &Effect, target: &Combatant, hostile: bool) -> u64 {
+    match effect {
+        Effect::DrainMp { amount } if hostile => u64::from((*amount).min(target.mp)),
+        Effect::GiveMp { amount } if !hostile => {
+            u64::from((*amount).min(target.stats.max_mp - target.mp))
+        }
+        Effect::Dispel { .. } if hostile => {
+            let buffs = target
+                .statuses
+                .iter()
+                .filter(|s| !s.kind.is_harmful())
+                .count();
+            u64::try_from(buffs).unwrap_or(0) * support(target)
+        }
+        Effect::ApplyRandomStatuses { count, .. } if hostile => {
+            u64::from(*count) * u64::from(target.hp) / 4
+        }
+        _ => 0,
     }
 }
 
@@ -444,7 +477,7 @@ fn support(target: &Combatant) -> u64 {
 /// What a status is worth on `target`: harmful ones on foes (by the chance
 /// to land), helpful ones on allies; nothing when immune or already there.
 fn status_worth(
-    target: &Combatant,
+    (user, target): (&Combatant, &Combatant),
     known: Knowledge,
     hostile: bool,
     status: StatusKind,
@@ -461,9 +494,9 @@ fn status_worth(
     let hp = u64::from(target.hp);
     let value = match status {
         StatusKind::Poison => {
-            let pulses = u64::from(duration_ticks.unwrap_or(0) / PULSE_INTERVAL_TICKS);
-            let per_pulse = u64::from(target.stats.max_hp) * u64::from(PULSE_PERCENT) / 100;
-            (pulses * per_pulse.max(1)).min(hp)
+            let pulses = u64::from(duration_ticks.unwrap_or(0) / POISON_INTERVAL_TICKS);
+            let per_pulse = u64::from(crate::conditions::poison_pulse(&user.stats));
+            (pulses * per_pulse).min(hp)
         }
         StatusKind::Silence => {
             let casts = target.actions.iter().any(|id| {

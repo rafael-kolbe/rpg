@@ -7,14 +7,20 @@ import { InfoTable } from './InfoTable.tsx'
 import { droppersOf } from './loot.ts'
 import { wikiHref } from './wiki-route.ts'
 
-/** A piece of equipment's entry: slot, rarity, who can use it, its numbers, who drops it. */
+/**
+ * A piece of equipment's entry: level, slot, kind, price, rarity, who can
+ * use it, its numbers, who drops it.
+ */
 export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; whole: boolean }) {
   const { t } = useTranslation()
   const piece = wiki.equipment.find((e) => e.id === id)
   if (piece === undefined) return <p>{t('ui-wiki-not-found')}</p>
   const name = t(`equipment-${id}`)
   const fields: [string, ReactNode][] = [
+    [t('ui-wiki-col-level'), piece.level],
     [t('ui-wiki-col-slot'), t(`ui-wiki-slot-${piece.slot}`)],
+    [t('ui-wiki-col-kind'), piece.kind === null ? '—' : t(`ui-wiki-kind-${piece.kind}`)],
+    [t('ui-wiki-col-price'), t('ui-kalds', { amount: piece.price })],
     [t('ui-wiki-col-rarity'), t(`ui-rarity-${piece.rarity}`)],
     [t('ui-wiki-col-classes'), piece.classes.map((c) => t(`class-${c}`)).join(', ') || '—'],
     ...Object.entries(piece.stats).map(([stat, value]): [string, ReactNode] => [

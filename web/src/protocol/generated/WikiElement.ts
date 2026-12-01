@@ -14,7 +14,8 @@ element: Element,
  */
 tier: number, 
 /**
- * The element it beats (tier 1 cycle).
+ * The element it beats: the tier 1 cycle, and for Lava, Ice, Lightning
+ * and Shadow what their tier 1 relative beats.
  */
 beats: Element | null, 
 /**

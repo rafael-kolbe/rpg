@@ -10,6 +10,7 @@
       "thoughts": [{"key": "squad", "count": 1, "when": {"forbids": ["lich-fought"]}}, {"key": "alone", "count": 1}]
     },
     "deep-1": {
+      "label": "label-clawed-passage",
       "x": 280,
       "y": 800,
       "kind": {"type": "path"},
@@ -17,6 +18,7 @@
       "banter": [{"dialogue": "banter-sewer2-debts", "when": {"party": ["lyra"], "forbids": ["lich-fought"]}}]
     },
     "deep-2": {
+      "label": "label-dripping-crossing",
       "x": 720,
       "y": 800,
       "kind": {"type": "path"},
@@ -24,6 +26,7 @@
       "banter": [{"dialogue": "banter-sewer2-rations", "when": {"party": ["lyra", "merrick", "tobin"], "forbids": ["lich-fought"]}}]
     },
     "deep-3": {
+      "label": "label-central-crossing",
       "x": 500,
       "y": 600,
       "kind": {"type": "path"},
@@ -70,14 +73,14 @@
       "x": 830,
       "y": 440,
       "label": "label-flooded-gallery",
-      "kind": {"type": "chest", "flag": "flooded-gallery-chest", "items": {"revive-feather": 1, "potion": 2}, "kalds": 90},
+      "kind": {"type": "chest", "flag": "flooded-gallery-chest", "items": {"revival-stone": 1, "health-potion": 2}, "kalds": 90},
       "thoughts": [{"key": "squad", "count": 1, "when": {"forbids": ["lich-fought"]}}, {"key": "alone", "count": 1}]
     },
     "dark-cistern": {
       "x": 100,
       "y": 600,
       "label": "label-dark-cistern",
-      "kind": {"type": "chest", "flag": "dark-cistern-chest", "items": {"ether": 2}, "equipment": ["longbow"]},
+      "kind": {"type": "chest", "flag": "dark-cistern-chest", "items": {"mana-potion": 2}, "equipment": ["composite-bow"]},
       "thoughts": [{"key": "default", "count": 2}]
     },
     "drain": {
@@ -91,7 +94,7 @@
       "x": 300,
       "y": 450,
       "label": "label-pump-room",
-      "kind": {"type": "chest", "flag": "pump-room-chest", "items": {"potion": 3, "hi-potion": 1}},
+      "kind": {"type": "chest", "flag": "pump-room-chest", "items": {"health-potion": 3, "strong-health-potion": 1}},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "mud-channel": {
@@ -112,10 +115,11 @@
       "x": 170,
       "y": 960,
       "label": "label-sunken-store",
-      "kind": {"type": "chest", "flag": "sunken-store-chest", "items": {"hi-potion": 1, "ether": 1}, "kalds": 80},
+      "kind": {"type": "chest", "flag": "sunken-store-chest", "items": {"strong-health-potion": 1, "mana-potion": 1}, "kalds": 80},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "crawler-run": {
+      "label": "label-crawler-run",
       "x": 300,
       "y": 650,
       "kind": {"type": "path"},

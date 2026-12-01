@@ -28,13 +28,20 @@ pub mod view;
 
 use std::collections::BTreeMap;
 
-use engine::{ActionDef, ActionId, Ai, AiAct, CombatantSetup, ItemDef, ItemId, MenuOrder, Stats};
+use engine::{
+    ActionDef, ActionId, Ai, AiAct, CombatantSetup, ItemDef, ItemId, MenuOrder, Passive, Stats,
+};
+
+use crate::mastery::PassiveEffect;
+
+/// What every class knows from the start, outside the Mastery Tree.
+const INNATE_ACTIONS: [&str; 1] = ["identify"];
 
 pub use def::WorldDef;
 pub use game::{BattleOrder, Game, GameCommand, GameError, ShopGood};
 pub use ids::{
-    ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, MonsterId, NodeId, Position,
-    QuestItemId, RegionId, ShopId, SkillId, ToolId,
+    ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, LootId, MonsterId, NodeId,
+    Position, QuestId, QuestItemId, RegionId, ShopId, SkillId, ToolId,
 };
 pub use save::{GameMode, HeroState, Known, Progress, Save, SavedBattle};
 
@@ -54,23 +61,230 @@ pub struct World {
 
 impl World {
     /// Battle stats of a hero in its current level and gear; `None` when
-    /// the content does not know the hero or its class.
+    /// the content does not know the hero or its class. Its passives add
+    /// what they add for good: max HP and MP, a weapon mastery.
     #[must_use]
     pub fn hero_stats(&self, hero: &HeroState) -> Option<Stats> {
         let class = self
             .map
             .classes
             .get(&self.map.heroes.get(&hero.hero)?.class)?;
-        let gear = progression::equipment_of(self.worn(hero));
-        Some(progression::hero_stats(class, hero.level, gear))
+        let mut gear = progression::equipment_of(self.worn(hero));
+        let mut bonus = progression::StatBonus::default();
+        for (effect, numbers) in self.passives_of(hero) {
+            let n = |name: &str| numbers.get(name).copied().unwrap_or(0);
+            match effect {
+                PassiveEffect::MaxHp => bonus.hp_percent += n("percent"),
+                PassiveEffect::MaxMp => bonus.mp_percent += n("percent"),
+                PassiveEffect::WeaponMastery { weapons } if weapons.contains(&gear.weapon) => {
+                    gear.damage_percent = gear
+                        .damage_percent
+                        .saturating_add(u8::try_from(n("percent")).unwrap_or(u8::MAX));
+                    gear.weapon_accuracy = gear
+                        .weapon_accuracy
+                        .saturating_add(u8::try_from(n("accuracy")).unwrap_or(u8::MAX))
+                        .min(100);
+                }
+                PassiveEffect::StatusChance { weapons } if weapons.contains(&gear.weapon) => {
+                    gear.weapon_accuracy = gear
+                        .weapon_accuracy
+                        .saturating_add(u8::try_from(n("accuracy")).unwrap_or(u8::MAX))
+                        .min(100);
+                }
+                _ => {}
+            }
+        }
+        Some(progression::hero_stats(class, hero.level, bonus, gear))
+    }
+
+    /// The hero's Mastery Tree: its class's.
+    #[must_use]
+    pub fn tree_of(&self, hero: &HeroState) -> Option<&mastery::TreeDef> {
+        self.map.trees.get(&self.map.heroes.get(&hero.hero)?.class)
+    }
+
+    /// The hero's passive skills, each with the numbers of its level.
+    fn passives_of<'a>(
+        &'a self,
+        hero: &'a HeroState,
+    ) -> impl Iterator<Item = (&'a PassiveEffect, &'a BTreeMap<String, u32>)> + 'a {
+        let tree = self.tree_of(hero);
+        hero.mastery.skills.iter().filter_map(move |(id, picks)| {
+            let skill = tree?.skills.get(id)?;
+            let effect = skill.passive.as_ref()?;
+            let level = skill.levels.get(picks.len().checked_sub(1)?)?;
+            Some((effect, &level.first()?.numbers))
+        })
     }
 
     /// The pieces a hero wears.
     fn worn<'a>(&'a self, hero: &'a HeroState) -> impl Iterator<Item = &'a def::EquipmentDef> + 'a {
-        [&hero.weapon, &hero.armor, &hero.accessory]
-            .into_iter()
-            .flatten()
+        hero.gear
+            .values()
             .filter_map(|id| self.map.equipment.get(id))
+    }
+
+    /// The technics and spells the hero can use now: its active skills (at
+    /// their level and choices) whose weapon, shield and element needs its
+    /// gear meets, and what every class knows (Identify).
+    #[must_use]
+    pub fn hero_skills(&self, hero: &HeroState) -> BTreeMap<ActionId, ActionDef> {
+        let mut skills = BTreeMap::new();
+        let gear = progression::equipment_of(self.worn(hero));
+        // A guest fights with the skills it came with, each at level 1.
+        let tree = if hero.guest { None } else { self.tree_of(hero) };
+        if let Some(tree) = tree {
+            for (id, picks) in &hero.mastery.skills {
+                let Some(skill) = tree.skills.get(id) else {
+                    continue;
+                };
+                if skill.kind == mastery::SkillKind::Passive {
+                    continue;
+                }
+                let action = ActionId::new(id.as_str());
+                let Some(template) = self.actions.get(&action) else {
+                    continue;
+                };
+                let shape = &template.shape;
+                let fits = (shape.weapons.is_empty() || shape.weapons.contains(&gear.weapon))
+                    && (!shape.needs_shield || gear.shield)
+                    && (!shape.weapon_element || gear.element.is_some());
+                if fits {
+                    let mut def = mastery::skill_action(template, skill, picks);
+                    if def.shape.mastery_power > 0 {
+                        let power = u16::from(def.shape.mastery_power)
+                            * u16::from(self.mastery_level_for(hero, gear.weapon));
+                        if let engine::Effect::PhysicalDamage { power: p, .. } = &mut def.effect {
+                            *p = p.saturating_add(power);
+                        }
+                    }
+                    skills.insert(action, def);
+                }
+            }
+        }
+        for id in hero.guest_skills.iter().filter(|_| hero.guest) {
+            if let Some(def) = self.actions.get(id) {
+                skills.insert(id.clone(), def.clone());
+            }
+        }
+        for innate in INNATE_ACTIONS {
+            let action = ActionId::new(innate);
+            if let Some(def) = self.actions.get(&action) {
+                skills.insert(action, def.clone());
+            }
+        }
+        skills
+    }
+
+    /// The level of the hero's mastery of `weapon` (0 without one).
+    fn mastery_level_for(&self, hero: &HeroState, weapon: engine::WeaponKind) -> u8 {
+        let Some(tree) = self.tree_of(hero) else {
+            return 0;
+        };
+        hero.mastery
+            .skills
+            .iter()
+            .filter_map(|(id, picks)| {
+                let skill = tree.skills.get(id)?;
+                match &skill.passive {
+                    Some(PassiveEffect::WeaponMastery { weapons }) if weapons.contains(&weapon) => {
+                        u8::try_from(picks.len()).ok()
+                    }
+                    _ => None,
+                }
+            })
+            .max()
+            .unwrap_or(0)
+    }
+
+    /// The hero's passives as the engine reads them in battle.
+    fn battle_passives(&self, hero: &HeroState, gear: &engine::Equipment) -> Vec<Passive> {
+        let percent = |numbers: &BTreeMap<String, u32>, name: &str| {
+            u8::try_from(numbers.get(name).copied().unwrap_or(0)).unwrap_or(u8::MAX)
+        };
+        self.passives_of(hero)
+            .filter_map(|(effect, numbers)| {
+                let p = percent(numbers, "percent");
+                Some(match effect {
+                    PassiveEffect::SizeReading => Passive::SizeReading {
+                        points: percent(numbers, "points"),
+                    },
+                    PassiveEffect::Counterattack => Passive::Counterattack { percent: p },
+                    PassiveEffect::Toughness {
+                        needs_shield,
+                        magic,
+                    } => {
+                        if *needs_shield && !gear.shield {
+                            return None;
+                        }
+                        Passive::Toughness {
+                            defense: p,
+                            magic_defense: if *magic { p } else { 0 },
+                        }
+                    }
+                    PassiveEffect::ElementWard => Passive::ElementWard {
+                        element: gear.element?,
+                        percent: p,
+                    },
+                    PassiveEffect::StatusChance { weapons } if weapons.contains(&gear.weapon) => {
+                        Passive::StatusChance { percent: p }
+                    }
+                    PassiveEffect::StatusResist => Passive::StatusResist { percent: p },
+                    PassiveEffect::DamageVsAfflicted => Passive::DamageVsAfflicted { percent: p },
+                    PassiveEffect::DamageVsElement { element } => Passive::DamageVsElement {
+                        element: *element,
+                        percent: p,
+                    },
+                    PassiveEffect::HealReceived => Passive::HealReceived { percent: p },
+                    PassiveEffect::ProtectiveAura => Passive::ProtectiveAura { percent: p },
+                    PassiveEffect::Martyrdom => Passive::Martyrdom { percent: p },
+                    PassiveEffect::EchoChance => Passive::EchoChance { percent: p },
+                    PassiveEffect::StatusBoost { status } => Passive::StatusBoost {
+                        status: *status,
+                        percent: p,
+                    },
+                    PassiveEffect::Guard { needs_shield } => {
+                        if *needs_shield && !gear.shield {
+                            return None;
+                        }
+                        Passive::Guard { percent: p }
+                    }
+                    // Folded into the stats or the element boosts instead.
+                    PassiveEffect::WeaponMastery { .. }
+                    | PassiveEffect::StatusChance { .. }
+                    | PassiveEffect::MaxHp
+                    | PassiveEffect::MaxMp
+                    | PassiveEffect::ElementBoost { .. } => return None,
+                })
+            })
+            .collect()
+    }
+
+    /// Extra damage by element: the worn pieces', and the hero's passives
+    /// (a school mastery, Devotion; with no element named, the weapon's).
+    fn hero_element_boost(
+        &self,
+        hero: &HeroState,
+        gear: &engine::Equipment,
+    ) -> BTreeMap<engine::Element, u8> {
+        let mut boost = progression::element_boost_of(self.worn(hero));
+        for (effect, numbers) in self.passives_of(hero) {
+            let PassiveEffect::ElementBoost { elements } = effect else {
+                continue;
+            };
+            let percent =
+                u8::try_from(numbers.get("percent").copied().unwrap_or(0)).unwrap_or(u8::MAX);
+            let named: Vec<engine::Element> = if elements.is_empty() {
+                gear.element.into_iter().collect()
+            } else {
+                elements.clone()
+            };
+            for element in named {
+                let total = boost.entry(element).or_insert(0);
+                *total = total.saturating_add(percent);
+            }
+        }
+        boost
     }
 
     /// A hero as it enters a battle, carrying its HP and MP.
@@ -79,8 +293,9 @@ impl World {
         let def = self.map.heroes.get(&hero.hero)?;
         let class = self.map.classes.get(&def.class)?;
         let stats = self.hero_stats(hero)?;
-        let actions = progression::known_actions(class, hero.level);
-        // The class gambits cover every level; a hero follows those it can.
+        let skills = self.hero_skills(hero);
+        let actions: Vec<ActionId> = skills.keys().cloned().collect();
+        // The class gambits cover every skill; a hero follows those it can.
         let gambits = class
             .gambits
             .iter()
@@ -101,12 +316,15 @@ impl World {
                 BTreeMap::new()
             },
             immune_to: Vec::new(),
-            element_boost: progression::element_boost_of(self.worn(hero)),
+            element_boost: self.hero_element_boost(hero, &stats.equipment),
             lines: Vec::new(),
             escape_offer: None,
             status_immunities: Vec::new(),
-            // Heroes earn passives in the Mastery tree, which is not built yet.
-            passives: Vec::new(),
+            size: engine::Size::Medium,
+            sturdy: false,
+            ranged: class.ranged,
+            passives: self.battle_passives(hero, &stats.equipment),
+            skills,
             ai: Some(Ai::Gambits(gambits)),
             hp: Some(hero.hp.clamp(1, stats.max_hp)),
             mp: Some(hero.mp.min(stats.max_mp)),
@@ -120,6 +338,52 @@ impl World {
     #[must_use]
     pub fn monster_setup(&self, monster: &MonsterId) -> Option<CombatantSetup> {
         Some(self.map.monsters.get(monster)?.battle.clone())
+    }
+
+    /// Where each monster is met (encounters on trails and at gathering
+    /// spots, fixed fights), and whether it is the boss of a boss fight (its
+    /// strongest foe).
+    #[must_use]
+    pub fn places_of_monsters(&self) -> BTreeMap<MonsterId, (Vec<InstanceId>, bool)> {
+        let mut found: BTreeMap<MonsterId, (Vec<InstanceId>, bool)> = BTreeMap::new();
+        let mut note = |monster: &MonsterId, instance: &InstanceId, boss: bool| {
+            let entry = found.entry(monster.clone()).or_default();
+            if !entry.0.contains(instance) {
+                entry.0.push(instance.clone());
+            }
+            entry.1 |= boss;
+        };
+        let level = |m: &MonsterId| {
+            self.map
+                .monsters
+                .get(m)
+                .map_or(0, |def| def.battle.stats.level)
+        };
+        for (instance_id, instance) in &self.map.instances {
+            let groups = instance
+                .trails
+                .iter()
+                .flat_map(|trail| &trail.encounters)
+                .chain(instance.nodes.values().flat_map(|node| match &node.kind {
+                    def::NodeKind::Gather { encounters, .. } => encounters.as_slice(),
+                    _ => &[],
+                }));
+            for group in groups {
+                for monster in &group.monsters {
+                    note(monster, instance_id, false);
+                }
+            }
+            for node in instance.nodes.values() {
+                if let def::NodeKind::Battle { monsters, boss, .. } = &node.kind {
+                    // The boss of a boss fight is its strongest foe, not its escort.
+                    let top = monsters.iter().map(level).max().unwrap_or(0);
+                    for monster in monsters {
+                        note(monster, instance_id, *boss && level(monster) == top);
+                    }
+                }
+            }
+        }
+        found
     }
 
     /// The creatures `enemies` can raise a fallen ally into or call into the

@@ -18,7 +18,7 @@
 //! use engine::{
 //!     ActionCategory, ActionDef, ActionId, Ai, AiAct, AiPhase, AiProfile, AiRule, Attributes, Battle,
 //!     BattleSetup, CombatantSetup, Condition, Effect, Encounter, Equipment, Opening, PartyControl,
-//!     Stats, TargetPick, TargetRule,
+//!     Shape, Size, Stats, TargetPick, TargetRule,
 //! };
 //!
 //! let attack = ActionId::new("attack");
@@ -48,6 +48,10 @@
 //!     lines: Vec::new(),
 //!     escape_offer: None,
 //!     status_immunities: Vec::new(),
+//!     size: Size::Medium,
+//!     sturdy: false,
+//!     ranged: false,
+//!     skills: BTreeMap::new(),
 //!     passives: Vec::new(),
 //!     // Enemies are always engine-controlled, so they need an AI.
 //!     ai: Some(Ai::Script(AiProfile {
@@ -88,6 +92,7 @@
 //!             melee: true,
 //!             hits: 1,
 //!             secondary: None,
+//!             shape: Shape::default(),
 //!         },
 //!     )]),
 //!     items: BTreeMap::new(),
@@ -104,6 +109,7 @@ mod ai;
 mod atb;
 mod battle;
 mod combatant;
+mod conditions;
 mod damage;
 #[cfg(feature = "sandbox")]
 mod debug;
@@ -116,6 +122,7 @@ mod preview;
 mod record;
 mod rng;
 mod setup;
+mod size;
 mod stats;
 mod status;
 
@@ -124,7 +131,7 @@ mod test_support;
 
 pub use action::{
     ActionCategory, ActionDef, Affinity, Attribute, Boosted, Effect, ItemDef, MenuOrder, Rarity,
-    Secondary, TargetRule,
+    Secondary, Shape, Spread, TargetRule, restore_range,
 };
 pub use ai::{
     Ai, AiAct, AiPhase, AiProfile, AiRule, AnnouncedIntent, Condition, IntentCommand, IntentTarget,
@@ -139,12 +146,13 @@ pub use element::{Attunement, Element, ElementLevel};
 pub use event::{BattleEvent, CancelReason, FailReason, StatusEndReason};
 pub use gambit::{Gambit, GambitCondition, GambitSubject};
 pub use ids::{ActionId, CombatantId, ItemId, Side};
-pub use preview::{Preview, TargetPreview};
+pub use preview::{Preview, TargetPreview, preview_against};
 pub use record::{BattleRecord, PlayerInput, RecordedInput, ReplayError};
 pub use rng::Rng;
 pub use setup::{
     BattleSetup, CombatantSetup, Encounter, EscapeOffer, FoeLine, LineTrigger, MAX_PER_SIDE,
     Opening, SetupError,
 };
-pub use stats::{Attributes, Equipment, MAX_HP, MAX_MP, Stats, max_from_toughness};
+pub use size::{Size, WeaponKind, WeaponSignature, size_percent};
+pub use stats::{Attributes, Equipment, MAX_HP, MAX_MP, Stats, from_item, max_from_toughness};
 pub use status::{Passive, StatusKind, StatusTimer};

@@ -35,13 +35,79 @@ pub struct ActionDef {
     /// target ([`crate::StatusKind::Flight`]).
     #[serde(default)]
     pub melee: bool,
-    /// How many foes a [`TargetRule::RandomEnemies`] action strikes.
+    /// How many foes a [`TargetRule::RandomEnemies`] action strikes; for
+    /// any other rule, how many blows each target takes in the same action
+    /// (two cuts, three bolts).
     #[serde(default = "one_hit")]
     pub hits: u8,
     /// An attribute that strengthens one part of it, besides the one the
     /// formula uses.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub secondary: Option<Secondary>,
+    /// What a hero's skill adds to the plain action: more targets, sure
+    /// hits, what it needs in hand.
+    #[serde(default, skip_serializing_if = "Shape::is_plain")]
+    pub shape: Shape,
+}
+
+/// The extras of an action beyond its effect, mostly from a skill's level
+/// and traits. All off by default.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent yes/no traits from content, not states of a machine"
+)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields, default)]
+pub struct Shape {
+    /// Targets beside the chosen one, for a single-target action.
+    pub extra_targets: u8,
+    /// How those extra targets are found.
+    pub spread: Spread,
+    /// Never misses: evasion does not count.
+    pub sure_hit: bool,
+    /// Neither Guard nor a Barrier softens it.
+    pub pierce: bool,
+    /// Share of the target's Defense it ignores, percent.
+    pub ignore_defense: u8,
+    /// Critical chance added (a technic) or echo chance added (a spell),
+    /// percent.
+    pub critical_bonus: u8,
+    /// After it, the user's gauge starts at this percent instead of empty.
+    pub gauge_after: u8,
+    /// Needs a shield in hand.
+    pub needs_shield: bool,
+    /// Weapons it needs in hand; empty for any.
+    pub weapons: Vec<crate::size::WeaponKind>,
+    /// Strikes with the element of the weapon in hand, and needs one.
+    pub weapon_element: bool,
+    /// The target's size does not matter (Master's Art).
+    pub ignore_size: bool,
+    /// Power added for each level of the mastery of the weapon in hand
+    /// (the hero's own version carries it already added).
+    pub mastery_power: u8,
+    /// Extra damage on a foe weak to the blow's element, percent.
+    pub weakness_bonus: u8,
+}
+
+impl Shape {
+    /// Nothing beyond the plain action.
+    #[must_use]
+    pub fn is_plain(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
+/// How a single-target action finds its extra targets.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Spread {
+    /// The chosen target's neighbors in the line.
+    #[default]
+    Neighbors,
+    /// Others of that side, at random.
+    Random,
 }
 
 /// An attribute that strengthens one part of an action: 1% more every 5
@@ -126,6 +192,8 @@ pub enum TargetRule {
     RandomEnemies,
     /// One combatant on the user's side (the user included).
     SingleAlly,
+    /// One combatant on the user's side, never the user (Redemption).
+    OtherAlly,
     /// Every combatant on the user's side.
     AllAllies,
     /// The user only.
@@ -136,7 +204,7 @@ impl TargetRule {
     /// Whether the command must name a target.
     #[must_use]
     pub fn needs_target(self) -> bool {
-        matches!(self, Self::SingleEnemy | Self::SingleAlly)
+        matches!(self, Self::SingleEnemy | Self::SingleAlly | Self::OtherAlly)
     }
 
     /// Whether the targets are on the user's own side.
@@ -179,15 +247,22 @@ pub enum Effect {
         /// Strength of the spell.
         power: u16,
     },
-    /// Fixed HP restoration (potions).
+    /// HP restoration (potions): `amount`, or a roll from it to `up_to`.
     RestoreHp {
-        /// HP restored.
+        /// HP restored (the least of the roll).
         amount: u16,
+        /// The most of the roll.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        up_to: Option<u16>,
     },
-    /// Fixed MP restoration (ethers).
+    /// MP restoration (mana potions): `amount`, or a roll from it to
+    /// `up_to`.
     RestoreMp {
-        /// MP restored.
+        /// MP restored (the least of the roll).
         amount: u16,
+        /// The most of the roll.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        up_to: Option<u16>,
     },
     /// Brings a knocked-out ally back.
     Revive {
@@ -205,6 +280,38 @@ pub enum Effect {
         /// Chance to take hold on an opponent, in percent (`1..=100`), before
         /// the target's Luck resistance. Ignored on allies: buffs always land.
         #[serde(default = "full_accuracy")]
+        accuracy: u8,
+        /// How strong it is, as the status says (percent, points; a burn's
+        /// damage before the user's Magic).
+        #[serde(default, skip_serializing_if = "is_zero")]
+        potency: u16,
+    },
+    /// Tries `count` statuses drawn without repeats from `statuses`.
+    ApplyRandomStatuses {
+        /// What it draws from.
+        statuses: Vec<StatusKind>,
+        /// How many it tries.
+        count: u8,
+        /// How long each lasts.
+        duration_ticks: u16,
+        /// Chance of each, before Luck.
+        accuracy: u8,
+    },
+    /// Takes MP from the target for the user (half from a sturdy boss).
+    DrainMp {
+        /// MP taken.
+        amount: u16,
+    },
+    /// Gives the target MP.
+    GiveMp {
+        /// MP given.
+        amount: u16,
+    },
+    /// Takes the target's buffs off.
+    Dispel {
+        /// How many buffs.
+        count: u8,
+        /// Chance, before Luck.
         accuracy: u8,
     },
     /// Reveals the target's attributes, weaknesses, resistances and
@@ -238,11 +345,13 @@ pub enum Effect {
         #[serde(default = "one")]
         count: u8,
     },
-    /// Takes one random item from the party's bag. Chance: 40% + (user
-    /// Dexterity − target Agility) + 3 × (user level − target level),
-    /// within 5–80%. The thief keeps it until it flees ([`Effect::Flee`]) or
-    /// falls (then the party gets it back).
-    Steal,
+    /// Takes one random item from the party's bag, at the skill's own
+    /// chance. The thief keeps it until it flees ([`Effect::Flee`]) or falls
+    /// (then the party gets it back).
+    Steal {
+        /// Chance, in percent.
+        chance: u8,
+    },
     /// The user leaves the battle, with whatever it stole (a bandit's Run
     /// Away).
     Flee,
@@ -252,8 +361,24 @@ fn full_accuracy() -> u8 {
     100
 }
 
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde passes a reference"
+)]
+fn is_zero(value: &u16) -> bool {
+    *value == 0
+}
+
 fn one() -> u8 {
     1
+}
+
+/// The least and most of a restoration roll (`amount` alone when it has no
+/// `up_to`).
+#[must_use]
+pub fn restore_range(amount: u16, up_to: Option<u16>) -> (u16, u16) {
+    let most = up_to.unwrap_or(amount).max(amount);
+    (amount, most)
 }
 
 impl Effect {
@@ -274,6 +399,7 @@ impl Effect {
                 | Self::MagicalDamage { .. }
                 | Self::Heal { .. }
                 | Self::ApplyStatus { .. }
+                | Self::ApplyRandomStatuses { .. }
                 | Self::RemoveStatus { .. }
         )
     }
@@ -297,12 +423,16 @@ impl Effect {
             | Self::RestoreMp { .. }
             | Self::Revive { .. }
             | Self::ApplyStatus { .. }
+            | Self::ApplyRandomStatuses { .. }
+            | Self::DrainMp { .. }
+            | Self::GiveMp { .. }
+            | Self::Dispel { .. }
             | Self::RemoveStatus { .. }
             | Self::Identify
             | Self::Devour
             | Self::Reanimate { .. }
             | Self::Summon { .. }
-            | Self::Steal
+            | Self::Steal { .. }
             | Self::Flee => None,
         }
     }
@@ -333,6 +463,10 @@ pub struct ItemDef {
     /// How rare the item is (its color); the battle ignores it.
     #[serde(default)]
     pub rarity: Rarity,
+    /// Its listed price in kalds (shops buy it back for a fifth); the
+    /// battle ignores it.
+    #[serde(default)]
+    pub price: u32,
 }
 
 /// How rare an item or a piece of equipment is, shown by its color (`PLAN.md`,

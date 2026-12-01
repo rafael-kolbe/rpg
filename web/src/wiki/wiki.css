@@ -17,8 +17,6 @@
   --wk-none: #c0392b;
   --wk-absorbs: #8a1c1c;
   --wk-boss: #b42318;
-  --wk-tree-band: #f4f7fb;
-  --wk-tree-line: #7aa7e0;
   --wk-technic: #2f6fd1;
   --wk-magic: #7b3fc4;
   --wk-passive: #2e8a57;
@@ -281,16 +279,11 @@
   vertical-align: middle;
 }
 
-.wk-portrait {
-  display: inline-grid;
-  place-items: center;
-  width: 88px;
-  height: 88px;
-  border-radius: 6px;
-  background: #d9e1ee;
-  color: #3a4a66;
-  font-size: 1.8rem;
-  font-weight: 700;
+.wk-portrait.portrait {
+  --portrait-disc: #a8483e;
+
+  width: 120px;
+  height: 120px;
 }
 
 /* Element badges keep their color on a light page. */
@@ -456,114 +449,637 @@
   font-weight: 700;
 }
 
-/* Mastery Tree diagram */
-.wk-tree {
-  position: relative;
+/* Mastery Tree: a grid of skill cards per path */
+.wk-grid {
+  overflow-x: auto;
   margin: 8px 0 16px;
-  font-size: 13px;
 }
 
-.wk-tree__band {
-  position: absolute;
-  right: 0;
-  left: 0;
-  border-top: 1px dashed var(--wk-line);
-  background: var(--wk-tree-band);
+.wk-grid__path {
+  margin-bottom: 14px;
 }
 
-.wk-tree__path {
-  position: absolute;
-  top: 8px;
-  left: 6px;
+.wk-grid__path h3 {
+  margin: 0 0 6px;
   color: var(--wk-head-text);
-  font-weight: 700;
-  transform: rotate(180deg);
-  writing-mode: vertical-rl;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.wk-tree__arrows {
-  position: absolute;
-  top: 0;
-  left: 0;
-  overflow: visible;
+.wk-grid__cells {
+  display: grid;
+  align-items: start;
+  gap: 8px;
 }
 
-.wk-tree__arrows path {
-  fill: none;
-  stroke: var(--wk-tree-line);
-  stroke-width: 2;
-}
-
-.wk-tree__arrows marker path {
-  fill: var(--wk-tree-line);
-  stroke: none;
-}
-
-.wk-tree__arrows text {
-  fill: var(--wk-muted);
-  font-size: 10px;
-  paint-order: stroke;
-  stroke: var(--wk-tree-band);
-  stroke-width: 3px;
-  font-weight: 700;
-}
-
-.wikisite .wk-tree__skill {
-  position: absolute;
+.wikisite .wk-card {
+  position: relative;
   display: flex;
-  box-sizing: border-box;
   flex-direction: column;
-  justify-content: center;
-  padding: 2px 8px;
+  gap: 2px;
+  min-height: 54px;
+  padding: 6px 9px;
   border: 1px solid var(--wk-line);
-  border-left: 5px solid var(--wk-technic);
+  border-top: 4px solid var(--wk-technic);
   border-radius: 6px;
   background: var(--wk-panel);
   color: var(--wk-text);
-  line-height: 1.2;
+  line-height: 1.25;
+  text-decoration: none;
+  transition:
+    opacity 0.15s,
+    box-shadow 0.15s,
+    border-color 0.15s;
+}
+
+.wikisite .wk-card:hover {
   text-decoration: none;
 }
 
-.wikisite .wk-tree__skill:hover {
-  border-color: var(--wk-link);
-  text-decoration: none;
+.wk-card--magic {
+  border-top-color: var(--wk-magic);
 }
 
-.wk-tree__skill small {
+.wk-card--passive {
+  border-top-color: var(--wk-passive);
+}
+
+.wk-card--core .wk-card__name {
+  font-weight: 700;
+}
+
+.wk-card__name {
+  font-size: 13px;
+}
+
+.wk-card__kind {
   color: var(--wk-muted);
   font-size: 11px;
 }
 
-.wikisite .wk-tree__needs {
-  overflow: hidden;
-  color: var(--wk-boss);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.wk-tree__skill--magic {
-  border-left-color: var(--wk-magic);
-}
-
-.wk-tree__skill--passive {
-  border-left-color: var(--wk-passive);
-}
-
-.wk-tree__skill--core {
-  border-width: 2px 2px 2px 5px;
+.wk-card__badge {
+  position: absolute;
+  top: -9px;
+  right: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 10.5px;
   font-weight: 700;
 }
 
-.wk-skill {
-  margin: 12px 0 20px;
+/* Pointing at a card: what it needs and what it opens light up. */
+.wk-grid--focused .wk-card {
+  opacity: 0.35;
+}
+
+.wikisite .wk-grid--focused .wk-card--active,
+.wikisite .wk-grid--focused .wk-card--needed,
+.wikisite .wk-grid--focused .wk-card--opens {
+  opacity: 1;
+}
+
+.wikisite .wk-card--active {
+  border-color: var(--wk-link);
+  box-shadow: 0 0 0 3px rgb(29 88 184 / 25%);
+}
+
+.wikisite .wk-card--needed {
+  border-color: #c77700;
+  box-shadow: 0 0 0 2px rgb(199 119 0 / 30%);
+}
+
+.wk-card--needed .wk-card__badge {
+  background: #c77700;
+}
+
+.wikisite .wk-card--opens {
+  border-color: var(--wk-passive);
+  box-shadow: 0 0 0 2px rgb(46 138 87 / 25%);
+}
+
+.wk-card--opens .wk-card__badge {
+  background: var(--wk-passive);
+}
+
+.wk-trait {
+  --trait: var(--wk-muted);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px 1px 5px;
+  border: 1px solid color-mix(in srgb, var(--trait) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--trait) 10%, var(--wk-panel));
+  color: var(--wk-text);
+  line-height: 1.5;
+  cursor: help;
+  white-space: nowrap;
+}
+
+.wk-trait:hover,
+.wk-trait:focus-visible {
+  border-color: var(--trait);
+  outline: none;
+}
+
+.wk-trait .trait-icon {
+  color: var(--trait);
+}
+
+.wk-trait__tip {
+  position: absolute;
+  z-index: 10;
+  bottom: calc(100% + 6px);
+  left: 0;
+  display: none;
+  width: max-content;
+  max-width: 280px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--wk-top);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.wk-trait:hover .wk-trait__tip,
+.wk-trait:focus .wk-trait__tip {
+  display: block;
+}
+
+.wk-trait--unlock {
+  --trait: #5f6878;
+}
+.wk-trait--damage {
+  --trait: #c0392b;
+}
+.wk-trait--heal {
+  --trait: #1e8e4e;
+}
+.wk-trait--effect {
+  --trait: #7b3fc4;
+}
+.wk-trait--status {
+  --trait: #5b8c1a;
+}
+.wk-trait--duration {
+  --trait: #b7791f;
+}
+.wk-trait--target {
+  --trait: #1d58b8;
+}
+.wk-trait--hit {
+  --trait: #d35400;
+}
+.wk-trait--critical {
+  --trait: #c99700;
+}
+.wk-trait--echo {
+  --trait: #0e8a9a;
+}
+.wk-trait--mp {
+  --trait: #2f6fd1;
+}
+
+/* A skill of a class page: one card, its levels side by side. */
+.wk-skillcard {
+  margin: 12px 0 18px;
+  border: 1px solid var(--wk-line);
+  border-radius: 8px;
+  background: var(--wk-panel);
   scroll-margin-top: 12px;
 }
 
-.wk-skill h4 {
-  margin: 0 0 4px;
+.wk-skillcard__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--wk-line);
+  border-radius: 8px 8px 0 0;
+  background: var(--wk-head);
 }
 
-.wk-skill h4 small {
+.wk-skillcard__head h4 {
+  margin: 0 4px 0 0;
+  font-size: 15px;
+}
+
+.wk-pill {
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.wk-pill--technic {
+  background: var(--wk-technic);
+}
+
+.wk-pill--magic {
+  background: var(--wk-magic);
+}
+
+.wk-pill--passive {
+  background: var(--wk-passive);
+}
+
+.wk-pill--core {
+  background: #b7791f;
+}
+
+.wk-skillcard__about {
+  margin: 0;
+  padding: 10px 12px 6px;
+}
+
+.wk-skillcard__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 0 12px 10px;
+  font-size: 12.5px;
+}
+
+.wk-fact {
+  padding: 1px 8px;
+  border: 1px solid var(--wk-line);
+  border-radius: 4px;
+  background: var(--wk-bg);
+  font-weight: 600;
+}
+
+.wk-skillcard__needs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.wikisite .wk-need {
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #fff4e5;
+  color: #8a5300;
+}
+
+.wk-skillcard__levels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(120px, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--wk-line);
+  list-style: none;
+}
+
+.wk-level {
+  border-left: 1px solid var(--wk-line);
+}
+
+.wk-level--first {
+  border-left: none;
+}
+
+.wk-level__head {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: var(--wk-bg);
+  color: var(--wk-muted);
+  font-size: 11.5px;
+}
+
+.wk-level__head b {
+  color: var(--wk-head-text);
+}
+
+.wk-level__choices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 8px 8px;
+}
+
+.wk-level__or {
+  display: block;
+  margin: 0 0 2px 6px;
+  color: var(--wk-muted);
+  font-size: 11px;
+}
+
+@media (width <= 700px) {
+  .wk-skillcard__levels {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* A place: an index of its points, then a box per point. */
+.wk-node-index {
+  columns: 3 14em;
+  margin: 0 0 16px;
+  padding-left: 1.4em;
+}
+
+.wk-node {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--wk-line, #d5dbe6);
+  border-radius: 6px;
+  scroll-margin-top: 12px;
+}
+
+.wk-node h2 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.wk-node h2 small {
   color: var(--wk-muted);
   font-weight: 400;
+}
+
+.wk-node > p {
+  margin: 0 0 6px;
+}
+
+.wk-node__contents {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.wk-node__contents div {
+  display: grid;
+  grid-template-columns: 10em 1fr;
+  gap: 8px;
+}
+
+.wk-node__contents dt {
+  color: var(--wk-muted);
+}
+
+.wk-node__contents dd {
+  margin: 0;
+}
+
+.wk-node__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+/* A place drawn small, between its name and the index of its points. */
+.wk-minimap {
+  display: block;
+  width: min(100%, 420px);
+  margin: 0 0 14px;
+}
+
+.wk-minimap__ground {
+  fill: var(--ground);
+}
+
+.wk-minimap__trail {
+  stroke: #f1e6c8;
+  stroke-width: 7;
+  stroke-dasharray: 18 14;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.wk-minimap__node circle {
+  fill: #fff;
+  stroke: #1d2433;
+  stroke-width: 5;
+}
+
+.wk-minimap__node text {
+  fill: #1d2433;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.wk-minimap__node:hover circle {
+  fill: #ffe9a8;
+}
+
+.wk-minimap__node--glimpsed circle {
+  fill: #2a3040;
+  stroke: #8a93b8;
+}
+
+.wk-minimap__node--glimpsed text {
+  fill: #c9d0e6;
+  font-size: 28px;
+}
+
+/* A node's scenes, conversations and thoughts, written out. */
+.wk-talks {
+  margin-top: 10px;
+}
+
+.wk-talks h3 {
+  margin: 0 0 4px;
+  color: var(--wk-muted);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.wk-talks h3 small {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.wk-scene {
+  margin: 0 0 8px;
+  padding-left: 10px;
+  border-left: 3px solid var(--wk-line, #d5dbe6);
+}
+
+.wk-line {
+  margin: 2px 0;
+}
+
+.wk-line--narration {
+  color: var(--wk-muted);
+}
+
+/* --- damage calculator ---------------------------------------------------- */
+
+.wk-calc__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.wk-calc__form label,
+.wk-calc__attributes label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.wk-calc__form select,
+.wk-calc__attributes input {
+  width: 100%;
+  min-width: 0;
+}
+
+.wk-calc__form label > span,
+.wk-calc__attributes label > span {
+  color: var(--wk-muted);
+}
+
+.wikisite input[type='number'] {
+  padding: 5px 8px;
+  border: 1px solid var(--wk-line);
+  border-radius: 4px;
+  background: var(--wk-panel);
+  color: var(--wk-text);
+  font: inherit;
+}
+
+.wk-calc__modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.wk-calc__attributes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.wk-calc__attributes p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.wk-calc__over {
+  color: var(--wk-less);
+  font-weight: 600;
+}
+
+.wk-calc__result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 14px 0;
+}
+
+.wk-calc__result dt {
+  color: var(--wk-muted);
+  font-size: 0.85rem;
+}
+
+.wk-calc__result dd {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.wk-chart {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--wk-line);
+  border-radius: 6px;
+  background: var(--wk-panel);
+}
+
+.wk-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wk-chart text {
+  fill: var(--wk-muted);
+  font-size: 11px;
+}
+
+.wk-chart__grid line {
+  stroke: var(--wk-line);
+  stroke-width: 1;
+}
+
+.wk-chart__band {
+  fill: var(--wk-link);
+  opacity: 0.18;
+}
+
+.wk-chart__line {
+  fill: none;
+  stroke: var(--wk-link);
+  stroke-width: 2;
+}
+
+.wk-chart__hp {
+  stroke: var(--wk-less);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.wk-chart__mark {
+  fill: var(--wk-link);
+  stroke: var(--wk-panel);
+  stroke-width: 2;
+}
+
+.wk-chart__cursor {
+  stroke: var(--wk-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.wk-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 6px;
+  color: var(--wk-muted);
+  font-size: 0.85rem;
+}
+
+.wk-chart__key::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.wk-chart__key--line::before {
+  background: var(--wk-link);
+}
+
+.wk-chart__key--band::before {
+  height: 8px;
+  background: var(--wk-link);
+  opacity: 0.25;
+}
+
+.wk-chart__key--hp::before {
+  border-top: 2px dashed var(--wk-less);
+}
+
+.wk-chart__readout {
+  margin-left: auto;
+  color: var(--wk-text);
+  font-weight: 600;
 }

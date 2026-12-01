@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 
 import type { Wiki } from '../protocol/generated/Wiki.ts'
+import type { DropKind } from '../protocol/generated/DropKind.ts'
 import type { WikiDrop } from '../protocol/generated/WikiDrop.ts'
 import type { WikiMonster } from '../protocol/generated/WikiMonster.ts'
 import type { WikiAction } from '../protocol/generated/WikiAction.ts'
+import { Portrait } from '../avatars/Portrait.tsx'
 import { useTranslation } from '../i18n/use-translation.ts'
-import { initialsOf } from '../utils/initials.ts'
 import { basisPointsAsPercent } from '../utils/percent.ts'
 import { countText } from './loot.ts'
 import { ElementBadge } from './ElementBadge.tsx'
@@ -15,12 +16,28 @@ import { RarityName } from './RarityName.tsx'
 import { dropBandOf } from './rarity.ts'
 import { SortableTable } from './SortableTable.tsx'
 import { TakenCell } from './TakenCell.tsx'
-import { wikiHref } from './wiki-route.ts'
+import { type WikiSection, wikiHref } from './wiki-route.ts'
 
 interface Props {
   monster: WikiMonster
   wiki: Wiki
   whole: boolean
+}
+
+/** The message prefix of a drop's name, by its kind. */
+const DROP_NAME: Record<DropKind, string> = {
+  item: 'item',
+  equipment: 'equipment',
+  loot: 'loot',
+  quest: 'quest-item',
+}
+
+/** The wiki section a drop's page is in (a quest item has none). */
+const DROP_PAGE: Record<DropKind, WikiSection | null> = {
+  item: 'items',
+  equipment: 'equipment',
+  loot: 'loot',
+  quest: null,
 }
 
 /**
@@ -30,6 +47,10 @@ interface Props {
  */
 export function MonsterPage({ monster, wiki, whole }: Props) {
   const { t } = useTranslation()
+  const pageOf = (d: WikiDrop) => {
+    const section = DROP_PAGE[d.kind]
+    return section === null ? undefined : wikiHref(whole, section, d.id)
+  }
   const name = t(monster.name)
   const immunities = [
     ...monster.immuneTo.map((category) =>
@@ -69,7 +90,7 @@ export function MonsterPage({ monster, wiki, whole }: Props) {
       </h1>
       <InfoTable
         fields={fields}
-        face={<span className="wk-portrait">{initialsOf(name)}</span>}
+        face={<Portrait nameId={`monster-${monster.id}`} className="wk-portrait" />}
         testId="wiki-infobox"
       />
 
@@ -96,9 +117,13 @@ export function MonsterPage({ monster, wiki, whole }: Props) {
             label: t('ui-wiki-loot-item'),
             render: (d) => (
               <RarityName
-                name={t(d.kind === 'item' ? `item-${d.id}` : `equipment-${d.id}`)}
+                name={
+                  d.kind === 'quest'
+                    ? t('ui-wiki-quest-drop', { name: t(`quest-item-${d.id}`) })
+                    : t(`${DROP_NAME[d.kind]}-${d.id}`)
+                }
                 rarity={d.rarity}
-                href={wikiHref(whole, d.kind === 'item' ? 'items' : 'equipment', d.id)}
+                href={pageOf(d)}
               />
             ),
           },

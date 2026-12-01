@@ -3,11 +3,14 @@
 //! needs before it, and what a build costs in Mastery points.
 //!
 //! The rules are written here; `content/world/trees.json` holds the trees.
-//! Battles do not read the tree yet: the classes still learn by level until
-//! all four of chapter 1 are designed.
+//! A hero's technics and spells are its skills: each active skill is an
+//! action of `content/actions.json` (its level 1), raised by the levels and
+//! choices taken; each passive becomes a number on its stats or an engine
+//! passive.
 
 use std::collections::BTreeMap;
 
+use engine::{ActionDef, Effect, Element, StatusKind, WeaponKind};
 use serde::{Deserialize, Serialize};
 
 use crate::ids::{ClassId, SkillId};
@@ -52,6 +55,9 @@ pub struct SkillDef {
     /// It heals rather than hurts: its damage steps are healing.
     #[serde(default)]
     pub heals: bool,
+    /// What a passive does, its number taken from the level's numbers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub passive: Option<PassiveEffect>,
     /// Where the tree diagram draws it: column, row.
     pub at: [u8; 2],
     /// Skills needed first, with the level each must reach (`1..=3`).
@@ -59,6 +65,394 @@ pub struct SkillDef {
     pub requires: BTreeMap<SkillId, u8>,
     /// The five levels: what each offers to choose from.
     pub levels: Vec<Vec<LevelOption>>,
+}
+
+/// What a passive skill does. Its numbers (`percent`, `accuracy`,
+/// `points`) are the level's.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(
+    tag = "type",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase"
+)]
+pub enum PassiveEffect {
+    /// More damage (`percent`) and accuracy (`accuracy`) with these weapons.
+    WeaponMastery {
+        /// The weapons.
+        weapons: Vec<WeaponKind>,
+    },
+    /// Size penalties shrink (`points`).
+    SizeReading,
+    /// A chance to strike back after a physical hit (`percent`).
+    Counterattack,
+    /// More Defense (and Magic Defense) (`percent`).
+    Toughness {
+        /// Only with a shield.
+        #[serde(default)]
+        needs_shield: bool,
+        /// Magic Defense too.
+        #[serde(default)]
+        magic: bool,
+    },
+    /// More max HP (`percent`).
+    MaxHp,
+    /// More max MP (`percent`).
+    MaxMp,
+    /// More damage of some elements (`percent`); none listed: the weapon's.
+    ElementBoost {
+        /// The elements.
+        #[serde(default)]
+        elements: Vec<Element>,
+    },
+    /// Less damage taken of the weapon's element (`percent`).
+    ElementWard,
+    /// Statuses take hold more often (`percent`), and more accuracy
+    /// (`accuracy`), with these weapons.
+    StatusChance {
+        /// The weapons.
+        weapons: Vec<WeaponKind>,
+    },
+    /// Hostile statuses take hold less often (`percent`).
+    StatusResist,
+    /// More damage on a foe with a hostile status (`percent`).
+    DamageVsAfflicted,
+    /// More damage on a foe of an element (`percent`).
+    DamageVsElement {
+        /// The element.
+        element: Element,
+    },
+    /// More healing received (`percent`).
+    HealReceived,
+    /// Allies take less damage while it stands (`percent`).
+    ProtectiveAura,
+    /// Below half HP, more Defense and Magic Defense (`percent`).
+    Martyrdom,
+    /// Spells echo more often (`percent`).
+    EchoChance,
+    /// A status it causes works harder (`percent`).
+    StatusBoost {
+        /// The status.
+        status: StatusKind,
+    },
+    /// A chance to halve a physical hit (`percent`).
+    Guard {
+        /// Only with a shield.
+        #[serde(default)]
+        needs_shield: bool,
+    },
+}
+
+/// A hero's Mastery: its level, experience and skills.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HeroMastery {
+    /// Mastery level, `0..=75`.
+    #[serde(default)]
+    pub level: u8,
+    /// Experience toward the next Mastery level.
+    #[serde(default)]
+    pub xp: u32,
+    /// Skills and, for each level reached, the option chosen there.
+    #[serde(default)]
+    pub skills: BTreeMap<SkillId, Vec<u8>>,
+}
+
+/// Highest Mastery level.
+pub const MAX_MASTERY: u8 = 75;
+
+/// Experience from Mastery `level` to the next: `77 × (level + 1)³`, so a
+/// hero reaches about Mastery 62 at base level 99 (`PLAN.md`, Progressão).
+#[must_use]
+pub fn mastery_xp_to_next(level: u8) -> u32 {
+    77 * (u32::from(level) + 1).pow(3)
+}
+
+/// Mastery experience gathered in all: every Mastery level up to `level`
+/// plus `xp` toward the next.
+#[must_use]
+pub fn total_mastery_xp(level: u8, xp: u32) -> u32 {
+    (0..level)
+        .map(mastery_xp_to_next)
+        .sum::<u32>()
+        .saturating_add(xp)
+}
+
+/// Mastery points of a Mastery level: one a level, one more every 5.
+#[must_use]
+pub fn points_at(level: u8) -> u32 {
+    u32::from(level) + u32::from(level / 5)
+}
+
+impl HeroMastery {
+    /// The level of `skill`, 0 when not learned.
+    #[must_use]
+    pub fn level_of(&self, skill: &SkillId) -> u8 {
+        self.skills
+            .get(skill)
+            .map_or(0, |picks| u8::try_from(picks.len()).unwrap_or(u8::MAX))
+    }
+
+    /// Points spent on the tree.
+    #[must_use]
+    pub fn spent(&self, tree: &TreeDef) -> u32 {
+        self.skills
+            .iter()
+            .filter_map(|(id, picks)| {
+                let skill = tree.skills.get(id)?;
+                Some(cost_to(
+                    skill.kind,
+                    u8::try_from(picks.len()).unwrap_or(u8::MAX),
+                ))
+            })
+            .sum()
+    }
+
+    /// Points left to spend.
+    #[must_use]
+    pub fn free_points(&self, tree: &TreeDef) -> u32 {
+        points_at(self.level).saturating_sub(self.spent(tree))
+    }
+
+    /// Adds Mastery experience; returns the levels gained.
+    pub fn gain_xp(&mut self, xp: u32) -> u8 {
+        let before = self.level;
+        self.xp = self.xp.saturating_add(xp);
+        while self.level < MAX_MASTERY && self.xp >= mastery_xp_to_next(self.level) {
+            self.xp -= mastery_xp_to_next(self.level);
+            self.level += 1;
+        }
+        if self.level == MAX_MASTERY {
+            self.xp = 0;
+        }
+        self.level - before
+    }
+
+    /// Whether `skill` can go one level up now, with option `pick` there:
+    /// the point cost and the prerequisites.
+    ///
+    /// # Errors
+    ///
+    /// Why it cannot.
+    pub fn check_raise(&self, tree: &TreeDef, skill: &SkillId, pick: u8) -> Result<(), RaiseError> {
+        let def = tree.skills.get(skill).ok_or(RaiseError::UnknownSkill)?;
+        let level = self.level_of(skill);
+        if usize::from(level) >= SKILL_LEVELS {
+            return Err(RaiseError::AtMax);
+        }
+        let options = &def.levels[usize::from(level)];
+        if usize::from(pick) >= options.len() {
+            return Err(RaiseError::NoSuchChoice);
+        }
+        let missing = def
+            .requires
+            .iter()
+            .any(|(needed, &at)| self.level_of(needed) < at);
+        if missing {
+            return Err(RaiseError::Prerequisites);
+        }
+        let cost = cost_to(def.kind, level + 1) - cost_to(def.kind, level);
+        if self.free_points(tree) < cost {
+            return Err(RaiseError::NoPoints);
+        }
+        Ok(())
+    }
+
+    /// Raises `skill` one level with option `pick`.
+    ///
+    /// # Errors
+    ///
+    /// Why it cannot ([`HeroMastery::check_raise`]).
+    pub fn raise(&mut self, tree: &TreeDef, skill: &SkillId, pick: u8) -> Result<(), RaiseError> {
+        self.check_raise(tree, skill, pick)?;
+        self.skills.entry(skill.clone()).or_default().push(pick);
+        Ok(())
+    }
+
+    /// Takes every point back.
+    pub fn reset(&mut self) {
+        self.skills.clear();
+    }
+}
+
+/// Why a skill cannot go up.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, thiserror::Error)]
+#[serde(rename_all = "snake_case")]
+pub enum RaiseError {
+    /// Not a skill of the hero's class.
+    #[error("unknown skill")]
+    UnknownSkill,
+    /// Already at level 5.
+    #[error("already at its highest level")]
+    AtMax,
+    /// The level has no such option.
+    #[error("no such choice")]
+    NoSuchChoice,
+    /// A skill it needs is not high enough.
+    #[error("prerequisites missing")]
+    Prerequisites,
+    /// Not enough Mastery points.
+    #[error("not enough points")]
+    NoPoints,
+}
+
+/// The hero's version of an active skill: the action of level 1, raised by
+/// the options chosen at each level (`picks`).
+#[must_use]
+pub fn skill_action(template: &ActionDef, skill: &SkillDef, picks: &[u8]) -> ActionDef {
+    let mut def = template.clone();
+    for (index, &pick) in picks.iter().enumerate().skip(1) {
+        let Some(option) = skill
+            .levels
+            .get(index)
+            .and_then(|o| o.get(usize::from(pick)))
+        else {
+            continue;
+        };
+        apply_option(&mut def, option);
+    }
+    def
+}
+
+/// What one chosen option adds to an action.
+fn apply_option(def: &mut ActionDef, option: &LevelOption) {
+    let n = |name: &str| option.number(name);
+    let as_u16 = |v: u32| u16::try_from(v).unwrap_or(u16::MAX);
+    let as_u8 = |v: u32| u8::try_from(v).unwrap_or(u8::MAX);
+    match option.pick {
+        Trait::Damage | Trait::MoreDamage | Trait::MostDamage => add_power(def, as_u16(n("power"))),
+        Trait::Target => {
+            def.shape.extra_targets = def.shape.extra_targets.saturating_add(1);
+            def.mp_cost = def.mp_cost.saturating_add(as_u16(n("mp")));
+        }
+        Trait::Hit | Trait::MoreHits => {
+            def.hits = def.hits.saturating_add(as_u8(n("hits")));
+            def.mp_cost = def.mp_cost.saturating_add(as_u16(n("mp")));
+        }
+        Trait::Critical | Trait::MoreCritical | Trait::Echo | Trait::MoreEcho => {
+            def.shape.critical_bonus = def.shape.critical_bonus.saturating_add(as_u8(n("percent")));
+        }
+        Trait::LessMp | Trait::MuchLessMp => {
+            def.mp_cost = def.mp_cost.saturating_sub(as_u16(n("mp"))).max(1);
+        }
+        Trait::Status | Trait::MoreStatus => {
+            // On its own side a status always lands: the chance is that of
+            // what it does (a Cover's chance to take a blow).
+            let own_side = def.target.on_own_side();
+            with_status(def, |status| match status {
+                Effect::ApplyStatus { potency, .. } if own_side => {
+                    *potency = potency.saturating_add(as_u16(n("percent")));
+                }
+                Effect::ApplyStatus { accuracy, .. }
+                | Effect::ApplyRandomStatuses { accuracy, .. } => {
+                    *accuracy = accuracy.saturating_add(as_u8(n("percent"))).min(100);
+                }
+                _ => {}
+            });
+        }
+        Trait::Duration | Trait::MoreDuration => add_seconds(def, n("seconds")),
+        Trait::Effect | Trait::MoreEffect => {
+            for (name, &value) in &option.numbers {
+                apply_effect_number(def, name, value);
+            }
+        }
+        Trait::Unlock => {}
+    }
+}
+
+/// What a +effect number raises: a status's time (`seconds`), its strength
+/// (`percent`, `points`, `burn`, `share`), how many statuses (`statuses`),
+/// MP moved (`amount`), or the MP an endless buff drains (`drain`, taken
+/// off).
+fn apply_effect_number(def: &mut ActionDef, name: &str, value: u32) {
+    let value16 = u16::try_from(value).unwrap_or(u16::MAX);
+    match name {
+        "seconds" => add_seconds(def, value),
+        "statuses" => with_status(def, |status| {
+            if let Effect::ApplyRandomStatuses { count, .. } = status {
+                *count = count.saturating_add(u8::try_from(value).unwrap_or(u8::MAX));
+            }
+        }),
+        "amount" => match &mut def.effect {
+            Effect::DrainMp { amount } | Effect::GiveMp { amount } => {
+                *amount = amount.saturating_add(value16);
+            }
+            _ => {}
+        },
+        "drain" => with_status(def, |status| {
+            if let Effect::ApplyStatus { potency, .. } = status {
+                *potency = potency.saturating_sub(value16).max(1);
+            }
+        }),
+        // A buff that hides it better: a smaller chance to be picked.
+        "fewer" => with_status(def, |status| {
+            if let Effect::ApplyStatus { potency, .. } = status {
+                *potency = potency.saturating_sub(value16);
+            }
+        }),
+        // More on a weakness.
+        "percent" if def.shape.weakness_bonus > 0 => {
+            def.shape.weakness_bonus = def
+                .shape
+                .weakness_bonus
+                .saturating_add(u8::try_from(value).unwrap_or(0));
+        }
+        // A gauge that starts fuller after it.
+        "percent" if def.shape.gauge_after > 0 => {
+            def.shape.gauge_after = def
+                .shape
+                .gauge_after
+                .saturating_add(u8::try_from(value).unwrap_or(0))
+                .min(90);
+        }
+        _ => with_status(def, |status| {
+            if let Effect::ApplyStatus { potency, .. } = status {
+                *potency = potency.saturating_add(value16);
+            }
+        }),
+    }
+}
+
+fn add_power(def: &mut ActionDef, power: u16) {
+    match &mut def.effect {
+        Effect::PhysicalDamage { power: p, .. }
+        | Effect::MagicalDamage { power: p, .. }
+        | Effect::Heal { power: p } => *p = p.saturating_add(power),
+        _ => {}
+    }
+}
+
+/// Seconds added to the status the action brings.
+fn add_seconds(def: &mut ActionDef, seconds: u32) {
+    let ticks = u16::try_from(seconds * 1000 / engine::TICK_MS).unwrap_or(u16::MAX);
+    with_status(def, |status| match status {
+        Effect::ApplyStatus { duration_ticks, .. } => {
+            *duration_ticks = Some(duration_ticks.unwrap_or(0).saturating_add(ticks));
+        }
+        Effect::ApplyRandomStatuses { duration_ticks, .. } => {
+            *duration_ticks = duration_ticks.saturating_add(ticks);
+        }
+        _ => {}
+    });
+}
+
+/// Runs `change` on the status the action brings: its effect, or its
+/// second effect.
+fn with_status(def: &mut ActionDef, change: impl Fn(&mut Effect)) {
+    let brings = |e: &Effect| {
+        matches!(
+            e,
+            Effect::ApplyStatus { .. } | Effect::ApplyRandomStatuses { .. }
+        )
+    };
+    if brings(&def.effect) {
+        change(&mut def.effect);
+    } else if let Some(also) = def.also.as_deref_mut()
+        && brings(also)
+    {
+        change(also);
+    }
 }
 
 /// What a skill is.
@@ -129,10 +523,14 @@ pub enum Trait {
     Hit,
     /// Level 5: twice the level 3 blows and MP (`hits`, `mp`).
     MoreHits,
-    /// A technic's critical chance (`percent`).
+    /// Level 3: a technic's critical chance (`percent`).
     Critical,
-    /// A spell's echo chance (`percent`).
+    /// Level 5: twice the level 3 step (`percent`).
+    MoreCritical,
+    /// Level 3: a spell's echo chance (`percent`).
     Echo,
+    /// Level 5: twice the level 3 step (`percent`).
+    MoreEcho,
     /// Level 3: cheaper (`mp` taken off).
     LessMp,
     /// Level 5: twice the level 3 saving (`mp` taken off).
@@ -236,8 +634,8 @@ fn allowed(level: usize) -> &'static [Trait] {
         _ => &[
             Trait::Target,
             Trait::MoreHits,
-            Trait::Critical,
-            Trait::Echo,
+            Trait::MoreCritical,
+            Trait::MoreEcho,
             Trait::MoreStatus,
             Trait::MoreDuration,
             Trait::MuchLessMp,
@@ -314,8 +712,10 @@ fn level_problems(at: &str, skill: &SkillDef) -> Vec<String> {
             }
             kind => {
                 allowed(index).contains(&option.pick)
-                    && !(option.pick == Trait::Critical && kind != SkillKind::Technic)
-                    && !(option.pick == Trait::Echo && kind != SkillKind::Magic)
+                    && !(matches!(option.pick, Trait::Critical | Trait::MoreCritical)
+                        && kind != SkillKind::Technic)
+                    && !(matches!(option.pick, Trait::Echo | Trait::MoreEcho)
+                        && kind != SkillKind::Magic)
             }
         };
         for option in options.iter().filter(|o| !fits(o)) {
@@ -351,8 +751,8 @@ fn level_problems(at: &str, skill: &SkillDef) -> Vec<String> {
         (3, Trait::LessMp, 5, Trait::MuchLessMp, "mp", 2),
         (3, Trait::Status, 5, Trait::MoreStatus, "percent", 2),
         (3, Trait::Duration, 5, Trait::MoreDuration, "seconds", 2),
-        (3, Trait::Critical, 5, Trait::Critical, "percent", 2),
-        (3, Trait::Echo, 5, Trait::Echo, "percent", 2),
+        (3, Trait::Critical, 5, Trait::MoreCritical, "percent", 2),
+        (3, Trait::Echo, 5, Trait::MoreEcho, "percent", 2),
         (3, Trait::Hit, 5, Trait::MoreHits, "hits", 2),
         (3, Trait::Hit, 5, Trait::MoreHits, "mp", 2),
     ];
@@ -413,6 +813,15 @@ fn needs_itself(tree: &TreeDef, id: &SkillId) -> bool {
 mod tests {
     use super::*;
 
+    #[test]
+    fn total_mastery_xp_counts_every_mastery_level_reached() {
+        assert_eq!(total_mastery_xp(0, 7), 7);
+        assert_eq!(
+            total_mastery_xp(2, 1),
+            mastery_xp_to_next(0) + mastery_xp_to_next(1) + 1
+        );
+    }
+
     fn option(pick: Trait, numbers: &[(&str, u32)]) -> LevelOption {
         LevelOption {
             pick,
@@ -426,6 +835,7 @@ mod tests {
             path: "combat".to_owned(),
             core,
             heals: false,
+            passive: None,
             at,
             requires: requires
                 .iter()
@@ -530,5 +940,101 @@ mod tests {
                 .any(|p| p.contains("MostDamage adds 25, not 3 × the 10"))
         );
         assert!(found.iter().any(|p| p.contains("can reach 105%")));
+    }
+
+    fn strike_tree() -> TreeDef {
+        tree(vec![
+            ("strike", technic(10, &[], [0, 0], true)),
+            ("cleave", technic(20, &[("strike", 2)], [0, 1], false)),
+        ])
+    }
+
+    fn at(level: u8) -> HeroMastery {
+        HeroMastery {
+            level,
+            ..HeroMastery::default()
+        }
+    }
+
+    #[test]
+    fn a_raise_needs_the_prerequisite_and_the_points_in_any_order() {
+        let tree = strike_tree();
+        let strike = SkillId::new("strike");
+        let cleave = SkillId::new("cleave");
+
+        let mut hero = at(1);
+        assert_eq!(
+            hero.raise(&tree, &cleave, 0),
+            Err(RaiseError::Prerequisites)
+        );
+        hero.raise(&tree, &strike, 0).unwrap();
+        assert_eq!(hero.raise(&tree, &strike, 0), Err(RaiseError::NoPoints));
+        assert_eq!(hero.raise(&tree, &strike, 7), Err(RaiseError::NoSuchChoice));
+
+        let mut rich = at(20);
+        for _ in 0..4 {
+            rich.raise(&tree, &strike, 0).unwrap();
+        }
+        rich.raise(&tree, &strike, 1).unwrap();
+        assert_eq!(rich.raise(&tree, &strike, 0), Err(RaiseError::AtMax));
+        assert_eq!(rich.level_of(&strike), 5);
+        // Nothing else stands in the way: the strong skill comes right after.
+        rich.raise(&tree, &cleave, 0).unwrap();
+    }
+
+    #[test]
+    fn a_reset_gives_every_point_back() {
+        let tree = strike_tree();
+        let mut hero = at(10);
+        hero.raise(&tree, &SkillId::new("strike"), 0).unwrap();
+        let free = hero.free_points(&tree);
+
+        hero.reset();
+
+        assert!(hero.free_points(&tree) > free);
+        assert_eq!(hero.spent(&tree), 0);
+    }
+
+    #[test]
+    fn mastery_experience_raises_the_level_and_stops_at_the_cap() {
+        let mut hero = HeroMastery::default();
+        let gained = hero.gain_xp(mastery_xp_to_next(0) + mastery_xp_to_next(1));
+        assert_eq!(gained, 2);
+        assert_eq!(hero.level, 2);
+
+        hero.gain_xp(u32::MAX);
+        assert_eq!(hero.level, MAX_MASTERY);
+        assert_eq!(hero.xp, 0);
+    }
+
+    #[test]
+    fn the_choices_of_each_level_shape_the_action() {
+        let skill = technic(10, &[], [0, 0], true);
+        let template = engine::ActionDef {
+            category: engine::ActionCategory::Technic,
+            target: engine::TargetRule::SingleEnemy,
+            mp_cost: 10,
+            mp_per_target: false,
+            duration_ticks: 12,
+            effect: engine::Effect::PhysicalDamage {
+                power: 20,
+                element: None,
+            },
+            also: None,
+            melee: true,
+            hits: 1,
+            secondary: None,
+            shape: engine::Shape::default(),
+        };
+
+        let plain = skill_action(&template, &skill, &[0]);
+        let raised = skill_action(&template, &skill, &[0, 0, 0, 0, 1]);
+
+        assert_eq!(plain, template);
+        assert_eq!(raised.mp_cost, 8, "level 3 took a fifth off");
+        let engine::Effect::PhysicalDamage { power, .. } = raised.effect else {
+            panic!("still a blow");
+        };
+        assert_eq!(power, 20 + 10 + 20 + 30);
     }
 }

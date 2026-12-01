@@ -73,9 +73,15 @@ pub struct Known {
     /// Weapons, armor and accessories held, worn or seen in a shop.
     #[serde(default)]
     pub equipment: BTreeSet<EquipmentId>,
+    /// Loot held.
+    #[serde(default)]
+    pub loot: BTreeSet<crate::LootId>,
     /// Spells and technics a party member has known.
     #[serde(default)]
     pub actions: BTreeSet<engine::ActionId>,
+    /// Story scenes and party conversations seen.
+    #[serde(default)]
+    pub dialogues: BTreeSet<crate::DialogueId>,
 }
 
 /// The story flag that opens the Multiplayer; a later arc sets it.
@@ -133,6 +139,9 @@ pub struct Save {
     pub inventory: BTreeMap<ItemId, u16>,
     /// Weapons and armor not worn, by id (never zero).
     pub bag: BTreeMap<EquipmentId, u16>,
+    /// Loot carried (only worth selling).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub loot: BTreeMap<crate::LootId, u16>,
     /// Tools carried for good.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub tools: BTreeSet<ToolId>,
@@ -242,16 +251,20 @@ pub struct HeroState {
     pub hp: u32,
     /// Current MP.
     pub mp: u16,
-    /// Worn weapon.
-    pub weapon: Option<EquipmentId>,
-    /// Worn armor.
-    pub armor: Option<EquipmentId>,
-    /// Worn accessory.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub accessory: Option<EquipmentId>,
-    /// A guest: fights on its own AI; the player does not command it.
+    /// What it wears, by slot.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub gear: BTreeMap<crate::def::Slot, EquipmentId>,
+    /// A guest: fights on its own AI; the player does not command it, nor
+    /// changes its gear or skills.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub guest: bool,
+    /// A guest's skills for this stay, each at level 1: set when it joins,
+    /// never raised.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub guest_skills: Vec<engine::ActionId>,
+    /// Its Mastery: level, experience, skills.
+    #[serde(default)]
+    pub mastery: crate::mastery::HeroMastery,
 }
 
 impl Save {
@@ -275,6 +288,7 @@ impl Save {
             benched: BTreeMap::new(),
             inventory: start.inventory.clone(),
             bag: BTreeMap::new(),
+            loot: BTreeMap::new(),
             tools: BTreeSet::new(),
             quest_items: BTreeSet::new(),
             banter_seen: BTreeSet::new(),
@@ -307,11 +321,22 @@ impl HeroState {
             xp: 0,
             hp: 0,
             mp: 0,
-            weapon: def.and_then(|def| def.weapon.clone()),
-            armor: def.and_then(|def| def.armor.clone()),
-            accessory: def.and_then(|def| def.accessory.clone()),
+            gear: def.map_or_else(BTreeMap::new, |def| def.gear.clone()),
             guest: false,
+            guest_skills: Vec::new(),
+            mastery: crate::mastery::HeroMastery::default(),
         };
+        if let Some(def) = def {
+            state.mastery.level = def.mastery.level;
+            for raise in &def.mastery.skills {
+                state
+                    .mastery
+                    .skills
+                    .entry(raise.skill.clone())
+                    .or_default()
+                    .push(raise.pick);
+            }
+        }
         if let Some(stats) = world.hero_stats(&state) {
             state.hp = stats.max_hp;
             state.mp = stats.max_mp;
@@ -331,6 +356,7 @@ impl HeroState {
     /// the new levels add.
     pub fn gain_xp(&mut self, world: &World, xp: u32) -> u8 {
         let before = world.hero_stats(self);
+        self.mastery.gain_xp(xp);
         let (level, progress) = progression::add_xp(self.level, self.xp, xp);
         let gained = level - self.level;
         self.level = level;

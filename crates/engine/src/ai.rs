@@ -16,7 +16,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::action::{ActionDef, TargetRule};
+use crate::action::{ActionDef, Effect, TargetRule};
 use crate::battle::{Battle, CommandKind};
 use crate::combatant::{Combatant, TurnState};
 use crate::gambit::Gambit;
@@ -323,6 +323,12 @@ pub enum IntentTarget {
     User,
 }
 
+/// How likely a foe fighting from afar is picked while a close-range ally
+/// of it stands, against 100 for the others.
+const RANGED_WEIGHT: u64 = 60;
+/// A Camouflage never makes it less than this likely, percent.
+const MIN_CAMOUFLAGE: u16 = 20;
+
 impl Battle {
     /// Keeps the intent of an engine-controlled combatant current: decided
     /// when it starts charging, decided again once it cannot be carried out.
@@ -346,10 +352,12 @@ impl Battle {
         let combatant = self.combatant(id)?;
         let intent = combatant.intent.as_ref()?;
         let (action, item) = self.action_of(id, &intent.kind);
-        let target = match self.actions.get(&action)?.target {
-            TargetRule::SingleEnemy | TargetRule::SingleAlly => IntentTarget::One {
-                target: intent.target?,
-            },
+        let target = match self.def_of(id, &action)?.target {
+            TargetRule::SingleEnemy | TargetRule::SingleAlly | TargetRule::OtherAlly => {
+                IntentTarget::One {
+                    target: intent.target?,
+                }
+            }
             TargetRule::AllEnemies | TargetRule::RandomEnemies => IntentTarget::Side {
                 side: combatant.side.opponent(),
             },
@@ -395,11 +403,16 @@ impl Battle {
             let Ok((action, _)) = self.resolve_command(actor, &kind) else {
                 continue;
             };
-            let def = self.actions[&action].clone();
+            let Some(def) = self.def_of(actor, &action).cloned() else {
+                continue;
+            };
             if self.check_usable(actor, &def).is_err() {
                 continue;
             }
             if !self.reaches_anyone(actor, &rule.target, &def) {
+                continue;
+            }
+            if self.already_on_itself(actor, &rule.target, &def) {
                 continue;
             }
 
@@ -424,6 +437,16 @@ impl Battle {
         }
 
         self.basic_attack(actor)
+    }
+
+    /// Whether the rule would put on its user a status the user still has
+    /// (a Flight still flying): the script moves on to its next rule.
+    fn already_on_itself(&self, actor: CombatantId, pick: &TargetPick, def: &ActionDef) -> bool {
+        let on_itself = matches!(pick, TargetPick::User) || def.target == TargetRule::User;
+        let Effect::ApplyStatus { status, .. } = def.effect else {
+            return false;
+        };
+        on_itself && self.combatants[usize::from(actor.0)].has_status(status)
     }
 
     /// Starts the waits of every `EveryFewActions` rule of the scripts.
@@ -505,7 +528,9 @@ impl Battle {
             let Ok((action, _)) = self.resolve_command(actor, &kind) else {
                 continue;
             };
-            let def = self.actions[&action].clone();
+            let Some(def) = self.def_of(actor, &action).cloned() else {
+                continue;
+            };
             if self.check_usable(actor, &def).is_err() {
                 continue;
             }
@@ -557,7 +582,10 @@ impl Battle {
         actor: CombatantId,
     ) -> (CommandKind, Option<CombatantId>) {
         let attack = self.combatants[usize::from(actor.0)].attack.clone();
-        let def = self.actions[&attack].clone();
+        let def = self
+            .def_of(actor, &attack)
+            .cloned()
+            .unwrap_or_else(|| self.actions[&attack].clone());
         let target = self.pick(actor, &TargetPick::RandomOpponent, &def);
         (CommandKind::Attack, target)
     }
@@ -659,8 +687,44 @@ impl Battle {
             TargetPick::LowestHpOpponent | TargetPick::LowestHpAlly | TargetPick::User => {
                 candidates.first().copied()
             }
+            TargetPick::RandomOpponent => self.weighted_pick(&candidates),
             _ => self.rng.pick(&candidates),
         }
+    }
+
+    /// A foe drawn by how easy it is to pick: one fighting from afar weighs
+    /// less while a close-range ally of it stands, a camouflaged one less
+    /// still (never below 20% of the usual).
+    fn weighted_pick(&mut self, candidates: &[CombatantId]) -> Option<CombatantId> {
+        let weights: Vec<u64> = candidates
+            .iter()
+            .map(|&id| {
+                let c = &self.combatants[usize::from(id.0)];
+                let shielded = c.ranged
+                    && self
+                        .combatants
+                        .iter()
+                        .any(|o| o.side == c.side && !o.ranged && !o.is_out());
+                let mut weight: u64 = if shielded { RANGED_WEIGHT } else { 100 };
+                if c.has_status(StatusKind::Camouflage) {
+                    let percent = u64::from(c.potency(StatusKind::Camouflage).max(MIN_CAMOUFLAGE));
+                    weight = weight * percent / 100;
+                }
+                weight.max(1)
+            })
+            .collect();
+        let total: u64 = weights.iter().sum();
+        if total == 0 {
+            return None;
+        }
+        let mut roll = self.rng.below(total);
+        for (index, weight) in weights.iter().enumerate() {
+            if roll < *weight {
+                return candidates.get(index).copied();
+            }
+            roll -= weight;
+        }
+        candidates.last().copied()
     }
 }
 
@@ -793,6 +857,53 @@ mod tests {
 
         assert_eq!(kind, CommandKind::Attack);
         assert_eq!(target, Some(CombatantId(0)));
+    }
+
+    #[test]
+    fn a_buff_on_itself_it_still_has_is_skipped_for_the_next_rule() {
+        let mut enemy = mage_with(vec![
+            rule(
+                Condition::UserLacksStatus {
+                    status: StatusKind::Slow,
+                },
+                AiAct::Action {
+                    id: ActionId::new("haste"),
+                },
+                TargetPick::User,
+            ),
+            rule(
+                Condition::UserLacksStatus {
+                    status: StatusKind::Slow,
+                },
+                AiAct::Action {
+                    id: ActionId::new("fire"),
+                },
+                TargetPick::RandomOpponent,
+            ),
+        ]);
+        enemy.actions.push(ActionId::new("haste"));
+        let setup = catalog_setup(vec![fighter("hero")], vec![enemy]);
+        let mut battle = Battle::new(setup, 5, PartyControl::Player).unwrap();
+        let mage = CombatantId(1);
+        let haste = CommandKind::Action {
+            id: ActionId::new("haste"),
+        };
+        assert_eq!(battle.decide(mage).0, haste);
+
+        battle
+            .combatant_mut(mage)
+            .statuses
+            .push(crate::status::ActiveStatus::new(
+                StatusKind::Haste,
+                Some(300),
+            ));
+
+        assert_eq!(
+            battle.decide(mage).0,
+            CommandKind::Action {
+                id: ActionId::new("fire")
+            }
+        );
     }
 
     #[test]

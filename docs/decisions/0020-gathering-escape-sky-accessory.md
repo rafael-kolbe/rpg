@@ -1,6 +1,6 @@
 # 0020 — Gathering, escape offers, the sky, the accessory slot
 
-- **Status:** accepted
+- **Status:** accepted; the accessory slot is one of eight since 0034
 - **Date:** 2026-11-26
 
 ## Context

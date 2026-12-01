@@ -102,9 +102,9 @@ impl GambitSet {
                     continue;
                 };
                 let wanted = match id.as_str() {
-                    "hi-potion" => hi_potion,
-                    "potion" => potion,
-                    "ether" => ether,
+                    "strong-health-potion" => hi_potion,
+                    "health-potion" | "light-health-potion" => potion,
+                    "mana-potion" | "light-mana-potion" => ether,
                     _ => continue,
                 };
                 match &mut gambit.when {
@@ -146,7 +146,7 @@ mod tests {
         };
         gambits.iter().find_map(|g| match (&g.act, &g.when) {
             (AiAct::Item { id }, GambitCondition::HpBelow { percent })
-                if id.as_str() == "potion" =>
+                if id.as_str() == "health-potion" =>
             {
                 Some(*percent)
             }

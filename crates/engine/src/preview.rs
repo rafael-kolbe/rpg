@@ -13,14 +13,12 @@ use serde::{Deserialize, Serialize};
 use crate::action::{ActionDef, Effect, TargetRule};
 use crate::battle::{Battle, CommandKind};
 use crate::combatant::Combatant;
-use crate::damage::{
-    MAX_DAMAGE, after_defense, heal, hit_chance, magical_base, physical_base, scale, status_chance,
-    with_variance,
-};
+use crate::damage::{MAX_DAMAGE, after_defense, hit_chance, scale, status_chance, with_variance};
 use crate::effects::{Delivery, ElementPart, Modifiers, elemental_part, finish};
 use crate::element::{Attunement, Element};
-use crate::ids::CombatantId;
-use crate::stats::{Stats, from_item};
+use crate::ids::{CombatantId, Side};
+use crate::setup::CombatantSetup;
+use crate::stats::Stats;
 use crate::status::StatusKind;
 
 /// What an action would do to one target.
@@ -41,15 +39,11 @@ pub enum Preview {
         /// Chance to hit, for a physical blow the target can dodge.
         hit_percent: Option<u8>,
     },
-    /// HP it would restore.
+    /// HP a blow would give back instead of taking (the target absorbs its
+    /// element). Healing itself shows no number before it lands.
     Heal {
         /// HP.
         amount: u32,
-    },
-    /// MP it would restore.
-    RestoreMp {
-        /// MP.
-        amount: u16,
     },
     /// HP the target would come back with.
     Revive {
@@ -97,7 +91,7 @@ impl Battle {
             return Vec::new();
         }
         let (action, _) = self.action_of(actor, kind);
-        let Some(def) = self.actions.get(&action) else {
+        let Some(def) = self.def_of(actor, &action) else {
             return Vec::new();
         };
         self.combatants
@@ -106,7 +100,9 @@ impl Battle {
             // Nothing shows over a foe that was not analyzed.
             .filter(|c| known(user, c).is_open())
             .filter(|c| match def.target {
-                TargetRule::SingleEnemy | TargetRule::SingleAlly => Some(c.id) == target,
+                TargetRule::SingleEnemy | TargetRule::SingleAlly | TargetRule::OtherAlly => {
+                    Some(c.id) == target
+                }
                 TargetRule::User => c.id == actor,
                 TargetRule::AllEnemies | TargetRule::AllAllies | TargetRule::RandomEnemies => true,
             })
@@ -121,18 +117,47 @@ impl Battle {
     }
 }
 
+/// What `def` from a hero set up as `user` would do to a monster set up as
+/// `target`, all of it known: the number a battle shows over an analyzed
+/// foe (no critical, no roll). For the wiki's damage calculator.
+#[must_use]
+pub fn preview_against(
+    user: &CombatantSetup,
+    def: &ActionDef,
+    target: &CombatantSetup,
+) -> Option<Preview> {
+    let user = Combatant::new(CombatantId(0), Side::Party, user.clone(), true);
+    let target = Combatant::new(CombatantId(1), Side::Enemies, target.clone(), false);
+    preview_with(&user, def, &target, Knowledge(Some(&target)))
+}
+
 /// What `def` from `user` would do to `target`, as far as `user` knows
 /// `target` ([`known`]).
 pub(crate) fn preview_on(user: &Combatant, def: &ActionDef, target: &Combatant) -> Option<Preview> {
-    let known = known(user, target);
+    preview_with(user, def, target, known(user, target))
+}
+
+fn preview_with(
+    user: &Combatant,
+    def: &ActionDef,
+    target: &Combatant,
+    known: Knowledge,
+) -> Option<Preview> {
     let delivery = Delivery::of(def, &user.stats.attributes);
     match &def.effect {
         Effect::PhysicalDamage { power, element } => {
-            let raw = after_defense(
-                *power,
-                known.stats().map_or(0, Stats::defense),
-                physical_base(user.stats.attack(def.melee), user.stats.level),
+            let ignore = u16::from(
+                def.shape
+                    .ignore_defense
+                    .saturating_add(user.stats.equipment.ignore_defense)
+                    .min(100),
             );
+            let defense = known
+                .stats()
+                .map_or(0, |stats| stats.defense() * (100 - ignore) / 100);
+            let raw = after_defense(user.blow_attack(true, def.melee), *power, defense);
+            let size = crate::size::size_percent(user.stats.equipment.weapon, target.size, 0);
+            let raw = raw * u64::from(size) / 100;
             let raw = scale(raw, delivery.amount_bp);
             let can_evade =
                 !target.has_status(StatusKind::Sleep) && !target.has_status(StatusKind::Distracted);
@@ -155,9 +180,9 @@ pub(crate) fn preview_on(user: &Combatant, def: &ActionDef, target: &Combatant) 
         }
         Effect::MagicalDamage { power, element } => {
             let raw = after_defense(
+                user.blow_attack(false, def.melee),
                 *power,
                 known.stats().map_or(0, Stats::magic_defense),
-                magical_base(user.stats.magic_attack(), user.stats.level),
             );
             let raw = scale(raw, delivery.amount_bp);
             Some(damage_preview(
@@ -169,23 +194,6 @@ pub(crate) fn preview_on(user: &Combatant, def: &ActionDef, target: &Combatant) 
                 None,
             ))
         }
-        Effect::Heal { power } => {
-            let amount = heal(*power, user.stats.level, user.stats.attributes.magic);
-            Some(Preview::Heal {
-                amount: clamp_u32(scale(amount, delivery.amount_bp).min(MAX_DAMAGE)),
-            })
-        }
-        Effect::RestoreHp { amount } => Some(Preview::Heal {
-            amount: clamp_u32(
-                from_item(u64::from(*amount), target.stats.attributes.vitality).min(MAX_DAMAGE),
-            ),
-        }),
-        Effect::RestoreMp { amount } => Some(Preview::RestoreMp {
-            amount: u16::try_from(
-                from_item(u64::from(*amount), target.stats.attributes.spirit).min(MAX_DAMAGE),
-            )
-            .unwrap_or(u16::MAX),
-        }),
         Effect::Revive { hp_percent } => Some(Preview::Revive {
             hp: clamp_u32((u64::from(target.stats.max_hp) * u64::from(*hp_percent) / 100).max(1)),
         }),
@@ -208,9 +216,17 @@ pub(crate) fn preview_on(user: &Combatant, def: &ActionDef, target: &Combatant) 
             })
         }
         Effect::RemoveStatus { .. }
+        | Effect::ApplyRandomStatuses { .. }
+        // Healing shows no number before it lands (a potion's is a roll).
+        | Effect::Heal { .. }
+        | Effect::RestoreHp { .. }
+        | Effect::RestoreMp { .. }
+        | Effect::DrainMp { .. }
+        | Effect::GiveMp { .. }
+        | Effect::Dispel { .. }
         | Effect::Identify
         | Effect::Devour
-        | Effect::Steal
+        | Effect::Steal { .. }
         | Effect::Flee
         | Effect::Reanimate { .. }
         | Effect::Summon { .. } => None,

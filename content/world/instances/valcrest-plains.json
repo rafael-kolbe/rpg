@@ -11,6 +11,7 @@
       "events": [{"dialogue": "plains-gate-closing", "when": {"requires": ["elemental-met"], "forbids": ["plains-closed"]}}]
     },
     "east-road": {
+      "label": "label-dirt-road",
       "x": 790,
       "y": 560,
       "kind": {"type": "path"},
@@ -25,6 +26,7 @@
       "thoughts": [{"key": "default", "count": 1}]
     },
     "riverside-path": {
+      "label": "label-riverside-path",
       "x": 860,
       "y": 790,
       "kind": {"type": "path"},
@@ -53,17 +55,18 @@
       "x": 320,
       "y": 860,
       "label": "label-herb-bank",
-      "kind": {"type": "gather", "quest": "herb-gathering", "min": 2, "max": 4, "encounters": [{"weight": 3, "monsters": ["river-crocodile"]}, {"weight": 3, "monsters": ["stonecrab", "stonecrab"]}, {"weight": 3, "monsters": ["giant-bullfrog", "giant-bullfrog"]}, {"weight": 2, "monsters": ["river-crocodile", "giant-bullfrog"]}, {"weight": 2, "monsters": ["stonecrab", "giant-bullfrog"]}, {"weight": 1, "monsters": ["giant-bullfrog", "giant-bullfrog", "stonecrab"]}, {"weight": 1, "monsters": ["river-crocodile", "river-crocodile"]}]},
+      "kind": {"type": "gather", "quest": "herb-gathering", "min": 2, "max": 4, "encounters": [{"weight": 7, "monsters": ["river-crocodile"]}, {"weight": 2, "monsters": ["stonecrab", "stonecrab"]}, {"weight": 2, "monsters": ["giant-bullfrog", "giant-bullfrog"]}, {"weight": 4, "monsters": ["river-crocodile", "giant-bullfrog"]}, {"weight": 1, "monsters": ["stonecrab", "giant-bullfrog"]}, {"weight": 1, "monsters": ["giant-bullfrog", "giant-bullfrog", "stonecrab"]}, {"weight": 3, "monsters": ["river-crocodile", "river-crocodile"]}]},
       "thoughts": [{"key": "default", "count": 2}]
     },
     "river-end": {
       "x": 110,
       "y": 870,
       "label": "label-river-end",
-      "kind": {"type": "chest", "flag": "river-end-chest", "items": {"hi-potion": 2, "ether": 1}, "kalds": 200},
+      "kind": {"type": "chest", "flag": "river-end-chest", "items": {"strong-health-potion": 2, "mana-potion": 1}, "kalds": 200},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "meadow": {
+      "label": "label-windy-meadow",
       "x": 600,
       "y": 560,
       "kind": {"type": "path"},
@@ -80,10 +83,11 @@
       "x": 650,
       "y": 400,
       "label": "label-abandoned-cart",
-      "kind": {"type": "chest", "flag": "abandoned-cart-chest", "items": {"potion": 3, "antidote": 2}, "kalds": 120},
+      "kind": {"type": "chest", "flag": "abandoned-cart-chest", "items": {"health-potion": 3, "antidote": 2}, "kalds": 120},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "tall-grass": {
+      "label": "label-tall-grass",
       "x": 700,
       "y": 270,
       "kind": {"type": "path"},
@@ -111,6 +115,7 @@
       "thoughts": [{"key": "default", "count": 1}]
     },
     "nw-hill": {
+      "label": "label-grassy-hill",
       "x": 310,
       "y": 260,
       "kind": {"type": "path"},
@@ -162,13 +167,13 @@
       "b": "river-ford",
       "chance": 35,
       "encounters": [
-        {"weight": 3, "monsters": ["river-crocodile"]},
+        {"weight": 5, "monsters": ["river-crocodile"]},
         {"weight": 3, "monsters": ["stonecrab", "stonecrab"]},
         {"weight": 3, "monsters": ["giant-bullfrog", "giant-bullfrog"]},
-        {"weight": 2, "monsters": ["river-crocodile", "giant-bullfrog"]},
+        {"weight": 3, "monsters": ["river-crocodile", "giant-bullfrog"]},
         {"weight": 2, "monsters": ["stonecrab", "giant-bullfrog"]},
         {"weight": 1, "monsters": ["giant-bullfrog", "giant-bullfrog", "stonecrab"]},
-        {"weight": 1, "monsters": ["river-crocodile", "river-crocodile"]}
+        {"weight": 2, "monsters": ["river-crocodile", "river-crocodile"]}
       ]
     },
     {
@@ -176,13 +181,13 @@
       "b": "reed-bank",
       "chance": 40,
       "encounters": [
-        {"weight": 3, "monsters": ["river-crocodile"]},
+        {"weight": 5, "monsters": ["river-crocodile"]},
         {"weight": 3, "monsters": ["stonecrab", "stonecrab"]},
         {"weight": 3, "monsters": ["giant-bullfrog", "giant-bullfrog"]},
-        {"weight": 2, "monsters": ["river-crocodile", "giant-bullfrog"]},
+        {"weight": 3, "monsters": ["river-crocodile", "giant-bullfrog"]},
         {"weight": 2, "monsters": ["stonecrab", "giant-bullfrog"]},
         {"weight": 1, "monsters": ["giant-bullfrog", "giant-bullfrog", "stonecrab"]},
-        {"weight": 1, "monsters": ["river-crocodile", "river-crocodile"]}
+        {"weight": 2, "monsters": ["river-crocodile", "river-crocodile"]}
       ]
     },
     {
@@ -190,13 +195,13 @@
       "b": "herb-bank",
       "chance": 40,
       "encounters": [
-        {"weight": 3, "monsters": ["river-crocodile"]},
+        {"weight": 5, "monsters": ["river-crocodile"]},
         {"weight": 3, "monsters": ["stonecrab", "stonecrab"]},
         {"weight": 3, "monsters": ["giant-bullfrog", "giant-bullfrog"]},
-        {"weight": 2, "monsters": ["river-crocodile", "giant-bullfrog"]},
+        {"weight": 3, "monsters": ["river-crocodile", "giant-bullfrog"]},
         {"weight": 2, "monsters": ["stonecrab", "giant-bullfrog"]},
         {"weight": 1, "monsters": ["giant-bullfrog", "giant-bullfrog", "stonecrab"]},
-        {"weight": 1, "monsters": ["river-crocodile", "river-crocodile"]}
+        {"weight": 2, "monsters": ["river-crocodile", "river-crocodile"]}
       ]
     },
     {
@@ -204,13 +209,13 @@
       "b": "river-end",
       "chance": 45,
       "encounters": [
-        {"weight": 3, "monsters": ["river-crocodile"]},
+        {"weight": 5, "monsters": ["river-crocodile"]},
         {"weight": 3, "monsters": ["stonecrab", "stonecrab"]},
         {"weight": 3, "monsters": ["giant-bullfrog", "giant-bullfrog"]},
-        {"weight": 2, "monsters": ["river-crocodile", "giant-bullfrog"]},
+        {"weight": 3, "monsters": ["river-crocodile", "giant-bullfrog"]},
         {"weight": 2, "monsters": ["stonecrab", "giant-bullfrog"]},
         {"weight": 1, "monsters": ["giant-bullfrog", "giant-bullfrog", "stonecrab"]},
-        {"weight": 1, "monsters": ["river-crocodile", "river-crocodile"]}
+        {"weight": 2, "monsters": ["river-crocodile", "river-crocodile"]}
       ]
     },
     {

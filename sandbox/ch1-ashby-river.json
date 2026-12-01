@@ -19,9 +19,9 @@
       "giant-bullfrog"
     ],
     "inventory": {
-      "potion": 5,
-      "hi-potion": 2,
-      "ether": 2
+      "health-potion": 5,
+      "strong-health-potion": 2,
+      "mana-potion": 2
     }
   }
 }

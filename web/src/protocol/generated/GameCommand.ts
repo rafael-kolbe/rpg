@@ -4,6 +4,7 @@ import type { ItemId } from "./ItemId";
 import type { NodeId } from "./NodeId";
 import type { QuestId } from "./QuestId";
 import type { ShopGood } from "./ShopGood";
+import type { SkillId } from "./SkillId";
 import type { Slot } from "./Slot";
 
 /**
@@ -61,4 +62,20 @@ hero: number, } | { "type": "accept_quest",
 /**
  * The mission.
  */
-quest: QuestId, };
+quest: QuestId, } | { "type": "raise_skill", 
+/**
+ * Party index of the hero.
+ */
+hero: number, 
+/**
+ * The skill.
+ */
+skill: SkillId, 
+/**
+ * Which option of the level (0 for the first).
+ */
+pick: number, } | { "type": "reset_mastery", 
+/**
+ * Party index of the hero.
+ */
+hero: number, };

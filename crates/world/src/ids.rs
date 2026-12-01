@@ -90,8 +90,13 @@ content_id!(
 );
 content_id!(
     /// An item the story hands the party to carry until a scene takes it
-    /// (`healing-pills`): never used in battle, never sold.
+    /// (`healing-pills`), or what a collecting mission asks for
+    /// (`rat-tail`): never used in battle, never sold.
     QuestItemId
+);
+content_id!(
+    /// Something a monster leaves that is only worth selling (`goblin-fang`).
+    LootId
 );
 
 /// Where the player stands: a node of an instance.

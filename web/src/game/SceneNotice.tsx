@@ -44,12 +44,22 @@ export function SceneNotice({ scene, onContinue }: Props) {
           t('ui-found-item', { name: t(`quest-item-${item}`), count: 1 }),
         ),
         ...rewards.equipment.map((piece) => t(`equipment-${piece}`)),
+        ...Object.entries(rewards.loot).map(([loot, count]) =>
+          t('ui-found-item', { name: t(`loot-${loot}`), count: count ?? 0 }),
+        ),
+        ...rewards.collected.map(([item, count]) =>
+          t('ui-found-item', { name: t(`quest-item-${item}`), count }),
+        ),
         ...rewards.gathered.map(([quest, count]) =>
           t('ui-gathered', { quest: t(`quest-${quest}`), count }),
         ),
         ...rewards.levelUps.flatMap((up) => [
-          t('ui-level-up', { name: t(`hero-${up.hero}`), level: up.level }),
-          ...up.learned.map((action) => t('ui-learned', { action: t(`action-${action}`) })),
+          ...(up.level === null
+            ? []
+            : [t('ui-level-up', { name: t(`hero-${up.hero}`), level: up.level })]),
+          ...(up.mastery === null
+            ? []
+            : [t('ui-mastery-up', { name: t(`hero-${up.hero}`), level: up.mastery })]),
         ]),
         ...rewards.questsDone.map((quest) => t('ui-quest-done', { name: t(`quest-${quest}`) })),
       ]

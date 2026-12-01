@@ -12,7 +12,7 @@ use engine::{
 };
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
-use world::def::{NodeKind, Rank, Slot};
+use world::def::{Rank, Slot};
 use world::mastery::{self, Budget, SkillKind, Trait, TreeDef};
 use world::{ClassId, InstanceId, Known, MonsterId, SkillId, World};
 
@@ -29,8 +29,10 @@ pub struct Wiki {
     pub actions: Vec<WikiAction>,
     /// Items and the action each performs.
     pub items: BTreeMap<ItemId, WikiItem>,
-    /// Weapons and armor.
+    /// Weapons, armor, shields, capes and accessories.
     pub equipment: Vec<WikiEquipment>,
+    /// What monsters leave that is only worth selling.
+    pub loot: Vec<WikiLoot>,
     /// Every status (battle rules show whole in every wiki).
     pub statuses: Vec<StatusKind>,
     /// Every element and how it stands against the others.
@@ -39,6 +41,8 @@ pub struct Wiki {
     pub chart: Vec<AtLevel<ChartRow>>,
     /// Every class and its Mastery Tree (rules: shown whole in every wiki).
     pub classes: Vec<WikiClass>,
+    /// Places and what each node holds.
+    pub instances: Vec<crate::wiki_instances::WikiInstance>,
 }
 
 /// A class and its Mastery Tree.
@@ -81,6 +85,11 @@ pub struct WikiSkill {
     pub levels: Vec<Vec<WikiLevelOption>>,
     /// Points each level costs.
     pub costs: Vec<u32>,
+    /// The element of its action (a passive's: none), shown even before the
+    /// player has seen the action.
+    pub element: Option<Element>,
+    /// The MP its action costs (a passive's: 0).
+    pub mp_cost: u16,
 }
 
 /// A skill needed first, at a level.
@@ -107,44 +116,49 @@ pub struct WikiLevelOption {
 }
 
 impl WikiClass {
-    fn of(id: &ClassId, tree: &TreeDef) -> Self {
+    fn of(id: &ClassId, tree: &TreeDef, actions: &BTreeMap<ActionId, ActionDef>) -> Self {
         let skills = tree
             .skills
             .iter()
-            .map(|(skill_id, skill)| WikiSkill {
-                id: skill_id.clone(),
-                kind: skill.kind,
-                path: skill.path.clone(),
-                core: skill.core,
-                heals: skill.heals,
-                at: skill.at,
-                requires: skill
-                    .requires
-                    .iter()
-                    .map(|(skill, &level)| WikiRequirement {
-                        skill: skill.clone(),
-                        level,
-                    })
-                    .collect(),
-                levels: skill
-                    .levels
-                    .iter()
-                    .map(|options| {
-                        options
-                            .iter()
-                            .map(|o| WikiLevelOption {
-                                pick: o.pick,
-                                numbers: o.numbers.clone(),
-                            })
-                            .collect()
-                    })
-                    .collect(),
-                costs: (1..=5)
-                    .map(|level| {
-                        mastery::cost_to(skill.kind, level)
-                            - mastery::cost_to(skill.kind, level - 1)
-                    })
-                    .collect(),
+            .map(|(skill_id, skill)| {
+                let action = actions.get(&ActionId::new(skill_id.as_str()));
+                WikiSkill {
+                    id: skill_id.clone(),
+                    kind: skill.kind,
+                    path: skill.path.clone(),
+                    core: skill.core,
+                    heals: skill.heals,
+                    at: skill.at,
+                    requires: skill
+                        .requires
+                        .iter()
+                        .map(|(skill, &level)| WikiRequirement {
+                            skill: skill.clone(),
+                            level,
+                        })
+                        .collect(),
+                    levels: skill
+                        .levels
+                        .iter()
+                        .map(|options| {
+                            options
+                                .iter()
+                                .map(|o| WikiLevelOption {
+                                    pick: o.pick,
+                                    numbers: o.numbers.clone(),
+                                })
+                                .collect()
+                        })
+                        .collect(),
+                    costs: (1..=5)
+                        .map(|level| {
+                            mastery::cost_to(skill.kind, level)
+                                - mastery::cost_to(skill.kind, level - 1)
+                        })
+                        .collect(),
+                    element: action.and_then(|a| a.effect.element()),
+                    mp_cost: action.map_or(0, |a| a.mp_cost),
+                }
             })
             .collect();
         Self {
@@ -270,7 +284,8 @@ pub struct WikiElement {
     pub element: Element,
     /// Its tier, 1 to 3.
     pub tier: u8,
-    /// The element it beats (tier 1 cycle).
+    /// The element it beats: the tier 1 cycle, and for Lava, Ice, Lightning
+    /// and Shadow what their tier 1 relative beats.
     pub beats: Option<Element>,
     /// The element paired with it: each strong against the other.
     pub pair: Option<Element>,
@@ -368,12 +383,32 @@ pub struct WikiAction {
 pub struct WikiEquipment {
     /// Its id.
     pub id: String,
-    /// Weapon or armor.
+    /// Where it goes.
     pub slot: Slot,
+    /// The base level needed to wear it.
+    pub level: u8,
+    /// Its listed price (shops buy it back for a fifth).
+    pub price: u32,
+    /// Its kind: the weapon, armor or shield kind (name:
+    /// `ui-wiki-kind-<kind>`); none for capes and accessories.
+    pub kind: Option<String>,
     /// Classes that can use it.
     pub classes: Vec<String>,
     /// Its numbers by name (attack, defense, accuracy…), the non-zero ones.
     pub stats: BTreeMap<String, u16>,
+    /// How rare it is.
+    pub rarity: Rarity,
+}
+
+/// Loot: only worth selling.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct WikiLoot {
+    /// Its id (name: `loot-<id>`).
+    pub id: String,
+    /// What a shop pays for one.
+    pub price: u32,
     /// How rare it is.
     pub rarity: Rarity,
 }
@@ -417,6 +452,11 @@ pub enum DropKind {
     Item,
     /// A weapon, armor or accessory.
     Equipment,
+    /// Loot, only worth selling.
+    Loot,
+    /// What a collecting mission asks for: it drops only while the mission
+    /// is taken.
+    Quest,
 }
 
 impl WikiElement {
@@ -424,7 +464,7 @@ impl WikiElement {
         Self {
             element,
             tier: element.tier(),
-            beats: element.beats(),
+            beats: element.beats().or_else(|| element.overwhelms()),
             pair: element.pair(),
             undermines: element.undermines(),
         }
@@ -435,7 +475,7 @@ impl Wiki {
     /// The wiki of the loaded content.
     #[must_use]
     pub fn of(world: &World) -> Self {
-        let found = places_of_monsters(world);
+        let found = world.places_of_monsters();
         let mut monsters: Vec<WikiMonster> = world
             .map
             .monsters
@@ -457,7 +497,16 @@ impl Wiki {
                 rarity: def.rarity,
                 id: id.to_string(),
                 slot: def.slot,
-                classes: def.classes.iter().map(ToString::to_string).collect(),
+                level: def.level,
+                price: def.price,
+                kind: kind_of(def),
+                classes: world
+                    .map
+                    .classes
+                    .iter()
+                    .filter(|(_, class)| class.gear.fits(def))
+                    .map(|(class, _)| class.to_string())
+                    .collect(),
                 stats: [
                     ("attack", def.attack),
                     ("defense", def.defense),
@@ -473,6 +522,7 @@ impl Wiki {
             })
             .collect();
         Self {
+            instances: crate::wiki_instances::instances(world),
             monsters,
             actions,
             statuses: StatusKind::ALL.to_vec(),
@@ -482,7 +532,7 @@ impl Wiki {
                 .map
                 .trees
                 .iter()
-                .map(|(id, tree)| WikiClass::of(id, tree))
+                .map(|(id, tree)| WikiClass::of(id, tree, &world.actions))
                 .collect(),
             items: world
                 .items
@@ -496,8 +546,33 @@ impl Wiki {
                 })
                 .collect(),
             equipment,
+            loot: world
+                .map
+                .loot
+                .iter()
+                .map(|(id, def)| WikiLoot {
+                    id: id.to_string(),
+                    price: def.price,
+                    rarity: def.rarity,
+                })
+                .collect(),
         }
     }
+}
+
+/// A piece's kind, as its wiki name says it (`sword`, `metal`, `heavy`).
+fn kind_of(def: &world::def::EquipmentDef) -> Option<String> {
+    let name = |value: serde_json::Value| value.as_str().map(str::to_owned);
+    def.weapon
+        .and_then(|w| serde_json::to_value(w).ok().and_then(name))
+        .or_else(|| {
+            def.armor
+                .and_then(|a| serde_json::to_value(a).ok().and_then(name))
+        })
+        .or_else(|| {
+            def.shield
+                .and_then(|s| serde_json::to_value(s).ok().and_then(name))
+        })
 }
 
 impl Wiki {
@@ -505,12 +580,24 @@ impl Wiki {
     /// seen in a shop, the actions the party knew and those of the monsters
     /// and items listed. The battle rules show whole.
     #[must_use]
-    pub fn known_to(world: &World, known: &Known) -> Self {
+    pub fn known_to(
+        world: &World,
+        known: &Known,
+        explored: &std::collections::BTreeSet<world::Position>,
+    ) -> Self {
         let mut wiki = Self::of(world);
+        crate::wiki_instances::seen(
+            &mut wiki.instances,
+            explored,
+            &known.monsters,
+            &known.dialogues,
+        );
         wiki.monsters.retain(|m| known.monsters.contains(&m.id));
         wiki.items.retain(|item, _| known.items.contains(item));
         wiki.equipment
             .retain(|e| known.equipment.iter().any(|id| id.as_str() == e.id));
+        wiki.loot
+            .retain(|l| known.loot.iter().any(|id| id.as_str() == l.id));
         let shown: std::collections::BTreeSet<&ActionId> = known
             .actions
             .iter()
@@ -555,7 +642,27 @@ fn loot_of(world: &World, def: &world::def::MonsterDef) -> Vec<WikiDrop> {
             .get(&d.id)
             .map_or_else(Rarity::default, |e| e.rarity),
     });
-    let mut loot: Vec<WikiDrop> = items.chain(equipment).collect();
+    let sold = def.loot.iter().map(|d| WikiDrop {
+        kind: DropKind::Loot,
+        id: d.id.to_string(),
+        chance: d.chance.basis_points(),
+        min: d.count.0,
+        max: d.count.1,
+        rarity: world
+            .map
+            .loot
+            .get(&d.id)
+            .map_or_else(Rarity::default, |l| l.rarity),
+    });
+    let quest = def.quest_drop.iter().map(|d| WikiDrop {
+        kind: DropKind::Quest,
+        id: d.item.to_string(),
+        chance: d.chance.basis_points(),
+        min: 1,
+        max: 1,
+        rarity: Rarity::default(),
+    });
+    let mut loot: Vec<WikiDrop> = items.chain(equipment).chain(sold).chain(quest).collect();
     loot.sort_by_key(|drop| std::cmp::Reverse(drop.chance));
     loot
 }
@@ -642,43 +749,4 @@ fn action_entry(world: &World, id: &ActionId, def: &ActionDef) -> WikiAction {
             .map(|(monster, _)| monster.clone())
             .collect(),
     }
-}
-
-/// Where each monster is met (encounters on trails, fixed fights, scenes),
-/// and whether it is the boss of a boss fight (its strongest foe).
-fn places_of_monsters(world: &World) -> BTreeMap<MonsterId, (Vec<InstanceId>, bool)> {
-    let mut found: BTreeMap<MonsterId, (Vec<InstanceId>, bool)> = BTreeMap::new();
-    let mut note = |monster: &MonsterId, instance: &InstanceId, boss: bool| {
-        let entry = found.entry(monster.clone()).or_default();
-        if !entry.0.contains(instance) {
-            entry.0.push(instance.clone());
-        }
-        entry.1 |= boss;
-    };
-    for (instance_id, instance) in &world.map.instances {
-        for trail in &instance.trails {
-            for group in &trail.encounters {
-                for monster in &group.monsters {
-                    note(monster, instance_id, false);
-                }
-            }
-        }
-        for node in instance.nodes.values() {
-            if let NodeKind::Battle { monsters, boss, .. } = &node.kind {
-                // The boss of a boss fight is its strongest foe, not its escort.
-                let level = |m: &MonsterId| {
-                    world
-                        .map
-                        .monsters
-                        .get(m)
-                        .map_or(0, |def| def.battle.stats.level)
-                };
-                let top = monsters.iter().map(level).max().unwrap_or(0);
-                for monster in monsters {
-                    note(monster, instance_id, *boss && level(monster) == top);
-                }
-            }
-        }
-    }
-    found
 }

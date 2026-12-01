@@ -1,15 +1,28 @@
 /** A part of the wiki: a list, or the page of one entry. */
 export type WikiSection =
-  'monsters' | 'items' | 'equipment' | 'actions' | 'classes' | 'elements' | 'statuses' | 'search'
+  | 'monsters'
+  | 'items'
+  | 'equipment'
+  | 'loot'
+  | 'actions'
+  | 'classes'
+  | 'instances'
+  | 'elements'
+  | 'statuses'
+  | 'calculator'
+  | 'search'
 
 const SECTIONS: readonly WikiSection[] = [
   'monsters',
   'items',
   'equipment',
+  'loot',
   'actions',
   'classes',
+  'instances',
   'elements',
   'statuses',
+  'calculator',
   'search',
 ]
 

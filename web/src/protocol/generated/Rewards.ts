@@ -2,6 +2,7 @@
 import type { EquipmentId } from "./EquipmentId";
 import type { ItemId } from "./ItemId";
 import type { LevelUp } from "./LevelUp";
+import type { LootId } from "./LootId";
 import type { QuestId } from "./QuestId";
 import type { QuestItemId } from "./QuestItemId";
 
@@ -40,4 +41,12 @@ equipment: Array<EquipmentId>,
 /**
  * Quest items the fallen left.
  */
-questItems: Array<QuestItemId>, };
+questItems: Array<QuestItemId>, 
+/**
+ * Loot dropped (only worth selling).
+ */
+loot: { [key in LootId]: number }, 
+/**
+ * What collecting missions got: the item, and how many.
+ */
+collected: Array<[QuestItemId, number]>, };

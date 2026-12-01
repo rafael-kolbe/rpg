@@ -3,4 +3,4 @@
 /**
  * Why a status ended.
  */
-export type StatusEndReason = "expired" | "cured" | "replaced" | "hit" | "gauge_full";
+export type StatusEndReason = "expired" | "cured" | "replaced" | "hit" | "gauge_full" | "dispelled" | "spent";

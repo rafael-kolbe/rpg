@@ -11,10 +11,10 @@ import { Button } from '../ui/Button.tsx'
 import { MenuList, type MenuEntry } from '../ui/MenuList.tsx'
 import { Window } from '../ui/Window.tsx'
 import { rememberedEntry, type RememberedCommand } from './action-memory.ts'
-import { describeAction, usableAction } from './commands.ts'
+import { describeAction, powerOf, usableAction } from './commands.ts'
 import { CommandHelp, type Help } from './CommandHelp.tsx'
 import { intentMessage } from './intents.ts'
-import { menuGrid } from './menu-grid.ts'
+import { menuOrder } from './menu-grid.ts'
 
 /** Where the player is in the command menu. */
 export type MenuLevel = 'root' | 'magic' | 'technic' | 'item'
@@ -181,9 +181,9 @@ function actionEntries(
   t: Translate,
 ): (Entry | null)[] {
   const known = actor.actions.filter((id) => catalog.actions[id]?.category === category)
-  return menuGrid(catalog.menu[category], known).map((id: ActionId | null) => {
-    const action = id === null ? undefined : catalog.actions[id]
-    if (id === null || action === undefined) return null
+  return menuOrder(catalog.menu[category], known).map((id: ActionId) => {
+    const action = catalog.actions[id]
+    if (action === undefined) return null
     const kind: CommandKind = { type: 'action', id }
     return {
       key: id,
@@ -198,6 +198,10 @@ function actionEntries(
             : t(action.mpPerTarget ? 'ui-mp-cost-per-target' : 'ui-mp-cost', {
                 cost: action.mpCost,
               }),
+        power: powerOf(t, action.numbers),
+        modifiers: Object.entries(action.modifiers).map(([name, change]) =>
+          t(`ui-modifier-${name}`, { value: change > 0 ? `+${change}` : `${change}` }),
+        ),
       },
     }
   })
@@ -209,7 +213,7 @@ function itemEntries(
   t: Translate,
 ): Entry[] {
   const counts = new Map(state.inventory.map(({ item, count }) => [item, count]))
-  const order = menuGrid(catalog.menu.items, [...counts.keys()]).filter((id) => id !== null)
+  const order = menuOrder(catalog.menu.items, [...counts.keys()])
   return order.map((item) => {
     const kind: CommandKind = { type: 'item', id: item }
     const action = usableAction(kind, actor, state, catalog)

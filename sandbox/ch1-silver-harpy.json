@@ -18,10 +18,10 @@
       "silver-harpy"
     ],
     "inventory": {
-      "potion": 5,
-      "hi-potion": 3,
-      "ether": 2,
-      "revive-feather": 2
+      "health-potion": 5,
+      "strong-health-potion": 3,
+      "mana-potion": 2,
+      "revival-stone": 2
     }
   }
 }

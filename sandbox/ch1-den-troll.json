@@ -15,8 +15,8 @@
       "hobgoblin"
     ],
     "inventory": {
-      "potion": 3,
-      "hi-potion": 1
+      "health-potion": 3,
+      "strong-health-potion": 1
     }
   }
 }

@@ -1,8 +1,9 @@
 import type { CombatantState } from '../protocol/generated/CombatantState.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
 import { Gauge } from '../ui/Gauge.tsx'
+import { Portrait } from '../avatars/Portrait.tsx'
+import { AnalysisIcons } from './AnalysisIcons.tsx'
 import { classNames } from '../utils/class-names.ts'
-import { initialsOf } from '../utils/initials.ts'
 import { isText, wordOf, type Popup, type Strike } from './popups.ts'
 import { StatusIcon } from './StatusIcon.tsx'
 import { Vitals } from './Vitals.tsx'
@@ -24,7 +25,7 @@ interface Props {
 }
 
 /**
- * One combatant: avatar placeholder, name, HP, MP and ATB under it, its
+ * One combatant: portrait, name, HP, MP and ATB under it, its
  * coming action, statuses and floating numbers.
  */
 export function CombatantView({
@@ -47,13 +48,11 @@ export function CombatantView({
     })
   }
   const name = t(combatant.name)
-  const distracted = combatant.statuses.some((s) => s.kind === 'distracted')
   const className = classNames(
     'combatant',
     `combatant--${combatant.side}`,
     combatant.hp === 0 && 'combatant--knocked-out',
     combatant.fled && 'combatant--fled',
-    distracted && 'combatant--distracted',
     targetable && 'combatant--targetable',
     cursor && 'combatant--cursor',
     choosing && 'combatant--choosing',
@@ -70,12 +69,8 @@ export function CombatantView({
       title={name}
     >
       <span className="combatant__avatar" aria-hidden="true" data-avatar={combatant.id}>
-        <svg viewBox="0 0 64 64">
-          <circle cx="32" cy="32" r="30" />
-          <text x="32" y="39" textAnchor="middle">
-            {initialsOf(name)}
-          </text>
-        </svg>
+        <Portrait nameId={combatant.name} />
+        {combatant.analysis !== null && <AnalysisIcons analysis={combatant.analysis} />}
         {strikes.map((strike) => (
           <span key={strike.key} className={`strike strike--${strike.kind}`} />
         ))}
@@ -83,6 +78,8 @@ export function CombatantView({
       <span className="combatant__name">{name}</span>
       <span className="combatant__vitals">
         <Vitals combatant={combatant} />
+      </span>
+      <span className="combatant__atb">
         <Gauge value={combatant.atb} max={combatant.atbFull} variant="atb" />
         {intent !== null && (
           <span className="combatant__intent" data-testid="intent">
@@ -116,7 +113,11 @@ export function CombatantView({
             }
             data-testid="popup"
           >
-            {isText(popup) ? word(popup) : amountOf(popup)}
+            {isText(popup)
+              ? word(popup)
+              : popup.sums
+                ? t('ui-popup-combo', { hits: popup.sums.hits, amount: popup.amount })
+                : amountOf(popup)}
           </span>
         ))}
       </span>
@@ -124,9 +125,13 @@ export function CombatantView({
   )
 }
 
-/** A number popup's text: restored HP and MP say so, damage is the number. */
+/**
+ * A number popup's text: restored HP and MP say so, a critical shouts,
+ * damage is the number.
+ */
 function amountOf(popup: { kind: string; amount: number }): string {
   if (popup.kind === 'heal') return `+${popup.amount} HP`
   if (popup.kind === 'mp') return `+${popup.amount} MP`
+  if (popup.kind === 'critical') return `${popup.amount}!!!`
   return String(popup.amount)
 }

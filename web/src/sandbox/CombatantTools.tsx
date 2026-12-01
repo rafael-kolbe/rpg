@@ -19,6 +19,7 @@ const STATUSES: StatusKind[] = [
   'barrier',
   'magic_barrier',
   'distracted',
+  'analyzed',
 ]
 
 interface Props {

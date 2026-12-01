@@ -4,7 +4,7 @@ import { percentOf } from '../utils/percent.ts'
 interface Props {
   value: number
   max: number
-  variant: 'atb' | 'hp' | 'mp'
+  variant: 'atb' | 'hp' | 'mp' | 'xp' | 'mastery'
   /** Full and actionable (e.g. a ready ATB gauge). */
   highlight?: boolean
 }

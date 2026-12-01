@@ -1,16 +1,34 @@
 {
   "magic": [
-    "fire", "ice", "thunder",
-    "cure", "regen",
-    "raise", "purify", "barrier",
-    "haste", "supernatural-sense", "sleep",
-    "hush", "tide-bolt", "twin-torrent",
-    "maelstrom", "wind-blade"
+    "fire", "ice", "thunder", "cure",
+    "regen", "raise", "purify", "barrier",
+    "haste", "supernatural-sense", "sleep", "hush",
+    "tide-bolt", "twin-torrent", "maelstrom", "wind-blade",
+    "cutting-wave", "holy-light", "judgment", "consecration",
+    "divine-judgment", "light-lance", "grace", "mending",
+    "blinding-flash", "blessing", "aegis", "fire-bolt",
+    "fire-burst", "explosion", "eruption", "volcano",
+    "water-bolt", "tidal-pulse", "torrent", "ice-shard",
+    "blizzard", "wind-bolt", "cyclone", "gale",
+    "thunderbolt", "thunderstorm", "stone-bolt", "stone-spikes",
+    "quake", "shadow-grasp", "abyss", "mana-drain",
+    "arcane-barrier", "mana-transfer", "arcane-focus", "mind-elevation",
+    "meteor-shower"
   ],
   "technic": [
-    "twin-cleave", "whirlwind", "aimed-shot",
-    "arrow-rain", "cover", "identify",
-    "poison-arrow", "shield-bash", "focus"
+    "twin-cleave", "aimed-shot", "arrow-rain", "cover",
+    "identify", "shield-bash", "focus", "true-strike",
+    "disarm", "smashing-blow", "master-art", "heavy-strike",
+    "armor-break", "onslaught", "provoke", "battle-cry",
+    "devastating-blow", "elemental-cut", "elemental-charge", "elemental-seal",
+    "resonant-blade", "elemental-tempest", "precise-shot", "double-arrow",
+    "piercing-arrow", "eagle-eye", "explosive-arrow", "celestial-rain",
+    "heavy-bolt", "double-bolt", "piercing-bolt", "quick-reload",
+    "triple-volley", "ballista", "steady-aim", "light-step",
+    "serrated-bolt", "poison-dart", "sleep-dart", "paralysis-dart",
+    "silence-dart", "exhaust-dart", "toxic-cocktail", "camouflage",
+    "plague-dart", "fortress", "redemption", "unbreakable-oath",
+    "sacred-weapon", "holy-blade", "purifying-strike", "reflect-shield"
   ],
-  "items": ["potion", "hi-potion", "healing-pills", "ether", "antidote", "revive-feather"]
+  "items": ["light-health-potion", "health-potion", "strong-health-potion", "light-mana-potion", "mana-potion", "strong-mana-potion", "antidote", "revival-stone", "healing-pills"]
 }

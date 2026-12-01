@@ -2,6 +2,7 @@
 
 /**
  * An item the story hands the party to carry until a scene takes it
- * (`healing-pills`): never used in battle, never sold.
+ * (`healing-pills`), or what a collecting mission asks for
+ * (`rat-tail`): never used in battle, never sold.
  */
 export type QuestItemId = string;

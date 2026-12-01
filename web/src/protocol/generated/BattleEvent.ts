@@ -3,6 +3,7 @@ import type { ActionId } from "./ActionId";
 import type { Affinity } from "./Affinity";
 import type { CancelReason } from "./CancelReason";
 import type { CombatantId } from "./CombatantId";
+import type { Element } from "./Element";
 import type { FailReason } from "./FailReason";
 import type { ItemId } from "./ItemId";
 import type { Outcome } from "./Outcome";
@@ -113,13 +114,26 @@ guarded: boolean,
 /**
  * Elemental affinity that changed the damage, if any.
  */
-affinity: Affinity | null, } | { "type": "healed", 
+affinity: Affinity | null, 
+/**
+ * The element it struck with (an action's own, a weapon's, an
+ * arrow's); `None` for a plain blow.
+ */
+element: Element | null, } | { "type": "healed", 
 /**
  * Who.
  */
 target: CombatantId, 
 /**
  * HP actually restored (capped at max HP).
+ */
+amount: number, } | { "type": "mp_drained", 
+/**
+ * From whom.
+ */
+target: CombatantId, 
+/**
+ * MP taken.
  */
 amount: number, } | { "type": "mp_restored", 
 /**
@@ -185,7 +199,19 @@ target: CombatantId,
 /**
  * HP lost.
  */
-amount: number, } | { "type": "regenerated", 
+amount: number, } | { "type": "burn_damaged", 
+/**
+ * Who.
+ */
+target: CombatantId, 
+/**
+ * HP lost (0 when its element is immune to Fire).
+ */
+amount: number, 
+/**
+ * Elemental affinity that changed the damage, if any.
+ */
+affinity: Affinity | null, } | { "type": "regenerated", 
 /**
  * Who.
  */

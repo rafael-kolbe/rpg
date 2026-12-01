@@ -90,6 +90,108 @@ const GLYPHS: Record<StatusKind, ReactNode> = {
       d="M12 11a1 1 0 1 1-1 1a2.5 2.5 0 1 1 2.5 2.5a4.5 4.5 0 1 1 4.5-4.5"
     />
   ),
+  stun: (
+    <path
+      className="status-icon__line"
+      d="M12 6l1.5 4h4l-3.3 2.4 1.3 4-3.5-2.5-3.5 2.5 1.3-4L6.5 10h4z"
+    />
+  ),
+  provoked: (
+    <>
+      <path className="status-icon__line" d="M12 6v8" />
+      <circle cx="12" cy="17.5" r="1.3" />
+    </>
+  ),
+  break: (
+    <>
+      <path d="M12 5.5l6 2v4.5c0 3.5-2.5 5.5-6 6.5-3.5-1-6-3-6-6.5V7.5z" />
+      <path className="status-icon__cut" d="M12 6l-1.5 4 2 2-1.5 6" />
+    </>
+  ),
+  bleeding: <path d="M12 5c-2.5 4-4 6-4 8.5a4 4 0 0 0 8 0C16 11 14.5 9 12 5z" />,
+  disease: (
+    <>
+      <circle className="status-icon__line" cx="12" cy="12" r="3" />
+      <circle cx="12" cy="7" r="1.6" />
+      <circle cx="7.5" cy="15" r="1.6" />
+      <circle cx="16.5" cy="15" r="1.6" />
+    </>
+  ),
+  blind: (
+    <>
+      <path className="status-icon__line" d="M5.5 12c2-3.5 11-3.5 13 0-2 3.5-11 3.5-13 0z" />
+      <path className="status-icon__line status-icon__cross" d="M6 18L18 6" />
+    </>
+  ),
+  burn: (
+    <path d="M12 5c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5 1 2.5 2 2.5-1-2.5 0-4.5 0-6.5z" />
+  ),
+  freeze: <path className="status-icon__line" d="M12 5.5v13M6.4 8.8l11.2 6.4M6.4 15.2l11.2-6.4" />,
+  electrified: <path d="M13.5 5L8 13h3.5L10 19l6-8.5h-3.5z" />,
+  shadow_bind: (
+    <>
+      <circle className="status-icon__line" cx="9" cy="12" r="3" />
+      <circle className="status-icon__line" cx="15" cy="12" r="3" />
+    </>
+  ),
+  weakened: <path className="status-icon__line" d="M12 6v11M7.5 12.5L12 17l4.5-4.5" />,
+  redemption: (
+    <>
+      <path d="M12 5.5l6 2v4.5c0 3.5-2.5 5.5-6 6.5-3.5-1-6-3-6-6.5V7.5z" />
+      <path className="status-icon__cut" d="M12 8.5v7M9.5 11h5" />
+    </>
+  ),
+  reflect_shield: (
+    <>
+      <path d="M12 5.5l6 2v4.5c0 3.5-2.5 5.5-6 6.5-3.5-1-6-3-6-6.5V7.5z" />
+      <path className="status-icon__cut" d="M9 13l3-3 3 3" />
+    </>
+  ),
+  aegis: (
+    <>
+      <ellipse className="status-icon__line" cx="12" cy="7" rx="4.5" ry="1.5" />
+      <path d="M12 10l4.5 1.5v2.5c0 2.5-2 3.8-4.5 4.5-2.5-.7-4.5-2-4.5-4.5v-2.5z" />
+    </>
+  ),
+  blessing: <path d="M10.5 6h3v4.5H18v3h-4.5V18h-3v-4.5H6v-3h4.5z" />,
+  mind_elevation: <path className="status-icon__line" d="M12 18V7M7.5 11.5L12 7l4.5 4.5M8 6h8" />,
+  fortress: <path d="M7 18V9h2V7h2v2h2V7h2v2h2v9z" />,
+  eagle_eye: (
+    <>
+      <path className="status-icon__line" d="M5.5 12c2-3.5 11-3.5 13 0-2 3.5-11 3.5-13 0z" />
+      <circle cx="12" cy="12" r="2" />
+    </>
+  ),
+  quick_reload: <path className="status-icon__line" d="M7 7l4 5-4 5M13 7l4 5-4 5" />,
+  steady_aim: (
+    <>
+      <circle className="status-icon__line" cx="12" cy="12" r="5" />
+      <path className="status-icon__line" d="M12 5v4M12 15v4M5 12h4M15 12h4" />
+    </>
+  ),
+  light_step: (
+    <path className="status-icon__line" d="M7 17c3-1 6-5 10-10-1 5-5 9-10 10zM9 15l3-3" />
+  ),
+  camouflage: <path d="M12 5c4 2 6 5 6 8a6 6 0 0 1-12 0c0-3 2-6 6-8z" />,
+  battle_cry: <path d="M6 10h3l6-4v12l-6-4H6z" />,
+  sacred_weapon: (
+    <path className="status-icon__line" d="M15.5 5.5l3 3-8 8-3-3zM8 15l-2.5 2.5M10 10.5L13.5 14" />
+  ),
+  arcane_barrier: (
+    <path className="status-icon__line" d="M12 5.5l5.5 3.2v6.6L12 18.5l-5.5-3.2V8.7z" />
+  ),
+  unbreakable_oath: (
+    <>
+      <rect x="7.5" y="11" width="9" height="7" rx="1" />
+      <path className="status-icon__line" d="M9.5 11V9a2.5 2.5 0 0 1 5 0v2" />
+    </>
+  ),
+  elemental_seal: (
+    <>
+      <circle className="status-icon__line" cx="12" cy="12" r="5.5" />
+      <path className="status-icon__line" d="M12 8l3 6H9z" />
+    </>
+  ),
 }
 
 /** The badge border, starting at 12 o'clock and going clockwise. */

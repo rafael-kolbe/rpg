@@ -6,7 +6,7 @@
 use engine::{Battle, BattleSetup, Encounter, ItemId, Opening, PartyControl};
 
 use crate::World;
-use crate::def::{Condition, NodeKind, QuestGoal, StoryEffect};
+use crate::def::{Condition, NodeKind, QuestGoal, Slot, StoryEffect};
 use crate::ids::{
     DialogueId, EquipmentId, HeroId, MonsterId, Position, QuestId, QuestItemId, ToolId,
 };
@@ -101,6 +101,7 @@ pub fn message_ids(world: &World) -> Vec<String> {
         ids.push(format!("quest-item-{id}"));
         ids.push(format!("quest-item-{id}.description"));
     }
+    ids.extend(map.loot.keys().map(|id| format!("loot-{id}")));
     ids.extend(map.quests.keys().map(|id| format!("quest-{id}")));
     for dialogue in map.dialogues.values() {
         objective_ids(&dialogue.effects, &mut ids);
@@ -259,6 +260,15 @@ impl Checker<'_> {
     fn node_kind(&mut self, owner: &str, kind: &NodeKind) {
         match kind {
             NodeKind::Path | NodeKind::Temple | NodeKind::Inn { .. } | NodeKind::Sealed => {}
+            NodeKind::Trainer { classes } => {
+                for class in classes {
+                    if !self.world.map.trees.contains_key(class) {
+                        self.report(format!(
+                            "{owner}: trainer of `{class}`, a class without a tree"
+                        ));
+                    }
+                }
+            }
             NodeKind::Gather {
                 quest,
                 min,
@@ -351,6 +361,18 @@ impl Checker<'_> {
                     if !self.world.map.monsters.contains_key(monster) {
                         self.report(format!("{owner}: unknown monster `{monster}`"));
                     }
+                }
+            }
+            if let QuestGoal::Collect { item, .. } = &quest.goal {
+                self.quest_item(&owner, item);
+                let dropped = self
+                    .world
+                    .map
+                    .monsters
+                    .values()
+                    .any(|m| m.quest_drop.as_ref().is_some_and(|drop| drop.item == *item));
+                if !dropped {
+                    self.report(format!("{owner}: no monster drops `{item}`"));
                 }
             }
             for event in &quest.events {
@@ -467,33 +489,16 @@ impl Checker<'_> {
                 self.report(format!("{owner}: unknown class `{}`", def.class));
                 continue;
             }
-            for piece in def.weapon.iter().chain(&def.armor).chain(&def.accessory) {
+            let gear = &self.world.map.classes[&def.class].gear;
+            for (slot, piece) in &def.gear {
                 self.piece(&owner, piece);
-            }
-            let learns = self
-                .world
-                .map
-                .classes
-                .get(&def.class)
-                .map_or_else(Vec::new, |class| class.learns.clone());
-            for learn in learns {
-                let cost = self
-                    .world
-                    .actions
-                    .get(&learn.action)
-                    .map_or(0, |a| a.mp_cost);
-                let state = HeroState::new(self.world, id, learn.level);
-                let mp = self
-                    .world
-                    .hero_stats(&state)
-                    .map_or(0, |stats| stats.max_mp);
-                if cost > mp {
-                    self.report(format!(
-                        "{owner}: learns `{}` at level {} for {cost} MP, but has {mp} there",
-                        learn.action, learn.level
-                    ));
+                if let Some(worn) = self.world.map.equipment.get(piece)
+                    && (worn.slot != *slot || !gear.fits(worn))
+                {
+                    self.report(format!("{owner}: cannot wear `{piece}` there"));
                 }
             }
+            self.mastery_start(&owner, id, def);
             for level in [1, MAX_LEVEL] {
                 let state = HeroState::new(self.world, id, level);
                 if let Some(setup) = self.world.hero_setup(&state) {
@@ -505,6 +510,32 @@ impl Checker<'_> {
                 }
             }
         }
+    }
+
+    /// A hero's starting skills exist in its class's tree, and its starting
+    /// Mastery level pays for them in that order.
+    fn mastery_start(&mut self, owner: &str, id: &HeroId, def: &crate::def::HeroDef) {
+        let tree = self.world.map.trees.get(&def.class);
+        if tree.is_none() && !def.mastery.skills.is_empty() {
+            self.report(format!("{owner}: has skills but its class has no tree"));
+            return;
+        }
+        let Some(tree) = tree else {
+            return;
+        };
+        let mut mastery = crate::mastery::HeroMastery {
+            level: def.mastery.level,
+            ..crate::mastery::HeroMastery::default()
+        };
+        for raise in &def.mastery.skills {
+            if let Err(error) = mastery.raise(tree, &raise.skill, raise.pick) {
+                self.report(format!(
+                    "{owner}: cannot start with `{}`: {error}",
+                    raise.skill
+                ));
+            }
+        }
+        let _ = id;
     }
 
     fn monsters(&mut self) {
@@ -520,6 +551,11 @@ impl Checker<'_> {
             if def.battle.name != format!("monster-{id}") {
                 self.report(format!("{owner}: its name must be `monster-{id}`"));
             }
+            // A weapon's Attack adds to every blow's power; monsters hold
+            // none: their might is in Strength or Dexterity.
+            if def.battle.stats.equipment.weapon_attack > 0 {
+                self.report(format!("{owner}: monsters hold no weapon (weaponAttack)"));
+            }
             for drop in &def.drops {
                 self.item(&owner, &drop.item);
                 let rarity = self.world.items.get(&drop.item).map(|i| i.rarity);
@@ -532,6 +568,25 @@ impl Checker<'_> {
             }
             for item in &def.quest_items {
                 self.quest_item(&owner, item);
+            }
+            for drop in &def.loot {
+                let rarity = self.world.map.loot.get(&drop.id).map(|l| l.rarity);
+                if rarity.is_none() {
+                    self.report(format!("{owner}: unknown loot `{}`", drop.id));
+                }
+                self.drop_rules(&owner, drop.id.as_str(), rarity, drop.chance, drop.count);
+            }
+            if let Some(drop) = &def.quest_drop {
+                self.quest_item(&owner, &drop.item);
+                let asked = self.world.map.quests.values().any(
+                    |q| matches!(&q.goal, QuestGoal::Collect { item, .. } if *item == drop.item),
+                );
+                if !asked {
+                    self.report(format!(
+                        "{owner}: no mission collects `{}`, so it never drops",
+                        drop.item
+                    ));
+                }
             }
             // The AI skips what it cannot pay for: such an action never shows.
             for action in &def.battle.actions {
@@ -569,6 +624,22 @@ impl Checker<'_> {
                 }
                 for group in &trail.encounters {
                     self.fight(&owner, &group.monsters);
+                    self.condition(&owner, &group.when);
+                }
+                // A place to rest is safe: no fight on the way in, and none
+                // to ambush there.
+                let rests = [&trail.a, &trail.b].into_iter().find(|end| {
+                    instance.nodes.get(*end).is_some_and(|node| {
+                        matches!(node.kind, NodeKind::Temple | NodeKind::Inn { .. })
+                    })
+                });
+                if let Some(rest) = rests
+                    && (trail.chance > 0 || !trail.encounters.is_empty())
+                {
+                    self.report(format!(
+                        "{owner}: the trail `{}`–`{}` has monsters, but `{rest}` is a place to rest",
+                        trail.a, trail.b
+                    ));
                 }
             }
             if let Some(hub) = &instance.hub
@@ -640,12 +711,23 @@ impl Checker<'_> {
         }
     }
 
+    /// Each piece is of the kind its slot takes, at a level a hero reaches.
     fn equipment(&mut self) {
         for (id, piece) in &self.world.map.equipment {
-            for class in &piece.classes {
-                if !self.world.map.classes.contains_key(class) {
-                    self.report(format!("equipment `{id}`: unknown class `{class}`"));
-                }
+            let fits = match piece.slot {
+                Slot::RightHand => piece.weapon.is_some() && piece.armor.is_none(),
+                Slot::LeftHand => piece.shield.is_some(),
+                slot if slot.is_armor() => piece.armor.is_some(),
+                _ => piece.weapon.is_none() && piece.armor.is_none() && piece.shield.is_none(),
+            };
+            if !fits {
+                self.report(format!("equipment `{id}`: not of the kind its slot takes"));
+            }
+            if piece.level == 0 || piece.level > MAX_LEVEL {
+                self.report(format!(
+                    "equipment `{id}`: level {} is out of 1..=99",
+                    piece.level
+                ));
             }
         }
     }
@@ -657,6 +739,39 @@ mod tests {
 
     use super::*;
     use crate::test_world::world;
+
+    #[test]
+    fn a_monster_with_a_weapon_is_a_problem() {
+        let mut world = (*world()).clone();
+        let monster = world.map.monsters.values_mut().next().unwrap();
+        monster.battle.stats.equipment.weapon_attack = 5;
+        assert!(
+            problems(&world)
+                .iter()
+                .any(|p| p.contains("monsters hold no weapon"))
+        );
+    }
+
+    #[test]
+    fn monsters_on_a_trail_to_a_place_to_rest_are_a_problem() {
+        let mut world = (*world()).clone();
+        let instance = world
+            .map
+            .instances
+            .values_mut()
+            .find(|i| !i.trails.is_empty())
+            .unwrap();
+        let trail = instance.trails[0].clone();
+        instance.nodes.get_mut(&trail.a).unwrap().kind = NodeKind::Temple;
+        instance.trails[0].chance = 30;
+        assert!(
+            problems(&world)
+                .iter()
+                .any(|p| p.contains("is a place to rest")),
+            "{:?}",
+            problems(&world)
+        );
+    }
 
     #[test]
     fn an_action_too_expensive_for_its_user_is_a_problem() {
@@ -674,6 +789,7 @@ mod tests {
                 melee: false,
                 hits: 1,
                 secondary: None,
+                shape: engine::Shape::default(),
                 effect: Effect::MagicalDamage {
                     power: 8,
                     element: None,
@@ -683,12 +799,6 @@ mod tests {
         for monster in world.map.monsters.values_mut() {
             monster.battle.actions.push(blast.clone());
         }
-        for class in world.map.classes.values_mut() {
-            class.learns.push(crate::def::Learn {
-                level: 2,
-                action: blast.clone(),
-            });
-        }
 
         let found = problems(&world);
 
@@ -696,11 +806,6 @@ mod tests {
             found
                 .iter()
                 .any(|p| p.contains("`blast` costs 50 MP, but it has 1"))
-        );
-        assert!(
-            found
-                .iter()
-                .any(|p| p.contains("learns `blast` at level 2 for 50 MP"))
         );
         let clean = problems(&crate::test_world::world());
         assert!(!clean.iter().any(|p| p.contains(" MP")), "{clean:?}");

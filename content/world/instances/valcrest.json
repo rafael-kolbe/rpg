@@ -60,14 +60,14 @@
       "x": 290,
       "y": 250,
       "label": "label-magic-shop",
-      "kind": {"type": "sealed"},
+      "kind": {"type": "trainer", "classes": ["mage"]},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "technique-shop": {
       "x": 710,
       "y": 250,
       "label": "label-technique-shop",
-      "kind": {"type": "sealed"},
+      "kind": {"type": "trainer", "classes": ["warrior", "archer", "paladin"]},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "inn": {

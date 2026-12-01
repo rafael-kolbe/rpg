@@ -1,6 +1,6 @@
 # 0028 — The Mastery Tree as a class skill tree; modes kept apart
 
-- **Status:** accepted (design; not implemented yet)
+- **Status:** accepted; implemented by 0031; the trainer selling level 1 is superseded by 0032
 - **Date:** 2026-11-27
 
 ## Context

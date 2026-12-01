@@ -3,4 +3,4 @@
 /**
  * Whether a drop is an item or a piece of equipment.
  */
-export type DropKind = "item" | "equipment";
+export type DropKind = "item" | "equipment" | "loot" | "quest";

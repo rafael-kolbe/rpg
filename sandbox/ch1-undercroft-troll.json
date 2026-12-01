@@ -15,8 +15,8 @@
       "acid-slime"
     ],
     "inventory": {
-      "potion": 3,
-      "hi-potion": 2
+      "health-potion": 3,
+      "strong-health-potion": 2
     }
   }
 }
