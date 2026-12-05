@@ -172,7 +172,95 @@ impl Saver {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use super::*;
+    use crate::accounts::new_test_account;
+    use crate::http::tests::{dev_database, test_world};
+    use crate::open_games::OpenGames;
+
+    fn game(world: &Arc<World>, kalds: u32) -> Game {
+        let mut save = Save::new(world, 7);
+        save.kalds = kalds;
+        Game::new(
+            Arc::clone(world),
+            GameMode::Campaign,
+            Progress::new(world),
+            save,
+        )
+    }
+
+    #[tokio::test]
+    async fn a_stored_game_loads_back_as_it_was() {
+        let db = dev_database().await;
+        let world = test_world();
+        let account = new_test_account(&db).await;
+        let games = Arc::new(OpenGames::default());
+        let game = game(&world, 321);
+
+        store(
+            &db,
+            &Stored::of(Claim::new(&games, account), account, &game),
+        )
+        .await
+        .unwrap();
+
+        let loaded = save(&db, account, GameMode::Campaign, &world)
+            .await
+            .unwrap();
+        assert_eq!(loaded, Some(game.save()));
+        assert_eq!(
+            &progress(&db, account, &world).await.unwrap(),
+            game.progress()
+        );
+        assert_eq!(
+            save(&db, account, GameMode::Multiplayer, &world)
+                .await
+                .unwrap(),
+            None
+        );
+    }
+
+    #[tokio::test]
+    async fn the_writer_keeps_the_newest_copy_and_writes_it_before_finishing() {
+        let db = dev_database().await;
+        let world = test_world();
+        let account = new_test_account(&db).await;
+        let games = Arc::new(OpenGames::default());
+        let claim = Claim::new(&games, account);
+        let saver = Saver::spawn(db.clone());
+
+        for kalds in [10, 20, 30] {
+            saver.store(Stored::of(claim.clone(), account, &game(&world, kalds)));
+        }
+        saver.finish().await;
+
+        let loaded = save(&db, account, GameMode::Campaign, &world)
+            .await
+            .unwrap();
+        assert_eq!(loaded.map(|save| save.kalds), Some(30));
+    }
+
+    #[tokio::test]
+    async fn the_writer_drops_a_copy_once_a_newer_tab_took_the_game() {
+        let db = dev_database().await;
+        let world = test_world();
+        let account = new_test_account(&db).await;
+        let games = Arc::new(OpenGames::default());
+        let old_tab = Claim::new(&games, account);
+        let _new_tab = Claim::new(&games, account);
+        let saver = Saver::spawn(db.clone());
+
+        saver.store(Stored::of(old_tab, account, &game(&world, 99)));
+        saver.finish().await;
+
+        assert_eq!(
+            save(&db, account, GameMode::Campaign, &world)
+                .await
+                .unwrap(),
+            None
+        );
+    }
 
     #[test]
     fn a_document_of_another_version_or_unreadable_starts_over() {

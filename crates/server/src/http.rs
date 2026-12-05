@@ -184,6 +184,34 @@ pub(crate) mod tests {
             .unwrap()
     }
 
+    /// The development database (`make dev-db`; `TEST_DATABASE_URL` points
+    /// elsewhere), migrated. Tests write rows of their own (a fresh
+    /// username each) and never clear a table.
+    pub(crate) async fn dev_database() -> PgPool {
+        let url = std::env::var("TEST_DATABASE_URL")
+            .unwrap_or_else(|_| "postgres://rpg:rpg@127.0.0.1:5433/rpg".to_owned());
+        let db = PgPoolOptions::new()
+            .max_connections(4)
+            .connect(&url)
+            .await
+            .expect("the development database is down: run `make dev-db`");
+        sqlx::migrate!("../../migrations").run(&db).await.unwrap();
+        db
+    }
+
+    /// A username no test used before.
+    pub(crate) fn fresh_username() -> String {
+        format!("test{:016x}", getrandom::u64().unwrap())
+    }
+
+    /// The test state on the development database.
+    pub(crate) async fn state_on_dev_database() -> AppState {
+        AppState {
+            db: dev_database().await,
+            ..test_state()
+        }
+    }
+
     async fn get(app: Router, path: &str) -> (StatusCode, String) {
         let request = Request::get(path).body(Body::empty()).unwrap();
         let response = app.oneshot(request).await.unwrap();
@@ -200,7 +228,7 @@ pub(crate) mod tests {
     }
 
     #[cfg(not(feature = "sandbox"))]
-    fn test_state() -> AppState {
+    pub(crate) fn test_state() -> AppState {
         AppState {
             db: unreachable_database(),
             attempts: std::sync::Arc::default(),
@@ -217,7 +245,7 @@ pub(crate) mod tests {
     }
 
     #[cfg(feature = "sandbox")]
-    fn test_state() -> AppState {
+    pub(crate) fn test_state() -> AppState {
         sandbox_state()
     }
 

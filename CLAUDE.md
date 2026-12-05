@@ -103,7 +103,7 @@ nothing and anyone may use it.
 
 | Command | What |
 | --- | --- |
-| `make check` | Everything that must pass before a task is done (starts the dev database: queries are checked against it) |
+| `make check` | Everything that must pass before a task is done (starts the dev database: queries are checked against it, and the server's tests write accounts and saves of their own there) |
 | `make fmt` | Format Rust and web code |
 | `make dev-db` / `make dev-server` / `make dev-web` | Local development with hot reload (db on 5433, server on 3000, Vite on 5173) |
 | `make up` / `make up-d` / `make down` | Production-like stack on http://127.0.0.1:8083 (`PORTA_LOCAL` in `.env`, the my-server convention) |
@@ -113,6 +113,7 @@ nothing and anyone may use it.
 | `make sim` / `make sim RUNS=1000` | AI-vs-AI battle log / balancing summary (`SEED`, `SCENARIO`, `LEVEL` for campaign scenarios) |
 | `make sim-campaign` / `RUNS=8` | A bot plays the campaign's first arc: full log / levels, defeats and battle time per seed |
 | `make e2e` | Build the client and run the Playwright browser tests (starts its own sandbox server) |
+| `make coverage` | Line coverage of the unit tests: Rust (`target/llvm-cov/html`, needs `cargo-llvm-cov`) and the client's `.ts` logic (`web/coverage`); browser tests are not counted |
 | Sandbox in the browser | `make dev-server` + `make dev-web`, open `/sandbox` (setup screen) or `/sandbox/battle-basic` (`?seed=42&auto=1&speed=400&time=active`) |
 | Play the campaign | `make dev-db` + `make dev-server` + `make dev-web`, open `/signup` (or `/play` when logged in) |
 
@@ -188,6 +189,10 @@ goes to `docs/decisions/`; the current design to `PLAN.md`.
 
 - Rust unit tests in the same file (`#[cfg(test)] mod tests`): deleting code
   deletes its tests.
+- Server tests that need Postgres use the development database
+  (`http::tests::dev_database`, `TEST_DATABASE_URL` to point elsewhere):
+  each writes rows of its own (`fresh_username`, `new_test_account`) and
+  never clears a table.
 - A test covers current behavior. Behavior removed → test removed.
   `#[ignore]`, `.skip`, `.only`, `.todo` fail `make check`.
 - Name tests as the behavior: `rejects_a_port_that_is_not_a_number`.

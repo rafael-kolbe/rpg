@@ -38,6 +38,17 @@ use crate::http::AppState;
 /// Name of the session cookie.
 const SESSION_COOKIE: &str = "rpg_session";
 
+/// A new account with a fresh username, straight in the database.
+#[cfg(test)]
+pub(crate) async fn new_test_account(db: &sqlx::PgPool) -> AccountId {
+    let username = crate::http::tests::fresh_username();
+    match store::insert_account(db, &username, "not a hash", b"not a key").await {
+        Ok(account) => account,
+        Err(InsertError::Taken) => panic!("the test username {username} is taken"),
+        Err(InsertError::Database(error)) => panic!("cannot create a test account: {error}"),
+    }
+}
+
 /// The account routes, to nest under `/api`.
 pub(crate) fn routes() -> axum::Router<AppState> {
     axum::Router::new()
@@ -295,4 +306,195 @@ async fn log_out(
     }
     let jar = jar.remove(Cookie::build(SESSION_COOKIE).path("/"));
     Ok((StatusCode::NO_CONTENT, jar))
+}
+
+#[cfg(test)]
+mod tests {
+    use axum::body::{Body, to_bytes};
+    use axum::http::{Method, Request, header};
+    use tower::ServiceExt;
+
+    use super::*;
+    use crate::http::tests::{fresh_username, state_on_dev_database};
+
+    const PASSWORD: &str = "a long password";
+
+    /// One request to the account routes: its status, its session cookie
+    /// (when it sets one) and its body.
+    async fn call(
+        state: &AppState,
+        method: Method,
+        path: &str,
+        cookie: Option<&str>,
+        body: Option<serde_json::Value>,
+    ) -> (StatusCode, Option<String>, serde_json::Value) {
+        let mut request = Request::builder().method(method).uri(path);
+        if let Some(cookie) = cookie {
+            request = request.header(header::COOKIE, format!("{SESSION_COOKIE}={cookie}"));
+        }
+        let request = match body {
+            Some(body) => request
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(body.to_string())),
+            None => request.body(Body::empty()),
+        }
+        .unwrap();
+        let response = routes()
+            .with_state(state.clone())
+            .oneshot(request)
+            .await
+            .unwrap();
+        let status = response.status();
+        let cookie = response
+            .headers()
+            .get_all(header::SET_COOKIE)
+            .iter()
+            .filter_map(|value| value.to_str().ok())
+            .find_map(|value| {
+                let (pair, _) = value.split_once(';')?;
+                let (name, token) = pair.split_once('=')?;
+                (name == SESSION_COOKIE && !token.is_empty()).then(|| token.to_owned())
+            });
+        let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let body = serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null);
+        (status, cookie, body)
+    }
+
+    async fn sign_up(state: &AppState, username: &str) -> (Option<String>, String) {
+        let (status, cookie, body) = call(
+            state,
+            Method::POST,
+            "/accounts",
+            None,
+            Some(serde_json::json!({ "username": username, "password": PASSWORD })),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CREATED);
+        (cookie, body["recoveryKey"].as_str().unwrap().to_owned())
+    }
+
+    async fn who(state: &AppState, cookie: &str) -> StatusCode {
+        call(state, Method::GET, "/session", Some(cookie), None)
+            .await
+            .0
+    }
+
+    #[tokio::test]
+    async fn signing_up_logs_in_and_the_username_is_then_taken() {
+        let state = state_on_dev_database().await;
+        let username = fresh_username();
+        let (cookie, key) = sign_up(&state, &username).await;
+        let cookie = cookie.expect("a session cookie");
+        assert_ne!(key, "");
+
+        let (status, _, body) = call(&state, Method::GET, "/session", Some(&cookie), None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["username"], username.as_str());
+
+        let (status, _, body) = call(
+            &state,
+            Method::POST,
+            "/accounts",
+            None,
+            Some(serde_json::json!({ "username": username, "password": PASSWORD })),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CONFLICT);
+        assert_eq!(body["error"], "username_taken");
+    }
+
+    #[tokio::test]
+    async fn a_wrong_password_is_refused_the_right_one_logs_in_and_logging_out_ends_the_session() {
+        let state = state_on_dev_database().await;
+        let username = fresh_username();
+        sign_up(&state, &username).await;
+        let log_in = |password: &str| {
+            Some(serde_json::json!({ "username": username, "password": password }))
+        };
+
+        let (status, cookie, _) = call(
+            &state,
+            Method::POST,
+            "/session",
+            None,
+            log_in("not the password"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        assert_eq!(cookie, None);
+
+        let (status, cookie, _) =
+            call(&state, Method::POST, "/session", None, log_in(PASSWORD)).await;
+        assert_eq!(status, StatusCode::NO_CONTENT);
+        let cookie = cookie.expect("a session cookie");
+        assert_eq!(who(&state, &cookie).await, StatusCode::OK);
+
+        let (status, ..) = call(&state, Method::DELETE, "/session", Some(&cookie), None).await;
+        assert_eq!(status, StatusCode::NO_CONTENT);
+        assert_eq!(who(&state, &cookie).await, StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn the_recovery_key_sets_a_new_password_once_and_is_replaced() {
+        let state = state_on_dev_database().await;
+        let username = fresh_username();
+        let (_, key) = sign_up(&state, &username).await;
+        let recover = |key: &str| {
+            Some(serde_json::json!({
+                "username": username, "recoveryKey": key, "newPassword": "another long one"
+            }))
+        };
+
+        let (status, ..) = call(
+            &state,
+            Method::POST,
+            "/accounts/recover",
+            None,
+            recover("WRONG-KEY"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+        let (status, cookie, body) = call(
+            &state,
+            Method::POST,
+            "/accounts/recover",
+            None,
+            recover(&key),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(cookie.is_some());
+        assert_ne!(body["recoveryKey"], key.as_str());
+
+        let (status, ..) = call(
+            &state,
+            Method::POST,
+            "/accounts/recover",
+            None,
+            recover(&key),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED, "the old key is spent");
+        let log_in = |password: &str| {
+            Some(serde_json::json!({ "username": username, "password": password }))
+        };
+        let (status, ..) = call(&state, Method::POST, "/session", None, log_in(PASSWORD)).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        let (status, ..) = call(
+            &state,
+            Method::POST,
+            "/session",
+            None,
+            log_in("another long one"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::NO_CONTENT);
+    }
+
+    #[tokio::test]
+    async fn a_session_cookie_no_one_issued_is_not_logged_in() {
+        let state = state_on_dev_database().await;
+        assert_eq!(who(&state, "made-up-token").await, StatusCode::UNAUTHORIZED);
+    }
 }

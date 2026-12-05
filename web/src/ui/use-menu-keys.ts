@@ -65,6 +65,20 @@ const KEYS: Record<string, MenuKey> = {
 
 const MOVES = new Set<MenuKey>(['up', 'down', 'left', 'right'])
 
+/**
+ * What a key press means to a menu: its key; `confirm-held` for a confirm
+ * key still down; `held` for any other non-movement key still down (it is
+ * swallowed: those fire once per press); `null` for a key menus ignore.
+ *
+ * @example menuKeyOf('ArrowUp', true) // 'up' (movement repeats)
+ */
+export function menuKeyOf(key: string, repeat: boolean): MenuKey | 'held' | null {
+  const menuKey = KEYS[key]
+  if (menuKey === undefined) return null
+  if (!repeat || MOVES.has(menuKey)) return menuKey
+  return menuKey === 'confirm' ? 'confirm-held' : 'held'
+}
+
 function isTyping(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLInputElement ||
@@ -86,14 +100,14 @@ export function useMenuKeys(onKey: (key: MenuKey) => boolean, enabled = true): v
     if (!enabled) return
     const listener = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.altKey || event.metaKey || isTyping(event.target)) return
-      const key = KEYS[event.key]
-      if (key === undefined) return
-      if (event.repeat && key === 'confirm') {
-        onKey('confirm-held')
+      const key = menuKeyOf(event.key, event.repeat)
+      if (key === null) return
+      if (key === 'held') {
         event.preventDefault()
         return
       }
-      if (event.repeat && !MOVES.has(key)) {
+      if (key === 'confirm-held') {
+        onKey(key)
         event.preventDefault()
         return
       }

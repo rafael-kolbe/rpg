@@ -27,7 +27,7 @@ export HOST_GID := $(shell id -g)
 .PHONY: help network require-env up up-d down logs ps build \
         dev-db dev-db-down dev-server dev-web \
         check check-rust check-content check-web check-protocol check-skipped-tests check-utils-docs \
-        check-sqlx fmt docs protocol-types sqlx-prepare sim sim-campaign e2e
+        check-sqlx fmt docs protocol-types sqlx-prepare sim sim-campaign e2e coverage
 
 help:
 	@echo "Run (production-like, http://127.0.0.1:8083):"
@@ -48,6 +48,7 @@ help:
 	@echo "  make fmt           format Rust and web code"
 	@echo "  make docs          build and open the code documentation"
 	@echo "  make e2e           build the client and run the browser tests (Playwright)"
+	@echo "  make coverage      test coverage of the Rust crates and the client's logic"
 	@echo "  make protocol-types  regenerate TypeScript types from crates/protocol"
 	@echo "  make sqlx-prepare  refresh .sqlx/ after changing a database query"
 	@echo ""
@@ -103,7 +104,9 @@ check: check-rust check-sqlx check-content check-protocol check-web check-skippe
 	@echo ""
 	@echo "make check: all green."
 
-check-rust:
+# The server's tests write accounts and saves of their own on the development
+# database (started here); none clears a table.
+check-rust: dev-db
 	cargo fmt --all --check
 	cargo clippy --workspace --all-targets --locked -- -D warnings
 	cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
@@ -136,6 +139,15 @@ check-utils-docs:
 # on the development database.
 e2e: dev-db
 	cd web && npm run --silent build && npx playwright test
+
+# Line coverage of the unit tests: Rust (cargo-llvm-cov, report in
+# target/llvm-cov/html) and the client's .ts logic (web/coverage). The
+# browser tests are not counted.
+coverage: dev-db
+	@command -v cargo-llvm-cov >/dev/null || { echo "Needs cargo-llvm-cov: rustup component add llvm-tools-preview && cargo install cargo-llvm-cov --locked"; exit 1; }
+	cargo llvm-cov --workspace --all-features --locked --html
+	cargo llvm-cov report --summary-only | tail -1
+	cd web && npm run --silent coverage
 
 fmt:
 	cargo fmt --all

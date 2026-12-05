@@ -1181,6 +1181,58 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_game_closed_and_opened_again_goes_on_from_its_save() {
+        let state = crate::http::tests::state_on_dev_database().await;
+        let account = accounts::new_test_account(&state.db).await;
+        let mut first = Connection::new(Some(account));
+        let opened = first
+            .handle(
+                &state,
+                ClientMessage::StartGame {
+                    mode: GameMode::Campaign,
+                },
+            )
+            .await;
+        assert!(matches!(
+            opened.first(),
+            Some(ServerMessage::GameUpdate { .. })
+        ));
+        let mut game = first.game.take().unwrap();
+        // Somewhere else than a new game starts, with more Kalds.
+        let mut moved = game.save();
+        moved.kalds += 75;
+        moved.position = world::Position {
+            instance: world::InstanceId::new("burrowood"),
+            node: world::NodeId::new("road-1"),
+        };
+        game = Game::new(
+            Arc::clone(&state.world),
+            GameMode::Campaign,
+            game.progress().clone(),
+            moved,
+        );
+        let left = game.save();
+        first.game = Some(game);
+        first.unsaved = true;
+        let saver = Saver::spawn(state.db.clone());
+        saver.store(first.take_unsaved(true).unwrap());
+        saver.finish().await;
+        drop(first);
+
+        let mut second = Connection::new(Some(account));
+        second
+            .handle(
+                &state,
+                ClientMessage::StartGame {
+                    mode: GameMode::Campaign,
+                },
+            )
+            .await;
+
+        assert_eq!(second.game.as_ref().unwrap().save(), left);
+    }
+
+    #[tokio::test]
     async fn debug_tools_do_not_touch_a_game_battle() {
         let state = sandbox_state();
         let mut connection = playing(&state, AccountId::for_tests(1));
