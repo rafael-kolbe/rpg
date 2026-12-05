@@ -123,7 +123,19 @@ impl WeaponKind {
     /// `size`.
     #[must_use]
     pub fn against(self, size: Size) -> u8 {
-        let [small, medium, large] = match self {
+        let [small, medium, large] = self.sizes();
+        match size {
+            Size::Small => small,
+            Size::Medium => medium,
+            Size::Large => large,
+        }
+    }
+
+    /// Its size table: percent of the damage against a small, a medium and
+    /// a large target.
+    #[must_use]
+    pub fn sizes(self) -> [u8; 3] {
+        match self {
             Self::Unarmed | Self::Staff => [100, 100, 100],
             Self::Dagger | Self::Blowpipe => [100, 75, 50],
             Self::Sword | Self::Katar => [75, 100, 75],
@@ -131,11 +143,6 @@ impl WeaponKind {
             Self::Axe => [50, 75, 100],
             Self::Mace | Self::Crossbow => [75, 100, 100],
             Self::Knuckle | Self::Bow => [100, 100, 75],
-        };
-        match size {
-            Size::Small => small,
-            Size::Medium => medium,
-            Size::Large => large,
         }
     }
 }

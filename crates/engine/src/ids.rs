@@ -4,6 +4,50 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+/// Declares a content id: a string newtype, so an id of one kind can never
+/// be passed where another is expected. Used here and by the `world` crate
+/// (which needs `serde` and, with its `ts` feature, `ts-rs`).
+#[macro_export]
+macro_rules! content_id {
+    ($(#[$doc:meta])* $name:ident) => {
+        $(#[$doc])*
+        #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+        #[derive(
+            Debug,
+            Clone,
+            PartialEq,
+            Eq,
+            PartialOrd,
+            Ord,
+            Hash,
+            ::serde::Serialize,
+            ::serde::Deserialize,
+        )]
+        #[serde(transparent)]
+        pub struct $name(String);
+
+        impl $name {
+            /// Wraps a content id.
+            #[must_use]
+            pub fn new(id: impl Into<String>) -> Self {
+                Self(id.into())
+            }
+
+            /// The id as written in content files.
+            #[must_use]
+            pub fn as_str(&self) -> &str {
+                &self.0
+            }
+        }
+
+        impl ::std::fmt::Display for $name {
+            fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                f.write_str(&self.0)
+            }
+        }
+    };
+}
+
 /// A combatant's position in a battle: party members first, then enemies, in
 /// the order of the [`Encounter`](crate::Encounter).
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
@@ -39,54 +83,11 @@ impl Side {
     }
 }
 
-/// Content id of an action (`attack`, `fire`, `potion`…).
-#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-#[serde(transparent)]
-pub struct ActionId(String);
-
-impl ActionId {
-    /// Wraps a content id.
-    #[must_use]
-    pub fn new(id: impl Into<String>) -> Self {
-        Self(id.into())
-    }
-
-    /// The id as written in content files.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-}
-
-impl fmt::Display for ActionId {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
-    }
-}
-
-/// Content id of an item (`potion`, `revive-feather`…).
-#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-#[serde(transparent)]
-pub struct ItemId(String);
-
-impl ItemId {
-    /// Wraps a content id.
-    #[must_use]
-    pub fn new(id: impl Into<String>) -> Self {
-        Self(id.into())
-    }
-
-    /// The id as written in content files.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-}
-
-impl fmt::Display for ItemId {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
-    }
-}
+content_id!(
+    /// Content id of an action (`attack`, `fire`, `potion`…).
+    ActionId
+);
+content_id!(
+    /// Content id of an item (`potion`, `revive-feather`…).
+    ItemId
+);

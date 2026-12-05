@@ -1,7 +1,8 @@
 import type { Passive } from '../../protocol/generated/Passive.ts'
 import type { SetView } from '../../protocol/generated/SetView.ts'
 import { useTranslation } from '../../i18n/use-translation.ts'
-import { passiveText } from './passive-text.ts'
+import { PassiveList } from './PassiveList.tsx'
+import { SetBonus } from './SetBonus.tsx'
 
 /**
  * What a piece does beyond its numbers: its passives, and the set it belongs
@@ -15,11 +16,7 @@ export function GearEffects({ passives, set }: { passives: Passive[]; set: SetVi
       {passives.length > 0 && (
         <>
           <p className="menu-screen__hint">{t('ui-gear-effects')}</p>
-          <ul>
-            {passives.map((passive, index) => (
-              <li key={index}>{passiveText(passive, t)}</li>
-            ))}
-          </ul>
+          <PassiveList passives={passives} />
         </>
       )}
       {set !== null && (
@@ -27,16 +24,7 @@ export function GearEffects({ passives, set }: { passives: Passive[]; set: SetVi
           <p className="menu-screen__hint">{t('ui-gear-set', { name: t(`set-${set.id}`) })}</p>
           <p>{set.pieces.map((piece) => t(`equipment-${piece}`)).join(' · ')}</p>
           <p className="menu-screen__hint">{t('ui-gear-set-bonus')}</p>
-          <ul>
-            {Object.entries(set.stats).map(([stat, value]) => (
-              <li key={stat}>
-                {t(`ui-wiki-stat-${stat}`)} +{value}
-              </li>
-            ))}
-            {set.passives.map((passive, index) => (
-              <li key={`p${index}`}>{passiveText(passive, t)}</li>
-            ))}
-          </ul>
+          <SetBonus set={set} />
         </>
       )}
     </div>

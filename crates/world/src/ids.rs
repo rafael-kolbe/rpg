@@ -1,39 +1,9 @@
 //! Content ids of the world: string newtypes, one per kind, so a hero id can
 //! never be passed where a monster id is expected.
 
-use std::fmt;
-
 use serde::{Deserialize, Serialize};
 
-macro_rules! content_id {
-    ($(#[$doc:meta])* $name:ident) => {
-        $(#[$doc])*
-        #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
-        #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-        #[serde(transparent)]
-        pub struct $name(String);
-
-        impl $name {
-            /// Wraps a content id.
-            #[must_use]
-            pub fn new(id: impl Into<String>) -> Self {
-                Self(id.into())
-            }
-
-            /// The id as written in content files.
-            #[must_use]
-            pub fn as_str(&self) -> &str {
-                &self.0
-            }
-        }
-
-        impl fmt::Display for $name {
-            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                f.write_str(&self.0)
-            }
-        }
-    };
-}
+use engine::content_id;
 
 content_id!(
     /// A piece of the world map (`brookhollow`, `thornwood`…).

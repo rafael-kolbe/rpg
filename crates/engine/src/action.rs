@@ -91,7 +91,7 @@ pub struct Shape {
     /// The element the status it brings is about (an Element Aura); none:
     /// the weapon's.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub status_element: Option<crate::element::Element>,
+    pub status_element: Option<Element>,
     /// Strikes the lower of the target's Defense and Magic Defense.
     pub lower_defense: bool,
     /// On a burning target, ends the Burn and adds to the blow this percent

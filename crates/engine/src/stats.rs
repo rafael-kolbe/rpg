@@ -57,6 +57,34 @@ impl Attributes {
             A::Luck => self.luck,
         }
     }
+
+    /// The seven values, Strength to Luck.
+    #[must_use]
+    pub fn values(&self) -> [u16; 7] {
+        [
+            self.strength,
+            self.dexterity,
+            self.agility,
+            self.vitality,
+            self.magic,
+            self.spirit,
+            self.luck,
+        ]
+    }
+
+    /// From the seven values, Strength to Luck.
+    #[must_use]
+    pub fn from_values(v: [u16; 7]) -> Self {
+        Self {
+            strength: v[0],
+            dexterity: v[1],
+            agility: v[2],
+            vitality: v[3],
+            magic: v[4],
+            spirit: v[5],
+            luck: v[6],
+        }
+    }
 }
 
 /// What equipped gear adds to a combatant.

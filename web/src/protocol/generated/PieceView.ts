@@ -30,7 +30,7 @@ rarity: Rarity,
 stats: { [key in string]: number }, 
 /**
  * A weapon's damage against small, medium and large foes, in percent
- * ([`engine::WeaponKind::against`]); none for the rest.
+ * ([`engine::WeaponKind::sizes`]); none for the rest.
  */
 vsSize: [number, number, number] | null, 
 /**

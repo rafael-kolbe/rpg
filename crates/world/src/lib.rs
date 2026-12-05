@@ -116,6 +116,15 @@ impl World {
         Some(progression::hero_stats(class, hero.level, bonus, gear))
     }
 
+    /// Keeps `hero`'s current HP and MP inside its max after a change of
+    /// gear or skills lowered them.
+    pub fn fit_pools(&self, hero: &mut HeroState) {
+        if let Some(stats) = self.hero_stats(hero) {
+            hero.hp = hero.hp.min(stats.max_hp);
+            hero.mp = hero.mp.min(stats.max_mp);
+        }
+    }
+
     /// The hero's Mastery Tree: its class's.
     #[must_use]
     pub fn tree_of(&self, hero: &HeroState) -> Option<&mastery::TreeDef> {

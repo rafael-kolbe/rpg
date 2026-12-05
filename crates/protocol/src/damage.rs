@@ -222,9 +222,9 @@ fn build_of(
     query: &DamageQuery,
     setup: &engine::CombatantSetup,
 ) -> DamageBuild {
-    let base = attributes_of(auto_attributes(class, level));
+    let base = Attributes::from_values(auto_attributes(class, level));
     let story = story_points(class, level);
-    let grown = attributes_of(std::array::from_fn(|i| {
+    let grown = Attributes::from_values(std::array::from_fn(|i| {
         auto_attributes(class, level)[i] + story[i]
     }));
     // What the class's own distribution would cost at this level's prices:
@@ -285,7 +285,7 @@ fn taken_by(
 /// medium size, no evasion.
 fn plain_target(world: &World) -> Option<engine::CombatantSetup> {
     let mut target = world.map.monsters.values().next()?.battle.clone();
-    target.stats.attributes = attributes_of([0; 7]);
+    target.stats.attributes = Attributes::from_values([0; 7]);
     target.stats.equipment = engine::Equipment::default();
     target.element = engine::Attunement::default();
     target.immune_to.clear();
@@ -295,37 +295,12 @@ fn plain_target(world: &World) -> Option<engine::CombatantSetup> {
     Some(target)
 }
 
-/// The seven values, in attribute order (`world::def::Targets`' order).
-fn attributes_of(v: [u16; 7]) -> Attributes {
-    Attributes {
-        strength: v[0],
-        dexterity: v[1],
-        agility: v[2],
-        vitality: v[3],
-        magic: v[4],
-        spirit: v[5],
-        luck: v[6],
-    }
-}
-
-fn values_of(a: &Attributes) -> [u16; 7] {
-    [
-        a.strength,
-        a.dexterity,
-        a.agility,
-        a.vitality,
-        a.magic,
-        a.spirit,
-        a.luck,
-    ]
-}
-
 /// Points it takes to raise `base` to `to`, attribute by attribute (nothing
 /// for one left below its base).
 fn cost(base: &Attributes, to: &Attributes) -> u32 {
-    values_of(base)
+    base.values()
         .iter()
-        .zip(values_of(to))
+        .zip(to.values())
         .map(|(&from, to)| (from..to).map(raise_cost).sum::<u32>())
         .sum()
 }

@@ -1,14 +1,21 @@
 //! Game saves in Postgres (`migrations/*_game_saves.sql`): the account's
 //! shared story [`Progress`] and one [`Save`] per [`GameMode`], stored as
 //! JSON documents of the `world` crate.
+//!
+//! A connection stores through its [`Saver`], in the background: a battle
+//! tick never waits for the database (a remote one can take tens of
+//! milliseconds), and only the newest game is written.
 
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 use sqlx::PgPool;
 use sqlx::types::Json;
+use tokio::sync::watch;
+use tokio::task::JoinHandle;
 use world::{Game, GameMode, Progress, Save, World};
 
 use crate::accounts::AccountId;
+use crate::open_games::Claim;
 
 /// The database name of a mode.
 fn mode_key(mode: GameMode) -> &'static str {
@@ -71,14 +78,14 @@ fn current<T: DeserializeOwned>(data: Value, is_current: impl Fn(&T) -> bool) ->
 
 /// Writes the game's save, and the progress when the mode may change it
 /// (only the Campaign), in one transaction.
-pub(crate) async fn store(db: &PgPool, account: AccountId, game: &Game) -> sqlx::Result<()> {
+async fn store(db: &PgPool, stored: &Stored) -> sqlx::Result<()> {
     let mut tx = db.begin().await?;
-    if game.mode() == GameMode::Campaign {
+    if let Some(progress) = &stored.progress {
         sqlx::query!(
             "INSERT INTO progress (account_id, data) VALUES ($1, $2)
              ON CONFLICT (account_id) DO UPDATE SET data = $2, updated_at = now()",
-            account.get(),
-            Json(game.progress()) as _,
+            stored.account.get(),
+            Json(progress) as _,
         )
         .execute(&mut *tx)
         .await?;
@@ -86,13 +93,81 @@ pub(crate) async fn store(db: &PgPool, account: AccountId, game: &Game) -> sqlx:
     sqlx::query!(
         "INSERT INTO saves (account_id, mode, data) VALUES ($1, $2, $3)
          ON CONFLICT (account_id, mode) DO UPDATE SET data = $3, updated_at = now()",
-        account.get(),
-        mode_key(game.mode()),
-        Json(game.save()) as _,
+        stored.account.get(),
+        mode_key(stored.mode),
+        Json(&stored.save) as _,
     )
     .execute(&mut *tx)
     .await?;
     tx.commit().await
+}
+
+/// A game as it is written: its mode's save, and the shared progress when
+/// the Campaign is the one changing it.
+#[derive(Debug, Clone)]
+pub(crate) struct Stored {
+    claim: Claim,
+    account: AccountId,
+    mode: GameMode,
+    progress: Option<Progress>,
+    save: Save,
+}
+
+impl Stored {
+    /// `game` as it is now, for the account's game held by `claim`.
+    pub(crate) fn of(claim: Claim, account: AccountId, game: &Game) -> Self {
+        Self {
+            claim,
+            account,
+            mode: game.mode(),
+            progress: (game.mode() == GameMode::Campaign).then(|| game.progress().clone()),
+            save: game.save(),
+        }
+    }
+}
+
+/// A connection's background writer. Each store replaces the one still
+/// waiting: the newest game is all that matters.
+#[derive(Debug)]
+pub(crate) struct Saver {
+    next: watch::Sender<Option<Stored>>,
+    task: JoinHandle<()>,
+}
+
+impl Saver {
+    /// Starts the writer.
+    pub(crate) fn spawn(db: PgPool) -> Self {
+        let (next, mut waiting) = watch::channel(None::<Stored>);
+        let task = tokio::spawn(async move {
+            // A store sent before the connection closed is still written.
+            while waiting.changed().await.is_ok() {
+                let Some(stored) = waiting.borrow_and_update().clone() else {
+                    continue;
+                };
+                // A newer tab took the game while this one waited.
+                if !stored.claim.live() {
+                    continue;
+                }
+                if let Err(db_error) = store(&db, &stored).await {
+                    tracing::error!(%db_error, "cannot store the game");
+                }
+            }
+        });
+        Self { next, task }
+    }
+
+    /// Hands `stored` to the writer; returns at once.
+    pub(crate) fn store(&self, stored: Stored) {
+        self.next.send_replace(Some(stored));
+    }
+
+    /// Waits for the last store to be written.
+    pub(crate) async fn finish(self) {
+        drop(self.next);
+        if let Err(join_error) = self.task.await {
+            tracing::error!(%join_error, "the game writer stopped");
+        }
+    }
 }
 
 #[cfg(test)]

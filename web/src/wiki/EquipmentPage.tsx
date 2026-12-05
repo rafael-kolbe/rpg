@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 
 import type { Wiki } from '../protocol/generated/Wiki.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
-import { passiveText } from '../game/menu/passive-text.ts'
+import { PassiveList } from '../game/menu/PassiveList.tsx'
+import { SetBonus } from '../game/menu/SetBonus.tsx'
 import { DroppedBy } from './DroppedBy.tsx'
 import { InfoTable } from './InfoTable.tsx'
 import { droppersOf } from './loot.ts'
@@ -20,7 +21,7 @@ export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; who
   const piece = wiki.equipment.find((e) => e.id === id)
   if (piece === undefined) return <p>{t('ui-wiki-not-found')}</p>
   const name = t(`equipment-${id}`)
-  const sizes = piece.sizes
+  const sizes = piece.vsSize
   // A weapon's numbers close the grid in a square: Attack and Magic Attack,
   // then Base hit % beside its damage by size; the rest after.
   const first = sizes === null ? [] : WEAPON_STATS
@@ -62,11 +63,7 @@ export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; who
       {piece.passives.length > 0 && (
         <>
           <h2>{t('ui-gear-effects')}</h2>
-          <ul>
-            {piece.passives.map((passive, index) => (
-              <li key={index}>{passiveText(passive, t)}</li>
-            ))}
-          </ul>
+          <PassiveList passives={piece.passives} />
         </>
       )}
       {piece.set !== null && (
@@ -80,16 +77,7 @@ export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; who
             ))}
           </ul>
           <p>{t('ui-gear-set-bonus')}</p>
-          <ul>
-            {Object.entries(piece.set.stats).map(([stat, value]) => (
-              <li key={stat}>
-                {t(`ui-wiki-stat-${stat}`)} +{value}
-              </li>
-            ))}
-            {piece.set.passives.map((passive, index) => (
-              <li key={`p${index}`}>{passiveText(passive, t)}</li>
-            ))}
-          </ul>
+          <SetBonus set={piece.set} />
         </>
       )}
       <h2>{t('ui-wiki-dropped-by')}</h2>

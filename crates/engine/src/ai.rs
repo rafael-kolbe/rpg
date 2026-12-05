@@ -396,22 +396,9 @@ impl Battle {
 
         let mut always = Vec::new();
         for rule in phase.iter().flat_map(|phase| &phase.rules) {
-            if !self.holds(actor, &rule.when, &rule.act) {
-                continue;
-            }
-            let kind = rule.act.command();
-            let Ok((action, _)) = self.resolve_command(actor, &kind) else {
+            let Some((kind, def)) = self.ready(actor, rule) else {
                 continue;
             };
-            let Some(def) = self.def_of(actor, &action).cloned() else {
-                continue;
-            };
-            if self.check_usable(actor, &def).is_err() {
-                continue;
-            }
-            if !self.reaches_anyone(actor, &rule.target, &def) {
-                continue;
-            }
             if self.already_on_itself(actor, &rule.target, &def) {
                 continue;
             }
@@ -437,6 +424,22 @@ impl Battle {
         }
 
         self.basic_attack(actor)
+    }
+
+    /// What `rule` would do now: its command and action, when its condition
+    /// holds, the actor can carry it out and it reaches someone.
+    fn ready(&self, actor: CombatantId, rule: &AiRule) -> Option<(CommandKind, ActionDef)> {
+        if !self.holds(actor, &rule.when, &rule.act) {
+            return None;
+        }
+        let kind = rule.act.command();
+        let (action, _) = self.resolve_command(actor, &kind).ok()?;
+        let def = self.def_of(actor, &action)?;
+        if self.check_usable(actor, def).is_err() || !self.reaches_anyone(actor, &rule.target, def)
+        {
+            return None;
+        }
+        Some((kind, def.clone()))
     }
 
     /// Whether the rule would put on its user a status the user still has
@@ -521,22 +524,12 @@ impl Battle {
                     Condition::AllyNamedFell { .. } | Condition::AlliesNamedAllDown { .. }
                 )
             });
-            if !about_the_fallen || !self.holds(actor, &rule.when, &rule.act) {
+            if !about_the_fallen {
                 continue;
             }
-            let kind = rule.act.command();
-            let Ok((action, _)) = self.resolve_command(actor, &kind) else {
+            let Some((kind, def)) = self.ready(actor, rule) else {
                 continue;
             };
-            let Some(def) = self.def_of(actor, &action).cloned() else {
-                continue;
-            };
-            if self.check_usable(actor, &def).is_err() {
-                continue;
-            }
-            if !self.reaches_anyone(actor, &rule.target, &def) {
-                continue;
-            }
             let target = self.pick(actor, &rule.target, &def);
             return Some((kind, target));
         }

@@ -38,10 +38,10 @@ classes: Array<string>,
  */
 stats: { [key in string]: number }, 
 /**
- * A weapon's damage against a small, a medium and a large target, in
- * percent (the size table).
+ * A weapon's damage against small, medium and large foes, in percent
+ * ([`engine::WeaponKind::sizes`]); none for the rest.
  */
-sizes: [number, number, number] | null, 
+vsSize: [number, number, number] | null, 
 /**
  * How rare it is.
  */

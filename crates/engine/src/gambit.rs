@@ -606,7 +606,7 @@ mod tests {
     #[test]
     fn a_foe_known_to_shrug_off_plain_attacks_gets_spells_instead() {
         let mut spirit = fighter("spirit");
-        spirit.immune_to = vec![crate::action::ActionCategory::Attack];
+        spirit.immune_to = vec![ActionCategory::Attack];
         let attack_then_fire = vec![
             gambit(GambitSubject::Foe, GambitCondition::Any, AiAct::Attack),
             gambit(GambitSubject::Foe, GambitCondition::Any, cast("fire")),

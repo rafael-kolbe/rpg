@@ -34,8 +34,8 @@ use world::{BattleOrder, Game, GameCommand, GameMode, Save};
 
 use crate::accounts::{self, AccountId};
 use crate::http::AppState;
-use crate::open_games::OpenGames;
-use crate::saves;
+use crate::open_games::Claim;
+use crate::saves::{self, Saver, Stored};
 
 /// Largest message a client may send; real ones are under 1 KiB.
 const MAX_MESSAGE_BYTES: usize = 16 * 1024;
@@ -124,23 +124,20 @@ impl MessageBudget {
     }
 }
 
-/// This connection's claim on its account's game ([`OpenGames`]).
+/// This connection's claim on its account's game ([`crate::open_games::OpenGames`]), given
+/// up when the connection drops it.
 #[derive(Debug)]
-struct Lease {
-    games: Arc<OpenGames>,
-    account: AccountId,
-    ticket: u64,
-}
+struct Lease(Claim);
 
 impl Lease {
     fn live(&self) -> bool {
-        self.games.holds(self.account, self.ticket)
+        self.0.live()
     }
 }
 
 impl Drop for Lease {
     fn drop(&mut self) {
-        self.games.release(self.account, self.ticket);
+        self.0.release();
     }
 }
 
@@ -365,7 +362,7 @@ impl Connection {
     /// The game to store now, if any, with its battle's record; clears the
     /// marks. Never a game a newer tab took over. A battle that only moved in time waits for
     /// [`BATTLE_STORE_INTERVAL`] unless `closing`.
-    fn take_unsaved(&mut self, closing: bool) -> Option<(AccountId, &Game)> {
+    fn take_unsaved(&mut self, closing: bool) -> Option<Stored> {
         let battle_due =
             self.battle_moved && (closing || self.stored_at.elapsed() >= BATTLE_STORE_INTERVAL);
         if (!self.unsaved && !battle_due) || !self.lease.as_ref().is_some_and(Lease::live) {
@@ -378,7 +375,8 @@ impl Connection {
         if let Some(session) = self.session.as_ref().filter(|session| session.of_game) {
             game.record_battle(session.battle.record());
         }
-        Some((self.account?, self.game.as_ref()?))
+        let claim = self.lease.as_ref()?.0.clone();
+        Some(Stored::of(claim, self.account?, self.game.as_ref()?))
     }
 
     /// Opens the player's game in `mode`, new or saved.
@@ -387,11 +385,7 @@ impl Connection {
             return vec![error(ErrorCode::NotLoggedIn)];
         };
         // Claimed before loading, so an older tab stops storing at once.
-        self.lease = Some(Lease {
-            games: Arc::clone(&state.open_games),
-            account,
-            ticket: state.open_games.claim(account),
-        });
+        self.lease = Some(Lease(Claim::new(&state.open_games, account)));
         let loaded = async {
             let progress = saves::progress(&state.db, account, &state.world).await?;
             let save = saves::save(&state.db, account, mode, &state.world).await?;
@@ -697,6 +691,7 @@ impl Connection {
 
 async fn run(mut socket: WebSocket, state: AppState, account: Option<AccountId>) {
     let mut connection = Connection::new(account);
+    let saver = Saver::spawn(state.db.clone());
     'connection: loop {
         let replies = tokio::select! {
             incoming = socket.recv() => match incoming {
@@ -716,7 +711,9 @@ async fn run(mut socket: WebSocket, state: AppState, account: Option<AccountId>)
             _ = connection.ticker.tick() => connection.tick(),
         };
 
-        store(&state, &mut connection, false).await;
+        if let Some(stored) = connection.take_unsaved(false) {
+            saver.store(stored);
+        }
 
         for reply in replies {
             let Ok(text) = serde_json::to_string(&reply) else {
@@ -727,16 +724,12 @@ async fn run(mut socket: WebSocket, state: AppState, account: Option<AccountId>)
             }
         }
     }
-    // A reload or a dropped connection: the battle resumes from here.
-    store(&state, &mut connection, true).await;
-}
-
-async fn store(state: &AppState, connection: &mut Connection, closing: bool) {
-    if let Some((account, game)) = connection.take_unsaved(closing)
-        && let Err(db_error) = saves::store(&state.db, account, game).await
-    {
-        tracing::error!(%db_error, "cannot store the game");
+    // A reload or a dropped connection: the battle resumes from here, so
+    // the connection ends only once the last store is written.
+    if let Some(stored) = connection.take_unsaved(true) {
+        saver.store(stored);
     }
+    saver.finish().await;
 }
 
 /// A timer firing once per tick at the given speed.
@@ -1134,11 +1127,7 @@ mod tests {
             progress,
             save,
         ));
-        connection.lease = Some(Lease {
-            games: Arc::clone(&state.open_games),
-            account,
-            ticket: state.open_games.claim(account),
-        });
+        connection.lease = Some(Lease(Claim::new(&state.open_games, account)));
         connection
     }
 
@@ -1168,6 +1157,20 @@ mod tests {
 
         new.unsaved = true;
         assert!(new.take_unsaved(true).is_some());
+    }
+
+    #[tokio::test]
+    async fn a_closing_connection_hands_its_game_to_the_writer_and_never_hangs_on_the_database() {
+        let state = sandbox_state();
+        let mut connection = playing(&state, AccountId::for_tests(1));
+        connection.unsaved = true;
+        let saver = Saver::spawn(state.db.clone());
+
+        saver.store(connection.take_unsaved(true).unwrap());
+        // The test database is unreachable: the store fails and is logged.
+        tokio::time::timeout(Duration::from_secs(10), saver.finish())
+            .await
+            .unwrap();
     }
 
     #[tokio::test]

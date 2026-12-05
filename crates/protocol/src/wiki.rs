@@ -401,9 +401,9 @@ pub struct WikiEquipment {
     pub classes: Vec<String>,
     /// Its numbers by name (attack, defense, accuracy…), the non-zero ones.
     pub stats: BTreeMap<String, u16>,
-    /// A weapon's damage against a small, a medium and a large target, in
-    /// percent (the size table).
-    pub sizes: Option<[u8; 3]>,
+    /// A weapon's damage against small, medium and large foes, in percent
+    /// ([`engine::WeaponKind::sizes`]); none for the rest.
+    pub vs_size: Option<[u8; 3]>,
     /// How rare it is.
     pub rarity: Rarity,
     /// What it does in battle (damage against a race, an action set off on
@@ -521,14 +521,7 @@ impl Wiki {
                     .map(|(class, _)| class.to_string())
                     .collect(),
                 stats: def.stats(),
-                sizes: def.weapon.map(|weapon| {
-                    [
-                        engine::Size::Small,
-                        engine::Size::Medium,
-                        engine::Size::Large,
-                    ]
-                    .map(|size| weapon.against(size))
-                }),
+                vs_size: def.weapon.map(engine::WeaponKind::sizes),
                 passives: def.bonus.passives.clone(),
                 set: world::view::SetView::of_piece(world, id),
             })

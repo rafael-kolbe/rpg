@@ -404,19 +404,19 @@ fn numbers_of(effect: &Effect, own_side: bool) -> BTreeMap<String, u32> {
             }
             let potency = u32::from(*potency);
             let carried = match status {
-                engine::StatusKind::Burn => Some("burn"),
-                engine::StatusKind::ShadowBind => Some("share"),
-                engine::StatusKind::Aegis | engine::StatusKind::ArcaneBarrier => Some("drain"),
-                engine::StatusKind::Blessing | engine::StatusKind::MindElevation => Some("points"),
+                StatusKind::Burn => Some("burn"),
+                StatusKind::ShadowBind => Some("share"),
+                StatusKind::Aegis | StatusKind::ArcaneBarrier => Some("drain"),
+                StatusKind::Blessing | StatusKind::MindElevation => Some("points"),
                 _ => None,
             };
             if let Some(name) = carried {
                 pairs.push((name, potency));
             }
             match status {
-                engine::StatusKind::Aegis => pairs.push(("percent", 40)),
-                engine::StatusKind::ElementalSeal => pairs.push(("percent", potency)),
-                engine::StatusKind::ArcaneBarrier => pairs.push(("percent", 50)),
+                StatusKind::Aegis => pairs.push(("percent", 40)),
+                StatusKind::ElementalSeal => pairs.push(("percent", potency)),
+                StatusKind::ArcaneBarrier => pairs.push(("percent", 50)),
                 _ if own_side => pairs.push(("percent", potency)),
                 _ => pairs.push(("percent", u32::from(*accuracy))),
             }

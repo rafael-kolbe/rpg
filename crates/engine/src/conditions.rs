@@ -899,7 +899,7 @@ mod tests {
             false,
             &mut events,
         );
-        for _ in 0..crate::status::PULSE_INTERVAL_TICKS {
+        for _ in 0..PULSE_INTERVAL_TICKS {
             battle.tick_statuses(&mut events);
         }
         // 10% of the fixture's 50 MP.

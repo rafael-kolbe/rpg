@@ -619,11 +619,7 @@ impl Game {
             .mastery
             .raise(tree, skill, pick)
             .map_err(GameError::from)?;
-        // A passive may raise max HP or MP: the current values stay inside.
-        if let Some(stats) = world.hero_stats(state) {
-            state.hp = state.hp.min(stats.max_hp);
-            state.mp = state.mp.min(stats.max_mp);
-        }
+        world.fit_pools(state);
         Ok(())
     }
 
@@ -646,10 +642,7 @@ impl Game {
         let world = Arc::clone(&self.world);
         let state = &mut self.save.party[index];
         state.mastery.reset();
-        if let Some(stats) = world.hero_stats(state) {
-            state.hp = state.hp.min(stats.max_hp);
-            state.mp = state.mp.min(stats.max_mp);
-        }
+        world.fit_pools(state);
         Ok(())
     }
 
@@ -1923,10 +1916,7 @@ impl Game {
             self.add_equipment(piece);
         }
         let state = &mut self.save.party[index];
-        if let Some(stats) = world.hero_stats(state) {
-            state.hp = state.hp.min(stats.max_hp);
-            state.mp = state.mp.min(stats.max_mp);
-        }
+        world.fit_pools(state);
         Ok(())
     }
 

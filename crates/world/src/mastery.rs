@@ -1091,13 +1091,13 @@ mod tests {
     #[test]
     fn the_choices_of_each_level_shape_the_action() {
         let skill = technic(10, &[], [0, 0], true);
-        let template = engine::ActionDef {
+        let template = ActionDef {
             category: engine::ActionCategory::Technic,
             target: engine::TargetRule::SingleEnemy,
             mp_cost: 10,
             mp_per_target: false,
             duration_ticks: 12,
-            effect: engine::Effect::PhysicalDamage {
+            effect: Effect::PhysicalDamage {
                 power: 20,
                 element: None,
             },
@@ -1113,7 +1113,7 @@ mod tests {
 
         assert_eq!(plain, template);
         assert_eq!(raised.mp_cost, 8, "level 3 took a fifth off");
-        let engine::Effect::PhysicalDamage { power, .. } = raised.effect else {
+        let Effect::PhysicalDamage { power, .. } = raised.effect else {
             panic!("still a blow");
         };
         assert_eq!(power, 20 + 10 + 20 + 30);
@@ -1135,13 +1135,13 @@ mod tests {
                 option(Trait::MoreTarget, &[("mp", 8)]),
             ],
         ];
-        let template = engine::ActionDef {
+        let template = ActionDef {
             category: engine::ActionCategory::Magic,
             target: engine::TargetRule::SingleAlly,
             mp_cost: 10,
             mp_per_target: false,
             duration_ticks: 12,
-            effect: engine::Effect::PhysicalDamage {
+            effect: Effect::PhysicalDamage {
                 power: 20,
                 element: None,
             },

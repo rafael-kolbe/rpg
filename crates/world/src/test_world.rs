@@ -87,7 +87,7 @@ fn actions() -> BTreeMap<ActionId, ActionDef> {
     let attack = ActionId::new("attack");
     BTreeMap::from([
         (
-            attack.clone(),
+            attack,
             ActionDef {
                 category: ActionCategory::Attack,
                 target: TargetRule::SingleEnemy,
@@ -187,7 +187,7 @@ fn slime() -> MonsterDef {
                 },
                 equipment: engine::Equipment::default(),
             },
-            attack: attack.clone(),
+            attack,
             actions: Vec::new(),
             element: engine::Attunement::default(),
             items: BTreeMap::new(),
@@ -211,7 +211,7 @@ fn slime() -> MonsterDef {
         xp: 25,
         kalds: 7,
         drops: vec![crate::def::Drop {
-            item: potion.clone(),
+            item: potion,
             chance: crate::def::Chance::try_from("100%".to_owned()).expect("a valid chance"),
             count: crate::def::DropCount::default(),
         }],
@@ -268,7 +268,7 @@ fn field() -> InstanceDef {
         600,
         NodeKind::Chest {
             flag: flag("chest-opened"),
-            items: BTreeMap::from([(potion.clone(), 2)]),
+            items: BTreeMap::from([(potion, 2)]),
             equipment: vec![EquipmentId::new("sword")],
             kalds: 50,
             tools: Vec::new(),

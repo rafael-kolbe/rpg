@@ -9,6 +9,7 @@ import { Portrait } from '../avatars/Portrait.tsx'
 import { useTranslation } from '../i18n/use-translation.ts'
 import { basisPointsAsPercent } from '../utils/percent.ts'
 import { countText } from './loot.ts'
+import { ActionTable } from './ActionTable.tsx'
 import { ElementBadge } from './ElementBadge.tsx'
 import { InfoTable } from './InfoTable.tsx'
 import { MonsterBehavior } from './MonsterBehavior.tsx'
@@ -161,34 +162,7 @@ export function MonsterPage({ monster, wiki, whole }: Props) {
       ))}
 
       <h2>{t('ui-wiki-section-abilities')}</h2>
-      <SortableTable<WikiAction>
-        rows={skills}
-        rowKey={(a) => a.id}
-        empty={t('ui-wiki-none')}
-        columns={[
-          {
-            key: 'name',
-            label: t('ui-wiki-col-name'),
-            render: (a) => <a href={wikiHref(whole, 'actions', a.id)}>{t(`action-${a.id}`)}</a>,
-          },
-          {
-            key: 'category',
-            label: t('ui-wiki-col-category'),
-            render: (a) => t(`ui-wiki-category-${a.category}`),
-          },
-          { key: 'mp', label: t('ui-stat-mp'), numeric: true, render: (a) => a.mpCost || '—' },
-          {
-            key: 'target',
-            label: t('ui-wiki-col-target'),
-            render: (a) => t(`ui-wiki-target-${a.target}`),
-          },
-          {
-            key: 'effect',
-            label: t('ui-wiki-col-effect'),
-            render: (a) => t(`action-${a.id}.description`, a.numbers),
-          },
-        ]}
-      />
+      <ActionTable rows={skills} whole={whole} />
 
       <h2>{t('ui-wiki-section-where')}</h2>
       {monster.foundIn.length > 0 ? (

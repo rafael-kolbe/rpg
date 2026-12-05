@@ -354,7 +354,7 @@ pub struct PieceView {
     /// `criticalChance`, `accuracy`), the non-zero ones.
     pub stats: BTreeMap<String, u16>,
     /// A weapon's damage against small, medium and large foes, in percent
-    /// ([`engine::WeaponKind::against`]); none for the rest.
+    /// ([`engine::WeaponKind::sizes`]); none for the rest.
     pub vs_size: Option<[u8; 3]>,
     /// A weapon's kind.
     pub weapon: Option<engine::WeaponKind>,
@@ -417,14 +417,7 @@ impl PieceView {
             level: def.level,
             rarity: def.rarity,
             stats,
-            vs_size: def.weapon.map(|weapon| {
-                [
-                    engine::Size::Small,
-                    engine::Size::Medium,
-                    engine::Size::Large,
-                ]
-                .map(|size| weapon.against(size))
-            }),
+            vs_size: def.weapon.map(engine::WeaponKind::sizes),
             weapon: def.weapon,
             armor: def.armor,
             shield: def.shield,

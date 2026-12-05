@@ -81,7 +81,7 @@ pub struct Known {
     pub actions: BTreeSet<engine::ActionId>,
     /// Story scenes and party conversations seen.
     #[serde(default)]
-    pub dialogues: BTreeSet<crate::DialogueId>,
+    pub dialogues: BTreeSet<DialogueId>,
 }
 
 /// The story flag that opens the Multiplayer; a later arc sets it.

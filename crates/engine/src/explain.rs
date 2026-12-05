@@ -69,6 +69,39 @@ pub struct BlowSteps {
     pub max: u32,
     /// A physical blow's critical (or a spell's echo).
     pub extra: Option<ExtraHit>,
+    /// What one use deals on average: every blow at its chance to land, a
+    /// critical in its place or an echo on top at its chance.
+    pub average: u32,
+}
+
+impl BlowSteps {
+    /// What one use deals on average: every blow at its chance to land, the
+    /// middle of each roll, a critical (which takes the blow's place) or an
+    /// echo (which comes on top) at its chance. Nothing to a target immune
+    /// to it or that drinks it in.
+    fn average_of(&self) -> u32 {
+        if self.immune || self.absorbs {
+            return 0;
+        }
+        let middle = |min: u32, max: u32| u64::midpoint(u64::from(min), u64::from(max));
+        let plain = middle(self.min, self.max);
+        // In hundredths of a percent squared: blow × chance × hit.
+        let blow = match self.extra {
+            None => plain * 100,
+            Some(extra) => {
+                let chance = u64::from(extra.percent);
+                let bonus = middle(extra.min, extra.max);
+                if extra.echo {
+                    plain * 100 + bonus * chance
+                } else {
+                    plain * (100 - chance) + bonus * chance
+                }
+            }
+        };
+        let lands = u64::from(self.hit_percent.unwrap_or(100));
+        let total = blow * u64::from(self.hits) * lands;
+        u32::try_from((total + 5_000) / 10_000).unwrap_or(u32::MAX)
+    }
 }
 
 /// A critical blow, or a spell's echo: its chance and its damage.
@@ -162,7 +195,7 @@ impl Battle {
             Ok(ElementPart::Scaled(ratio)) => (math.modifiers.affinity(), ratio_percent(ratio)),
             Err(ratio) => (None, ratio_percent(ratio)),
         };
-        Some(BlowSteps {
+        let mut steps = BlowSteps {
             physical: math.physical,
             element: math.element,
             attack: math.attack,
@@ -187,7 +220,10 @@ impl Battle {
             min,
             max,
             extra,
-        })
+            average: 0,
+        };
+        steps.average = steps.average_of();
+        Some(steps)
     }
 }
 
@@ -238,6 +274,74 @@ mod tests {
                     assert!(plain || (echo.min..=echo.max).contains(&amount), "{amount}");
                 }
             }
+        }
+    }
+
+    #[test]
+    fn the_average_weighs_the_hit_chance_and_a_critical_in_place_of_the_blow() {
+        let steps = BlowSteps {
+            min: 90,
+            max: 110,
+            hits: 2,
+            hit_percent: Some(50),
+            extra: Some(ExtraHit {
+                echo: false,
+                percent: 10,
+                damage_percent: 200,
+                min: 190,
+                max: 210,
+            }),
+            ..plain_steps()
+        };
+        // (100 × 90% + 200 × 10%) × 2 blows × 50%.
+        assert_eq!(steps.average_of(), 110);
+
+        let echo = BlowSteps {
+            extra: steps.extra.map(|extra| ExtraHit {
+                echo: true,
+                ..extra
+            }),
+            hit_percent: None,
+            hits: 1,
+            ..steps
+        };
+        // An echo comes on top: 100 + 200 × 10%.
+        assert_eq!(echo.average_of(), 120);
+        assert_eq!(
+            BlowSteps {
+                immune: true,
+                ..steps
+            }
+            .average_of(),
+            0
+        );
+    }
+
+    fn plain_steps() -> BlowSteps {
+        BlowSteps {
+            physical: true,
+            element: None,
+            attack: 0,
+            power: 0,
+            defense: 0,
+            after_defense: 0,
+            bonus_percent: 100,
+            skill_percent: 100,
+            size_percent: 100,
+            weakness_percent: 100,
+            unlit: false,
+            affinity: None,
+            element_percent: 100,
+            absorbs: false,
+            immune: false,
+            barrier: false,
+            cut_percent: 0,
+            hit_percent: None,
+            hits: 1,
+            min: 0,
+            max: 0,
+            extra: None,
+            average: 0,
         }
     }
 

@@ -1702,13 +1702,10 @@ mod tests {
 
     #[test]
     fn a_combatant_can_enter_with_the_hp_and_mp_it_carries() {
-        let mut hero = crate::test_support::fighter("hero");
+        let mut hero = fighter("hero");
         hero.hp = Some(7);
         hero.mp = Some(0);
-        let setup = crate::test_support::catalog_setup(
-            vec![hero],
-            vec![crate::test_support::fighter("wolf")],
-        );
+        let setup = catalog_setup(vec![hero], vec![fighter("wolf")]);
 
         let battle = Battle::new(setup, 1, PartyControl::Player).unwrap();
 
@@ -1719,16 +1716,13 @@ mod tests {
     #[test]
     fn entering_with_zero_or_too_much_hp_is_refused() {
         for hp in [0, 60_000] {
-            let mut hero = crate::test_support::fighter("hero");
+            let mut hero = fighter("hero");
             hero.hp = Some(hp);
-            let setup = crate::test_support::catalog_setup(
-                vec![hero],
-                vec![crate::test_support::fighter("wolf")],
-            );
+            let setup = catalog_setup(vec![hero], vec![fighter("wolf")]);
 
             assert!(matches!(
                 Battle::new(setup, 1, PartyControl::Player),
-                Err(crate::SetupError::InvalidStats { .. })
+                Err(SetupError::InvalidStats { .. })
             ));
         }
     }
@@ -1826,7 +1820,7 @@ mod tests {
         assert_eq!(
             battle.announced_intent(HERO),
             Some(crate::AnnouncedIntent {
-                command: crate::IntentCommand::Action {
+                command: IntentCommand::Action {
                     id: ActionId::new("attack")
                 },
                 target: crate::IntentTarget::One { target: WOLF },
@@ -2518,7 +2512,7 @@ mod tests {
             message: "battle-run".to_owned(),
         });
         let setup = catalog_setup(vec![fighter("hero")], vec![elemental]);
-        let mut battle = Battle::new(setup.clone(), 3, PartyControl::Player).unwrap();
+        let mut battle = Battle::new(setup, 3, PartyControl::Player).unwrap();
         battle.combatant_mut(CombatantId(1)).hp = 200;
         battle.offer_escape(CombatantId(1), &mut Vec::new());
         let tick = battle.tick();

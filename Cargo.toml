@@ -12,6 +12,7 @@ publish = false
 unsafe_code = "deny"
 missing_docs = "warn"
 unreachable_pub = "warn"
+unused_qualifications = "warn"
 
 [workspace.lints.rustdoc]
 broken_intra_doc_links = "deny"
@@ -25,3 +26,4 @@ unwrap_used = "warn"
 expect_used = "warn"
 dbg_macro = "warn"
 todo = "warn"
+redundant_clone = "warn"

@@ -211,7 +211,7 @@ pub(crate) mod tests {
 
     /// The repository's world.
     pub(crate) fn test_world() -> std::sync::Arc<world::World> {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let content = content::Content::load(&dir).unwrap();
         std::sync::Arc::new(content.load_world(&dir).unwrap())
     }
@@ -224,7 +224,7 @@ pub(crate) mod tests {
     /// State with the repository's real content and sandbox scenarios.
     #[cfg(feature = "sandbox")]
     pub(crate) fn sandbox_state() -> AppState {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let sandbox =
             crate::sandbox::Sandbox::load(&root.join("content"), &root.join("sandbox")).unwrap();
         AppState {

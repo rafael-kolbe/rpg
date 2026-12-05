@@ -96,4 +96,9 @@ max: number,
 /**
  * A physical blow's critical (or a spell's echo).
  */
-extra: ExtraHit | null, };
+extra: ExtraHit | null, 
+/**
+ * What one use deals on average: every blow at its chance to land, a
+ * critical in its place or an echo on top at its chance.
+ */
+average: number, };

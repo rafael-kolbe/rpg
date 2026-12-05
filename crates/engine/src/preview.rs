@@ -292,7 +292,7 @@ impl<'a> Knowledge<'a> {
     }
 
     /// Whether it is known that actions of `category` cannot hurt it.
-    pub(crate) fn shrugs_off(self, category: crate::action::ActionCategory) -> bool {
+    pub(crate) fn shrugs_off(self, category: ActionCategory) -> bool {
         self.0.is_some_and(|c| c.immune_to.contains(&category))
     }
 
@@ -331,7 +331,7 @@ mod tests {
     fn numbers_and_weaknesses_show_only_once_the_foe_is_analyzed() {
         let mut weak = fighter("weak");
         // Fire beats Wind: 200% against level 1.
-        weak.element = crate::test_support::attuned(crate::element::Element::Wind);
+        weak.element = crate::test_support::attuned(Element::Wind);
         let setup = catalog_setup(vec![fighter("mage")], vec![fighter("wolf"), weak]);
         let mut battle = Battle::new(setup, 7, PartyControl::Player).unwrap();
         assert_eq!(fire_on(&battle, 2), Vec::new());

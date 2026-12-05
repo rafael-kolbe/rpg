@@ -62,7 +62,7 @@ change.
 | Account routes, session cookie | `crates/server/src/accounts/mod.rs` |
 | Username/password rules, password hashing, recovery keys, session tokens | `crates/server/src/accounts/credentials.rs` |
 | Account and session queries | `crates/server/src/accounts/store.rs` |
-| Game saves (progress, per-mode save) | `crates/server/src/saves.rs` |
+| Game saves (progress, per-mode save) and each connection's background writer (`Saver`) | `crates/server/src/saves.rs` |
 | Wire protocol: `GET /api/game` | `crates/protocol/src/game.rs` |
 | Failed login/recovery rate limit | `crates/server/src/accounts/rate_limit.rs` |
 | One live game per account (a newer tab closes the older) | `crates/server/src/open_games.rs` |

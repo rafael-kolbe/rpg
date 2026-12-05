@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use engine::{Attributes, Equipment, MAX_HP, MAX_MP, Stats};
 
-use crate::def::{ClassDef, EquipmentDef, Pool, Targets};
+use crate::def::{ClassDef, EquipmentDef, Pool};
 
 /// Highest level.
 pub const MAX_LEVEL: u8 = 99;
@@ -137,24 +137,7 @@ pub fn hero_stats(class: &ClassDef, level: u8, bonus: StatBonus, equipment: Equi
             .saturating_add(bonus.attributes[i])
             .clamp(1, 255)
     });
-    let Targets {
-        strength,
-        dexterity,
-        agility,
-        vitality,
-        magic,
-        spirit,
-        luck,
-    } = Targets::from_values(values);
-    let attributes = Attributes {
-        strength,
-        dexterity,
-        agility,
-        vitality,
-        magic,
-        spirit,
-        luck,
-    };
+    let attributes = Attributes::from_values(values);
     let raised = |max: u32, percent: u32| {
         u32::try_from(u64::from(max) * u64::from(100 + percent) / 100).unwrap_or(u32::MAX)
     };
@@ -256,8 +239,8 @@ mod tests {
     }
     use engine::ActionId;
 
-    fn targets(v: [u16; 7]) -> Targets {
-        Targets::from_values(v)
+    fn targets(v: [u16; 7]) -> crate::def::Targets {
+        crate::def::Targets::from_values(v)
     }
 
     fn pool(base: f64, level: f64, multiplier: f64) -> Pool {

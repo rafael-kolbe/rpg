@@ -452,7 +452,7 @@ impl Checker<'_> {
         let setup = BattleSetup {
             encounter: Encounter {
                 opening: Opening::Normal,
-                inventory: std::collections::BTreeMap::new(),
+                inventory: BTreeMap::new(),
                 forms: self.world.forms_for(std::slice::from_ref(&enemy)),
                 party,
                 enemies: vec![enemy],

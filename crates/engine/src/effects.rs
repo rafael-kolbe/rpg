@@ -730,7 +730,7 @@ impl Battle {
     ) {
         let defender = &self.combatants[usize::from(target.0)];
         let hostile = defender.side != self.combatants[usize::from(actor.0)].side;
-        let chance = crate::damage::status_chance(accuracy, defender.stats.attributes.luck);
+        let chance = damage::status_chance(accuracy, defender.stats.attributes.luck);
         if hostile && !self.rng.chance_percent(chance) {
             events.push(BattleEvent::Missed { target });
             return;
@@ -1536,7 +1536,7 @@ impl Battle {
             }
             events.push(BattleEvent::SetOff {
                 actor: owner,
-                action: action.clone(),
+                action,
                 target,
             });
             let attributes = self.combatants[usize::from(owner.0)].stats.attributes;
@@ -1745,7 +1745,7 @@ impl Battle {
         &mut self,
         actor: CombatantId,
         target: CombatantId,
-        level: crate::element::ElementLevel,
+        level: element::ElementLevel,
         events: &mut Vec<BattleEvent>,
     ) {
         let mut pool = PLASMA_STATUSES.to_vec();
@@ -1843,11 +1843,11 @@ mod tests {
     }
 
     fn fire(battle: &Battle) -> ActionDef {
-        battle.actions[&crate::ids::ActionId::new("fire")].clone()
+        battle.actions[&ActionId::new("fire")].clone()
     }
 
     fn attack(battle: &Battle) -> ActionDef {
-        battle.actions[&crate::ids::ActionId::new("attack")].clone()
+        battle.actions[&ActionId::new("attack")].clone()
     }
 
     /// The hero lands its basic attack on the wolf.
@@ -1951,7 +1951,7 @@ mod tests {
     #[test]
     fn gear_sets_off_a_spell_on_a_hit_given_and_on_a_hit_taken() {
         let mut battle = battle();
-        let fire = crate::ids::ActionId::new("fire");
+        let fire = ActionId::new("fire");
         battle.combatant_mut(HERO).passives = vec![Passive::AutoCast {
             action: fire.clone(),
             percent: 100,
@@ -2277,9 +2277,9 @@ mod tests {
 
     /// Makes `id` of `kind` at the highest level.
     fn of_level_4(battle: &mut Battle, id: CombatantId, kind: Element) {
-        battle.combatant_mut(id).element = crate::element::Attunement {
+        battle.combatant_mut(id).element = element::Attunement {
             kind: Some(kind),
-            level: crate::element::ElementLevel::MAX,
+            level: element::ElementLevel::MAX,
         };
     }
 
@@ -2412,7 +2412,7 @@ mod tests {
         battle.plasma(
             HERO,
             WOLF,
-            crate::element::ElementLevel::try_from(3).unwrap(),
+            element::ElementLevel::try_from(3).unwrap(),
             &mut events,
         );
 

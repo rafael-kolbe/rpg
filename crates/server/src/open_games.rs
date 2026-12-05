@@ -6,7 +6,7 @@
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::accounts::AccountId;
 
@@ -40,6 +40,36 @@ impl OpenGames {
 
     fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<AccountId, u64>> {
         self.live.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// A game's ticket, to ask whether it is still the live one (a store
+/// waiting in the background must not overwrite a newer tab).
+#[derive(Debug, Clone)]
+pub(crate) struct Claim {
+    games: Arc<OpenGames>,
+    account: AccountId,
+    ticket: u64,
+}
+
+impl Claim {
+    /// Makes the account's new game the live one.
+    pub(crate) fn new(games: &Arc<OpenGames>, account: AccountId) -> Self {
+        Self {
+            games: Arc::clone(games),
+            account,
+            ticket: games.claim(account),
+        }
+    }
+
+    /// Whether this is still the account's live game.
+    pub(crate) fn live(&self) -> bool {
+        self.games.holds(self.account, self.ticket)
+    }
+
+    /// Forgets the game, unless a newer one took its place.
+    pub(crate) fn release(&self) {
+        self.games.release(self.account, self.ticket);
     }
 }
 

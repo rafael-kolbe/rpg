@@ -1845,7 +1845,9 @@ simulador:
   Over). **Progresso compartilhado da conta:** flags e nodes explorados (só a
   Campaign libera; o Multiplayer vê o resto como barreira). **Save por modo:**
   posição, party, inventário, Kalds, rank, missões e Templo. Um save de outra
-  **versão do conteúdo** (`epoch` em `start.json`) recomeça do zero.
+  **versão do conteúdo** (`epoch` em `start.json`) recomeça do zero. A
+  gravação corre em segundo plano: a batalha nunca espera o banco (vale
+  só o estado mais novo), e a conexão só fecha depois de gravar o último.
 - **Batalha interrompida:** a batalha fica no save com o registro do que
   aconteceu; ao voltar ela **continua exatamente de onde parou** (o motor é
   determinístico e refaz o registro). Recarregar não foge, não pula chefe e
