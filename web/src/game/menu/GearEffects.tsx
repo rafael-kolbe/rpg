@@ -2,7 +2,7 @@ import type { Passive } from '../../protocol/generated/Passive.ts'
 import type { SetView } from '../../protocol/generated/SetView.ts'
 import { useTranslation } from '../../i18n/use-translation.ts'
 import { PassiveList } from './PassiveList.tsx'
-import { SetBonus } from './SetBonus.tsx'
+import { BonusList } from './BonusList.tsx'
 
 /**
  * What a piece does beyond its numbers: its passives, and the set it belongs
@@ -24,7 +24,7 @@ export function GearEffects({ passives, set }: { passives: Passive[]; set: SetVi
           <p className="menu-screen__hint">{t('ui-gear-set', { name: t(`set-${set.id}`) })}</p>
           <p>{set.pieces.map((piece) => t(`equipment-${piece}`)).join(' · ')}</p>
           <p className="menu-screen__hint">{t('ui-gear-set-bonus')}</p>
-          <SetBonus set={set} />
+          <BonusList bonus={set} />
         </>
       )}
     </div>

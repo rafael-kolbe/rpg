@@ -4,6 +4,7 @@ import type { Wiki } from '../protocol/generated/Wiki.ts'
 import type { WikiEquipment } from '../protocol/generated/WikiEquipment.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
 import { EQUIPMENT_TABS, equipmentTabHref, slotTabOf, tabNameId } from './equipment-tabs.ts'
+import { classesText } from './classes-text.ts'
 import { ListFilter } from './ListFilter.tsx'
 import { matchesQuery } from './match-query.ts'
 import { RarityName } from './RarityName.tsx'
@@ -119,7 +120,7 @@ export function EquipmentList({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
           {
             key: 'classes',
             label: t('ui-wiki-col-classes'),
-            render: (e) => e.classes.map((c) => t(`class-${c}`)).join(', '),
+            render: (e) => classesText(t, e.classes, wiki.classes.length),
           },
         ]}
       />

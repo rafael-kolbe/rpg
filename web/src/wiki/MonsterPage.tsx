@@ -11,6 +11,7 @@ import { basisPointsAsPercent } from '../utils/percent.ts'
 import { countText } from './loot.ts'
 import { ActionTable } from './ActionTable.tsx'
 import { ElementBadge } from './ElementBadge.tsx'
+import { MonsterName } from './MonsterName.tsx'
 import { InfoTable } from './InfoTable.tsx'
 import { MonsterBehavior } from './MonsterBehavior.tsx'
 import { RarityName } from './RarityName.tsx'
@@ -89,7 +90,7 @@ export function MonsterPage({ monster, wiki, whole }: Props) {
         <a href={wikiHref(whole, 'monsters')}>{t('ui-wiki-section-monsters')}</a> › {name}
       </p>
       <h1>
-        {name} <small>({monster.id})</small>
+        <MonsterName monster={monster} /> <small>({monster.id})</small>
       </h1>
       <InfoTable
         fields={fields}

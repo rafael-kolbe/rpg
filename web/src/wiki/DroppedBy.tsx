@@ -3,6 +3,8 @@ import { useTranslation } from '../i18n/use-translation.ts'
 import { basisPointsAsPercent } from '../utils/percent.ts'
 import { SortableTable } from './SortableTable.tsx'
 import { wikiHref } from './wiki-route.ts'
+import { MonsterName } from './MonsterName.tsx'
+import { monsterLabel } from './monster-name.ts'
 
 /** Who drops an item or a piece of equipment: monster, level, amount, chance. */
 export function DroppedBy({ droppers, whole }: { droppers: Dropper[]; whole: boolean }) {
@@ -16,9 +18,11 @@ export function DroppedBy({ droppers, whole }: { droppers: Dropper[]; whole: boo
         {
           key: 'monster',
           label: t('ui-wiki-col-monster'),
-          sortBy: (d) => t(d.monster.name),
+          sortBy: (d) => monsterLabel(t, d.monster),
           render: (d) => (
-            <a href={wikiHref(whole, 'monsters', d.monster.id)}>{t(d.monster.name)}</a>
+            <a href={wikiHref(whole, 'monsters', d.monster.id)}>
+              <MonsterName monster={d.monster} />
+            </a>
           ),
         },
         {

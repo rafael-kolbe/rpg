@@ -3,12 +3,13 @@ import { useTranslation } from '../i18n/use-translation.ts'
 import { abilitiesOf } from './abilities.ts'
 import { matchesQuery } from './match-query.ts'
 import { wikiHref, type WikiSection } from './wiki-route.ts'
+import { monsterLabel } from './monster-name.ts'
 
 /** Everything whose name or id matches the search, grouped by section. */
 export function SearchPage({ wiki, whole, query }: { wiki: Wiki; whole: boolean; query: string }) {
   const { t } = useTranslation()
   const groups: [WikiSection, [string, string][]][] = [
-    ['monsters', wiki.monsters.map((m) => [m.id, t(m.name)])],
+    ['monsters', wiki.monsters.map((m) => [m.id, monsterLabel(t, m)])],
     ['items', Object.keys(wiki.items).map((id) => [id, t(`item-${id}`)])],
     ['equipment', wiki.equipment.map((e) => [e.id, t(`equipment-${e.id}`)])],
     ['loot', wiki.loot.map((l) => [l.id, t(`loot-${l.id}`)])],

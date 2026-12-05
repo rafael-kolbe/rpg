@@ -5,6 +5,8 @@ import { usesToFall } from './blow-math.ts'
 import { damageText, extraText } from './blow-text.ts'
 import { SortableTable } from './SortableTable.tsx'
 import { wikiHref } from './wiki-route.ts'
+import { MonsterName } from './MonsterName.tsx'
+import { monsterLabel } from './monster-name.ts'
 
 interface Row {
   blow: BlowOnMonster
@@ -40,9 +42,11 @@ export function AgainstTable({
         {
           key: 'monster',
           label: t('ui-wiki-col-monster'),
-          sortBy: (row) => t(row.monster.name),
+          sortBy: (row) => monsterLabel(t, row.monster),
           render: (row) => (
-            <a href={wikiHref(whole, 'monsters', row.monster.id)}>{t(row.monster.name)}</a>
+            <a href={wikiHref(whole, 'monsters', row.monster.id)}>
+              <MonsterName monster={row.monster} />
+            </a>
           ),
         },
         {

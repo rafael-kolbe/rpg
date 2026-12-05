@@ -6,6 +6,7 @@ import type { WikiScene } from '../protocol/generated/WikiScene.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
 import { InstanceMiniMap } from './InstanceMiniMap.tsx'
 import { wikiHref } from './wiki-route.ts'
+import { monsterLabel } from './monster-name.ts'
 
 interface Props {
   id: string
@@ -127,14 +128,17 @@ function NodeContents({
     rows.push([
       node.boss ? 'ui-wiki-node-boss' : 'ui-wiki-node-monsters',
       <span key="monsters" className="wk-node__list">
-        {node.monsters.map((monster) => (
-          <a key={monster} href={wikiHref(whole, 'monsters', monster)}>
-            {t('ui-wiki-monster-level', {
-              name: t(`monster-${monster}`),
-              level: wiki.monsters.find((m) => m.id === monster)?.level ?? '?',
-            })}
-          </a>
-        ))}
+        {node.monsters.map((monster) => {
+          const met = wiki.monsters.find((m) => m.id === monster)
+          return (
+            <a key={monster} href={wikiHref(whole, 'monsters', monster)}>
+              {t('ui-wiki-monster-level', {
+                name: met === undefined ? t(`monster-${monster}`) : monsterLabel(t, met),
+                level: met?.level ?? '?',
+              })}
+            </a>
+          )
+        })}
         {node.unknownMonsters > 0 && (
           <span className="wk-muted">
             {t('ui-wiki-node-unknown', { count: node.unknownMonsters })}

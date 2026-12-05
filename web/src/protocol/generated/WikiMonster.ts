@@ -26,6 +26,11 @@ id: MonsterId,
  */
 name: string, 
 /**
+ * Fluent message id of a note shown beside its name, to tell it from
+ * another of the same name.
+ */
+tag: string | null, 
+/**
  * Level.
  */
 level: number, 

@@ -64,16 +64,7 @@ pub fn message_ids(world: &World) -> Vec<String> {
     ids.extend(map.heroes.keys().map(|id| format!("hero-{id}")));
     ids.extend(map.monsters.keys().map(|id| format!("monster-{id}")));
     for monster in map.monsters.values() {
-        for line in &monster.battle.lines {
-            ids.push(line.message.clone());
-        }
-        ids.extend(
-            monster
-                .battle
-                .escape_offer
-                .iter()
-                .map(|offer| offer.message.clone()),
-        );
+        monster_message_ids(monster, &mut ids);
     }
     ids.extend(map.equipment.keys().map(|id| format!("equipment-{id}")));
     ids.extend(map.sets.keys().map(|id| format!("set-{id}")));
@@ -141,6 +132,25 @@ pub fn message_ids(world: &World) -> Vec<String> {
 }
 
 /// The objective messages effects show, including after their battles.
+/// What a monster says in battle (its lines, an escape offer) and its note
+/// in the wiki.
+fn monster_message_ids(monster: &crate::def::MonsterDef, ids: &mut Vec<String>) {
+    ids.extend(
+        monster
+            .wiki_tag
+            .iter()
+            .map(|tag| format!("ui-wiki-tag-{tag}")),
+    );
+    ids.extend(monster.battle.lines.iter().map(|line| line.message.clone()));
+    ids.extend(
+        monster
+            .battle
+            .escape_offer
+            .iter()
+            .map(|offer| offer.message.clone()),
+    );
+}
+
 fn objective_ids(effects: &[StoryEffect], ids: &mut Vec<String>) {
     for effect in effects {
         match effect {

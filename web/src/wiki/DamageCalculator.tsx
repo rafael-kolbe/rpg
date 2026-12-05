@@ -12,6 +12,7 @@ import { AttributeEditor } from './AttributeEditor.tsx'
 import { BlowStepsTable } from './BlowStepsTable.tsx'
 import { MasteryBuild } from './MasteryBuild.tsx'
 import { TakenTable } from './TakenTable.tsx'
+import { monsterLabel } from './monster-name.ts'
 
 const SLOTS: Slot[] = [
   'right_hand',
@@ -115,7 +116,7 @@ export function DamageCalculator({ wiki, whole }: { wiki: Wiki; whole: boolean }
             <option value="">{t('ui-calc-no-monster')}</option>
             {wiki.monsters.map((m) => (
               <option key={m.id} value={m.id}>
-                {t('ui-wiki-monster-level', { name: t(m.name), level: m.level })}
+                {t('ui-wiki-monster-level', { name: monsterLabel(t, m), level: m.level })}
               </option>
             ))}
           </select>

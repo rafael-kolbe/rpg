@@ -8,6 +8,8 @@ import { ListFilter } from './ListFilter.tsx'
 import { matchesQuery } from './match-query.ts'
 import { SortableTable } from './SortableTable.tsx'
 import { wikiHref } from './wiki-route.ts'
+import { MonsterName } from './MonsterName.tsx'
+import { monsterLabel } from './monster-name.ts'
 
 /** Every monster in a sortable table, with a filter by name and by element. */
 export function MonsterList({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
@@ -16,7 +18,7 @@ export function MonsterList({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
   const [element, setElement] = useState('')
   const rows = wiki.monsters.filter(
     (m) =>
-      matchesQuery(query, m.id, t(m.name)) &&
+      matchesQuery(query, m.id, monsterLabel(t, m)) &&
       (element === '' || (m.element.kind ?? 'neutral') === element),
   )
   const kinds = ['neutral', ...wiki.elements.map((e) => e.element)]
@@ -48,10 +50,12 @@ export function MonsterList({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
           {
             key: 'name',
             label: t('ui-wiki-col-name'),
-            sortBy: (m) => t(m.name),
+            sortBy: (m) => monsterLabel(t, m),
             render: (m) => (
               <>
-                <a href={wikiHref(whole, 'monsters', m.id)}>{t(m.name)}</a>
+                <a href={wikiHref(whole, 'monsters', m.id)}>
+                  <MonsterName monster={m} />
+                </a>
                 {m.boss && <span className="wk-tag">{t('ui-wiki-boss')}</span>}
               </>
             ),

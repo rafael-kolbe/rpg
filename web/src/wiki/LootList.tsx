@@ -9,6 +9,7 @@ import { matchesQuery } from './match-query.ts'
 import { RarityName } from './RarityName.tsx'
 import { SortableTable } from './SortableTable.tsx'
 import { wikiHref } from './wiki-route.ts'
+import { MonsterName } from './MonsterName.tsx'
 
 /** Everything only worth selling: what a shop pays and who leaves it. */
 export function LootList({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
@@ -48,7 +49,9 @@ export function LootList({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
               droppersOf(wiki.monsters, 'loot', l.id).map((d, index) => (
                 <span key={d.monster.id}>
                   {index > 0 && ', '}
-                  <a href={wikiHref(whole, 'monsters', d.monster.id)}>{t(d.monster.name)}</a>
+                  <a href={wikiHref(whole, 'monsters', d.monster.id)}>
+                    <MonsterName monster={d.monster} />
+                  </a>
                 </span>
               )),
           },

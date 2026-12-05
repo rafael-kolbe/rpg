@@ -1896,6 +1896,12 @@ a trilha até ele acendem no mapa, Enter vai, Esc/X ou Tab fecham.
     endereço guarda a aba), cada uma com os números que importam ali (arma:
     Ataque, Ataque Mágico, acerto; o resto: Defesa e Defesa Mágica).
   - Toda página longa tem um botão **Voltar ao topo** no canto.
+  - Na página de uma peça, quem pode usar vem primeiro ("Qualquer" quando
+    toda classe pode); os números de um **acessório** aparecem como
+    **efeitos** (Agilidade +2), junto das passivas.
+  - Dois monstros de mesmo nome se distinguem **só na wiki** por uma nota
+    pequena ao lado do nome (`wikiTag` no conteúdo: o Elemental da Água da
+    emboscada é "campanha"); na batalha o nome é o mesmo.
   - **Ações:** as que algum herói da party conheceu, mais as dos monstros e
     itens já liberados.
   - **Batalha** (status e elementos): tudo liberado desde o começo.

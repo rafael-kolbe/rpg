@@ -216,6 +216,7 @@ fn slime() -> MonsterDef {
         quest_items: vec![QuestItemId::new("slime-core")],
         loot: Vec::new(),
         quest_drop: None,
+        wiki_tag: None,
         equipment_drops: Vec::new(),
     }
 }

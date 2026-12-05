@@ -242,6 +242,12 @@
   padding-left: 20px;
 }
 
+.wk-name-note {
+  color: var(--wk-muted);
+  font-size: 0.8em;
+  font-weight: 400;
+}
+
 .wk-tag {
   margin-left: 6px;
   padding: 0 6px;

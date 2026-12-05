@@ -303,6 +303,9 @@ pub struct WikiMonster {
     pub id: MonsterId,
     /// Fluent message id of its name.
     pub name: String,
+    /// Fluent message id of a note shown beside its name, to tell it from
+    /// another of the same name.
+    pub tag: Option<String>,
     /// Level.
     pub level: u8,
     /// Max HP.
@@ -721,6 +724,10 @@ fn monster_entry(
     WikiMonster {
         id: id.clone(),
         name: setup.name.clone(),
+        tag: def
+            .wiki_tag
+            .as_ref()
+            .map(|tag| format!("ui-wiki-tag-{tag}")),
         level: setup.stats.level,
         max_hp: setup.stats.max_hp,
         max_mp: setup.stats.max_mp,

@@ -838,6 +838,10 @@ pub struct MonsterDef {
     /// mission is taken and not complete.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quest_drop: Option<QuestDrop>,
+    /// A note beside its name in the wiki only (`ui-wiki-tag-<tag>`), to
+    /// tell it from another of the same name; battles show the name alone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wiki_tag: Option<String>,
 }
 
 /// Loot a monster may leave (rolled like a [`Drop`]).

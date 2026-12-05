@@ -4,6 +4,7 @@ import { useTranslation } from '../i18n/use-translation.ts'
 import { InfoTable } from './InfoTable.tsx'
 import { rawText } from './raw-text.ts'
 import { wikiHref } from './wiki-route.ts'
+import { MonsterName } from './MonsterName.tsx'
 
 /** An action's entry: what it does, its numbers, and who uses it. */
 export function ActionPage({ id, wiki, whole }: { id: string; wiki: Wiki; whole: boolean }) {
@@ -56,7 +57,9 @@ export function ActionPage({ id, wiki, whole }: { id: string; wiki: Wiki; whole:
           <ul className="wk-list">
             {users.map((m) => (
               <li key={m.id}>
-                <a href={wikiHref(whole, 'monsters', m.id)}>{t(m.name)}</a>
+                <a href={wikiHref(whole, 'monsters', m.id)}>
+                  <MonsterName monster={m} />
+                </a>
               </li>
             ))}
           </ul>
