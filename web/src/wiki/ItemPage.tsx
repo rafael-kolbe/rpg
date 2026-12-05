@@ -3,9 +3,10 @@ import { useTranslation } from '../i18n/use-translation.ts'
 import { DroppedBy } from './DroppedBy.tsx'
 import { InfoTable } from './InfoTable.tsx'
 import { droppersOf } from './loot.ts'
+import { priceFields } from './price-text.ts'
 import { wikiHref } from './wiki-route.ts'
 
-/** An item's entry: rarity, what it does, and who drops it. */
+/** An item's entry: rarity, what shops ask and pay, what it does, and who drops it. */
 export function ItemPage({ id, wiki, whole }: { id: string; wiki: Wiki; whole: boolean }) {
   const { t } = useTranslation()
   const item = wiki.items[id]
@@ -30,6 +31,7 @@ export function ItemPage({ id, wiki, whole }: { id: string; wiki: Wiki; whole: b
               {t(`action-${item.action}`)}
             </a>,
           ],
+          ...priceFields(t, item.prices),
           [t('ui-wiki-col-effect'), t(`action-${item.action}.description`, action?.numbers ?? {})],
         ]}
       />

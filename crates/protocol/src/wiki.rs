@@ -390,8 +390,8 @@ pub struct WikiEquipment {
     pub slot: Slot,
     /// The base level needed to wear it.
     pub level: u8,
-    /// Its listed price (shops buy it back for a fifth).
-    pub price: u32,
+    /// What shops ask for it and pay for it.
+    pub prices: WikiPrices,
     /// Its kind: the weapon, armor or shield kind (name:
     /// `ui-wiki-kind-<kind>`); none for capes and accessories.
     pub kind: Option<String>,
@@ -409,6 +409,40 @@ pub struct WikiEquipment {
     pub passives: Vec<engine::Passive>,
     /// The set it belongs to, if any.
     pub set: Option<world::view::SetView>,
+}
+
+/// What it costs at a shop and what a shop pays for it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct WikiPrices {
+    /// The cheapest and the dearest shop that sells it; none when no shop
+    /// does (it only drops).
+    pub buy: Option<PriceRange>,
+    /// What any shop pays for one.
+    pub sell: u32,
+}
+
+impl WikiPrices {
+    fn of(world: &World, good: &world::ShopGood) -> Self {
+        Self {
+            buy: world
+                .shop_prices(good)
+                .map(|(low, high)| PriceRange { low, high }),
+            sell: world.sale_price(good).unwrap_or(0),
+        }
+    }
+}
+
+/// Prices from `low` to `high` (the same when every shop agrees).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct PriceRange {
+    /// The cheapest.
+    pub low: u32,
+    /// The dearest.
+    pub high: u32,
 }
 
 /// Loot: only worth selling.
@@ -433,6 +467,8 @@ pub struct WikiItem {
     pub action: ActionId,
     /// How rare it is.
     pub rarity: Rarity,
+    /// What shops ask for it and pay for it.
+    pub prices: WikiPrices,
 }
 
 /// One drop of a monster.
@@ -509,7 +545,7 @@ impl Wiki {
                 id: id.to_string(),
                 slot: def.slot,
                 level: def.level,
-                price: def.price,
+                prices: WikiPrices::of(world, &world::ShopGood::Equipment { id: id.clone() }),
                 kind: kind_of(def),
                 classes: world
                     .map
@@ -544,6 +580,7 @@ impl Wiki {
                     let entry = WikiItem {
                         action: item.action.clone(),
                         rarity: item.rarity,
+                        prices: WikiPrices::of(world, &world::ShopGood::Item { id: id.clone() }),
                     };
                     (id.clone(), entry)
                 })

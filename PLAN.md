@@ -1888,7 +1888,10 @@ a trilha até ele acendem no mapa, Enter vai, Esc/X ou Tab fecham.
     aparece) depois da **primeira luta** com ele, mesmo perdida e com Game
     Over.
   - **Itens e equipamentos:** ao ter um (achar, ganhar, comprar, vestir) ou
-    ao vê-lo numa loja.
+    ao vê-lo numa loja. A página mostra os dois preços: **compra** (o que as
+    lojas pedem; de quanto a quanto quando pedem diferente, ou "só drop"
+    quando nenhuma vende) e **venda** (o que qualquer loja paga: 1/5 do
+    preço de tabela).
   - **Ações:** as que algum herói da party conheceu, mais as dos monstros e
     itens já liberados.
   - **Batalha** (status e elementos): tudo liberado desde o começo.

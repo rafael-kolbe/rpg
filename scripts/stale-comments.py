@@ -19,7 +19,8 @@ covering more than LONG_SCOPE lines (an `impl`, a component) counts only
 its first line: a change deep inside it says little about its doc. Module
 docs (`//!`) and comments at the end of a code line are left out, and a
 changed comment line inside a block (a field's doc) does not make the
-block's own comment suspect.
+block's own comment suspect, nor does code under that changed inner comment
+(the field itself).
 """
 
 import argparse
@@ -146,7 +147,15 @@ def main() -> int:
         lines = Path(path).read_text(encoding="utf-8").splitlines()
         kinds = comment_kinds(lines)
         changed_code = {n for n in changed if n <= len(lines) and not kinds[n - 1]}
-        for (c_first, c_last), (first, last) in blocks(lines):
+        found_blocks = list(blocks(lines))
+        explained = {
+            n
+            for (c_first, c_last), (first, last) in found_blocks
+            if changed.intersection(range(c_first, c_last + 1))
+            for n in range(first, last + 1)
+        }
+        changed_code -= explained
+        for (c_first, c_last), (first, last) in found_blocks:
             touched = [n for n in range(first, last + 1) if n in changed_code]
             if touched and not changed.intersection(range(c_first, c_last + 1)):
                 key = hashlib.sha1(

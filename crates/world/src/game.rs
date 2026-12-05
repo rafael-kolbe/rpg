@@ -1750,21 +1750,12 @@ impl Game {
         let Scene::Shop { shop } = &self.scene else {
             return Err(GameError::Busy);
         };
-        let def = self
-            .world
+        self.world
             .map
             .shops
             .get(shop)
-            .ok_or(GameError::NotForSale)?;
-        let price = match good {
-            ShopGood::Item { id } => def.items.iter().find(|p| &p.id == id).map(|p| p.price),
-            ShopGood::Equipment { id } => {
-                def.equipment.iter().find(|p| &p.id == id).map(|p| p.price)
-            }
-            ShopGood::Tool { id } => def.tools.iter().find(|p| &p.id == id).map(|p| p.price),
-            ShopGood::Loot { .. } => None,
-        };
-        price.ok_or(GameError::NotForSale)
+            .and_then(|def| asking(def, good))
+            .ok_or(GameError::NotForSale)
     }
 
     fn held(&self, good: &ShopGood) -> u16 {
@@ -1809,24 +1800,13 @@ impl Game {
         Ok(())
     }
 
-    /// What a shop pays for one of `good`: a fifth of an item's or a
-    /// piece's listed price, loot's own price. Tools are never sold.
-    pub(crate) fn sale_price(world: &World, good: &ShopGood) -> Option<u32> {
-        match good {
-            ShopGood::Item { id } => world.items.get(id).map(|item| item.price / 5),
-            ShopGood::Equipment { id } => world.map.equipment.get(id).map(|piece| piece.price / 5),
-            ShopGood::Loot { id } => world.map.loot.get(id).map(|loot| loot.price),
-            ShopGood::Tool { .. } => None,
-        }
-    }
-
     /// Sells `count` of `good` to the shop on screen: any shop buys any
     /// item, piece or loot.
     fn sell(&mut self, good: &ShopGood, count: u16) -> Result<(), GameError> {
         if !matches!(self.scene, Scene::Shop { .. }) {
             return Err(GameError::Busy);
         }
-        let price = Self::sale_price(&self.world, good).ok_or(GameError::NotForSale)?;
+        let price = self.world.sale_price(good).ok_or(GameError::NotForSale)?;
         if count == 0 || self.held(good) < count {
             return Err(GameError::NotOwned);
         }
@@ -1974,6 +1954,17 @@ fn has_boss(effects: &[StoryEffect]) -> bool {
     effects
         .iter()
         .any(|effect| matches!(effect, StoryEffect::Battle { boss: true, .. }))
+}
+
+/// What `shop` asks for `good`; none when it does not sell it (loot is
+/// never sold to the party).
+pub(crate) fn asking(shop: &crate::def::ShopDef, good: &ShopGood) -> Option<u32> {
+    match good {
+        ShopGood::Item { id } => shop.items.iter().find(|p| &p.id == id).map(|p| p.price),
+        ShopGood::Equipment { id } => shop.equipment.iter().find(|p| &p.id == id).map(|p| p.price),
+        ShopGood::Tool { id } => shop.tools.iter().find(|p| &p.id == id).map(|p| p.price),
+        ShopGood::Loot { .. } => None,
+    }
 }
 
 #[cfg(test)]

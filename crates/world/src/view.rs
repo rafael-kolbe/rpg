@@ -696,7 +696,9 @@ impl Game {
     /// items, pieces in the bag, loot.
     fn sales(&self) -> Vec<ShopEntry> {
         let held = |good: ShopGood, owned: u16| {
-            Game::sale_price(&self.world, &good).map(|price| self.shop_entry(good, price, owned))
+            self.world
+                .sale_price(&good)
+                .map(|price| self.shop_entry(good, price, owned))
         };
         let items = self
             .save

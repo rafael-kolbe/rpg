@@ -7,14 +7,15 @@ import { SetBonus } from '../game/menu/SetBonus.tsx'
 import { DroppedBy } from './DroppedBy.tsx'
 import { InfoTable } from './InfoTable.tsx'
 import { droppersOf } from './loot.ts'
+import { priceFields } from './price-text.ts'
 import { wikiHref } from './wiki-route.ts'
 
 /** A weapon's first numbers, in the grid's order. */
 const WEAPON_STATS = ['attack', 'magicAttack', 'accuracy']
 
 /**
- * A piece of equipment's entry: level, slot, kind, price, rarity, who can
- * use it, its numbers, its effects and set, who drops it.
+ * A piece of equipment's entry: level, slot, kind, rarity, what shops ask
+ * and pay, its numbers, who can use it, its effects and set, who drops it.
  */
 export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; whole: boolean }) {
   const { t } = useTranslation()
@@ -46,10 +47,10 @@ export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; who
     [t('ui-wiki-col-level'), piece.level],
     [t('ui-wiki-col-slot'), t(`ui-wiki-slot-${piece.slot}`)],
     [t('ui-wiki-col-kind'), piece.kind === null ? '—' : t(`ui-wiki-kind-${piece.kind}`)],
-    [t('ui-wiki-col-price'), t('ui-kalds', { amount: piece.price })],
     [t('ui-wiki-col-rarity'), t(`ui-rarity-${piece.rarity}`)],
-    [t('ui-wiki-col-classes'), piece.classes.map((c) => t(`class-${c}`)).join(', ') || '—'],
+    ...priceFields(t, piece.prices),
     ...stats,
+    [t('ui-wiki-col-classes'), piece.classes.map((c) => t(`class-${c}`)).join(', ') || '—'],
   ]
   return (
     <article data-testid={`wiki-page-${id}`}>

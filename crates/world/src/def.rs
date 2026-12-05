@@ -1005,7 +1005,8 @@ pub struct ShopDef {
     pub tools: Vec<Priced<ToolId>>,
 }
 
-/// A shop entry. Selling gives back half the price.
+/// A shop entry: what the shop asks. It buys back for a fifth of the
+/// piece's or item's listed price ([`crate::World::sale_price`]).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Priced<T> {

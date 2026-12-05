@@ -60,6 +60,33 @@ pub struct World {
 }
 
 impl World {
+    /// What the shops ask for `good`: the cheapest and the dearest of
+    /// those that sell it; none when no shop does.
+    #[must_use]
+    pub fn shop_prices(&self, good: &ShopGood) -> Option<(u32, u32)> {
+        self.map
+            .shops
+            .values()
+            .filter_map(|shop| game::asking(shop, good))
+            .fold(None, |range, price| {
+                Some(range.map_or((price, price), |(low, high): (u32, u32)| {
+                    (low.min(price), high.max(price))
+                }))
+            })
+    }
+
+    /// What any shop pays for one of `good`: a fifth of an item's or a
+    /// piece's listed price, loot's own price. Tools are never sold.
+    #[must_use]
+    pub fn sale_price(&self, good: &ShopGood) -> Option<u32> {
+        match good {
+            ShopGood::Item { id } => self.items.get(id).map(|item| item.price / 5),
+            ShopGood::Equipment { id } => self.map.equipment.get(id).map(|piece| piece.price / 5),
+            ShopGood::Loot { id } => self.map.loot.get(id).map(|loot| loot.price),
+            ShopGood::Tool { .. } => None,
+        }
+    }
+
     /// Battle stats of a hero in its current level and gear; `None` when
     /// the content does not know the hero or its class. Its passives add
     /// what they add for good: max HP and MP, a weapon mastery.

@@ -3,6 +3,7 @@ import type { Passive } from "./Passive";
 import type { Rarity } from "./Rarity";
 import type { SetView } from "./SetView";
 import type { Slot } from "./Slot";
+import type { WikiPrices } from "./WikiPrices";
 
 /**
  * A weapon or an armor.
@@ -21,9 +22,9 @@ slot: Slot,
  */
 level: number, 
 /**
- * Its listed price (shops buy it back for a fifth).
+ * What shops ask for it and pay for it.
  */
-price: number, 
+prices: WikiPrices, 
 /**
  * Its kind: the weapon, armor or shield kind (name:
  * `ui-wiki-kind-<kind>`); none for capes and accessories.
