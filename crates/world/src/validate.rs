@@ -877,7 +877,6 @@ mod tests {
                 target: TargetRule::SingleEnemy,
                 mp_cost: 50,
                 mp_per_target: false,
-                duration_ticks: 8,
                 also: None,
                 melee: false,
                 hits: 1,

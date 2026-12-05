@@ -995,7 +995,14 @@ mod tests {
                 },
             )
             .await;
-        assert_eq!(connection.tick(), Vec::new());
+        let clock = |c: &Connection| c.session.as_ref().unwrap().battle.tick();
+        let before = clock(&connection);
+        for _ in 0..20 {
+            assert_eq!(connection.tick(), Vec::new());
+        }
+        // The battle's clock, which status timers and pulses run on, stood
+        // still while the player chose.
+        assert_eq!(clock(&connection), before);
 
         let heroes: Vec<CombatantId> = connection
             .session

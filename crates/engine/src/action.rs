@@ -22,9 +22,6 @@ pub struct ActionDef {
     /// foe costing more the more foes stand).
     #[serde(default)]
     pub mp_per_target: bool,
-    /// Ticks the action occupies the battle's action queue (the time the
-    /// client has to animate it). Other ATB gauges keep filling meanwhile.
-    pub duration_ticks: u16,
     /// What happens to each target.
     pub effect: Effect,
     /// A second effect on each target, right after the first (a strike that

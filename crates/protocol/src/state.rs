@@ -502,7 +502,7 @@ mod tests {
     fn traits_show_as_summed_changes_from_level_one() {
         let base: engine::ActionDef = serde_json::from_str(
             r#"{"category": "technic", "target": "single_enemy", "mpCost": 10,
-                "durationTicks": 8, "effect": {"type": "physical_damage", "power": 24}}"#,
+                "effect": {"type": "physical_damage", "power": 24}}"#,
         )
         .unwrap();
         let mut own = base.clone();

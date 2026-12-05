@@ -361,8 +361,6 @@ pub struct WikiAction {
     pub target: TargetRule,
     /// MP cost.
     pub mp_cost: u16,
-    /// Seconds it occupies the action queue, in tenths.
-    pub duration_ticks: u16,
     /// A close-range blow.
     pub melee: bool,
     /// Foes a random-target action strikes.
@@ -736,7 +734,6 @@ fn action_entry(world: &World, id: &ActionId, def: &ActionDef) -> WikiAction {
         category: def.category,
         target: def.target,
         mp_cost: def.mp_cost,
-        duration_ticks: def.duration_ticks,
         melee: def.melee,
         hits: def.hits,
         effect: serde_json::to_value(&def.effect).unwrap_or_default(),

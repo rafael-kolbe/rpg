@@ -1096,7 +1096,6 @@ mod tests {
             target: engine::TargetRule::SingleEnemy,
             mp_cost: 10,
             mp_per_target: false,
-            duration_ticks: 12,
             effect: Effect::PhysicalDamage {
                 power: 20,
                 element: None,
@@ -1140,7 +1139,6 @@ mod tests {
             target: engine::TargetRule::SingleAlly,
             mp_cost: 10,
             mp_per_target: false,
-            duration_ticks: 12,
             effect: Effect::PhysicalDamage {
                 power: 20,
                 element: None,

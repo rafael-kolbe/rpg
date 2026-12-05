@@ -83,7 +83,6 @@ fn action(category: ActionCategory, target: TargetRule, mp_cost: u16, effect: Ef
         target,
         mp_cost,
         mp_per_target: false,
-        duration_ticks: 8,
         effect,
         also: None,
         melee: false,

@@ -31,7 +31,6 @@ export function ActionPage({ id, wiki, whole }: { id: string; wiki: Wiki; whole:
           ],
           [t('ui-stat-mp'), action.mpCost || '—'],
           [t('ui-wiki-col-power'), powerOf(t, action.numbers) ?? '—'],
-          [t('ui-wiki-col-duration'), `${(action.durationTicks / 10).toFixed(1)} s`],
           [t('ui-wiki-melee'), t(action.melee ? 'ui-wiki-yes' : 'ui-wiki-no')],
           [
             t('ui-wiki-col-secondary'),

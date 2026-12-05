@@ -17,7 +17,7 @@ change.
 
 | Concept | Location |
 | --- | --- |
-| Battle loop: ticks, commands given while charging, withdrawing, action queue, lines said in battle (time stops until read), end of battle | `crates/engine/src/battle.rs` |
+| Battle loop: ticks, commands given while charging, withdrawing, actions resolving as gauges fill, lines said in battle (time stops until read), end of battle | `crates/engine/src/battle.rs` |
 | Applying action effects (a blow's numbers before its rolls, then the rolls; healing, statuses), what carries them (reach, secondary attribute), a spell's echo | `crates/engine/src/effects.rs` |
 | Damage and healing formulas (pure math; the monsters' reduced Attack) | `crates/engine/src/damage.rs` |
 | The elemental table: elements, tiers, relations and minor weaknesses, the defender's level, what a blow does (pure math) | `crates/engine/src/element.rs` |

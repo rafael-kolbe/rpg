@@ -87,7 +87,6 @@
 //!             target: TargetRule::SingleEnemy,
 //!             mp_cost: 0,
 //!             mp_per_target: false,
-//!             duration_ticks: 8,
 //!             effect: Effect::PhysicalDamage { power: 16, element: None },
 //!             also: None,
 //!             melee: true,

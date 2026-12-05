@@ -153,8 +153,6 @@ pub struct Battle {
     pub(crate) items: BTreeMap<ItemId, ItemDef>,
     pub(crate) inventory: BTreeMap<ItemId, u16>,
     pub(crate) queue: VecDeque<QueuedAction>,
-    /// Ticks left before the queue may start its next action.
-    pub(crate) busy_ticks: u16,
     pub(crate) rng: Rng,
     pub(crate) outcome: Option<Outcome>,
     pub(crate) opening: Opening,
@@ -205,7 +203,6 @@ impl Battle {
             items: BTreeMap::new(),
             inventory: BTreeMap::new(),
             queue: VecDeque::new(),
-            busy_ticks: 0,
             rng: Rng::new(0),
             outcome: None,
             opening: Opening::Normal,
@@ -261,7 +258,6 @@ impl Battle {
             items,
             inventory: encounter.inventory,
             queue: VecDeque::new(),
-            busy_ticks: 0,
             rng: Rng::new(seed),
             outcome: None,
             opening: encounter.opening,
@@ -679,8 +675,9 @@ impl Battle {
     /// 2. ATB gauges fill; the AI keeps its intent for the coming turn
     ///    current while charging; a full gauge sends the combatant's command
     ///    to the action queue (a hero with none attacks a random enemy);
-    /// 3. the action queue runs: one action at a time, each occupying the
-    ///    queue for its `durationTicks` while every gauge keeps filling;
+    /// 3. the action queue runs: every action queued resolves at once, in
+    ///    the order the gauges filled (an action of someone out of time
+    ///    waits);
     /// 4. the battle ends when one side has no combatant standing.
     ///
     /// Does nothing once the battle is over.
@@ -1088,10 +1085,7 @@ impl Battle {
     }
 
     fn run_queue(&mut self, events: &mut Vec<BattleEvent>) {
-        if self.busy_ticks > 0 {
-            self.busy_ticks -= 1;
-        }
-        while self.busy_ticks == 0 && !self.side_defeated() {
+        while !self.side_defeated() {
             // An action of someone out of time waits where it is.
             let next = self.queue.iter().position(|queued| {
                 !self.combatants[usize::from(queued.actor.0)].has_status(StatusKind::Timeless)
@@ -1190,7 +1184,6 @@ impl Battle {
             mp_spent,
         });
         self.deliver(actor, &def, targets, events);
-        self.busy_ticks = def.duration_ticks;
     }
 
     /// An action reaching its targets: every blow on each, then a spell's
@@ -1728,19 +1721,45 @@ mod tests {
     }
 
     #[test]
-    fn a_knockout_cancels_queued_actions_and_returns_items() {
+    fn gauges_that_fill_on_the_same_tick_all_act_on_it() {
         let mut battle = player_battle(1);
-        let potion = ItemId::new("potion");
-        battle.busy_ticks = 50; // keep the action waiting in the queue
         battle
             .submit(&Command {
                 actor: HERO,
-                kind: CommandKind::Item { id: potion.clone() },
-                target: Some(HERO),
+                kind: CommandKind::Attack,
+                target: Some(WOLF),
             })
             .unwrap();
+        battle.combatant_mut(HERO).atb = ATB_FULL - 1;
+        battle.combatant_mut(WOLF).atb = ATB_FULL - 1;
 
+        let events = battle.step();
+
+        let acted: Vec<CombatantId> = events
+            .iter()
+            .filter_map(|e| match e {
+                BattleEvent::ActionStarted { actor, .. } => Some(*actor),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(acted, vec![HERO, WOLF], "no one waits for another's action");
+        assert!(battle.queue.is_empty());
+    }
+
+    #[test]
+    fn a_knockout_cancels_queued_actions_and_returns_items() {
+        let mut battle = player_battle(1);
+        let potion = ItemId::new("potion");
         let mut events = Vec::new();
+        // Queued, and knocked out by an action earlier in the same tick.
+        battle
+            .perform(
+                HERO,
+                &CommandKind::Item { id: potion.clone() },
+                Some(HERO),
+                &mut events,
+            )
+            .unwrap();
         battle.knock_out(HERO, &mut events);
 
         assert!(battle.queue.is_empty());
@@ -1797,7 +1816,6 @@ mod tests {
                 target: Some(WOLF),
             })
             .unwrap();
-        battle.busy_ticks = 50;
         until_queued(&mut battle, HERO);
 
         assert_eq!(

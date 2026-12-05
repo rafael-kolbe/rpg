@@ -330,7 +330,6 @@ mod tests {
             target,
             mp_cost,
             mp_per_target: false,
-            duration_ticks: 8,
             effect,
             also: None,
             melee: false,

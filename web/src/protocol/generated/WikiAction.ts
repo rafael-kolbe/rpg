@@ -26,10 +26,6 @@ target: TargetRule,
  */
 mpCost: number, 
 /**
- * Seconds it occupies the action queue, in tenths.
- */
-durationTicks: number, 
-/**
  * A close-range blow.
  */
 melee: boolean, 

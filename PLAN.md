@@ -427,27 +427,31 @@ leve.
 
 O tempo da batalha avança em **ticks fixos de 100 ms**. A cada tick, a barra ATB
 de cada combatente vivo enche conforme a sua velocidade; quem chega a 100% pode
-agir. A ação escolhida entra numa **fila** e executa em ordem de chegada,
-enquanto as outras barras continuam enchendo.
+agir. A ação escolhida **resolve no mesmo tick** em que a barra enche;
+barras que enchem juntas agem na ordem em que encheram. Ninguém espera a
+ação de outro: o jogo não tem animação que ocupe tempo, e no multiplayer
+uma fila global faria cada jogador esperar os outros.
 
 ### Ciclo de um combatente
 
 ```
-            ┌──────────────────────────────────────────────────────┐
-            ▼                                                      │
-   ┌──────────────┐  barra 100%  ┌──────────┐  comando  ┌─────────┐ │ animação
-   │  Carregando  │ ───────────▶ │  Pronto  │ ────────▶ │ Na fila │ │ termina,
-   │ (barra enche)│              │ (escolhe)│           └────┬────┘ │ barra = 0
-   └──────────────┘              └──────────┘                │      │
-          ▲                                          vez dele │      │
-          │ Sono acaba / revive                              ▼      │
-   ┌──────────────┐                                    ┌──────────┐ │
-   │  Parado      │ ◀─── Sono, Stop, KO ─────────────  │Executando│─┘
-   └──────────────┘                                    └──────────┘
+            ┌───────────────────────────────────────────┐
+            ▼                                           │ resolve no
+   ┌──────────────┐  barra 100%  ┌──────────┐  comando  │ mesmo tick,
+   │  Carregando  │ ───────────▶ │  Pronto  │ ──────────┤ barra = 0
+   │ (barra enche)│              │ (escolhe)│           │
+   └──────────────┘              └──────────┘           │
+          ▲                                             │
+          │ Sono acaba / revive                         │
+   ┌──────────────┐                                     │
+   │  Parado      │ ◀─── Sono, Stop, KO ────────────────┘
+   └──────────────┘
 ```
 
-Só uma ação executa por vez (a fila é global); as barras não param durante a
-animação no modo Ativo.
+A ação de quem está **fora do tempo** (Timeless) espera até ele voltar. No
+modo **Espera**, o relógio da batalha (barras, duração e pulsos de status)
+para enquanto um herói não tem comando; só o prazo de uma fuga oferecida
+corre.
 
 ### Barra ATB
 
@@ -462,7 +466,7 @@ ganho por tick = BASE × (min(Agility, 255) + 155) / 205 × mod_status
 - `mod_status`: Haste = 2, Slow = 0,5, Stop/Sono = 0, normal = 1.
 - Ao agir, a barra volta a 0.
 - **A ação é escolhida a qualquer momento enquanto a ATB não está cheia**, e
-  executa quando ela enche (entra na fila de ações). Para trocar de ação é
+  executa quando ela enche. Para trocar de ação é
   preciso **cancelar** a escolhida antes (tecla C); cancelar **zera a ATB**
   daquele herói. Depois que a ATB encheu, não dá mais para cancelar.
 - Início da batalha: barras começam em valor aleatório de **0–90%**; os
@@ -1083,7 +1087,7 @@ e **o quê** (Atacar, uma magia/técnica que conhece, um item).
   remédio sem nada para curar, MP/Silêncio insuficientes, item que acabou, e o
   aliado que **outro herói já está ajudando** do mesmo jeito (duas revivências
   no mesmo alvo).
-- **Um curandeiro por vez:** enquanto um aliado restaura HP (uma cura na fila,
+- **Um curandeiro por vez:** enquanto um aliado restaura HP (uma cura no mesmo tick,
   ou a cura planejada de quem age antes, com a barra mais cheia; empate, o de
   menor posição), as linhas de cura dos outros são puladas e eles lutam.
   Reviver não entra nessa regra.

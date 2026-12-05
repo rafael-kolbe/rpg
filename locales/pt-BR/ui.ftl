@@ -504,7 +504,6 @@ ui-wiki-col-action = Ação
 ui-wiki-col-category = Categoria
 ui-wiki-col-classes = Classes
 ui-wiki-col-data = Dados
-ui-wiki-col-duration = Duração
 ui-wiki-col-effect = Efeito
 ui-wiki-col-monster = Monstro
 ui-wiki-col-rarity = Raridade

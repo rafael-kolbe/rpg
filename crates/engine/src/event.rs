@@ -37,8 +37,7 @@ pub enum BattleEvent {
         /// The item being used, already taken from the inventory.
         item: Option<ItemId>,
     },
-    /// A queued action began executing; the queue is busy for the action's
-    /// `durationTicks`.
+    /// A queued action ran: its effects follow.
     ActionStarted {
         /// Who.
         actor: CombatantId,
@@ -63,7 +62,7 @@ pub enum BattleEvent {
         /// Why.
         reason: CancelReason,
     },
-    /// A queued action reached the front of the queue but could not run; the
+    /// A queued action could not run when its turn came; the
     /// turn is spent. A reserved item went back to the inventory.
     ActionFailed {
         /// Who.
