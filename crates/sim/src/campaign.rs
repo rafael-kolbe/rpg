@@ -785,8 +785,8 @@ impl Bot {
     }
 
     /// After a defeat: wins a few battles on the nearest trail with
-    /// monsters, then goes back to where it was (resting there when it is a
-    /// temple).
+    /// monsters (the next one when the story sends the party back from it),
+    /// then goes back to where it was (resting there when it is a temple).
     fn grind(&mut self) -> anyhow::Result<()> {
         if let Err(Stop::Defeated) = self.settle_until_map()? {
             // The replayed scene was a boss ambush, lost again.
@@ -795,7 +795,7 @@ impl Bot {
         let home = self.here();
         let routes = self.routes();
         let world = Arc::clone(&self.world);
-        let (_, a, b) = world
+        let mut trails: Vec<_> = world
             .map
             .instances
             .iter()
@@ -815,8 +815,10 @@ impl Bot {
                 let distance = routes.get(&a)?.0.min(routes.get(&b)?.0);
                 Some((distance, a, b))
             })
-            .min_by_key(|(distance, ..)| *distance)
-            .context("nowhere to grind")?;
+            .collect();
+        trails.sort_by_key(|(distance, ..)| *distance);
+        let mut trails = trails.into_iter();
+        let (_, mut a, mut b) = trails.next().context("nowhere to grind")?;
         let start = self.report.battles - self.report.defeats;
         while self.report.battles - self.report.defeats < start + GRIND_WINS {
             let battles = self.report.battles;
@@ -834,7 +836,10 @@ impl Bot {
             // closed): there is nothing to train on here.
             if self.report.battles == battles {
                 self.say("  nowhere to train: the story keeps the party away");
-                break;
+                match trails.next() {
+                    Some((_, next_a, next_b)) => (a, b) = (next_a, next_b),
+                    None => break,
+                }
             }
         }
         self.walk_to(&home)?.ok();

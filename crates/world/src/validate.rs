@@ -760,7 +760,19 @@ impl Checker<'_> {
     /// a weapon has some Atk and some M.Atk (every weapon serves both builds,
     /// if only a little).
     fn equipment(&mut self) {
+        let dropped: std::collections::BTreeSet<&EquipmentId> = self
+            .world
+            .map
+            .monsters
+            .values()
+            .flat_map(|monster| monster.equipment_drops.iter().map(|drop| &drop.id))
+            .collect();
         for (id, piece) in &self.world.map.equipment {
+            // Every piece can be hunted, even one a shop sells or a hero
+            // starts with.
+            if !dropped.contains(id) {
+                self.report(format!("equipment `{id}`: no monster drops it"));
+            }
             let fits = match piece.slot {
                 Slot::RightHand => piece.weapon.is_some() && piece.armor.is_none(),
                 Slot::LeftHand => piece.shield.is_some(),
@@ -792,6 +804,23 @@ mod tests {
 
     use super::*;
     use crate::test_world::world;
+
+    #[test]
+    fn a_piece_no_monster_drops_is_a_problem() {
+        let mut world = (*world()).clone();
+        for monster in world.map.monsters.values_mut() {
+            monster.equipment_drops.clear();
+        }
+        let found = problems(&world);
+        assert_ne!(world.map.equipment.len(), 0);
+        assert!(
+            world
+                .map
+                .equipment
+                .keys()
+                .all(|id| found.contains(&format!("equipment `{id}`: no monster drops it")))
+        );
+    }
 
     #[test]
     fn a_monster_without_a_race_is_a_problem() {

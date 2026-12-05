@@ -77,6 +77,14 @@
       {
         "id": "leather-leggings",
         "chance": "3%"
+      },
+      {
+        "id": "copper-spear",
+        "chance": "3%"
+      },
+      {
+        "id": "copper-cuirass",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -186,6 +194,14 @@
       {
         "id": "runed-hardened-leggings",
         "chance": "3%"
+      },
+      {
+        "id": "light-crossbow",
+        "chance": "3%"
+      },
+      {
+        "id": "skylark-bow",
+        "chance": "0.4%"
       }
     ],
     "loot": [
@@ -313,6 +329,10 @@
       {
         "id": "runed-iron-greaves",
         "chance": "3%"
+      },
+      {
+        "id": "linen-robe",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -425,6 +445,10 @@
       },
       {
         "id": "runed-wool-trousers",
+        "chance": "3%"
+      },
+      {
+        "id": "hide-jerkin",
         "chance": "3%"
       }
     ],
@@ -949,6 +973,10 @@
       {
         "id": "ash-crossbow",
         "chance": "3%"
+      },
+      {
+        "id": "leather-jerkin",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1054,6 +1082,10 @@
       },
       {
         "id": "ash-staff",
+        "chance": "3%"
+      },
+      {
+        "id": "copper-greaves",
         "chance": "3%"
       }
     ],
@@ -1173,6 +1205,10 @@
       {
         "id": "bamboo-blowpipe",
         "chance": "3%"
+      },
+      {
+        "id": "linen-trousers",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1282,6 +1318,10 @@
       {
         "id": "bone-blowpipe",
         "chance": "3%"
+      },
+      {
+        "id": "copper-boots",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1387,6 +1427,10 @@
       },
       {
         "id": "bronze-greatsword",
+        "chance": "3%"
+      },
+      {
+        "id": "wool-robe",
         "chance": "3%"
       }
     ],
@@ -1499,6 +1543,10 @@
       {
         "id": "bronze-spear",
         "chance": "3%"
+      },
+      {
+        "id": "reed-blowpipe",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1596,6 +1644,10 @@
       },
       {
         "id": "bronze-sword",
+        "chance": "3%"
+      },
+      {
+        "id": "iron-spear",
         "chance": "3%"
       }
     ],
@@ -1906,6 +1958,18 @@
       {
         "id": "iron-axe",
         "chance": "3%"
+      },
+      {
+        "id": "copper-mace",
+        "chance": "3%"
+      },
+      {
+        "id": "iron-cuirass",
+        "chance": "3%"
+      },
+      {
+        "id": "steel-cuirass",
+        "chance": "3%"
       }
     ]
   },
@@ -1993,6 +2057,18 @@
       },
       {
         "id": "iron-mace",
+        "chance": "3%"
+      },
+      {
+        "id": "copper-greatsword",
+        "chance": "3%"
+      },
+      {
+        "id": "iron-round-shield",
+        "chance": "3%"
+      },
+      {
+        "id": "steel-sword",
         "chance": "3%"
       }
     ]
@@ -2094,6 +2170,14 @@
       {
         "id": "yew-crossbow",
         "chance": "3%"
+      },
+      {
+        "id": "copper-axe",
+        "chance": "3%"
+      },
+      {
+        "id": "copper-tower-shield",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2191,6 +2275,10 @@
       },
       {
         "id": "iron-tower-shield",
+        "chance": "3%"
+      },
+      {
+        "id": "bronze-helm",
         "chance": "3%"
       }
     ],
@@ -2400,6 +2488,10 @@
       {
         "id": "cotton-trousers",
         "chance": "3%"
+      },
+      {
+        "id": "yew-bow",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2511,6 +2603,10 @@
       },
       {
         "id": "hardened-leggings",
+        "chance": "3%"
+      },
+      {
+        "id": "yew-staff",
         "chance": "3%"
       }
     ],
@@ -2652,6 +2748,14 @@
       {
         "id": "iron-greaves",
         "chance": "3%"
+      },
+      {
+        "id": "steel-greatsword",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-steel-greaves",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2782,6 +2886,10 @@
       {
         "id": "ironwood-blowpipe",
         "chance": "3%"
+      },
+      {
+        "id": "runed-studded-boots",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2910,6 +3018,14 @@
       {
         "id": "starsteel-axe",
         "chance": "3%"
+      },
+      {
+        "id": "runed-steel-cuirass",
+        "chance": "3%"
+      },
+      {
+        "id": "steel-boots",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -3029,6 +3145,14 @@
       },
       {
         "id": "starsteel-dagger",
+        "chance": "3%"
+      },
+      {
+        "id": "silk-robe",
+        "chance": "3%"
+      },
+      {
+        "id": "silk-trousers",
         "chance": "3%"
       }
     ],
@@ -3156,6 +3280,10 @@
       {
         "id": "starsteel-greatsword",
         "chance": "3%"
+      },
+      {
+        "id": "studded-jerkin",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -3276,6 +3404,14 @@
       },
       {
         "id": "starsteel-mace",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-studded-cap",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-silk-shoes",
         "chance": "3%"
       }
     ],
@@ -3409,6 +3545,14 @@
       {
         "id": "starsteel-spear",
         "chance": "3%"
+      },
+      {
+        "id": "steel-dagger",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-studded-leggings",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -3529,6 +3673,14 @@
       },
       {
         "id": "starwood-staff",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-steel-helm",
+        "chance": "3%"
+      },
+      {
+        "id": "studded-boots",
         "chance": "3%"
       }
     ],
@@ -3655,6 +3807,10 @@
       {
         "id": "darksteel-mace",
         "chance": "3%"
+      },
+      {
+        "id": "silk-hood",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -3772,6 +3928,14 @@
       },
       {
         "id": "darksteel-spear",
+        "chance": "3%"
+      },
+      {
+        "id": "steel-buckler",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-studded-jerkin",
         "chance": "3%"
       }
     ],
@@ -3893,6 +4057,10 @@
       },
       {
         "id": "darksteel-sword",
+        "chance": "3%"
+      },
+      {
+        "id": "composite-crossbow",
         "chance": "3%"
       }
     ],
@@ -4016,6 +4184,14 @@
       },
       {
         "id": "heartwood-blowpipe",
+        "chance": "3%"
+      },
+      {
+        "id": "steel-tower-shield",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-silk-trousers",
         "chance": "3%"
       }
     ],
@@ -4309,6 +4485,14 @@
       },
       {
         "id": "heartwood-crossbow",
+        "chance": "3%"
+      },
+      {
+        "id": "storm-cape",
+        "chance": "0.3%"
+      },
+      {
+        "id": "runed-silk-hood",
         "chance": "3%"
       }
     ],

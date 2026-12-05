@@ -1706,7 +1706,8 @@ pés** (armadura), **capa** e **acessório**.
   precisão +5, −15% de dano à distância), **Sábio-das-Marés** (tecido: Magic
   +6, MP +15%, −10% de MP). As peças caem de monstros diferentes das
   Planícies e das Ravinas (~2%). A wiki e o menu mostram o set de cada peça.
-- **Capa e acessório:** no mínimo Rare; só caem de monstros (nunca à venda).
+- **Capa e acessório:** no mínimo Rare; nunca à venda: caem de monstros (a
+  Capa da Tempestade, que Rain já traz, também: 0,3% do Espírito do Vendaval).
   Um equipamento pode aumentar o dano de um elemento (a Capa da Tempestade de
   Rain: +20% em Raio; o Amuleto da Água: +20% em Água).
 - **Janela da loja:** uma tela como as do menu. No topo, Comprar ou Vender
@@ -1719,8 +1720,11 @@ pés** (armadura), **capa** e **acessório**.
 - **Lojas:** vendem só a peça de loja de cada faixa, a preços **absurdos**:
   o resto vem de drops e baús. Qualquer loja compra qualquer item ou equipamento por **20% do
   preço listado**, e itens etc pelo preço deles.
-- **Drops:** os comuns da faixa caem a ~3% dos monstros dela (faixa 1 até o
-  esgoto e o Subterrâneo; faixa 15 nas Planícies e Ravinas); os
+- **Drops:** **todo equipamento cai de pelo menos um monstro**, inclusive
+  as peças de loja e o equipamento inicial dos heróis (o `content-check`
+  exige); só itens de missão ficam de fora. Os comuns da faixa caem a ~3%
+  dos monstros dela (faixa 1 até o esgoto e o Subterrâneo; faixa 15 nas
+  Planícies e Ravinas); os
   semi-raros e raros com efeito ligado ao monstro (a Espada do Guarda-Sebes,
   boa contra goblinoides, cai de goblins); chefes deixam peças boas com
   frequência.
