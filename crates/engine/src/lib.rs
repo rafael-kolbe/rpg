@@ -158,5 +158,5 @@ pub use setup::{
     Opening, SetupError,
 };
 pub use size::{Size, WeaponKind, WeaponSignature, size_percent};
-pub use stats::{Attributes, Equipment, MAX_HP, MAX_MP, Stats, from_item};
+pub use stats::{Attributes, DEFAULT_WEAPON_ACCURACY, Equipment, MAX_HP, MAX_MP, Stats, from_item};
 pub use status::{Passive, StatusKind, StatusTimer};

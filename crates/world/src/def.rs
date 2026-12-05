@@ -1194,7 +1194,8 @@ pub struct EquipmentDef {
     /// Weapon Magic Attack (M.Atk): spells and elemental basic attacks.
     #[serde(default)]
     pub magic_attack: u16,
-    /// Weapon hit chance in percent; 95 when absent.
+    /// Weapon hit chance in percent; [`engine::DEFAULT_WEAPON_ACCURACY`]
+    /// when absent.
     #[serde(default)]
     pub accuracy: Option<u8>,
     /// Extra critical chance (weapons).
@@ -1235,7 +1236,8 @@ pub struct EquipmentDef {
 impl EquipmentDef {
     /// Its numbers by name (`attack`, `magicAttack`, `defense`,
     /// `magicDefense`, `evasion`, `criticalChance`, `accuracy` and its
-    /// bonus's), the non-zero ones.
+    /// bonus's), the non-zero ones. A weapon always has an `accuracy`: the
+    /// default one when the content gives none.
     #[must_use]
     pub fn stats(&self) -> BTreeMap<String, u16> {
         [
@@ -1245,7 +1247,14 @@ impl EquipmentDef {
             ("magicDefense", self.magic_defense),
             ("evasion", u16::from(self.evasion)),
             ("criticalChance", u16::from(self.critical_chance)),
-            ("accuracy", self.accuracy.map_or(0, u16::from)),
+            (
+                "accuracy",
+                u16::from(self.accuracy.unwrap_or(if self.weapon.is_some() {
+                    engine::DEFAULT_WEAPON_ACCURACY
+                } else {
+                    0
+                })),
+            ),
         ]
         .into_iter()
         .filter(|&(_, value)| value > 0)
@@ -1257,7 +1266,25 @@ impl EquipmentDef {
 
 #[cfg(test)]
 mod tests {
-    use super::Chance;
+    use super::{Chance, EquipmentId, Slot};
+    use crate::test_world::world;
+
+    #[test]
+    fn a_weapon_without_its_own_accuracy_reports_the_default_one() {
+        let world = world();
+        let sword = &world.map.equipment[&EquipmentId::new("sword")];
+        assert_eq!(sword.accuracy, None);
+        assert_eq!(
+            sword.stats().get("accuracy"),
+            Some(&u16::from(engine::DEFAULT_WEAPON_ACCURACY))
+        );
+        let armor = super::EquipmentDef {
+            slot: Slot::Chest,
+            weapon: None,
+            ..sword.clone()
+        };
+        assert!(!armor.stats().contains_key("accuracy"));
+    }
 
     fn chance(text: &str) -> Result<Chance, String> {
         Chance::try_from(text.to_owned())

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { Wiki } from '../protocol/generated/Wiki.ts'
 import type { WikiEquipment } from '../protocol/generated/WikiEquipment.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
+import { EQUIPMENT_TABS, equipmentTabHref, slotTabOf, tabNameId } from './equipment-tabs.ts'
 import { ListFilter } from './ListFilter.tsx'
 import { matchesQuery } from './match-query.ts'
 import { RarityName } from './RarityName.tsx'
@@ -14,17 +15,57 @@ function stat(e: WikiEquipment, name: string): number {
   return e.stats[name] ?? 0
 }
 
+/** Whether `e` shows in the tab of `slot` (`null`: every slot). */
+function inTab(e: WikiEquipment, slot: (typeof EQUIPMENT_TABS)[number]): boolean {
+  return slot === null || e.slot === slot
+}
+
+/** A column of a piece's number: `—` when it has none. */
+function statColumn(t: (id: string) => string, name: string) {
+  return {
+    key: name,
+    label: t(`ui-wiki-stat-${name}`),
+    sortBy: (e: WikiEquipment) => stat(e, name),
+    numeric: true,
+    render: (e: WikiEquipment) => stat(e, name) || '—',
+  }
+}
+
 /**
- * Every piece of equipment: level, slot, kind, rarity, who can use it, its
- * numbers.
+ * Every piece of equipment, by slot in tabs (weapons, shields, head…; the
+ * address keeps the tab: `?slot=head`): level, slot, kind, rarity, who can
+ * use it, and the numbers that matter in that slot.
  */
 export function EquipmentList({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
-  const rows = wiki.equipment.filter((e) => matchesQuery(query, e.id, t(`equipment-${e.id}`)))
+  const tab = slotTabOf(window.location.search)
+  const rows = wiki.equipment.filter(
+    (e) => inTab(e, tab) && matchesQuery(query, e.id, t(`equipment-${e.id}`)),
+  )
+  const numbers =
+    tab === null
+      ? ['attack', 'magicAttack', 'defense', 'magicDefense']
+      : tab === 'right_hand'
+        ? ['attack', 'magicAttack', 'accuracy']
+        : ['defense', 'magicDefense']
+  const kinded = tab !== 'cape' && tab !== 'accessory'
   return (
     <>
       <h1>{t('ui-wiki-section-equipment')}</h1>
+      <nav className="wk-tabs" aria-label={t('ui-wiki-col-slot')}>
+        {EQUIPMENT_TABS.map((slot) => (
+          <a
+            key={slot ?? 'all'}
+            href={equipmentTabHref(whole, slot)}
+            className={slot === tab ? 'wk-tabs__tab wk-tabs__tab--here' : 'wk-tabs__tab'}
+            data-testid={`wiki-equipment-tab-${slot ?? 'all'}`}
+          >
+            {t(tabNameId(slot))}{' '}
+            <small>{wiki.equipment.filter((e) => inTab(e, slot)).length}</small>
+          </a>
+        ))}
+      </nav>
       <div className="wk-tools">
         <ListFilter value={query} onChange={setQuery} />
       </div>
@@ -53,46 +94,28 @@ export function EquipmentList({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
             numeric: true,
             render: (e) => e.level,
           },
-          {
-            key: 'slot',
-            label: t('ui-wiki-col-slot'),
-            sortBy: (e) => e.slot,
-            render: (e) => t(`ui-wiki-slot-${e.slot}`),
-          },
-          {
-            key: 'kind',
-            label: t('ui-wiki-col-kind'),
-            sortBy: (e) => e.kind ?? '',
-            render: (e) => (e.kind === null ? '—' : t(`ui-wiki-kind-${e.kind}`)),
-          },
-          {
-            key: 'attack',
-            label: t('ui-wiki-stat-attack'),
-            sortBy: (e) => stat(e, 'attack'),
-            numeric: true,
-            render: (e) => stat(e, 'attack') || '—',
-          },
-          {
-            key: 'magicAttack',
-            label: t('ui-wiki-stat-magicAttack'),
-            sortBy: (e) => stat(e, 'magicAttack'),
-            numeric: true,
-            render: (e) => stat(e, 'magicAttack') || '—',
-          },
-          {
-            key: 'defense',
-            label: t('ui-wiki-stat-defense'),
-            sortBy: (e) => stat(e, 'defense'),
-            numeric: true,
-            render: (e) => stat(e, 'defense') || '—',
-          },
-          {
-            key: 'magicDefense',
-            label: t('ui-wiki-stat-magicDefense'),
-            sortBy: (e) => stat(e, 'magicDefense'),
-            numeric: true,
-            render: (e) => stat(e, 'magicDefense') || '—',
-          },
+          ...(tab === null
+            ? [
+                {
+                  key: 'slot',
+                  label: t('ui-wiki-col-slot'),
+                  sortBy: (e: WikiEquipment) => e.slot,
+                  render: (e: WikiEquipment) => t(`ui-wiki-slot-${e.slot}`),
+                },
+              ]
+            : []),
+          ...(kinded
+            ? [
+                {
+                  key: 'kind',
+                  label: t('ui-wiki-col-kind'),
+                  sortBy: (e: WikiEquipment) => e.kind ?? '',
+                  render: (e: WikiEquipment) =>
+                    e.kind === null ? '—' : t(`ui-wiki-kind-${e.kind}`),
+                },
+              ]
+            : []),
+          ...numbers.map((name) => statColumn(t, name)),
           {
             key: 'classes',
             label: t('ui-wiki-col-classes'),

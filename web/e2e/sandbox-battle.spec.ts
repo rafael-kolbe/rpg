@@ -180,6 +180,24 @@ test('the wiki lists the monsters as the content has them', async ({ page }) => 
   await expect(page.getByTestId('wiki-loot-goblin-ear')).toContainText('Goblin')
 })
 
+test('the equipment list splits into tabs by slot, and a long page leads back to the top', async ({
+  page,
+}) => {
+  await page.goto('/sandbox/wiki/equipment')
+  await expect(page.getByTestId('wiki-equipment-ash-bow')).toBeVisible()
+  await expect(page.getByTestId('wiki-equipment-cotton-trousers')).toBeVisible()
+
+  await page.getByTestId('wiki-equipment-tab-legs').click()
+  await expect(page).toHaveURL(/\?slot=legs$/)
+  await expect(page.getByTestId('wiki-equipment-cotton-trousers')).toBeVisible()
+  await expect(page.getByTestId('wiki-equipment-ash-bow')).toHaveCount(0)
+
+  await expect(page.getByTestId('wiki-back-to-top')).toHaveCount(0)
+  await page.mouse.wheel(0, 3000)
+  await page.getByTestId('wiki-back-to-top').click()
+  await expect.poll(() => page.evaluate('window.scrollY')).toBe(0)
+})
+
 test('every battle rule shows in the wiki, and a player’s own wiki asks for a login', async ({
   page,
 }) => {

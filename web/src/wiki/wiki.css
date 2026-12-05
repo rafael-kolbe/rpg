@@ -124,6 +124,46 @@
   color: var(--wk-muted);
 }
 
+.wk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--wk-line);
+}
+
+.wikisite .wk-tabs__tab {
+  margin-bottom: -1px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 4px 4px 0 0;
+}
+
+.wk-tabs__tab small {
+  color: var(--wk-muted);
+}
+
+.wikisite .wk-tabs__tab--here {
+  border-color: var(--wk-line);
+  border-bottom-color: var(--wk-panel);
+  background: var(--wk-panel);
+  color: var(--wk-text);
+  font-weight: 600;
+}
+
+.wikisite .wk-top-button {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  padding: 8px 14px;
+  border: 1px solid var(--wk-line);
+  border-radius: 20px;
+  background: var(--wk-panel);
+  color: var(--wk-link);
+  font: inherit;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 15%);
+  cursor: pointer;
+}
+
 .wk-nav__link--here {
   background: #dbe7fb;
   font-weight: 600;

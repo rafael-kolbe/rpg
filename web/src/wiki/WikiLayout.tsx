@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { Wiki } from '../protocol/generated/Wiki.ts'
 import { LanguageSelect } from '../components/LanguageSelect.tsx'
 import { abilitiesOf } from './abilities.ts'
+import { BackToTop } from './BackToTop.tsx'
 import { useTranslation } from '../i18n/use-translation.ts'
 import { wikiHref, type WikiSection } from './wiki-route.ts'
 
@@ -18,7 +19,7 @@ interface Props {
 /**
  * The wiki as a website: a top bar (name, search over every entry,
  * language), the sections on the side with how many entries each holds, the
- * page in the middle.
+ * page in the middle, and a way back to the top of a long one.
  */
 export function WikiLayout({ whole, wiki, section, query, children }: Props) {
   const { t } = useTranslation()
@@ -87,6 +88,7 @@ export function WikiLayout({ whole, wiki, section, query, children }: Props) {
           {children}
         </main>
       </div>
+      <BackToTop />
     </div>
   )
 }

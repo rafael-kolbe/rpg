@@ -1891,7 +1891,11 @@ a trilha até ele acendem no mapa, Enter vai, Esc/X ou Tab fecham.
     ao vê-lo numa loja. A página mostra os dois preços: **compra** (o que as
     lojas pedem; de quanto a quanto quando pedem diferente, ou "só drop"
     quando nenhuma vende) e **venda** (o que qualquer loja paga: 1/5 do
-    preço de tabela).
+    preço de tabela). A lista de equipamentos se divide em **abas por slot**
+    (Todos, Armas, Escudos, Cabeça, Peito, Pernas, Pés, Capa, Acessório; o
+    endereço guarda a aba), cada uma com os números que importam ali (arma:
+    Ataque, Ataque Mágico, acerto; o resto: Defesa e Defesa Mágica).
+  - Toda página longa tem um botão **Voltar ao topo** no canto.
   - **Ações:** as que algum herói da party conheceu, mais as dos monstros e
     itens já liberados.
   - **Batalha** (status e elementos): tudo liberado desde o começo.

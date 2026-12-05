@@ -14,7 +14,7 @@ pub const MAX_MP: u16 = u16::MAX;
 /// Highest Defense / Magic Defense.
 pub(crate) const MAX_DEFENSE: u16 = 511;
 /// Weapon accuracy when the equipment does not say otherwise.
-pub(crate) const DEFAULT_WEAPON_ACCURACY: u8 = 95;
+pub const DEFAULT_WEAPON_ACCURACY: u8 = 95;
 
 /// Primary attributes, each in `1..=255`.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
