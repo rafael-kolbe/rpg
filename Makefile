@@ -27,7 +27,7 @@ export HOST_GID := $(shell id -g)
 .PHONY: help network require-env up up-d down logs ps build \
         dev-db dev-db-down dev-server dev-web \
         check check-rust check-content check-web check-protocol check-skipped-tests check-utils-docs \
-        check-sqlx fmt docs protocol-types sqlx-prepare sim sim-campaign e2e coverage
+        check-sqlx fmt docs protocol-types sqlx-prepare sim sim-campaign e2e coverage stale-comments
 
 help:
 	@echo "Run (production-like, http://127.0.0.1:8083):"
@@ -49,6 +49,7 @@ help:
 	@echo "  make docs          build and open the code documentation"
 	@echo "  make e2e           build the client and run the browser tests (Playwright)"
 	@echo "  make coverage      test coverage of the Rust crates and the client's logic"
+	@echo "  make stale-comments comments whose code changed without them (BASE=origin/main)"
 	@echo "  make protocol-types  regenerate TypeScript types from crates/protocol"
 	@echo "  make sqlx-prepare  refresh .sqlx/ after changing a database query"
 	@echo ""
@@ -101,6 +102,7 @@ dev-web:
 # --- Quality ------------------------------------------------------------------
 
 check: check-rust check-sqlx check-content check-protocol check-web check-skipped-tests check-utils-docs
+	@./scripts/stale-comments.py
 	@echo ""
 	@echo "make check: all green."
 
@@ -134,6 +136,11 @@ check-skipped-tests:
 
 check-utils-docs:
 	./scripts/check-utils-docs.sh
+
+# A warning list to review, never a failure (CLAUDE.md, "Comments").
+BASE ?= HEAD
+stale-comments:
+	@./scripts/stale-comments.py $(BASE)
 
 # Browser tests: Playwright starts the server with the sandbox feature itself,
 # on the development database.

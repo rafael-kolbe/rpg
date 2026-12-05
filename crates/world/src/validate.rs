@@ -756,9 +756,9 @@ impl Checker<'_> {
         }
     }
 
-    /// Each piece is of the kind its slot takes, at a level a hero reaches;
-    /// a weapon has some Atk and some M.Atk (every weapon serves both builds,
-    /// if only a little).
+    /// Each piece is of the kind its slot takes, at a level a hero reaches,
+    /// and some monster drops it; a weapon has some Atk and some M.Atk
+    /// (every weapon serves both builds, if only a little).
     fn equipment(&mut self) {
         let dropped: std::collections::BTreeSet<&EquipmentId> = self
             .world

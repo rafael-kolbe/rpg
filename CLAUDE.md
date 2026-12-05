@@ -113,6 +113,7 @@ nothing and anyone may use it.
 | `make sim` / `make sim RUNS=1000` | AI-vs-AI battle log / balancing summary (`SEED`, `SCENARIO`, `LEVEL` for campaign scenarios) |
 | `make sim-campaign` / `RUNS=8` | A bot plays the campaign's first arc: full log / levels, defeats and battle time per seed |
 | `make e2e` | Build the client and run the Playwright browser tests (starts its own sandbox server) |
+| `make stale-comments` / `BASE=origin/main` | Comments whose code changed since `BASE` (default `HEAD`) while they did not: to review |
 | `make coverage` | Line coverage of the unit tests: Rust (`target/llvm-cov/html`, needs `cargo-llvm-cov`) and the client's `.ts` logic (`web/coverage`); browser tests are not counted |
 | Sandbox in the browser | `make dev-server` + `make dev-web`, open `/sandbox` (setup screen) or `/sandbox/battle-basic` (`?seed=42&auto=1&speed=400&time=active`) |
 | Play the campaign | `make dev-db` + `make dev-server` + `make dev-web`, open `/signup` (or `/play` when logged in) |
@@ -184,6 +185,15 @@ conversation, in Portuguese).
 
 Explain **why**, never what, never history ("was X", "changed to Y"). History
 goes to `docs/decisions/`; the current design to `PLAN.md`.
+
+A comment must stay true when its code changes. `scripts/stale-comments.py`
+lists comments whose code changed while they did not; Claude Code hooks
+(`.claude/settings.json`) show each warning right after the edit and at the
+end of a task. **Check every warning the moment it shows**: read the comment
+against the code, fix it when it no longer tells the truth, leave it when it
+still does. Never let one pass unread. `make check` prints the list too
+(a warning, not a failure); `make stale-comments BASE=origin/main` reviews a
+whole branch.
 
 ### Tests
 

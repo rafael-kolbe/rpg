@@ -833,7 +833,7 @@ impl Bot {
                 bail!("grinding never ends");
             }
             // A scene sends the party back from that trail (a gate the story
-            // closed): there is nothing to train on here.
+            // closed): train on the next one, if any is left.
             if self.report.battles == battles {
                 self.say("  nowhere to train: the story keeps the party away");
                 match trails.next() {
