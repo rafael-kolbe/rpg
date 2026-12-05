@@ -9,7 +9,11 @@ interface Props {
   testId?: string
 }
 
-/** The data block of an entry page: label and value pairs in a grid. */
+/**
+ * The data block of an entry page: label and value pairs in a grid. A last
+ * row left short stretches its last value over the empty cells, so the
+ * block always closes square.
+ */
 export function InfoTable({ fields, face, perRow = 3, testId }: Props) {
   const rows: [string, ReactNode][][] = []
   for (let i = 0; i < fields.length; i += perRow) rows.push(fields.slice(i, i + perRow))
@@ -24,8 +28,13 @@ export function InfoTable({ fields, face, perRow = 3, testId }: Props) {
                   {face}
                 </td>
               )}
-              {row.map(([label, value]) => (
-                <Pair key={label} label={label} value={value} />
+              {row.map(([label, value], column) => (
+                <Pair
+                  key={label}
+                  label={label}
+                  value={value}
+                  span={column === row.length - 1 ? 1 + 2 * (perRow - row.length) : 1}
+                />
               ))}
             </tr>
           ))}
@@ -35,11 +44,11 @@ export function InfoTable({ fields, face, perRow = 3, testId }: Props) {
   )
 }
 
-function Pair({ label, value }: { label: string; value: ReactNode }) {
+function Pair({ label, value, span }: { label: string; value: ReactNode; span: number }) {
   return (
     <>
       <th>{label}</th>
-      <td>{value}</td>
+      <td colSpan={span}>{value}</td>
     </>
   )
 }
