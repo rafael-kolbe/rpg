@@ -1,6 +1,6 @@
 //! `rpg-server`: the authoritative game server.
 //!
-//! Every rule of the game runs here, in both Story Mode and Online Mode; the
+//! Every rule of the game runs here, in the Campaign and in Multiplayer; the
 //! browser only sends intentions and renders what the server answers.
 //!
 //! Usage:

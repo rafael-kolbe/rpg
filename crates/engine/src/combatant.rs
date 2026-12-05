@@ -32,7 +32,8 @@ pub enum TurnState {
     /// The ATB gauge is filling (or stopped by Sleep or a knockout). Its
     /// command for the coming turn may already be chosen.
     Charging,
-    /// The gauge filled: its command waits in the action queue.
+    /// The gauge filled: its command is in the action queue, run on this
+    /// tick (or held while the combatant is out of time).
     Queued,
     /// Left the battle (a thief running off with its loot): out of reach,
     /// no more turns, and no reward.

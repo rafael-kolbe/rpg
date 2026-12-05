@@ -970,7 +970,7 @@ impl From<Chance> for String {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DialogueDef {
     /// Who says each line, in order: a Fluent message id of the speaker's
-    /// name (`hero-lyra`, `npc-bram`), or `null` for narration. Line `n`'s
+    /// name (`hero-lyra`, `npc-brenna`), or `null` for narration. Line `n`'s
     /// text is `dialogue-<id>-<n>`.
     pub lines: Vec<Option<String>>,
     /// Answers offered after the last line; empty for none.

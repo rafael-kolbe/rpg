@@ -6,11 +6,11 @@ use serde::{Deserialize, Serialize};
 use engine::content_id;
 
 content_id!(
-    /// A piece of the world map (`brookhollow`, `thornwood`…).
+    /// A piece of the world map (`brookhollow`, `burrowood`…).
     RegionId
 );
 content_id!(
-    /// An instance: the close-up map of an area (`thornwood-road`).
+    /// An instance: the close-up map of an area (`burrowood-den`).
     InstanceId
 );
 content_id!(
@@ -18,11 +18,11 @@ content_id!(
     NodeId
 );
 content_id!(
-    /// A story flag (`lyra-joined`); set once, never cleared.
+    /// A story flag (`lyra-met`); set once, never cleared.
     Flag
 );
 content_id!(
-    /// A story hero (`taren`).
+    /// A story hero (`tauryen`).
     HeroId
 );
 content_id!(
@@ -69,7 +69,7 @@ content_id!(
     QuestItemId
 );
 content_id!(
-    /// Something a monster leaves that is only worth selling (`goblin-fang`).
+    /// Something a monster leaves that is only worth selling (`goblin-ear`).
     LootId
 );
 

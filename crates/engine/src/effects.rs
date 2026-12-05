@@ -3,7 +3,8 @@
 //! Random rolls happen here; the arithmetic is in [`crate::damage`]. The order
 //! of damage modifiers follows `PLAN.md` §3: element and critical are part of
 //! the damage, Guard and the barriers halve it, Distracted multiplies the
-//! result last, then the 9999 cap applies.
+//! result last, then the 9999 cap applies; what the target is spared
+//! (wards, auras) comes off after the cap.
 
 use crate::action::{ActionCategory, ActionDef, Affinity, Boosted, Effect};
 use crate::battle::Battle;

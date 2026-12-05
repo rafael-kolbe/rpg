@@ -84,10 +84,10 @@ impl Side {
 }
 
 content_id!(
-    /// Content id of an action (`attack`, `fire`, `potion`…).
+    /// Content id of an action (`attack`, `fire`, `heavy-strike`…).
     ActionId
 );
 content_id!(
-    /// Content id of an item (`potion`, `revive-feather`…).
+    /// Content id of an item (`light-health-potion`, `health-potion`…).
     ItemId
 );
