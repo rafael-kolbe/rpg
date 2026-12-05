@@ -14,8 +14,9 @@ import { wikiHref } from './wiki-route.ts'
 const WEAPON_STATS = ['attack', 'magicAttack', 'accuracy']
 
 /**
- * A piece of equipment's entry: level, slot, kind, rarity, what shops ask
- * and pay, its numbers, who can use it, its effects and set, who drops it.
+ * A piece of equipment's entry: who can use it, level, slot and kind,
+ * rarity, what shops ask and pay, its numbers, its effects and set, who
+ * drops it.
  */
 export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; whole: boolean }) {
   const { t } = useTranslation()
@@ -43,14 +44,18 @@ export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; who
       .filter(([stat]) => !first.includes(stat))
       .map(([stat, value]): [string, ReactNode] => [t(`ui-wiki-stat-${stat}`), value]),
   ]
+  const slot = t(`ui-wiki-slot-${piece.slot}`)
+  // Six fields before the numbers, so a weapon's close in a square.
   const fields: [string, ReactNode][] = [
+    [t('ui-wiki-col-classes'), piece.classes.map((c) => t(`class-${c}`)).join(', ') || '—'],
     [t('ui-wiki-col-level'), piece.level],
-    [t('ui-wiki-col-slot'), t(`ui-wiki-slot-${piece.slot}`)],
-    [t('ui-wiki-col-kind'), piece.kind === null ? '—' : t(`ui-wiki-kind-${piece.kind}`)],
+    [
+      t('ui-wiki-col-slot'),
+      piece.kind === null ? slot : `${slot} · ${t(`ui-wiki-kind-${piece.kind}`)}`,
+    ],
     [t('ui-wiki-col-rarity'), t(`ui-rarity-${piece.rarity}`)],
     ...priceFields(t, piece.prices),
     ...stats,
-    [t('ui-wiki-col-classes'), piece.classes.map((c) => t(`class-${c}`)).join(', ') || '—'],
   ]
   return (
     <article data-testid={`wiki-page-${id}`}>

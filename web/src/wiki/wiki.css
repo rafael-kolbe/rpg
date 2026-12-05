@@ -273,6 +273,10 @@
   white-space: nowrap;
 }
 
+.wk-info .wk-info__blank {
+  background: none;
+}
+
 .wk-face {
   width: 112px;
   text-align: center;

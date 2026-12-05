@@ -11,10 +11,13 @@ interface Props {
 
 /**
  * The data block of an entry page: label and value pairs in a grid. A last
- * row left short stretches its last value over the empty cells, so the
- * block always closes square.
+ * row left short gets blank cells, so the block closes square without
+ * stretching a value over the columns.
  */
 export function InfoTable({ fields, face, perRow = 3, testId }: Props) {
+  // Values share the width evenly (labels take only what they need), so a
+  // long value does not push its neighbor's column narrow.
+  const width = `${Math.floor(100 / perRow)}%`
   const rows: [string, ReactNode][][] = []
   for (let i = 0; i < fields.length; i += perRow) rows.push(fields.slice(i, i + perRow))
   return (
@@ -28,13 +31,11 @@ export function InfoTable({ fields, face, perRow = 3, testId }: Props) {
                   {face}
                 </td>
               )}
-              {row.map(([label, value], column) => (
-                <Pair
-                  key={label}
-                  label={label}
-                  value={value}
-                  span={column === row.length - 1 ? 1 + 2 * (perRow - row.length) : 1}
-                />
+              {row.map(([label, value]) => (
+                <Pair key={label} label={label} value={value} width={width} />
+              ))}
+              {Array.from({ length: perRow - row.length }, (_, blank) => (
+                <Blank key={`blank-${blank}`} width={width} />
               ))}
             </tr>
           ))}
@@ -44,11 +45,21 @@ export function InfoTable({ fields, face, perRow = 3, testId }: Props) {
   )
 }
 
-function Pair({ label, value, span }: { label: string; value: ReactNode; span: number }) {
+function Pair({ label, value, width }: { label: string; value: ReactNode; width: string }) {
   return (
     <>
       <th>{label}</th>
-      <td colSpan={span}>{value}</td>
+      <td style={{ width }}>{value}</td>
+    </>
+  )
+}
+
+/** An empty label and value, to fill a short last row. */
+function Blank({ width }: { width: string }) {
+  return (
+    <>
+      <th className="wk-info__blank" />
+      <td className="wk-info__blank" style={{ width }} />
     </>
   )
 }
