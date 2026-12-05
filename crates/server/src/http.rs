@@ -131,8 +131,8 @@ async fn player_wiki(
 async fn wiki_damage(
     State(state): State<AppState>,
     Json(query): Json<protocol::DamageQuery>,
-) -> Json<protocol::DamageCurve> {
-    Json(protocol::DamageCurve::of(&state.world, &query))
+) -> Json<protocol::DamageReport> {
+    Json(protocol::DamageReport::of(&state.world, &query))
 }
 
 /// `GET /api/sandbox/wiki`: the content as the author's wiki shows it.

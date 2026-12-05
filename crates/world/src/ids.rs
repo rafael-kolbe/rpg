@@ -80,6 +80,10 @@ content_id!(
     EquipmentId
 );
 content_id!(
+    /// A set of pieces that together give more.
+    SetId
+);
+content_id!(
     /// A mission (`sewer-rats`).
     QuestId
 );

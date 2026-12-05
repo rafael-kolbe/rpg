@@ -229,14 +229,14 @@
     "target": "user",
     "mpCost": 10,
     "durationTicks": 16,
-    "effect": {"type": "summon", "form": "goblin", "upTo": 5, "count": 3}
+    "effect": {"type": "summon", "forms": ["goblin"], "upTo": 5, "count": 3}
   },
   "call-reinforcements": {
     "category": "technic",
     "target": "user",
     "mpCost": 10,
     "durationTicks": 14,
-    "effect": {"type": "summon", "form": "goblin", "upTo": 5}
+    "effect": {"type": "summon", "forms": ["goblin", "goblin-archer"], "upTo": 5}
   },
   "brutal-sweep": {
     "category": "technic",
@@ -438,6 +438,15 @@
     "mpCost": 3,
     "durationTicks": 12,
     "effect": {"type": "physical_damage", "power": 4}
+  },
+  "frenzied-bite": {
+    "category": "technic",
+    "target": "single_enemy",
+    "melee": true,
+    "mpCost": 3,
+    "hits": 2,
+    "durationTicks": 14,
+    "effect": {"type": "physical_damage", "power": 0}
   },
   "slime-spit": {
     "category": "magic",
@@ -1181,5 +1190,200 @@
     "durationTicks": 24,
     "effect": {"type": "magical_damage", "power": 25},
     "also": {"type": "apply_status", "status": "stun", "durationTicks": 20, "accuracy": 20}
+  },
+  "sundering-blow": {
+    "category": "technic",
+    "target": "single_enemy",
+    "melee": true,
+    "mpCost": 15,
+    "durationTicks": 12,
+    "effect": {"type": "physical_damage", "power": 4},
+    "shape": {"ignoreDefense": 20}
+  },
+  "spellbreaker": {
+    "category": "technic",
+    "target": "single_enemy",
+    "melee": true,
+    "mpCost": 15,
+    "durationTicks": 12,
+    "effect": {"type": "physical_damage", "power": 2},
+    "also": {"type": "dispel", "count": 1, "accuracy": 70}
+  },
+  "study-foe": {
+    "category": "technic",
+    "target": "single_enemy",
+    "mpCost": 12,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "studied", "durationTicks": 200, "accuracy": 100, "potency": 10}
+  },
+  "takedown": {
+    "category": "technic",
+    "target": "single_enemy",
+    "mpCost": 14,
+    "durationTicks": 12,
+    "effect": {"type": "physical_damage", "power": 6},
+    "also": {"type": "remove_status", "statuses": ["flight"]}
+  },
+  "sweeping-blow": {
+    "category": "technic",
+    "target": "all_enemies",
+    "melee": true,
+    "mpCost": 20,
+    "durationTicks": 16,
+    "effect": {"type": "physical_damage", "power": 2}
+  },
+  "steadfast-cry": {
+    "category": "technic",
+    "target": "all_allies",
+    "mpCost": 25,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "steadfast", "durationTicks": 300, "potency": 10}
+  },
+  "ethereal-cut": {
+    "category": "technic",
+    "target": "single_enemy",
+    "melee": true,
+    "mpCost": 15,
+    "durationTicks": 12,
+    "effect": {"type": "physical_damage", "power": 5},
+    "shape": {"lowerDefense": true}
+  },
+  "homing-arrow": {
+    "category": "technic",
+    "target": "single_enemy",
+    "mpCost": 12,
+    "durationTicks": 12,
+    "effect": {"type": "physical_damage", "power": 4},
+    "shape": {"weapons": ["bow"], "sureHit": true, "pierce": true}
+  },
+  "mark-prey": {
+    "category": "technic",
+    "target": "single_enemy",
+    "mpCost": 12,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "marked", "durationTicks": 200, "accuracy": 100, "potency": 15}
+  },
+  "stunning-bolt": {
+    "category": "technic",
+    "target": "single_enemy",
+    "mpCost": 16,
+    "durationTicks": 12,
+    "effect": {"type": "physical_damage", "power": 6},
+    "also": {"type": "apply_status", "status": "stun", "durationTicks": 30, "accuracy": 50},
+    "shape": {"weapons": ["crossbow"]}
+  },
+  "corrosive-dart": {
+    "category": "technic",
+    "target": "single_enemy",
+    "mpCost": 12,
+    "durationTicks": 12,
+    "effect": {"type": "physical_damage", "power": 1},
+    "also": {"type": "apply_status", "status": "break", "accuracy": 70},
+    "shape": {"weapons": ["blowpipe"]}
+  },
+  "meditation": {
+    "category": "technic",
+    "target": "user",
+    "mpCost": 5,
+    "durationTicks": 20,
+    "effect": {"type": "give_mp", "amount": 30}
+  },
+  "serene-prayer": {
+    "category": "magic",
+    "target": "all_allies",
+    "mpCost": 20,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "serenity", "durationTicks": 300, "potency": 2}
+  },
+  "purification": {
+    "category": "magic",
+    "target": "single_ally",
+    "mpCost": 10,
+    "durationTicks": 12,
+    "effect": {"type": "heal", "power": 1},
+    "also": {"type": "remove_status", "statuses": ["poison", "sleep", "silence", "exhaust", "slow", "paralyze", "stun", "bleeding", "blind", "burn", "freeze", "electrified", "weakened", "disease"]}
+  },
+  "balm": {
+    "category": "magic",
+    "target": "all_allies",
+    "mpCost": 28,
+    "durationTicks": 16,
+    "effect": {"type": "heal", "power": 2}
+  },
+  "restoring-light": {
+    "category": "magic",
+    "target": "all_allies",
+    "mpCost": 24,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "regen", "durationTicks": 300}
+  },
+  "sacred-veil": {
+    "category": "magic",
+    "target": "single_ally",
+    "mpCost": 30,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "sacred_veil", "potency": 1}
+  },
+  "ember-aura": {
+    "category": "magic",
+    "target": "user",
+    "mpCost": 20,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "element_aura", "durationTicks": 600, "potency": 15},
+    "shape": {"statusElement": "fire"}
+  },
+  "tide-aura": {
+    "category": "magic",
+    "target": "user",
+    "mpCost": 20,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "element_aura", "durationTicks": 600, "potency": 15},
+    "shape": {"statusElement": "water"}
+  },
+  "gale-aura": {
+    "category": "magic",
+    "target": "user",
+    "mpCost": 20,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "element_aura", "durationTicks": 600, "potency": 15},
+    "shape": {"statusElement": "wind"}
+  },
+  "stone-aura": {
+    "category": "magic",
+    "target": "user",
+    "mpCost": 20,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "element_aura", "durationTicks": 600, "potency": 15},
+    "shape": {"statusElement": "earth"}
+  },
+  "ignite": {
+    "category": "magic",
+    "target": "single_enemy",
+    "mpCost": 22,
+    "durationTicks": 12,
+    "effect": {"type": "magical_damage", "power": 12, "element": "fire"},
+    "shape": {"consumesBurn": 100}
+  },
+  "healing-mist": {
+    "category": "magic",
+    "target": "single_ally",
+    "mpCost": 16,
+    "durationTicks": 12,
+    "effect": {"type": "heal", "power": 2},
+    "also": {"type": "apply_status", "status": "regen", "durationTicks": 300}
+  },
+  "updraft": {
+    "category": "magic",
+    "target": "single_ally",
+    "mpCost": 14,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "impetus", "potency": 1}
+  },
+  "stoneskin": {
+    "category": "magic",
+    "target": "single_ally",
+    "mpCost": 12,
+    "durationTicks": 12,
+    "effect": {"type": "apply_status", "status": "barrier", "durationTicks": 300}
   }
 }

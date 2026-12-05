@@ -127,9 +127,19 @@ fn actions() -> BTreeMap<ActionId, ActionDef> {
     ])
 }
 
+/// A class pool of `base` and `level` (Vitality or Spirit weigh nothing).
+fn pool(base: f64, level: f64) -> crate::def::Pool {
+    let number = |n: f64| crate::def::Hundredths::try_from(n).expect("a pool number");
+    crate::def::Pool {
+        base: number(base),
+        level: number(level),
+        multiplier: number(0.0),
+    }
+}
+
 fn class() -> ClassDef {
-    // Vitality and Spirit stay at 1, so HP and MP are the curve's own; the
-    // story places no points.
+    // Vitality and Spirit stay at 1 and weigh nothing, so HP is 100 at
+    // level 1 and MP always 10; the story places no points.
     let targets = Targets {
         strength: 10,
         dexterity: 10,
@@ -140,8 +150,8 @@ fn class() -> ClassDef {
         luck: 10,
     };
     ClassDef {
-        hp: [100, 9900],
-        mp: [10, 10],
+        hp: pool(0.0, 100.0),
+        mp: pool(10.0, 0.0),
         curve: targets,
         story: targets,
         ranged: false,
@@ -151,7 +161,7 @@ fn class() -> ClassDef {
         gear: crate::def::ClassGear {
             armor: None,
             shields: Vec::new(),
-            weapons: vec![engine::WeaponKind::Sword],
+            weapons: vec![engine::WeaponKind::Sword, engine::WeaponKind::Dagger],
         },
     }
 }
@@ -187,6 +197,7 @@ fn slime() -> MonsterDef {
             escape_offer: None,
             status_immunities: Vec::new(),
             size: engine::Size::Medium,
+            race: Some(engine::Race::Amorphous),
             sturdy: false,
             ranged: false,
             skills: BTreeMap::new(),
@@ -496,6 +507,7 @@ fn heroes() -> BTreeMap<HeroId, HeroDef> {
                 guest_items: BTreeMap::new(),
                 mastery: crate::def::MasteryStart::default(),
                 guest_skills: Vec::new(),
+                gambits: Vec::new(),
             },
         ),
         (
@@ -506,6 +518,7 @@ fn heroes() -> BTreeMap<HeroId, HeroDef> {
                 guest_items: BTreeMap::from([(ItemId::new("potion"), 1)]),
                 mastery: crate::def::MasteryStart::default(),
                 guest_skills: Vec::new(),
+                gambits: Vec::new(),
             },
         ),
     ])
@@ -563,26 +576,17 @@ pub(crate) fn world() -> Arc<World> {
                 }],
             },
         )]),
-        equipment: BTreeMap::from([(
-            EquipmentId::new("sword"),
-            EquipmentDef {
-                slot: Slot::RightHand,
-                level: 1,
-                price: 60,
-                armor: None,
-                attack: 12,
-                accuracy: None,
-                critical_chance: 0,
-                defense: 0,
-                magic_defense: 0,
-                evasion: 0,
-                element_boost: BTreeMap::new(),
-                rarity: engine::Rarity::Common,
-                weapon: Some(engine::WeaponKind::Sword),
-                element: None,
-                shield: None,
-            },
-        )]),
+        sets: BTreeMap::new(),
+        equipment: BTreeMap::from([
+            (
+                EquipmentId::new("sword"),
+                weapon(engine::WeaponKind::Sword, 12, 0),
+            ),
+            (
+                EquipmentId::new("dagger"),
+                weapon(engine::WeaponKind::Dagger, 8, 3),
+            ),
+        ]),
         loot: BTreeMap::new(),
         quests: quests(),
         tools: BTreeSet::from([ToolId::new("rope")]),
@@ -594,4 +598,30 @@ pub(crate) fn world() -> Arc<World> {
         items,
         menu: engine::MenuOrder::default(),
     })
+}
+
+/// A level 1 weapon of `kind`, with its Attack and the Agility it adds.
+fn weapon(kind: engine::WeaponKind, attack: u16, agility: u16) -> EquipmentDef {
+    EquipmentDef {
+        slot: Slot::RightHand,
+        level: 1,
+        price: 60,
+        armor: None,
+        attack,
+        magic_attack: attack / 5,
+        accuracy: None,
+        critical_chance: 0,
+        defense: 0,
+        magic_defense: 0,
+        evasion: 0,
+        bonus: crate::def::GearBonus {
+            agility,
+            ..crate::def::GearBonus::default()
+        },
+        element_boost: BTreeMap::new(),
+        rarity: engine::Rarity::Common,
+        weapon: Some(kind),
+        element: None,
+        shield: None,
+    }
 }

@@ -121,6 +121,13 @@ export function effectsOf(
         for (const target of event.targets) strikes.push({ key: `${key}-${target}`, target, kind })
         break
       }
+      case 'set_off': {
+        // A piece of gear casts on its own: a spell's flash on its target.
+        sumBlows()
+        element = catalog.actions[event.action]?.element ?? null
+        strikes.push({ key: `${key}-${event.target}`, target: event.target, kind: 'spell' })
+        break
+      }
       case 'damaged': {
         // The blow's own element (a weapon's, an arrow's), else its action's.
         const struck = event.element ?? element

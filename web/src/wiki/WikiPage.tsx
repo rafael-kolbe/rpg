@@ -114,7 +114,7 @@ export function WikiPage({ route, query }: Props) {
       case 'statuses':
         return <StatusesPage wiki={wiki} />
       case 'calculator':
-        return <DamageCalculator wiki={wiki} />
+        return <DamageCalculator wiki={wiki} whole={whole} />
       case 'search':
         return <SearchPage wiki={wiki} whole={whole} query={query} />
     }

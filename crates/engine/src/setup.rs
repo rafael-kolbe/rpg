@@ -112,6 +112,10 @@ pub struct CombatantSetup {
     /// Its body size: weapons hit each size differently.
     #[serde(default)]
     pub size: crate::size::Size,
+    /// What kind of being it is: gear and skills strike harder at a race or
+    /// ward against it. None in a written test battle.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub race: Option<crate::race::Race>,
     /// A boss's firmness: when a hostile status ends on it, the same status
     /// cannot take hold again for 30 s (and a Mana Drain takes half).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -381,13 +385,14 @@ impl BattleSetup {
                 &[ActionCategory::Magic, ActionCategory::Technic],
                 "a spell or technic",
             )?;
-            let form = match &action.effect {
-                Effect::Reanimate { into } => Some(into),
-                Effect::Summon { form, .. } => Some(form),
-                _ => None,
+            let forms: &[String] = match &action.effect {
+                Effect::Reanimate { into } => std::slice::from_ref(into),
+                Effect::Summon { forms, .. } => forms,
+                _ => &[],
             };
-            if let Some(form) = form
-                && !self.encounter.forms.contains_key(form)
+            if let Some(form) = forms
+                .iter()
+                .find(|form| !self.encounter.forms.contains_key(*form))
             {
                 return Err(SetupError::UnknownForm {
                     owner: name.to_owned(),
@@ -577,7 +582,7 @@ fn validate_action(id: &ActionId, action: &ActionDef) -> Result<(), SetupError> 
             ..
         } => match (status.needs_duration(), duration_ticks) {
             (true, None | Some(0)) => invalid("this status needs a durationTicks above 0"),
-            (false, Some(_)) => invalid("distracted takes no durationTicks"),
+            (false, Some(_)) => invalid("this status takes no durationTicks"),
             _ => Ok(()),
         },
         _ => Ok(()),

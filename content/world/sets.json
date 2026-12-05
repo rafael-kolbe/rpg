@@ -1,0 +1,57 @@
+{
+  "ramguard": {
+    "pieces": [
+      "ramguard-helm",
+      "ramguard-plate",
+      "ramguard-greaves",
+      "ramguard-boots"
+    ],
+    "bonus": {
+      "vitality": 8,
+      "hpPercent": 10,
+      "passives": [
+        {
+          "type": "race_ward",
+          "race": "beast",
+          "percent": 10
+        }
+      ]
+    }
+  },
+  "windrunner": {
+    "pieces": [
+      "windrunner-cap",
+      "windrunner-jerkin",
+      "windrunner-leggings",
+      "windrunner-boots"
+    ],
+    "bonus": {
+      "agility": 6,
+      "precision": 5,
+      "passives": [
+        {
+          "type": "ranged_ward",
+          "percent": 15
+        }
+      ]
+    }
+  },
+  "tidesage": {
+    "pieces": [
+      "tidesage-hood",
+      "tidesage-robe",
+      "tidesage-trousers",
+      "tidesage-shoes"
+    ],
+    "bonus": {
+      "magic": 6,
+      "mpPercent": 15,
+      "passives": [
+        {
+          "type": "thrift",
+          "percent": 10
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # 0044 — Defense takes a share that grows less with each point
 
-- **Status:** accepted
+- **Status:** accepted; what Defense is made of revised by 0049
 - **Date:** 2026-12-01
 
 ## Context

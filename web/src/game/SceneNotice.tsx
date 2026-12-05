@@ -17,7 +17,7 @@ interface Props {
 }
 
 /**
- * Rewards, a defeat, a Game Over, a rest, a chest's loot, why a way is
+ * Rewards (equipment in a color of its own), a defeat, a Game Over, a rest, a chest's loot, why a way is
  * closed or a thought of Tauryen (in italics); confirm closes it.
  */
 export function SceneNotice({ scene, onContinue }: Props) {
@@ -43,7 +43,7 @@ export function SceneNotice({ scene, onContinue }: Props) {
         ...rewards.questItems.map((item) =>
           t('ui-found-item', { name: t(`quest-item-${item}`), count: 1 }),
         ),
-        ...rewards.equipment.map((piece) => t(`equipment-${piece}`)),
+        ...rewards.equipment.map((piece) => <Equipment key={piece} id={piece} />),
         ...Object.entries(rewards.loot).map(([loot, count]) =>
           t('ui-found-item', { name: t(`loot-${loot}`), count: count ?? 0 }),
         ),
@@ -97,7 +97,7 @@ export function SceneNotice({ scene, onContinue }: Props) {
         ...Object.entries(loot.items).map(([item, count]) =>
           t('ui-found-item', { name: t(`item-${item}`), count: count ?? 0 }),
         ),
-        ...loot.equipment.map((piece) => t(`equipment-${piece}`)),
+        ...loot.equipment.map((piece) => <Equipment key={piece} id={piece} />),
         ...loot.tools.map((tool) => t(`tool-${tool}`)),
         ...(loot.kalds > 0 ? [t('ui-kalds', { amount: loot.kalds })] : []),
       ]
@@ -117,5 +117,15 @@ export function SceneNotice({ scene, onContinue }: Props) {
         {t('ui-continue')}
       </Button>
     </Window>
+  )
+}
+
+/** A piece of equipment among the rewards: its own color, apart from items. */
+function Equipment({ id }: { id: string }) {
+  const { t } = useTranslation()
+  return (
+    <span className="notice__equipment" data-testid="notice-equipment">
+      {t(`equipment-${id}`)}
+    </span>
   )
 }

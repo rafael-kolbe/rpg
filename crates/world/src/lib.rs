@@ -41,7 +41,7 @@ pub use def::WorldDef;
 pub use game::{BattleOrder, Game, GameCommand, GameError, ShopGood};
 pub use ids::{
     ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, LootId, MonsterId, NodeId,
-    Position, QuestId, QuestItemId, RegionId, ShopId, SkillId, ToolId,
+    Position, QuestId, QuestItemId, RegionId, SetId, ShopId, SkillId, ToolId,
 };
 pub use save::{GameMode, HeroState, Known, Progress, Save, SavedBattle};
 
@@ -71,11 +71,30 @@ impl World {
             .get(&self.map.heroes.get(&hero.hero)?.class)?;
         let mut gear = progression::equipment_of(self.worn(hero));
         let mut bonus = progression::StatBonus::default();
+        for extra in self.gear_bonuses(hero) {
+            for (total, more) in bonus.attributes.iter_mut().zip(extra.attributes()) {
+                *total = total.saturating_add(more);
+            }
+            bonus.hp_percent += u32::from(extra.hp_percent);
+            bonus.mp_percent += u32::from(extra.mp_percent);
+            gear.critical_damage = gear
+                .critical_damage
+                .saturating_add(u16::from(extra.critical_damage) * 100);
+            gear.weapon_accuracy = gear
+                .weapon_accuracy
+                .saturating_add(extra.precision)
+                .min(100);
+        }
         for (effect, numbers) in self.passives_of(hero) {
             let n = |name: &str| numbers.get(name).copied().unwrap_or(0);
             match effect {
                 PassiveEffect::MaxHp => bonus.hp_percent += n("percent"),
                 PassiveEffect::MaxMp => bonus.mp_percent += n("percent"),
+                PassiveEffect::Critical => {
+                    gear.critical_chance = gear
+                        .critical_chance
+                        .saturating_add(u8::try_from(n("percent")).unwrap_or(u8::MAX));
+                }
                 PassiveEffect::WeaponMastery { weapons } if weapons.contains(&gear.weapon) => {
                     gear.damage_percent = gear
                         .damage_percent
@@ -117,6 +136,22 @@ impl World {
         })
     }
 
+    /// What the hero's gear gives on top of its numbers: each worn piece's
+    /// bonus, and the bonus of every set it wears whole.
+    fn gear_bonuses<'a>(&'a self, hero: &'a HeroState) -> Vec<&'a def::GearBonus> {
+        let worn: Vec<&EquipmentId> = hero.gear.values().collect();
+        self.worn(hero)
+            .map(|piece| &piece.bonus)
+            .chain(
+                self.map
+                    .sets
+                    .values()
+                    .filter(|set| set.pieces.iter().all(|piece| worn.contains(&piece)))
+                    .map(|set| &set.bonus),
+            )
+            .collect()
+    }
+
     /// The pieces a hero wears.
     fn worn<'a>(&'a self, hero: &'a HeroState) -> impl Iterator<Item = &'a def::EquipmentDef> + 'a {
         hero.gear
@@ -131,9 +166,7 @@ impl World {
     pub fn hero_skills(&self, hero: &HeroState) -> BTreeMap<ActionId, ActionDef> {
         let mut skills = BTreeMap::new();
         let gear = progression::equipment_of(self.worn(hero));
-        // A guest fights with the skills it came with, each at level 1.
-        let tree = if hero.guest { None } else { self.tree_of(hero) };
-        if let Some(tree) = tree {
+        if let Some(tree) = self.tree_of(hero) {
             for (id, picks) in &hero.mastery.skills {
                 let Some(skill) = tree.skills.get(id) else {
                     continue;
@@ -197,8 +230,18 @@ impl World {
             .unwrap_or(0)
     }
 
-    /// The hero's passives as the engine reads them in battle.
+    /// The hero's passives as the engine reads them in battle: its skills'
+    /// and its gear's.
     fn battle_passives(&self, hero: &HeroState, gear: &engine::Equipment) -> Vec<Passive> {
+        let mut passives = self.skill_passives(hero, gear);
+        for bonus in self.gear_bonuses(hero) {
+            passives.extend(bonus.passives.iter().cloned());
+        }
+        passives
+    }
+
+    /// What the hero's passive skills become in battle.
+    fn skill_passives(&self, hero: &HeroState, gear: &engine::Equipment) -> Vec<Passive> {
         let percent = |numbers: &BTreeMap<String, u32>, name: &str| {
             u8::try_from(numbers.get(name).copied().unwrap_or(0)).unwrap_or(u8::MAX)
         };
@@ -239,6 +282,9 @@ impl World {
                     PassiveEffect::ProtectiveAura => Passive::ProtectiveAura { percent: p },
                     PassiveEffect::Martyrdom => Passive::Martyrdom { percent: p },
                     PassiveEffect::EchoChance => Passive::EchoChance { percent: p },
+                    PassiveEffect::Triumph => Passive::Triumph { hp: p, mp: 0 },
+                    PassiveEffect::Drain => Passive::Drain { hp: p, mp: 0 },
+                    PassiveEffect::Channel => Passive::Channel { percent: p },
                     PassiveEffect::StatusBoost { status } => Passive::StatusBoost {
                         status: *status,
                         percent: p,
@@ -254,6 +300,7 @@ impl World {
                     | PassiveEffect::StatusChance { .. }
                     | PassiveEffect::MaxHp
                     | PassiveEffect::MaxMp
+                    | PassiveEffect::Critical
                     | PassiveEffect::ElementBoost { .. } => return None,
                 })
             })
@@ -295,9 +342,14 @@ impl World {
         let stats = self.hero_stats(hero)?;
         let skills = self.hero_skills(hero);
         let actions: Vec<ActionId> = skills.keys().cloned().collect();
-        // The class gambits cover every skill; a hero follows those it can.
-        let gambits = class
-            .gambits
+        // The hero's own gambits, or the class's (which cover every skill);
+        // a hero follows those it can.
+        let own = if def.gambits.is_empty() {
+            &class.gambits
+        } else {
+            &def.gambits
+        };
+        let gambits = own
             .iter()
             .filter(|gambit| match &gambit.act {
                 AiAct::Action { id } => actions.contains(id),
@@ -321,6 +373,7 @@ impl World {
             escape_offer: None,
             status_immunities: Vec::new(),
             size: engine::Size::Medium,
+            race: Some(engine::Race::Humanoid),
             sturdy: false,
             ranged: class.ranged,
             passives: self.battle_passives(hero, &stats.equipment),
@@ -395,16 +448,18 @@ impl World {
         let mut pending: Vec<CombatantSetup> = enemies.to_vec();
         while let Some(setup) = pending.pop() {
             for action in setup.actions.iter().filter_map(|id| self.actions.get(id)) {
-                let into = match &action.effect {
-                    engine::Effect::Reanimate { into } => into,
-                    engine::Effect::Summon { form, .. } => form,
+                let called: &[String] = match &action.effect {
+                    engine::Effect::Reanimate { into } => std::slice::from_ref(into),
+                    engine::Effect::Summon { forms, .. } => forms,
                     _ => continue,
                 };
-                if !forms.contains_key(into)
-                    && let Some(form) = self.monster_setup(&MonsterId::new(into))
-                {
-                    pending.push(form.clone());
-                    forms.insert(into.clone(), form);
+                for into in called {
+                    if !forms.contains_key(into)
+                        && let Some(form) = self.monster_setup(&MonsterId::new(into))
+                    {
+                        pending.push(form.clone());
+                        forms.insert(into.clone(), form);
+                    }
                 }
             }
         }

@@ -13,7 +13,10 @@
     "thunderbolt", "thunderstorm", "stone-bolt", "stone-spikes",
     "quake", "shadow-grasp", "abyss", "mana-drain",
     "arcane-barrier", "mana-transfer", "arcane-focus", "mind-elevation",
-    "meteor-shower"
+    "meteor-shower", "serene-prayer", "purification", "balm",
+    "restoring-light", "sacred-veil", "ember-aura", "tide-aura",
+    "gale-aura", "stone-aura", "ignite", "healing-mist",
+    "updraft", "stoneskin"
   ],
   "technic": [
     "twin-cleave", "aimed-shot", "arrow-rain", "cover",
@@ -28,7 +31,10 @@
     "serrated-bolt", "poison-dart", "sleep-dart", "paralysis-dart",
     "silence-dart", "exhaust-dart", "toxic-cocktail", "camouflage",
     "plague-dart", "fortress", "redemption", "unbreakable-oath",
-    "sacred-weapon", "holy-blade", "purifying-strike", "reflect-shield"
+    "sacred-weapon", "holy-blade", "purifying-strike", "reflect-shield",
+    "sundering-blow", "spellbreaker", "study-foe", "takedown",
+    "sweeping-blow", "steadfast-cry", "ethereal-cut", "homing-arrow",
+    "mark-prey", "stunning-bolt", "corrosive-dart", "meditation"
   ],
   "items": ["light-health-potion", "health-potion", "strong-health-potion", "light-mana-potion", "mana-potion", "strong-mana-potion", "antidote", "revival-stone", "healing-pills"]
 }

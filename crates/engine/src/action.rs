@@ -88,6 +88,16 @@ pub struct Shape {
     pub mastery_power: u8,
     /// Extra damage on a foe weak to the blow's element, percent.
     pub weakness_bonus: u8,
+    /// The element the status it brings is about (an Element Aura); none:
+    /// the weapon's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status_element: Option<crate::element::Element>,
+    /// Strikes the lower of the target's Defense and Magic Defense.
+    pub lower_defense: bool,
+    /// On a burning target, ends the Burn and adds to the blow this percent
+    /// of the damage the Burn had left to deal; on any other, the blow
+    /// deals half.
+    pub consumes_burn: u8,
 }
 
 impl Shape {
@@ -332,13 +342,13 @@ pub enum Effect {
         /// Key of the form in [`crate::Encounter::forms`].
         into: String,
     },
-    /// Calls new allies into the battle: `count` of the encounter's form
-    /// `form` join the user's side, as long as fewer than `upTo` of that side
-    /// stand. Each takes the place of a fallen ally when there is one (the
-    /// formation keeps its shape), or a new place otherwise.
+    /// Calls new allies into the battle: `count` of them join the user's
+    /// side, each drawn at random from `forms`, as long as fewer than `upTo`
+    /// of that side stand. Each takes the place of a fallen ally when there
+    /// is one (the formation keeps its shape), or a new place otherwise.
     Summon {
-        /// Key of the form in [`crate::Encounter::forms`].
-        form: String,
+        /// Keys of the forms in [`crate::Encounter::forms`] it may call.
+        forms: Vec<String>,
         /// Most combatants standing on the side, the user included.
         up_to: u8,
         /// How many at once.

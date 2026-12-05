@@ -192,6 +192,38 @@ const GLYPHS: Record<StatusKind, ReactNode> = {
       <path className="status-icon__line" d="M12 8l3 6H9z" />
     </>
   ),
+  sacred_veil: (
+    <>
+      <path className="status-icon__line" d="M7 17V11a5 5 0 0 1 10 0v6" />
+      <path d="M10.5 9.5h3v1.5H15v2h-1.5v3h-3v-3H9v-2h1.5z" />
+    </>
+  ),
+  element_aura: (
+    <>
+      <circle className="status-icon__line" cx="12" cy="12" r="6" />
+      <circle cx="12" cy="12" r="2.5" />
+    </>
+  ),
+  serenity: <path d="M12 6c2.5 3 4 5 4 7a4 4 0 0 1-8 0c0-2 1.5-4 4-7zM6 18h12v1H6z" />,
+  studied: (
+    <>
+      <circle className="status-icon__line" cx="11" cy="11" r="4" />
+      <path className="status-icon__line" d="M14 14l4 4" />
+    </>
+  ),
+  marked: (
+    <>
+      <circle className="status-icon__line" cx="12" cy="12" r="5.5" />
+      <path className="status-icon__line" d="M12 6v12M6 12h12" />
+    </>
+  ),
+  impetus: <path className="status-icon__line" d="M7 12.5l5-5 5 5M7 17.5l5-5 5 5" />,
+  steadfast: (
+    <>
+      <path d="M12 5.5l5.5 2v4.5c0 3-2.5 5.5-5.5 6.5-3-1-5.5-3.5-5.5-6.5V7.5z" />
+      <path className="status-icon__cut" d="M9.5 12h5" />
+    </>
+  ),
 }
 
 /** The badge border, starting at 12 o'clock and going clockwise. */
@@ -200,7 +232,8 @@ const BORDER = 'M12 1.5H22.5V22.5H1.5V1.5Z'
 /**
  * A square status badge with its own icon; the name is the tooltip. On a
  * timed status the border is a clock: it empties clockwise from the top as
- * the time runs out. Red border for harmful statuses, blue for the rest.
+ * the time runs out. Red border for harmful statuses, blue for the rest;
+ * the charges left, on a status that counts them, in the corner.
  */
 export function StatusIcon({ status }: { status: StatusState }) {
   const { t } = useTranslation()
@@ -231,6 +264,11 @@ export function StatusIcon({ status }: { status: StatusState }) {
         />
         <g className="status-icon__glyph">{GLYPHS[status.kind]}</g>
       </svg>
+      {status.charges !== undefined && (
+        <span className="status-icon__corner" data-testid={`status-charges-${status.kind}`}>
+          {status.charges}
+        </span>
+      )}
     </span>
   )
 }

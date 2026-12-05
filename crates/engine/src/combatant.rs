@@ -12,6 +12,18 @@ use crate::stats::Stats;
 use crate::status::{ActiveStatus, Passive, StatusKind, StatusTimer};
 use utils::numbers::saturating_u16;
 
+/// What an Attack is made of (`PLAN.md`, Attack): a neutral blow or a
+/// technic, a basic attack with an element, or a spell.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Strike {
+    /// Strength or Dexterity, both, the level and the weapon's Atk.
+    Neutral,
+    /// The main attribute, Magic, the level and the weapon's M.Atk.
+    Elemental,
+    /// Magic, Spirit, the level and the weapon's M.Atk.
+    Magical,
+}
+
 /// Where a combatant is in its turn cycle.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -54,6 +66,8 @@ pub struct Combatant {
     pub(crate) size: crate::size::Size,
     /// A boss's firmness ([`CombatantSetup::sturdy`]).
     pub(crate) sturdy: bool,
+    /// What kind of being it is ([`CombatantSetup::race`]).
+    pub(crate) race: Option<crate::race::Race>,
     /// Fights from afar ([`CombatantSetup::ranged`]).
     pub(crate) ranged: bool,
     /// Max MP it began the battle with (what an Aegis save takes 40% of).
@@ -127,6 +141,7 @@ impl Combatant {
             skills: setup.skills,
             size: setup.size,
             sturdy: setup.sturdy,
+            race: setup.race,
             ranged: setup.ranged,
             initial_max_mp: setup.stats.max_mp,
             sturdy_until: BTreeMap::new(),
@@ -157,26 +172,24 @@ impl Combatant {
         self.id
     }
 
-    /// The Attack behind its blow: a hero's from [`Stats::attack`] or
-    /// [`Stats::magic_attack`]; a monster's (the enemies' side) from the
-    /// reduced bases, so its damage stays where the game's HP was tuned.
-    pub(crate) fn blow_attack(&self, physical: bool, melee: bool) -> u32 {
-        let stats = &self.stats;
-        match (self.side, physical) {
-            (Side::Enemies, true) => crate::damage::monster_physical_attack(
-                if melee {
-                    stats.attributes.strength
-                } else {
-                    stats.attributes.dexterity
-                },
-                stats.level,
-            ),
-            (Side::Enemies, false) => {
-                crate::damage::monster_magic_attack(stats.attributes.magic, stats.level)
-            }
-            (_, true) => stats.attack(melee),
-            (_, false) => stats.magic_attack(),
+    /// The Attack behind its blow, the same for heroes and monsters (a
+    /// monster's natural weapon is its claws, fangs or focus):
+    /// [`Stats::attack`], [`Stats::elemental_attack`] or
+    /// [`Stats::magic_attack`].
+    pub(crate) fn blow_attack(&self, strike: Strike, melee: bool) -> u32 {
+        match strike {
+            Strike::Neutral => self.stats.attack(melee),
+            Strike::Elemental => self.stats.elemental_attack(melee),
+            Strike::Magical => self.stats.magic_attack(),
         }
+    }
+
+    /// Whether its basic attack strikes with an element: an Element
+    /// Aura's, the weapon's (or ammunition's), or Holy under a Sacred Weapon.
+    pub(crate) fn attacks_with_an_element(&self) -> bool {
+        self.stats.equipment.element.is_some()
+            || self.has_status(StatusKind::SacredWeapon)
+            || self.has_status(StatusKind::ElementAura)
     }
 
     /// Side it fights on.
@@ -191,10 +204,20 @@ impl Combatant {
         &self.name
     }
 
-    /// The element it defends with, and that element's level.
+    /// The element it defends with, and that element's level: an Element
+    /// Aura's while it lasts, at the level it had.
     #[must_use]
     pub fn attunement(&self) -> Attunement {
-        self.element
+        match self
+            .status(StatusKind::ElementAura)
+            .and_then(|aura| aura.element)
+        {
+            Some(kind) => Attunement {
+                kind: Some(kind),
+                ..self.element
+            },
+            None => self.element,
+        }
     }
 
     /// How big it is.
@@ -293,6 +316,24 @@ impl Combatant {
             .map(|status| (status.kind, status.timer))
     }
 
+    /// The charges left on a status that counts them (a Sacred Veil, an
+    /// Impetus); `None` for the others.
+    #[must_use]
+    pub fn charges(&self, kind: StatusKind) -> Option<u16> {
+        matches!(kind, StatusKind::SacredVeil | StatusKind::Impetus)
+            .then(|| self.status(kind).map(|status| status.potency))
+            .flatten()
+    }
+
+    /// Whether its gauge fills at Haste speed now: under a Haste, or while an
+    /// Impetus charge runs.
+    pub(crate) fn hasted(&self) -> bool {
+        self.has_status(StatusKind::Haste)
+            || self
+                .status(StatusKind::Impetus)
+                .is_some_and(|impetus| impetus.counting)
+    }
+
     /// Whether it has the given status.
     #[must_use]
     pub fn has_status(&self, kind: StatusKind) -> bool {
@@ -334,6 +375,13 @@ impl Combatant {
     pub(crate) fn reset_turn(&mut self) {
         self.atb = 0;
         self.state = TurnState::Charging;
+        if let Some(impetus) = self
+            .statuses
+            .iter_mut()
+            .find(|s| s.kind == StatusKind::Impetus)
+        {
+            impetus.counting = true;
+        }
     }
 
     pub(crate) fn remove_status(&mut self, kind: StatusKind) -> bool {

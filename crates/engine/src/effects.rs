@@ -5,8 +5,9 @@
 //! the damage, Guard and the barriers halve it, Distracted multiplies the
 //! result last, then the 9999 cap applies.
 
-use crate::action::{ActionDef, Affinity, Boosted, Effect};
+use crate::action::{ActionCategory, ActionDef, Affinity, Boosted, Effect};
 use crate::battle::Battle;
+use crate::combatant::Strike;
 use crate::conditions::Placement;
 use crate::damage::{
     self, CRITICAL_BP, DEATH_UNIT, DISTRACTED_BP, ECHO_BP, FULL_BP, GRAVITY_UNIT, HALF_BP,
@@ -15,7 +16,7 @@ use crate::damage::{
 };
 use crate::element::{self, Element, Ratio};
 use crate::event::{BattleEvent, StatusEndReason};
-use crate::ids::CombatantId;
+use crate::ids::{ActionId, CombatantId};
 use crate::setup::MAX_PER_SIDE;
 use crate::stats::{Attributes, from_item};
 use crate::status::{Passive, StatusKind};
@@ -50,8 +51,18 @@ pub(crate) struct Delivery {
     pub(crate) weapon_element: bool,
     /// The target's size does not matter.
     pub(crate) ignore_size: bool,
+    /// The basic attack: with an element it weighs Magic and the weapon's
+    /// M.Atk ([`crate::Stats::elemental_attack`]).
+    pub(crate) basic: bool,
     /// Extra damage on a weakness, percent.
     pub(crate) weakness_bonus: u8,
+    /// Strikes the lower of Defense and Magic Defense.
+    pub(crate) lower_defense: bool,
+    /// Ends a Burn on the target and deals this percent of what it had
+    /// left.
+    pub(crate) consumes_burn: u8,
+    /// The element the status it brings is about; none: the weapon's.
+    pub(crate) status_element: Option<Element>,
     /// A blow that comes of another (a reflection, a counterattack, an
     /// electrified strike, a Shadow Bind share): it sets off nothing more.
     pub(crate) secondary: bool,
@@ -70,7 +81,11 @@ impl Default for Delivery {
             critical_bonus: 0,
             weapon_element: false,
             ignore_size: false,
+            basic: false,
             weakness_bonus: 0,
+            lower_defense: false,
+            consumes_burn: 0,
+            status_element: None,
             secondary: false,
         }
     }
@@ -91,6 +106,10 @@ impl Delivery {
             weapon_element: def.shape.weapon_element,
             ignore_size: def.shape.ignore_size,
             weakness_bonus: def.shape.weakness_bonus,
+            lower_defense: def.shape.lower_defense,
+            consumes_burn: def.shape.consumes_burn,
+            status_element: def.shape.status_element,
+            basic: def.category == ActionCategory::Attack,
             ..Self::default()
         };
         if let Some(secondary) = def.secondary {
@@ -248,6 +267,50 @@ enum DamageKind {
     Magical,
 }
 
+/// One blow's numbers before its rolls ([`Battle::math_of`]).
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct BlowMath {
+    pub(crate) physical: bool,
+    pub(crate) element: Option<Element>,
+    /// The striker's Attack (or Magic Attack) for it.
+    pub(crate) attack: u32,
+    /// The Defense (or Magic Defense) it meets.
+    pub(crate) defense: u16,
+    /// Attack and power through the defense.
+    pub(crate) after_defense: u64,
+    /// Percent of it the striker's side gives (boosts, buffs, marks).
+    pub(crate) bonus: u64,
+    /// An Ignite with no Burn to take in: half.
+    pub(crate) unlit: bool,
+    /// Percent the size table gives.
+    pub(crate) size: u64,
+    /// Percent a skill's weakness bonus gives.
+    pub(crate) weakness: u64,
+    /// The damage before the variance roll and the modifiers.
+    pub(crate) raw: u64,
+    /// The elemental table's part; `Err` when the target drinks it in.
+    pub(crate) elemental: Result<ElementPart, Ratio>,
+    /// What changes it after the roll, before a critical and a Guard.
+    pub(crate) modifiers: Modifiers,
+    /// The target's chance to guard it.
+    pub(crate) guard: Option<u8>,
+    /// It takes in a Burn on the target.
+    pub(crate) burning: bool,
+    /// Percent the target is spared (barriers, wards, an aura).
+    pub(crate) cut: u8,
+}
+
+impl BlowMath {
+    /// `amount` less the share the target is spared; at least 1 if any.
+    pub(crate) fn cut(&self, amount: u64) -> u64 {
+        if amount > 0 {
+            (amount * u64::from(100 - self.cut) / 100).max(1)
+        } else {
+            amount
+        }
+    }
+}
+
 /// One damaging hit as the effect writes it.
 #[derive(Clone, Copy)]
 struct Blow {
@@ -352,9 +415,17 @@ impl Battle {
                 self.start_waits_of(target);
                 events.push(BattleEvent::Revived { target, hp });
             }
-            Effect::Summon { form, up_to, count } => {
+            Effect::Summon {
+                forms,
+                up_to,
+                count,
+            } => {
                 for _ in 0..*count {
-                    self.summon(actor, form, *up_to, events);
+                    let index = self.rng.below(forms.len() as u64);
+                    if let Some(form) = usize::try_from(index).ok().and_then(|i| forms.get(i)) {
+                        let form = form.clone();
+                        self.summon(actor, &form, *up_to, events);
+                    }
                 }
             }
         }
@@ -412,22 +483,8 @@ impl Battle {
         delivery: Delivery,
         events: &mut Vec<BattleEvent>,
     ) {
-        let stats = self.combatants[usize::from(actor.0)].stats;
-        let aimed_at = &self.combatants[usize::from(aimed.0)];
-        let extra = self.combatants[usize::from(actor.0)].passive_sum(|p| match p {
-            Passive::EchoChance { percent } => Some(*percent),
-            _ => None,
-        });
-        let chance = (critical_chance(
-            stats.attributes.luck,
-            stats.level,
-            aimed_at.stats.level,
-            stats.equipment.critical_chance,
-        ) / 2)
-            .saturating_add(def.shape.critical_bonus)
-            .saturating_add(u8::try_from(extra).unwrap_or(u8::MAX))
-            .min(100);
-        let side = aimed_at.side;
+        let (chance, bp) = self.echo_odds(actor, aimed, def);
+        let side = self.combatants[usize::from(aimed.0)].side;
         if !self.rng.chance_percent(chance) {
             return;
         }
@@ -456,10 +513,39 @@ impl Battle {
             actor,
             targets: picked.clone(),
         });
-        let delivery = delivery.weakened(ECHO_BP + damage::strength_bp(stats.attributes.strength));
+        let delivery = delivery.weakened(bp);
         for target in picked {
             self.land(actor, target, def, delivery, events);
         }
+    }
+
+    /// A spell's echo chance, percent, aimed at `aimed`, and an echo's
+    /// strength, in basis points.
+    pub(crate) fn echo_odds(
+        &self,
+        actor: CombatantId,
+        aimed: CombatantId,
+        def: &ActionDef,
+    ) -> (u8, u64) {
+        let user = &self.combatants[usize::from(actor.0)];
+        let stats = user.stats;
+        let extra = user.passive_sum(|p| match p {
+            Passive::EchoChance { percent } => Some(*percent),
+            _ => None,
+        });
+        let chance = (critical_chance(
+            stats.attributes.luck,
+            stats.level,
+            self.combatants[usize::from(aimed.0)].stats.level,
+            stats.equipment.critical_chance,
+        ) / 2)
+            .saturating_add(def.shape.critical_bonus)
+            .saturating_add(u8::try_from(extra).unwrap_or(u8::MAX))
+            .min(100);
+        (
+            chance,
+            ECHO_BP + damage::strength_bp(stats.attributes.strength),
+        )
     }
 
     /// Where a creature `actor` calls would stand: the place of a fallen
@@ -561,10 +647,12 @@ impl Battle {
                     duration_ticks: duration,
                     potency: *potency,
                     by: Some(actor),
-                    element: self.combatants[usize::from(actor.0)]
-                        .stats
-                        .equipment
-                        .element,
+                    element: delivery
+                        .status_element
+                        .or(self.combatants[usize::from(actor.0)]
+                            .stats
+                            .equipment
+                            .element),
                 };
                 self.inflict(actor, target, placement, accuracy, events);
             }
@@ -704,89 +792,33 @@ impl Battle {
         delivery: Delivery,
         events: &mut Vec<BattleEvent>,
     ) {
-        let physical = matches!(blow.kind, DamageKind::Physical);
-        let element = self.blow_element(actor, blow, delivery);
-        let attacker = self.combatants[usize::from(actor.0)].stats;
-        let defender = &self.combatants[usize::from(target.0)];
-        let defender_level = defender.stats.level;
-
-        let attack = self.combatants[usize::from(actor.0)].blow_attack(physical, delivery.melee);
-        let ignore = if physical {
-            delivery
-                .ignore_defense
-                .saturating_add(attacker.equipment.ignore_defense)
-                .min(100)
-        } else {
-            delivery.ignore_defense
-        };
-        let defense = self.defense_of(target, physical, ignore);
-        let raw = after_defense(attack, blow.power, defense);
-        let barrier_kind = if physical {
-            StatusKind::Barrier
-        } else {
-            StatusKind::MagicBarrier
-        };
-        let guard = (physical && !delivery.pierce)
-            .then(|| defender.guard_base())
-            .flatten();
-        let elemental = elemental_part(element, defender.element);
-        let mut modifiers = Modifiers {
-            elemental: elemental.unwrap_or_default(),
-            critical_bp: None,
-            guarded: false,
-            barrier: !delivery.pierce && defender.has_status(barrier_kind),
-            distracted: defender.has_status(StatusKind::Distracted),
-            element,
-        };
-
-        if physical && !delivery.sure_hit && !self.lands(actor, target, modifiers.distracted) {
+        let math = self.blow_math(actor, target, blow, delivery);
+        let mut modifiers = math.modifiers;
+        if math.physical && !delivery.sure_hit && !self.lands(actor, target, modifiers.distracted) {
             events.push(BattleEvent::Missed { target });
             return;
         }
-
-        let bonus = self.damage_bonus(actor, target, physical, element);
-        let raw = damage::scale(raw * bonus / 100, delivery.amount_bp);
-        let raw = if physical && !delivery.ignore_size {
-            raw * u64::from(self.size_multiplier(actor, target)) / 100
-        } else {
-            raw
-        };
-        let raw = if delivery.weakness_bonus > 0 && modifiers.affinity() == Some(Affinity::Weak) {
-            raw * (100 + u64::from(delivery.weakness_bonus)) / 100
-        } else {
-            raw
-        };
-        let raw = with_variance(raw, self.rng.below(256));
+        let raw = with_variance(math.raw, self.rng.below(256));
         // The same element: the target drinks it in.
-        if let Err(share) = elemental {
+        if let Err(share) = math.elemental {
             self.restore_hp(target, share.of(raw).clamp(1, MAX_DAMAGE), events);
             return;
         }
-        if physical {
-            let user = &self.combatants[usize::from(actor.0)];
-            let chance = critical_chance(
-                attacker.attributes.luck,
-                attacker.level,
-                defender_level,
-                attacker.equipment.critical_chance,
-            )
-            .saturating_add(delivery.critical_bonus)
-            .saturating_add(eagle_eye(user));
-            if self.rng.chance_percent(chance) {
-                modifiers.critical_bp = Some(
-                    CRITICAL_BP
-                        + u64::from(attacker.equipment.critical_damage)
-                        + damage::strength_bp(attacker.attributes.strength),
-                );
-            }
-            modifiers.guarded = guard.is_some_and(|chance| self.rng.chance_percent(chance));
+        if math.physical {
+            let defender_level = self.combatants[usize::from(target.0)].stats.level;
+            modifiers.critical_bp = self.roll_critical(actor, defender_level, delivery);
+            modifiers.guarded = math
+                .guard
+                .is_some_and(|chance| self.rng.chance_percent(chance));
         }
 
-        let mut amount = finish(raw, modifiers);
-        if amount > 0 {
-            let cut = self.damage_cut(target, element);
-            amount = (amount * u64::from(100 - cut) / 100).max(1);
-        }
+        let burn_left = if math.burning {
+            self.take_in_burn(target, delivery.consumes_burn, events)
+        } else {
+            0
+        };
+        let mut amount = math.cut(finish(raw, modifiers));
+        amount += burn_left;
         if !delivery.secondary
             && self.combatants[usize::from(target.0)].has_status(StatusKind::Freeze)
         {
@@ -798,11 +830,214 @@ impl Battle {
             return;
         }
         if !delivery.secondary {
-            self.react(actor, target, victim, dealt, physical, events);
+            self.react(
+                actor,
+                target,
+                victim,
+                dealt,
+                math.physical,
+                delivery,
+                events,
+            );
         }
-        if let Some(element) = element {
+        if let Some(element) = math.element {
             self.after_elemental_hit(actor, target, element, dealt, events);
         }
+    }
+
+    /// One blow's numbers before its rolls (the hit, the variance, a
+    /// critical, a Guard): what [`Self::strike`] rolls on, and what the
+    /// wiki's calculator shows step by step.
+    fn blow_math(
+        &self,
+        actor: CombatantId,
+        target: CombatantId,
+        blow: Blow,
+        delivery: Delivery,
+    ) -> BlowMath {
+        let physical = matches!(blow.kind, DamageKind::Physical);
+        let element = self.blow_element(actor, blow, delivery);
+        let defender = &self.combatants[usize::from(target.0)];
+        let strike = match (physical, delivery.basic && element.is_some()) {
+            (false, _) => Strike::Magical,
+            (true, true) => Strike::Elemental,
+            (true, false) => Strike::Neutral,
+        };
+        let attack = self.combatants[usize::from(actor.0)].blow_attack(strike, delivery.melee);
+        let defense = self.blow_defense(actor, target, physical, delivery);
+        let after = after_defense(attack, blow.power, defense);
+        let barrier_kind = if physical {
+            StatusKind::Barrier
+        } else {
+            StatusKind::MagicBarrier
+        };
+        let elemental = elemental_part(element, defender.attunement());
+        let modifiers = Modifiers {
+            elemental: elemental.unwrap_or_default(),
+            critical_bp: None,
+            guarded: false,
+            barrier: !delivery.pierce && defender.has_status(barrier_kind),
+            distracted: defender.has_status(StatusKind::Distracted),
+            element,
+        };
+        let from_afar = physical && !delivery.melee;
+        let (marks, burning) = self.marks_on(target, from_afar, delivery);
+        let bonus = self.damage_bonus(actor, target, physical, element) + marks;
+        // With no Burn to take in, an Ignite deals half.
+        let unlit = delivery.consumes_burn > 0 && !burning;
+        let size = if physical && !delivery.ignore_size {
+            u64::from(self.size_multiplier(actor, target))
+        } else {
+            100
+        };
+        let weakness =
+            if delivery.weakness_bonus > 0 && modifiers.affinity() == Some(Affinity::Weak) {
+                100 + u64::from(delivery.weakness_bonus)
+            } else {
+                100
+            };
+        let raw = damage::scale(
+            after * bonus / 100 / if unlit { 2 } else { 1 },
+            delivery.amount_bp,
+        );
+        let raw = raw * size / 100 * weakness / 100;
+        BlowMath {
+            physical,
+            element,
+            attack,
+            defense,
+            after_defense: after,
+            bonus,
+            unlit,
+            size,
+            weakness,
+            raw,
+            elemental,
+            modifiers,
+            guard: (physical && !delivery.pierce)
+                .then(|| defender.guard_base())
+                .flatten(),
+            burning,
+            cut: self.damage_cut(target, element, Some((actor, from_afar))),
+        }
+    }
+
+    /// The numbers of `def`'s blow from `actor` to `target`, and its power;
+    /// `None` for an action that deals no damage.
+    pub(crate) fn math_of(
+        &self,
+        actor: CombatantId,
+        target: CombatantId,
+        def: &ActionDef,
+        delivery: Delivery,
+    ) -> Option<(BlowMath, u16)> {
+        let blow = match def.effect {
+            Effect::PhysicalDamage { power, element } => Blow {
+                kind: DamageKind::Physical,
+                power,
+                element,
+            },
+            Effect::MagicalDamage { power, element } => Blow {
+                kind: DamageKind::Magical,
+                power,
+                element,
+            },
+            _ => return None,
+        };
+        Some((self.blow_math(actor, target, blow, delivery), blow.power))
+    }
+
+    /// A physical blow's critical roll: its damage, in basis points, when it
+    /// lands (Luck and levels, the gear's and the skill's chance, an Eagle
+    /// Eye; the gear's damage and Strength).
+    fn roll_critical(
+        &mut self,
+        actor: CombatantId,
+        defender_level: u8,
+        delivery: Delivery,
+    ) -> Option<u64> {
+        let (chance, bp) = self.critical_odds(actor, defender_level, delivery);
+        self.rng.chance_percent(chance).then_some(bp)
+    }
+
+    /// A physical blow's critical chance, percent, and a critical's damage,
+    /// in basis points.
+    pub(crate) fn critical_odds(
+        &self,
+        actor: CombatantId,
+        defender_level: u8,
+        delivery: Delivery,
+    ) -> (u8, u64) {
+        let user = &self.combatants[usize::from(actor.0)];
+        let attacker = user.stats;
+        let chance = critical_chance(
+            attacker.attributes.luck,
+            attacker.level,
+            defender_level,
+            attacker.equipment.critical_chance,
+        )
+        .saturating_add(delivery.critical_bonus)
+        .saturating_add(eagle_eye(user));
+        let bp = CRITICAL_BP
+            + u64::from(attacker.equipment.critical_damage)
+            + damage::strength_bp(attacker.attributes.strength);
+        (chance, bp)
+    }
+
+    /// Ends the Burn on `target` and gives back `percent` of what it had
+    /// left to deal, for an Ignite to add to its blow.
+    fn take_in_burn(
+        &mut self,
+        target: CombatantId,
+        percent: u8,
+        events: &mut Vec<BattleEvent>,
+    ) -> u64 {
+        let left = self.burn_left(target, percent);
+        self.end_status(target, StatusKind::Burn, StatusEndReason::Hit, events);
+        left
+    }
+
+    /// The defense a blow meets: the one of its kind, or the lower of the
+    /// two for a blow that seeks it (Ethereal Cut), less the share it
+    /// ignores (the skill's, and a physical blow's weapon).
+    fn blow_defense(
+        &self,
+        actor: CombatantId,
+        target: CombatantId,
+        physical: bool,
+        delivery: Delivery,
+    ) -> u16 {
+        let ignore = if physical {
+            delivery
+                .ignore_defense
+                .saturating_add(
+                    self.combatants[usize::from(actor.0)]
+                        .stats
+                        .equipment
+                        .ignore_defense,
+                )
+                .min(100)
+        } else {
+            delivery.ignore_defense
+        };
+        if delivery.lower_defense {
+            self.defense_of(target, true, ignore)
+                .min(self.defense_of(target, false, ignore))
+        } else {
+            self.defense_of(target, physical, ignore)
+        }
+    }
+
+    /// Percent more a blow deals for what lies on the target (a Mark, from
+    /// afar), and whether it consumes a Burn.
+    fn marks_on(&self, target: CombatantId, from_afar: bool, delivery: Delivery) -> (u64, bool) {
+        let defender = &self.combatants[usize::from(target.0)];
+        let mut more = 0;
+        if from_afar {
+            more += u64::from(defender.potency(StatusKind::Marked));
+        }
+        let burning = delivery.consumes_burn > 0 && defender.has_status(StatusKind::Burn);
+        (more, burning)
     }
 
     /// The element a blow strikes with: its own; else, for a plain physical
@@ -818,16 +1053,33 @@ impl Battle {
         if !plain_physical {
             return blow.element;
         }
-        weapon.or_else(|| {
-            user.has_status(StatusKind::SacredWeapon)
-                .then_some(Element::Holy)
-        })
+        user.status(StatusKind::ElementAura)
+            .and_then(|aura| aura.element)
+            .or(weapon)
+            .or_else(|| {
+                user.has_status(StatusKind::SacredWeapon)
+                    .then_some(Element::Holy)
+            })
     }
 
     /// Whether a physical blow lands: accuracy (an Eagle Eye adds, Blind
     /// takes 50) against evasion (a Light Step adds). A target that cannot
     /// move does not evade.
     fn lands(&mut self, actor: CombatantId, target: CombatantId, distracted: bool) -> bool {
+        match self.hit_percent(actor, target, distracted) {
+            Some(chance) => self.rng.chance_percent(chance),
+            None => true,
+        }
+    }
+
+    /// A physical blow's chance to land, percent; `None` when the target
+    /// cannot move to evade.
+    pub(crate) fn hit_percent(
+        &self,
+        actor: CombatantId,
+        target: CombatantId,
+        distracted: bool,
+    ) -> Option<u8> {
         let user = &self.combatants[usize::from(actor.0)];
         let defender = &self.combatants[usize::from(target.0)];
         let still = distracted
@@ -835,7 +1087,7 @@ impl Battle {
                 .into_iter()
                 .any(|k| defender.has_status(k));
         if still {
-            return true;
+            return None;
         }
         let mut accuracy =
             u16::from(user.stats.equipment.weapon_accuracy) + u16::from(eagle_eye(user));
@@ -844,13 +1096,12 @@ impl Battle {
         }
         let evasion =
             u16::from(defender.stats.equipment.evasion) + defender.potency(StatusKind::LightStep);
-        let chance = hit_chance(
+        Some(hit_chance(
             u8::try_from(accuracy.min(255)).unwrap_or(u8::MAX),
             user.stats.attributes.dexterity,
             defender.stats.attributes.agility,
             u8::try_from(evasion.min(100)).unwrap_or(100),
-        );
-        self.rng.chance_percent(chance)
+        ))
     }
 
     /// The target's Defense (or Magic Defense) against this blow: its
@@ -866,6 +1117,7 @@ impl Battle {
         let low_hp = defender.hp_percent() < 50;
         let mut percent: i32 = 100
             + i32::from(defender.potency(StatusKind::Fortress))
+            + i32::from(defender.potency(StatusKind::Steadfast))
             + i32::from(defender.passive_sum(|p| match p {
                 Passive::Toughness {
                     defense,
@@ -909,6 +1161,13 @@ impl Battle {
             }
         }
         bonus += i64::from(user.potency(StatusKind::SteadyAim));
+        bonus += i64::from(defender.potency(StatusKind::Studied));
+        if let Some(aura) = user.status(StatusKind::ElementAura)
+            && let (Some(e), Some(of)) = (element, aura.element)
+            && (e == of || e.kin() == Some(of))
+        {
+            bonus += i64::from(aura.potency);
+        }
         if physical {
             bonus += i64::from(user.stats.equipment.damage_percent);
             bonus += i64::from(user.potency(StatusKind::BattleCry));
@@ -930,7 +1189,7 @@ impl Battle {
         bonus += i64::from(user.passive_sum(|p| match p {
             Passive::DamageVsAfflicted { percent } if afflicted => Some(*percent),
             Passive::DamageVsElement { element, percent }
-                if defender.element.kind == Some(*element) =>
+                if defender.attunement().kind == Some(*element) =>
             {
                 Some(*percent)
             }
@@ -939,14 +1198,16 @@ impl Battle {
             {
                 Some(*percent)
             }
+            Passive::DamageVsRace { race, percent } if defender.race == Some(*race) => {
+                Some(*percent)
+            }
+            Passive::DamageVsSize { size, percent } if defender.size == *size => Some(*percent),
+            Passive::DamageVsBoss { percent } if defender.sturdy => Some(*percent),
             _ => None,
         }));
         u64::try_from(bonus.max(0)).unwrap_or(0)
     }
 
-    /// Percent of a blow the target is spared, from its side: barriers it
-    /// raised, an oath, a ward against the element, a Paladin's aura over
-    /// it. At most 90%.
     /// A Burn pulse: `potency` of Fire damage, softened by Magic Defense
     /// like a spell ([`damage::soften`], the Burn's own −20% counted), then the elemental table (a weakness takes more, a
     /// resistance less, a Fire or Lava body nothing or drinks it in), a Magic
@@ -958,26 +1219,13 @@ impl Battle {
         potency: u16,
         events: &mut Vec<BattleEvent>,
     ) {
-        let magic_defense = self.defense_of(target, false, 0);
-        let defender = &self.combatants[usize::from(target.0)];
-        let raw = damage::soften(u64::from(potency), magic_defense).max(1);
-        let elemental = match elemental_part(Some(Element::Fire), defender.element) {
-            Ok(part) => part,
-            Err(share) => {
-                self.restore_hp(target, share.of(raw).clamp(1, MAX_DAMAGE), events);
+        let (amount, modifiers) = match self.burn_amount(target, potency) {
+            Ok(hit) => hit,
+            Err(drunk) => {
+                self.restore_hp(target, drunk, events);
                 return;
             }
         };
-        let modifiers = Modifiers {
-            elemental,
-            barrier: defender.has_status(StatusKind::MagicBarrier),
-            ..Modifiers::default()
-        };
-        let mut amount = finish(raw, modifiers);
-        if amount > 0 {
-            let cut = self.damage_cut(target, Some(Element::Fire));
-            amount = (amount * u64::from(100 - cut) / 100).max(1);
-        }
         let combatant = self.combatant_mut(target);
         let lost = saturating_u32(amount).min(combatant.hp);
         combatant.hp -= lost;
@@ -991,8 +1239,52 @@ impl Battle {
         }
     }
 
-    fn damage_cut(&self, target: CombatantId, element: Option<Element>) -> u8 {
+    /// What one Burn pulse of `potency` takes from `target` as it stands,
+    /// with how it landed; `Err` with the HP a body that drinks Fire gains.
+    fn burn_amount(&self, target: CombatantId, potency: u16) -> Result<(u64, Modifiers), u64> {
+        let magic_defense = self.defense_of(target, false, 0);
         let defender = &self.combatants[usize::from(target.0)];
+        let raw = damage::soften(u64::from(potency), magic_defense).max(1);
+        let elemental = elemental_part(Some(Element::Fire), defender.attunement())
+            .map_err(|share| share.of(raw).clamp(1, MAX_DAMAGE))?;
+        let modifiers = Modifiers {
+            elemental,
+            barrier: defender.has_status(StatusKind::MagicBarrier),
+            ..Modifiers::default()
+        };
+        let mut amount = finish(raw, modifiers);
+        if amount > 0 {
+            let cut = self.damage_cut(target, Some(Element::Fire), None);
+            amount = (amount * u64::from(100 - cut) / 100).max(1);
+        }
+        Ok((amount, modifiers))
+    }
+
+    /// What the Burn on `target` would still deal before it runs out,
+    /// `percent` of it: what an Ignite takes in at once.
+    fn burn_left(&self, target: CombatantId, percent: u8) -> u64 {
+        let Some(burn) = self.combatants[usize::from(target.0)].status(StatusKind::Burn) else {
+            return 0;
+        };
+        let pulses = burn.pulses_left(crate::status::PULSE_INTERVAL_TICKS);
+        self.burn_amount(target, burn.potency)
+            .map_or(0, |(each, _)| {
+                each * u64::from(pulses) * u64::from(percent) / 100
+            })
+    }
+
+    /// Percent of a blow the target is spared: barriers, an oath, wards
+    /// against the element, the striker's race (`striker`, and whether its
+    /// blow is physical from afar), a Paladin's aura. At most 90%.
+    fn damage_cut(
+        &self,
+        target: CombatantId,
+        element: Option<Element>,
+        striker: Option<(CombatantId, bool)>,
+    ) -> u8 {
+        let defender = &self.combatants[usize::from(target.0)];
+        let race = striker.and_then(|(id, _)| self.combatants[usize::from(id.0)].race);
+        let from_afar = striker.is_some_and(|(_, afar)| afar);
         let mut cut = u32::from(defender.potency(StatusKind::UnbreakableOath));
         if defender.has_status(StatusKind::ArcaneBarrier) {
             cut += ARCANE_BARRIER_PERCENT;
@@ -1002,6 +1294,8 @@ impl Battle {
                 element: e,
                 percent,
             } if element == Some(*e) => Some(*percent),
+            Passive::RaceWard { race: r, percent } if race == Some(*r) => Some(*percent),
+            Passive::RangedWard { percent } if from_afar => Some(*percent),
             _ => None,
         }));
         let aura = self
@@ -1119,8 +1413,11 @@ impl Battle {
     }
 
     /// What a landed blow sets off: a Reflecting Shield (only on a blow aimed
-    /// at its bearer), a counterattack, an electrified strike, a Shadow Bind
-    /// share. These are secondary blows and set off nothing more.
+    /// at its bearer), a counterattack, thorns, gear that casts on a hit given
+    /// or taken, an electrified strike, a Shadow Bind share; then the
+    /// striker's drain and, on a knockout, its triumph. These are secondary
+    /// blows and set off nothing more.
+    #[allow(clippy::too_many_arguments)] // Each is a different fact about the blow.
     fn react(
         &mut self,
         actor: CombatantId,
@@ -1128,6 +1425,7 @@ impl Battle {
         victim: CombatantId,
         dealt: u32,
         physical: bool,
+        delivery: Delivery,
         events: &mut Vec<BattleEvent>,
     ) {
         let blow = self.blow_index;
@@ -1161,8 +1459,142 @@ impl Battle {
                 self.apply_effect(target, actor, &def.effect, delivery, events);
             }
         }
+        let thorns = self.combatants[usize::from(target.0)].passive_sum(|p| match p {
+            Passive::Thorns { percent } => Some(*percent),
+            _ => None,
+        });
+        if physical && delivery.melee && victim == target && thorns > 0 && standing(self, actor) {
+            let back = u64::from(dealt) * u64::from(thorns) / 100;
+            self.receive(actor, back.max(1), false, Modifiers::default(), events);
+        }
+        if delivery.basic {
+            self.set_off(
+                actor,
+                target,
+                actor,
+                |p| match p {
+                    Passive::AutoCast { action, percent } => Some((action.clone(), *percent)),
+                    _ => None,
+                },
+                events,
+            );
+        }
+        if physical && victim == target {
+            self.set_off(
+                target,
+                actor,
+                target,
+                |p| match p {
+                    Passive::CastWhenHit { action, percent } => Some((action.clone(), *percent)),
+                    _ => None,
+                },
+                events,
+            );
+        }
         self.electric_arc(target, events);
         self.share_bind(target, dealt, blow, events);
+        if physical {
+            self.drain(actor, dealt, events);
+        }
+        if self.combatants[usize::from(target.0)].is_out() {
+            self.triumph(actor, events);
+        }
+    }
+
+    /// Rolls each of `owner`'s passives that `pick` reads as an action and
+    /// a chance, and sets the action off free of MP: a hostile one on
+    /// `foe`, a friendly one on `friend`. A secondary blow, it sets off
+    /// nothing more.
+    fn set_off(
+        &mut self,
+        owner: CombatantId,
+        foe: CombatantId,
+        friend: CombatantId,
+        pick: impl Fn(&Passive) -> Option<(ActionId, u8)>,
+        events: &mut Vec<BattleEvent>,
+    ) {
+        let rolls: Vec<(ActionId, u8)> = self.combatants[usize::from(owner.0)]
+            .passives
+            .iter()
+            .filter_map(pick)
+            .collect();
+        for (action, percent) in rolls {
+            let standing = |b: &Self, id: CombatantId| b.combatant(id).is_some_and(|c| !c.is_out());
+            if !standing(self, owner) || !self.rng.chance_percent(percent) {
+                continue;
+            }
+            let Some(def) = self.def_of(owner, &action).cloned() else {
+                continue;
+            };
+            let target = if def.target.on_own_side() {
+                friend
+            } else {
+                foe
+            };
+            if !standing(self, target) {
+                continue;
+            }
+            events.push(BattleEvent::SetOff {
+                actor: owner,
+                action: action.clone(),
+                target,
+            });
+            let attributes = self.combatants[usize::from(owner.0)].stats.attributes;
+            let delivery = Delivery {
+                secondary: true,
+                ..Delivery::of(&def, &attributes)
+            };
+            self.apply_effect(owner, target, &def.effect, delivery, events);
+        }
+    }
+
+    /// A Drain gives back a share of the physical damage `actor` dealt as
+    /// HP and MP.
+    fn drain(&mut self, actor: CombatantId, dealt: u32, events: &mut Vec<BattleEvent>) {
+        let user = &self.combatants[usize::from(actor.0)];
+        if user.is_out() {
+            return;
+        }
+        let (hp, mp) = user
+            .passives
+            .iter()
+            .fold((0u64, 0u64), |(hp, mp), p| match p {
+                Passive::Drain { hp: h, mp: m } => (hp + u64::from(*h), mp + u64::from(*m)),
+                _ => (hp, mp),
+            });
+        let dealt = u64::from(dealt);
+        if hp > 0 {
+            self.restore_hp(actor, (dealt * hp / 100).max(1), events);
+        }
+        if mp > 0 {
+            let mp = utils::numbers::saturating_u16((dealt * mp / 100).max(1));
+            self.give_mp(actor, mp, events);
+        }
+    }
+
+    /// A Triumph: knocking out a foe gives `actor` back a share of its max
+    /// HP and MP.
+    fn triumph(&mut self, actor: CombatantId, events: &mut Vec<BattleEvent>) {
+        let user = &self.combatants[usize::from(actor.0)];
+        if user.is_out() {
+            return;
+        }
+        let (hp, mp) = user
+            .passives
+            .iter()
+            .fold((0u64, 0u64), |(hp, mp), p| match p {
+                Passive::Triumph { hp: h, mp: m } => (hp + u64::from(*h), mp + u64::from(*m)),
+                _ => (hp, mp),
+            });
+        let health = u64::from(user.stats.max_hp);
+        let mana = u64::from(user.stats.max_mp);
+        if hp > 0 {
+            self.restore_hp(actor, (health * hp / 100).max(1), events);
+        }
+        if mp > 0 {
+            let mp = utils::numbers::saturating_u16((mana * mp / 100).max(1));
+            self.give_mp(actor, mp, events);
+        }
     }
 
     /// An electrified target sends a Lightning strike, by the Magic of
@@ -1412,6 +1844,137 @@ mod tests {
 
     fn fire(battle: &Battle) -> ActionDef {
         battle.actions[&crate::ids::ActionId::new("fire")].clone()
+    }
+
+    fn attack(battle: &Battle) -> ActionDef {
+        battle.actions[&crate::ids::ActionId::new("attack")].clone()
+    }
+
+    /// The hero lands its basic attack on the wolf.
+    fn hit_the_wolf(battle: &mut Battle) -> Vec<BattleEvent> {
+        let attack = attack(battle);
+        let delivery = Delivery::of(&attack, &battle.combatant(HERO).unwrap().stats.attributes);
+        let mut events = Vec::new();
+        battle.land(HERO, WOLF, &attack, delivery, &mut events);
+        events
+    }
+
+    #[test]
+    fn banes_add_up_against_the_race_the_size_and_a_boss() {
+        let mut battle = battle();
+        battle.combatant_mut(WOLF).race = Some(crate::race::Race::Beast);
+        battle.combatant_mut(HERO).passives = vec![
+            Passive::DamageVsRace {
+                race: crate::race::Race::Beast,
+                percent: 20,
+            },
+            Passive::DamageVsRace {
+                race: crate::race::Race::Undead,
+                percent: 50,
+            },
+            Passive::DamageVsSize {
+                size: crate::size::Size::Medium,
+                percent: 10,
+            },
+            Passive::DamageVsBoss { percent: 5 },
+        ];
+
+        assert_eq!(battle.damage_bonus(HERO, WOLF, true, None), 130);
+        battle.combatant_mut(WOLF).sturdy = true;
+        assert_eq!(battle.damage_bonus(HERO, WOLF, true, None), 135);
+    }
+
+    #[test]
+    fn wards_cut_a_race_s_blows_and_blows_from_afar() {
+        let mut battle = battle();
+        battle.combatant_mut(HERO).race = Some(crate::race::Race::Humanoid);
+        battle.combatant_mut(WOLF).passives = vec![
+            Passive::RaceWard {
+                race: crate::race::Race::Humanoid,
+                percent: 15,
+            },
+            Passive::RangedWard { percent: 10 },
+        ];
+
+        assert_eq!(battle.damage_cut(WOLF, None, Some((HERO, false))), 15);
+        assert_eq!(battle.damage_cut(WOLF, None, Some((HERO, true))), 25);
+        assert_eq!(battle.damage_cut(WOLF, None, None), 0);
+    }
+
+    #[test]
+    fn thorns_send_back_a_share_of_a_close_blow() {
+        let mut battle = battle();
+        battle.combatant_mut(WOLF).passives = vec![Passive::Thorns { percent: 50 }];
+        let before = battle.combatant(HERO).unwrap().hp;
+
+        let events = hit_the_wolf(&mut battle);
+
+        let dealt = events.iter().find_map(|e| match e {
+            BattleEvent::Damaged { target, amount, .. } if *target == WOLF => Some(*amount),
+            _ => None,
+        });
+        let back = events.iter().find_map(|e| match e {
+            BattleEvent::Damaged { target, amount, .. } if *target == HERO => Some(*amount),
+            _ => None,
+        });
+        assert_eq!(
+            back.map(u64::from),
+            dealt.map(|d| (u64::from(d) / 2).max(1))
+        );
+        assert!(battle.combatant(HERO).unwrap().hp < before);
+    }
+
+    #[test]
+    fn a_drain_heals_by_the_damage_and_a_triumph_by_the_max_hp() {
+        let mut battle = battle();
+        battle.combatant_mut(HERO).passives = vec![
+            Passive::Drain { hp: 50, mp: 0 },
+            Passive::Triumph { hp: 10, mp: 0 },
+        ];
+        battle.combatant_mut(HERO).hp = 1;
+        battle.combatant_mut(WOLF).hp = 1;
+
+        let events = hit_the_wolf(&mut battle);
+
+        let healed: u32 = events
+            .iter()
+            .filter_map(|e| match e {
+                BattleEvent::Healed { target, amount } if *target == HERO => Some(*amount),
+                _ => None,
+            })
+            .sum();
+        let max_hp = battle.combatant(HERO).unwrap().stats.max_hp;
+        // The drain gives back at least 1 of the 1 HP dealt; the triumph a tenth.
+        assert_eq!(healed, 1 + max_hp / 10);
+    }
+
+    #[test]
+    fn gear_sets_off_a_spell_on_a_hit_given_and_on_a_hit_taken() {
+        let mut battle = battle();
+        let fire = crate::ids::ActionId::new("fire");
+        battle.combatant_mut(HERO).passives = vec![Passive::AutoCast {
+            action: fire.clone(),
+            percent: 100,
+        }];
+        battle.combatant_mut(WOLF).passives = vec![Passive::CastWhenHit {
+            action: fire.clone(),
+            percent: 100,
+        }];
+        battle.combatant_mut(WOLF).hp = 9_999;
+        battle.combatant_mut(HERO).hp = 9_999;
+
+        let events = hit_the_wolf(&mut battle);
+
+        assert!(events.contains(&BattleEvent::SetOff {
+            actor: HERO,
+            action: fire.clone(),
+            target: WOLF,
+        }));
+        assert!(events.contains(&BattleEvent::SetOff {
+            actor: WOLF,
+            action: fire,
+            target: HERO,
+        }));
     }
 
     #[test]
@@ -2155,5 +2718,136 @@ mod tests {
         let wolf = battle.combatant(PACK_WOLF).unwrap();
         assert!(!wolf.has_status(StatusKind::Haste));
         assert!(wolf.has_status(StatusKind::Poison));
+    }
+
+    // --- marks, auras and blows that read the target ------------------------
+
+    /// What `effect` takes from the wolf on average over 8 blows (few
+    /// criticals: the hero's Luck is 1).
+    fn average_lost(battle: &mut Battle, effect: &Effect, delivery: Delivery) -> u32 {
+        battle.combatant_mut(HERO).stats.attributes.luck = 1;
+        let mut total = 0;
+        for _ in 0..8 {
+            battle.combatant_mut(WOLF).hp = 300;
+            let mut events = Vec::new();
+            battle.apply_effect(HERO, WOLF, effect, delivery, &mut events);
+            total += 300 - battle.combatant(WOLF).unwrap().hp();
+        }
+        total / 8
+    }
+
+    fn spell(element: Option<Element>) -> Effect {
+        Effect::MagicalDamage { power: 8, element }
+    }
+
+    fn neutral_blow() -> Effect {
+        Effect::PhysicalDamage {
+            power: 16,
+            element: None,
+        }
+    }
+
+    #[test]
+    fn a_studied_foe_takes_more_damage_from_anyone() {
+        let mut battle = battle();
+        let plain = average_lost(&mut battle, &spell(None), sure());
+        give(&mut battle, WOLF, status(StatusKind::Studied, 50, None));
+        let studied = average_lost(&mut battle, &spell(None), sure());
+        assert!(studied > plain * 5 / 4, "{studied} vs {plain}");
+    }
+
+    #[test]
+    fn a_marked_foe_takes_more_only_from_afar() {
+        let afar = Delivery {
+            melee: false,
+            ..sure()
+        };
+        let mut battle = battle();
+        let plain_afar = average_lost(&mut battle, &neutral_blow(), afar);
+        let plain_close = average_lost(&mut battle, &neutral_blow(), sure());
+        give(&mut battle, WOLF, status(StatusKind::Marked, 50, None));
+        let marked_afar = average_lost(&mut battle, &neutral_blow(), afar);
+        let marked_close = average_lost(&mut battle, &neutral_blow(), sure());
+        assert!(
+            marked_afar > plain_afar * 5 / 4,
+            "{marked_afar} vs {plain_afar}"
+        );
+        assert!(
+            marked_close < plain_close * 9 / 8 + 1,
+            "{marked_close} vs {plain_close}"
+        );
+    }
+
+    #[test]
+    fn an_element_aura_changes_the_users_element_and_boosts_its_kin_only() {
+        let mut battle = battle();
+        let lava = average_lost(&mut battle, &spell(Some(Element::Lava)), sure());
+        let water = average_lost(&mut battle, &spell(Some(Element::Water)), sure());
+        give(
+            &mut battle,
+            HERO,
+            Placement {
+                element: Some(Element::Fire),
+                ..status(StatusKind::ElementAura, 50, None)
+            },
+        );
+        let hero = battle.combatant(HERO).unwrap();
+        assert_eq!(hero.attunement().kind, Some(Element::Fire));
+        assert!(hero.attacks_with_an_element());
+        let aura_lava = average_lost(&mut battle, &spell(Some(Element::Lava)), sure());
+        let aura_water = average_lost(&mut battle, &spell(Some(Element::Water)), sure());
+        assert!(aura_lava > lava * 5 / 4, "{aura_lava} vs {lava}");
+        assert!(aura_water < water * 9 / 8 + 1, "{aura_water} vs {water}");
+    }
+
+    #[test]
+    fn an_ethereal_blow_strikes_the_lower_defense() {
+        let mut battle = battle();
+        // Magic Defense (265) is below Defense (415) in the fixture.
+        let plain = average_lost(&mut battle, &neutral_blow(), sure());
+        let lower = Delivery {
+            lower_defense: true,
+            ..sure()
+        };
+        let ethereal = average_lost(&mut battle, &neutral_blow(), lower);
+        assert!(ethereal > plain * 9 / 8, "{ethereal} vs {plain}");
+    }
+
+    #[test]
+    fn ignite_adds_what_the_burn_had_left_and_ends_it_or_deals_half_unlit() {
+        let ignite = Delivery {
+            consumes_burn: 100,
+            ..sure()
+        };
+        let mut battle = battle();
+        let plain = u64::from(average_lost(
+            &mut battle,
+            &spell(Some(Element::Fire)),
+            sure(),
+        ));
+        let cold = u64::from(average_lost(
+            &mut battle,
+            &spell(Some(Element::Fire)),
+            ignite,
+        ));
+        assert!(
+            cold * 2 >= plain * 9 / 10 && cold * 2 <= plain * 11 / 10,
+            "{cold} vs {plain}"
+        );
+        // 600 ticks of Burn: 20 pulses left.
+        give(&mut battle, WOLF, status(StatusKind::Burn, 100, None));
+        let potency = battle.combatant(WOLF).unwrap().potency(StatusKind::Burn);
+        let (pulse, _) = battle.burn_amount(WOLF, potency).unwrap();
+        let left = battle.burn_left(WOLF, 100);
+        assert_eq!(left, 20 * pulse);
+        assert_eq!(battle.burn_left(WOLF, 130), 20 * pulse * 130 / 100);
+
+        battle.combatant_mut(WOLF).hp = 100_000;
+        let mut events = Vec::new();
+        battle.apply_effect(HERO, WOLF, &spell(Some(Element::Fire)), ignite, &mut events);
+        let lost = u64::from(100_000 - battle.combatant(WOLF).unwrap().hp());
+        assert!(lost >= left + plain * 3 / 4, "{lost} vs {left} + {plain}");
+        assert!(lost <= left + plain * 5 / 4, "{lost} vs {left} + {plain}");
+        assert!(!battle.combatant(WOLF).unwrap().has_status(StatusKind::Burn));
     }
 }

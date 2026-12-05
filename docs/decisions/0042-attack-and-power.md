@@ -1,6 +1,6 @@
 # 0042 — Heroes' Attack and a Power that multiplies it
 
-- **Status:** accepted
+- **Status:** accepted; the weights revised by 0049
 - **Date:** 2026-12-01
 
 ## Context
@@ -47,7 +47,8 @@ the Power instead helped the basic attack but cut the strong technics.
   `POST /api/wiki/damage`) draws this Damage × Level for a class, its
   attributes (its own growth or placed by hand), gear, a skill and a monster
   (or a plain target), by the battle's preview (`engine::preview_against`),
-  so the curve is always the game's own numbers.
+  so the curve is always the game's own numbers. (Revised by 0052: the
+  chart gave way to the blow step by step.)
 
 ## Revision: blows grow more, spells a little less
 

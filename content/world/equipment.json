@@ -1,212 +1,2905 @@
 {
-  "copper-dagger": {"slot": "right_hand", "level": 1, "price": 80, "weapon": "dagger", "attack": 5, "accuracy": 100},
-  "bronze-dagger": {"slot": "right_hand", "level": 3, "price": 520, "weapon": "dagger", "attack": 8, "accuracy": 100},
-  "iron-dagger": {"slot": "right_hand", "level": 6, "price": 1680, "weapon": "dagger", "attack": 12, "accuracy": 100},
-  "steel-dagger": {"slot": "right_hand", "level": 10, "price": 4010, "weapon": "dagger", "attack": 18, "accuracy": 100},
-  "darksteel-dagger": {"slot": "right_hand", "level": 15, "price": 7990, "weapon": "dagger", "attack": 25, "accuracy": 100},
-  "starsteel-dagger": {"slot": "right_hand", "level": 21, "price": 14150, "weapon": "dagger", "attack": 32, "accuracy": 100, "rarity": "rare"},
-  "copper-sword": {"slot": "right_hand", "level": 1, "price": 80, "weapon": "sword", "attack": 8, "accuracy": 100},
-  "bronze-sword": {"slot": "right_hand", "level": 3, "price": 520, "weapon": "sword", "attack": 13, "accuracy": 100},
-  "iron-sword": {"slot": "right_hand", "level": 6, "price": 1680, "weapon": "sword", "attack": 19, "accuracy": 100},
-  "steel-sword": {"slot": "right_hand", "level": 10, "price": 4010, "weapon": "sword", "attack": 28, "accuracy": 100},
-  "darksteel-sword": {"slot": "right_hand", "level": 15, "price": 7990, "weapon": "sword", "attack": 38, "accuracy": 100},
-  "starsteel-sword": {"slot": "right_hand", "level": 21, "price": 14150, "weapon": "sword", "attack": 50, "accuracy": 100, "rarity": "rare"},
-  "copper-greatsword": {"slot": "right_hand", "level": 1, "price": 80, "weapon": "greatsword", "attack": 11, "accuracy": 90},
-  "bronze-greatsword": {"slot": "right_hand", "level": 3, "price": 520, "weapon": "greatsword", "attack": 18, "accuracy": 90},
-  "iron-greatsword": {"slot": "right_hand", "level": 6, "price": 1680, "weapon": "greatsword", "attack": 27, "accuracy": 90},
-  "steel-greatsword": {"slot": "right_hand", "level": 10, "price": 4010, "weapon": "greatsword", "attack": 39, "accuracy": 90},
-  "darksteel-greatsword": {"slot": "right_hand", "level": 15, "price": 7990, "weapon": "greatsword", "attack": 53, "accuracy": 90},
-  "starsteel-greatsword": {"slot": "right_hand", "level": 21, "price": 14150, "weapon": "greatsword", "attack": 70, "accuracy": 90, "rarity": "rare"},
-  "copper-spear": {"slot": "right_hand", "level": 1, "price": 80, "weapon": "spear", "attack": 10, "accuracy": 100},
-  "bronze-spear": {"slot": "right_hand", "level": 3, "price": 520, "weapon": "spear", "attack": 16, "accuracy": 100},
-  "iron-spear": {"slot": "right_hand", "level": 6, "price": 1680, "weapon": "spear", "attack": 24, "accuracy": 100},
-  "steel-spear": {"slot": "right_hand", "level": 10, "price": 4010, "weapon": "spear", "attack": 35, "accuracy": 100},
-  "darksteel-spear": {"slot": "right_hand", "level": 15, "price": 7990, "weapon": "spear", "attack": 48, "accuracy": 100},
-  "starsteel-spear": {"slot": "right_hand", "level": 21, "price": 14150, "weapon": "spear", "attack": 62, "accuracy": 100, "rarity": "rare"},
-  "copper-axe": {"slot": "right_hand", "level": 1, "price": 80, "weapon": "axe", "attack": 12, "accuracy": 85},
-  "bronze-axe": {"slot": "right_hand", "level": 3, "price": 520, "weapon": "axe", "attack": 19, "accuracy": 85},
-  "iron-axe": {"slot": "right_hand", "level": 6, "price": 1680, "weapon": "axe", "attack": 28, "accuracy": 85},
-  "steel-axe": {"slot": "right_hand", "level": 10, "price": 4010, "weapon": "axe", "attack": 41, "accuracy": 85},
-  "darksteel-axe": {"slot": "right_hand", "level": 15, "price": 7990, "weapon": "axe", "attack": 55, "accuracy": 85},
-  "starsteel-axe": {"slot": "right_hand", "level": 21, "price": 14150, "weapon": "axe", "attack": 72, "accuracy": 85, "rarity": "rare"},
-  "copper-mace": {"slot": "right_hand", "level": 1, "price": 80, "weapon": "mace", "attack": 9},
-  "bronze-mace": {"slot": "right_hand", "level": 3, "price": 520, "weapon": "mace", "attack": 15},
-  "iron-mace": {"slot": "right_hand", "level": 6, "price": 1680, "weapon": "mace", "attack": 22},
-  "steel-mace": {"slot": "right_hand", "level": 10, "price": 4010, "weapon": "mace", "attack": 32},
-  "darksteel-mace": {"slot": "right_hand", "level": 15, "price": 7990, "weapon": "mace", "attack": 44},
-  "starsteel-mace": {"slot": "right_hand", "level": 21, "price": 14150, "weapon": "mace", "attack": 57, "rarity": "rare"},
-  "willow-bow": {"slot": "right_hand", "level": 1, "price": 80, "weapon": "bow", "attack": 8, "accuracy": 100},
-  "ash-bow": {"slot": "right_hand", "level": 3, "price": 520, "weapon": "bow", "attack": 14, "accuracy": 100},
-  "yew-bow": {"slot": "right_hand", "level": 6, "price": 1680, "weapon": "bow", "attack": 20, "accuracy": 100},
-  "composite-bow": {"slot": "right_hand", "level": 10, "price": 4010, "weapon": "bow", "attack": 29, "accuracy": 100},
-  "ironwood-bow": {"slot": "right_hand", "level": 15, "price": 7990, "weapon": "bow", "attack": 40, "accuracy": 100},
-  "heartwood-bow": {"slot": "right_hand", "level": 21, "price": 14150, "weapon": "bow", "attack": 52, "accuracy": 100, "rarity": "rare"},
-  "light-crossbow": {"slot": "right_hand", "level": 1, "price": 80, "weapon": "crossbow", "attack": 10, "accuracy": 90},
-  "ash-crossbow": {"slot": "right_hand", "level": 3, "price": 520, "weapon": "crossbow", "attack": 17, "accuracy": 90},
-  "yew-crossbow": {"slot": "right_hand", "level": 6, "price": 1680, "weapon": "crossbow", "attack": 25, "accuracy": 90},
-  "composite-crossbow": {"slot": "right_hand", "level": 10, "price": 4010, "weapon": "crossbow", "attack": 36, "accuracy": 90},
-  "ironwood-crossbow": {"slot": "right_hand", "level": 15, "price": 7990, "weapon": "crossbow", "attack": 49, "accuracy": 90},
-  "heartwood-crossbow": {"slot": "right_hand", "level": 21, "price": 14150, "weapon": "crossbow", "attack": 65, "accuracy": 90, "rarity": "rare"},
-  "reed-blowpipe": {"slot": "right_hand", "level": 1, "price": 80, "weapon": "blowpipe", "attack": 4, "accuracy": 100},
-  "bamboo-blowpipe": {"slot": "right_hand", "level": 3, "price": 520, "weapon": "blowpipe", "attack": 7, "accuracy": 100},
-  "bone-blowpipe": {"slot": "right_hand", "level": 6, "price": 1680, "weapon": "blowpipe", "attack": 10, "accuracy": 100},
-  "lacquered-blowpipe": {"slot": "right_hand", "level": 10, "price": 4010, "weapon": "blowpipe", "attack": 15, "accuracy": 100},
-  "ironwood-blowpipe": {"slot": "right_hand", "level": 15, "price": 7990, "weapon": "blowpipe", "attack": 21, "accuracy": 100},
-  "heartwood-blowpipe": {"slot": "right_hand", "level": 21, "price": 14150, "weapon": "blowpipe", "attack": 28, "accuracy": 100, "rarity": "rare"},
-  "oak-staff": {"slot": "right_hand", "level": 1, "price": 80, "weapon": "staff", "attack": 4, "magicDefense": 1},
-  "ash-staff": {"slot": "right_hand", "level": 3, "price": 520, "weapon": "staff", "attack": 6, "magicDefense": 2},
-  "yew-staff": {"slot": "right_hand", "level": 6, "price": 1680, "weapon": "staff", "attack": 10, "magicDefense": 3},
-  "crystal-staff": {"slot": "right_hand", "level": 10, "price": 4010, "weapon": "staff", "attack": 14, "magicDefense": 4},
-  "moonwood-staff": {"slot": "right_hand", "level": 15, "price": 7990, "weapon": "staff", "attack": 19, "magicDefense": 6},
-  "starwood-staff": {"slot": "right_hand", "level": 21, "price": 14150, "weapon": "staff", "attack": 25, "magicDefense": 8, "rarity": "rare"},
-  "copper-helm": {"slot": "head", "level": 1, "price": 40, "armor": "metal", "defense": 1, "magicDefense": 1},
-  "copper-cuirass": {"slot": "chest", "level": 1, "price": 60, "armor": "metal", "defense": 2, "magicDefense": 1},
-  "copper-greaves": {"slot": "legs", "level": 1, "price": 40, "armor": "metal", "defense": 1, "magicDefense": 1},
-  "copper-boots": {"slot": "feet", "level": 1, "price": 30, "armor": "metal", "defense": 1, "magicDefense": 1},
-  "bronze-helm": {"slot": "head", "level": 3, "price": 230, "armor": "metal", "defense": 2, "magicDefense": 1},
-  "bronze-cuirass": {"slot": "chest", "level": 3, "price": 360, "armor": "metal", "defense": 3, "magicDefense": 1},
-  "bronze-greaves": {"slot": "legs", "level": 3, "price": 260, "armor": "metal", "defense": 2, "magicDefense": 1},
-  "bronze-boots": {"slot": "feet", "level": 3, "price": 210, "armor": "metal", "defense": 1, "magicDefense": 1},
-  "iron-helm": {"slot": "head", "level": 6, "price": 760, "armor": "metal", "defense": 3, "magicDefense": 1},
-  "runed-iron-helm": {"slot": "head", "level": 6, "price": 830, "armor": "metal", "defense": 2, "magicDefense": 2},
-  "iron-cuirass": {"slot": "chest", "level": 6, "price": 1180, "armor": "metal", "defense": 5, "magicDefense": 2},
-  "runed-iron-cuirass": {"slot": "chest", "level": 6, "price": 1300, "armor": "metal", "defense": 4, "magicDefense": 3},
-  "iron-greaves": {"slot": "legs", "level": 6, "price": 840, "armor": "metal", "defense": 3, "magicDefense": 1},
-  "runed-iron-greaves": {"slot": "legs", "level": 6, "price": 930, "armor": "metal", "defense": 2, "magicDefense": 2},
-  "iron-boots": {"slot": "feet", "level": 6, "price": 670, "armor": "metal", "defense": 2, "magicDefense": 1},
-  "runed-iron-boots": {"slot": "feet", "level": 6, "price": 740, "armor": "metal", "defense": 1, "magicDefense": 1},
-  "steel-helm": {"slot": "head", "level": 10, "price": 1800, "armor": "metal", "defense": 4, "magicDefense": 1},
-  "runed-steel-helm": {"slot": "head", "level": 10, "price": 1980, "armor": "metal", "defense": 3, "magicDefense": 2},
-  "steel-cuirass": {"slot": "chest", "level": 10, "price": 2810, "armor": "metal", "defense": 8, "magicDefense": 3},
-  "runed-steel-cuirass": {"slot": "chest", "level": 10, "price": 3090, "armor": "metal", "defense": 5, "magicDefense": 4},
-  "steel-greaves": {"slot": "legs", "level": 10, "price": 2000, "armor": "metal", "defense": 5, "magicDefense": 2},
-  "runed-steel-greaves": {"slot": "legs", "level": 10, "price": 2210, "armor": "metal", "defense": 3, "magicDefense": 3},
-  "steel-boots": {"slot": "feet", "level": 10, "price": 1600, "armor": "metal", "defense": 3, "magicDefense": 1},
-  "runed-steel-boots": {"slot": "feet", "level": 10, "price": 1760, "armor": "metal", "defense": 2, "magicDefense": 2},
-  "darksteel-helm": {"slot": "head", "level": 15, "price": 3590, "armor": "metal", "defense": 5, "magicDefense": 2},
-  "runed-darksteel-helm": {"slot": "head", "level": 15, "price": 3950, "armor": "metal", "defense": 4, "magicDefense": 3},
-  "darksteel-cuirass": {"slot": "chest", "level": 15, "price": 5590, "armor": "metal", "defense": 10, "magicDefense": 4},
-  "runed-darksteel-cuirass": {"slot": "chest", "level": 15, "price": 6150, "armor": "metal", "defense": 7, "magicDefense": 6},
-  "darksteel-greaves": {"slot": "legs", "level": 15, "price": 3990, "armor": "metal", "defense": 6, "magicDefense": 2},
-  "runed-darksteel-greaves": {"slot": "legs", "level": 15, "price": 4390, "armor": "metal", "defense": 5, "magicDefense": 4},
-  "darksteel-boots": {"slot": "feet", "level": 15, "price": 3200, "armor": "metal", "defense": 4, "magicDefense": 2},
-  "runed-darksteel-boots": {"slot": "feet", "level": 15, "price": 3510, "armor": "metal", "defense": 3, "magicDefense": 2},
-  "starsteel-helm": {"slot": "head", "level": 21, "price": 6370, "armor": "metal", "defense": 7, "magicDefense": 3, "rarity": "rare"},
-  "runed-starsteel-helm": {"slot": "head", "level": 21, "price": 7010, "armor": "metal", "defense": 5, "magicDefense": 4, "rarity": "rare"},
-  "starsteel-cuirass": {"slot": "chest", "level": 21, "price": 9910, "armor": "metal", "defense": 14, "magicDefense": 5, "rarity": "rare"},
-  "runed-starsteel-cuirass": {"slot": "chest", "level": 21, "price": 10900, "armor": "metal", "defense": 10, "magicDefense": 8, "rarity": "rare"},
-  "starsteel-greaves": {"slot": "legs", "level": 21, "price": 7080, "armor": "metal", "defense": 8, "magicDefense": 3, "rarity": "rare"},
-  "runed-starsteel-greaves": {"slot": "legs", "level": 21, "price": 7780, "armor": "metal", "defense": 6, "magicDefense": 5, "rarity": "rare"},
-  "starsteel-boots": {"slot": "feet", "level": 21, "price": 5660, "armor": "metal", "defense": 5, "magicDefense": 2, "rarity": "rare"},
-  "runed-starsteel-boots": {"slot": "feet", "level": 21, "price": 6230, "armor": "metal", "defense": 4, "magicDefense": 3, "rarity": "rare"},
-  "hide-cap": {"slot": "head", "level": 1, "price": 40, "armor": "leather", "defense": 1, "magicDefense": 1},
-  "hide-jerkin": {"slot": "chest", "level": 1, "price": 60, "armor": "leather", "defense": 1, "magicDefense": 1},
-  "hide-leggings": {"slot": "legs", "level": 1, "price": 40, "armor": "leather", "defense": 1, "magicDefense": 1},
-  "hide-boots": {"slot": "feet", "level": 1, "price": 30, "armor": "leather", "defense": 1, "magicDefense": 1},
-  "leather-cap": {"slot": "head", "level": 3, "price": 230, "armor": "leather", "defense": 1, "magicDefense": 1},
-  "leather-jerkin": {"slot": "chest", "level": 3, "price": 360, "armor": "leather", "defense": 2, "magicDefense": 2, "evasion": 1},
-  "leather-leggings": {"slot": "legs", "level": 3, "price": 260, "armor": "leather", "defense": 2, "magicDefense": 1},
-  "leather-boots": {"slot": "feet", "level": 3, "price": 210, "armor": "leather", "defense": 1, "magicDefense": 1},
-  "hardened-cap": {"slot": "head", "level": 6, "price": 760, "armor": "leather", "defense": 2, "magicDefense": 1},
-  "runed-hardened-cap": {"slot": "head", "level": 6, "price": 830, "armor": "leather", "defense": 1, "magicDefense": 2},
-  "hardened-jerkin": {"slot": "chest", "level": 6, "price": 1180, "armor": "leather", "defense": 4, "magicDefense": 3, "evasion": 1},
-  "runed-hardened-jerkin": {"slot": "chest", "level": 6, "price": 1300, "armor": "leather", "defense": 3, "magicDefense": 4, "evasion": 1},
-  "hardened-leggings": {"slot": "legs", "level": 6, "price": 840, "armor": "leather", "defense": 2, "magicDefense": 2},
-  "runed-hardened-leggings": {"slot": "legs", "level": 6, "price": 930, "armor": "leather", "defense": 2, "magicDefense": 3},
-  "hardened-boots": {"slot": "feet", "level": 6, "price": 670, "armor": "leather", "defense": 2, "magicDefense": 1},
-  "runed-hardened-boots": {"slot": "feet", "level": 6, "price": 740, "armor": "leather", "defense": 1, "magicDefense": 2},
-  "studded-cap": {"slot": "head", "level": 10, "price": 1800, "armor": "leather", "defense": 3, "magicDefense": 2},
-  "runed-studded-cap": {"slot": "head", "level": 10, "price": 1980, "armor": "leather", "defense": 2, "magicDefense": 3},
-  "studded-jerkin": {"slot": "chest", "level": 10, "price": 2810, "armor": "leather", "defense": 6, "magicDefense": 4, "evasion": 2},
-  "runed-studded-jerkin": {"slot": "chest", "level": 10, "price": 3090, "armor": "leather", "defense": 4, "magicDefense": 6, "evasion": 2},
-  "studded-leggings": {"slot": "legs", "level": 10, "price": 2000, "armor": "leather", "defense": 4, "magicDefense": 2},
-  "runed-studded-leggings": {"slot": "legs", "level": 10, "price": 2210, "armor": "leather", "defense": 2, "magicDefense": 4},
-  "studded-boots": {"slot": "feet", "level": 10, "price": 1600, "armor": "leather", "defense": 2, "magicDefense": 2},
-  "runed-studded-boots": {"slot": "feet", "level": 10, "price": 1760, "armor": "leather", "defense": 1, "magicDefense": 2},
-  "crocodile-cap": {"slot": "head", "level": 15, "price": 3590, "armor": "leather", "defense": 4, "magicDefense": 3},
-  "runed-crocodile-cap": {"slot": "head", "level": 15, "price": 3950, "armor": "leather", "defense": 3, "magicDefense": 4},
-  "crocodile-jerkin": {"slot": "chest", "level": 15, "price": 5590, "armor": "leather", "defense": 8, "magicDefense": 6, "evasion": 2},
-  "runed-crocodile-jerkin": {"slot": "chest", "level": 15, "price": 6150, "armor": "leather", "defense": 5, "magicDefense": 8, "evasion": 2},
-  "crocodile-leggings": {"slot": "legs", "level": 15, "price": 3990, "armor": "leather", "defense": 5, "magicDefense": 4},
-  "runed-crocodile-leggings": {"slot": "legs", "level": 15, "price": 4390, "armor": "leather", "defense": 3, "magicDefense": 5},
-  "crocodile-boots": {"slot": "feet", "level": 15, "price": 3200, "armor": "leather", "defense": 3, "magicDefense": 2},
-  "runed-crocodile-boots": {"slot": "feet", "level": 15, "price": 3510, "armor": "leather", "defense": 2, "magicDefense": 3},
-  "wyvern-cap": {"slot": "head", "level": 21, "price": 6370, "armor": "leather", "defense": 5, "magicDefense": 4, "rarity": "rare"},
-  "runed-wyvern-cap": {"slot": "head", "level": 21, "price": 7010, "armor": "leather", "defense": 4, "magicDefense": 5, "rarity": "rare"},
-  "wyvern-jerkin": {"slot": "chest", "level": 21, "price": 9910, "armor": "leather", "defense": 10, "magicDefense": 7, "evasion": 3, "rarity": "rare"},
-  "runed-wyvern-jerkin": {"slot": "chest", "level": 21, "price": 10900, "armor": "leather", "defense": 7, "magicDefense": 11, "evasion": 3, "rarity": "rare"},
-  "wyvern-leggings": {"slot": "legs", "level": 21, "price": 7080, "armor": "leather", "defense": 6, "magicDefense": 4, "rarity": "rare"},
-  "runed-wyvern-leggings": {"slot": "legs", "level": 21, "price": 7780, "armor": "leather", "defense": 4, "magicDefense": 7, "rarity": "rare"},
-  "wyvern-boots": {"slot": "feet", "level": 21, "price": 5660, "armor": "leather", "defense": 4, "magicDefense": 3, "rarity": "rare"},
-  "runed-wyvern-boots": {"slot": "feet", "level": 21, "price": 6230, "armor": "leather", "defense": 3, "magicDefense": 4, "rarity": "rare"},
-  "linen-hood": {"slot": "head", "level": 1, "price": 40, "armor": "fabric", "defense": 1, "magicDefense": 1},
-  "linen-robe": {"slot": "chest", "level": 1, "price": 60, "armor": "fabric", "defense": 1, "magicDefense": 2},
-  "linen-trousers": {"slot": "legs", "level": 1, "price": 40, "armor": "fabric", "defense": 1, "magicDefense": 1},
-  "linen-shoes": {"slot": "feet", "level": 1, "price": 30, "armor": "fabric", "defense": 1, "magicDefense": 1},
-  "cotton-hood": {"slot": "head", "level": 3, "price": 230, "armor": "fabric", "defense": 1, "magicDefense": 2},
-  "cotton-robe": {"slot": "chest", "level": 3, "price": 360, "armor": "fabric", "defense": 2, "magicDefense": 3},
-  "cotton-trousers": {"slot": "legs", "level": 3, "price": 260, "armor": "fabric", "defense": 1, "magicDefense": 2},
-  "cotton-shoes": {"slot": "feet", "level": 3, "price": 210, "armor": "fabric", "defense": 1, "magicDefense": 1},
-  "wool-hood": {"slot": "head", "level": 6, "price": 760, "armor": "fabric", "defense": 1, "magicDefense": 3},
-  "runed-wool-hood": {"slot": "head", "level": 6, "price": 830, "armor": "fabric", "defense": 1, "magicDefense": 4},
-  "wool-robe": {"slot": "chest", "level": 6, "price": 1180, "armor": "fabric", "defense": 2, "magicDefense": 5},
-  "runed-wool-robe": {"slot": "chest", "level": 6, "price": 1300, "armor": "fabric", "defense": 2, "magicDefense": 8},
-  "wool-trousers": {"slot": "legs", "level": 6, "price": 840, "armor": "fabric", "defense": 2, "magicDefense": 3},
-  "runed-wool-trousers": {"slot": "legs", "level": 6, "price": 930, "armor": "fabric", "defense": 1, "magicDefense": 5},
-  "wool-shoes": {"slot": "feet", "level": 6, "price": 670, "armor": "fabric", "defense": 1, "magicDefense": 2},
-  "runed-wool-shoes": {"slot": "feet", "level": 6, "price": 740, "armor": "fabric", "defense": 1, "magicDefense": 3},
-  "silk-hood": {"slot": "head", "level": 10, "price": 1800, "armor": "fabric", "defense": 2, "magicDefense": 4},
-  "runed-silk-hood": {"slot": "head", "level": 10, "price": 1980, "armor": "fabric", "defense": 1, "magicDefense": 6},
-  "silk-robe": {"slot": "chest", "level": 10, "price": 2810, "armor": "fabric", "defense": 4, "magicDefense": 8},
-  "runed-silk-robe": {"slot": "chest", "level": 10, "price": 3090, "armor": "fabric", "defense": 3, "magicDefense": 11},
-  "silk-trousers": {"slot": "legs", "level": 10, "price": 2000, "armor": "fabric", "defense": 2, "magicDefense": 5},
-  "runed-silk-trousers": {"slot": "legs", "level": 10, "price": 2210, "armor": "fabric", "defense": 2, "magicDefense": 7},
-  "silk-shoes": {"slot": "feet", "level": 10, "price": 1600, "armor": "fabric", "defense": 1, "magicDefense": 3},
-  "runed-silk-shoes": {"slot": "feet", "level": 10, "price": 1760, "armor": "fabric", "defense": 1, "magicDefense": 4},
-  "moonweave-hood": {"slot": "head", "level": 15, "price": 3590, "armor": "fabric", "defense": 2, "magicDefense": 5},
-  "runed-moonweave-hood": {"slot": "head", "level": 15, "price": 3950, "armor": "fabric", "defense": 2, "magicDefense": 8},
-  "moonweave-robe": {"slot": "chest", "level": 15, "price": 5590, "armor": "fabric", "defense": 5, "magicDefense": 10},
-  "runed-moonweave-robe": {"slot": "chest", "level": 15, "price": 6150, "armor": "fabric", "defense": 3, "magicDefense": 16},
-  "moonweave-trousers": {"slot": "legs", "level": 15, "price": 3990, "armor": "fabric", "defense": 3, "magicDefense": 6},
-  "runed-moonweave-trousers": {"slot": "legs", "level": 15, "price": 4390, "armor": "fabric", "defense": 2, "magicDefense": 10},
-  "moonweave-shoes": {"slot": "feet", "level": 15, "price": 3200, "armor": "fabric", "defense": 2, "magicDefense": 4},
-  "runed-moonweave-shoes": {"slot": "feet", "level": 15, "price": 3510, "armor": "fabric", "defense": 1, "magicDefense": 6},
-  "starweave-hood": {"slot": "head", "level": 21, "price": 6370, "armor": "fabric", "defense": 3, "magicDefense": 7, "rarity": "rare"},
-  "runed-starweave-hood": {"slot": "head", "level": 21, "price": 7010, "armor": "fabric", "defense": 2, "magicDefense": 10, "rarity": "rare"},
-  "starweave-robe": {"slot": "chest", "level": 21, "price": 9910, "armor": "fabric", "defense": 6, "magicDefense": 14, "rarity": "rare"},
-  "runed-starweave-robe": {"slot": "chest", "level": 21, "price": 10900, "armor": "fabric", "defense": 4, "magicDefense": 20, "rarity": "rare"},
-  "starweave-trousers": {"slot": "legs", "level": 21, "price": 7080, "armor": "fabric", "defense": 4, "magicDefense": 8, "rarity": "rare"},
-  "runed-starweave-trousers": {"slot": "legs", "level": 21, "price": 7780, "armor": "fabric", "defense": 3, "magicDefense": 13, "rarity": "rare"},
-  "starweave-shoes": {"slot": "feet", "level": 21, "price": 5660, "armor": "fabric", "defense": 2, "magicDefense": 5, "rarity": "rare"},
-  "runed-starweave-shoes": {"slot": "feet", "level": 21, "price": 6230, "armor": "fabric", "defense": 2, "magicDefense": 8, "rarity": "rare"},
-  "copper-tower-shield": {"slot": "left_hand", "level": 1, "price": 50, "shield": "heavy", "defense": 4, "magicDefense": 1},
-  "bronze-tower-shield": {"slot": "left_hand", "level": 3, "price": 310, "shield": "heavy", "defense": 7, "magicDefense": 3},
-  "iron-tower-shield": {"slot": "left_hand", "level": 6, "price": 1010, "shield": "heavy", "defense": 12, "magicDefense": 5},
-  "steel-tower-shield": {"slot": "left_hand", "level": 10, "price": 2410, "shield": "heavy", "defense": 17, "magicDefense": 7},
-  "darksteel-tower-shield": {"slot": "left_hand", "level": 15, "price": 4790, "shield": "heavy", "defense": 23, "magicDefense": 9},
-  "starsteel-tower-shield": {"slot": "left_hand", "level": 21, "price": 8490, "shield": "heavy", "defense": 31, "magicDefense": 12, "rarity": "rare"},
-  "wooden-round-shield": {"slot": "left_hand", "level": 1, "price": 50, "shield": "sturdy", "defense": 3, "magicDefense": 2},
-  "bronze-round-shield": {"slot": "left_hand", "level": 3, "price": 310, "shield": "sturdy", "defense": 5, "magicDefense": 5},
-  "iron-round-shield": {"slot": "left_hand", "level": 6, "price": 1010, "shield": "sturdy", "defense": 8, "magicDefense": 8},
-  "steel-round-shield": {"slot": "left_hand", "level": 10, "price": 2410, "shield": "sturdy", "defense": 12, "magicDefense": 11},
-  "darksteel-round-shield": {"slot": "left_hand", "level": 15, "price": 4790, "shield": "sturdy", "defense": 17, "magicDefense": 16},
-  "starsteel-round-shield": {"slot": "left_hand", "level": 21, "price": 8490, "shield": "sturdy", "defense": 22, "magicDefense": 20, "rarity": "rare"},
-  "wicker-buckler": {"slot": "left_hand", "level": 1, "price": 50, "shield": "light", "defense": 2, "magicDefense": 1, "evasion": 1},
-  "leather-buckler": {"slot": "left_hand", "level": 3, "price": 310, "shield": "light", "defense": 3, "magicDefense": 2, "evasion": 1},
-  "iron-buckler": {"slot": "left_hand", "level": 6, "price": 1010, "shield": "light", "defense": 5, "magicDefense": 4, "evasion": 2},
-  "steel-buckler": {"slot": "left_hand", "level": 10, "price": 2410, "shield": "light", "defense": 8, "magicDefense": 6, "evasion": 2},
-  "darksteel-buckler": {"slot": "left_hand", "level": 15, "price": 4790, "shield": "light", "defense": 10, "magicDefense": 8, "evasion": 3},
-  "starsteel-buckler": {"slot": "left_hand", "level": 21, "price": 8490, "shield": "light", "defense": 14, "magicDefense": 10, "evasion": 3, "rarity": "rare"},
-  "fur-cape": {"slot": "cape", "level": 6, "price": 2020, "defense": 2, "magicDefense": 2, "evasion": 1, "rarity": "rare"},
-  "storm-cape": {"slot": "cape", "level": 10, "price": 4810, "magicDefense": 3, "elementBoost": {"lightning": 20}, "rarity": "rare"},
-  "ember-cape": {"slot": "cape", "level": 15, "price": 9590, "magicDefense": 4, "elementBoost": {"fire": 20}, "rarity": "rare"},
-  "shadow-cape": {"slot": "cape", "level": 21, "price": 16980, "defense": 4, "magicDefense": 4, "evasion": 4, "rarity": "rare"},
-  "lucky-charm": {"slot": "accessory", "level": 3, "price": 620, "criticalChance": 3, "rarity": "rare"},
-  "guard-ring": {"slot": "accessory", "level": 6, "price": 2020, "defense": 3, "rarity": "rare"},
-  "ward-amulet": {"slot": "accessory", "level": 10, "price": 4810, "magicDefense": 5, "rarity": "rare"},
-  "water-amulet": {"slot": "accessory", "level": 15, "price": 9590, "magicDefense": 3, "elementBoost": {"water": 20}, "rarity": "rare"},
-  "flame-ring": {"slot": "accessory", "level": 21, "price": 16980, "criticalChance": 3, "elementBoost": {"fire": 15}, "rarity": "rare"},
-  "ember-blade": {"slot": "right_hand", "level": 20, "price": 26050, "weapon": "sword", "attack": 48, "accuracy": 100, "element": "fire", "rarity": "epic"},
-  "galeheart-bow": {"slot": "right_hand", "level": 20, "price": 26050, "weapon": "bow", "attack": 50, "accuracy": 100, "element": "wind", "rarity": "epic"},
-  "tidecaller-staff": {"slot": "right_hand", "level": 20, "price": 26050, "weapon": "staff", "attack": 24, "magicDefense": 8, "elementBoost": {"water": 15}, "rarity": "epic"}
+  "ash-bow": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 520,
+    "weapon": "bow",
+    "attack": 55,
+    "magicAttack": 11,
+    "accuracy": 100
+  },
+  "ash-crossbow": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 520,
+    "weapon": "crossbow",
+    "attack": 65,
+    "magicAttack": 13,
+    "accuracy": 90
+  },
+  "ash-staff": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 520,
+    "weapon": "staff",
+    "attack": 21,
+    "magicAttack": 52,
+    "magicDefense": 2
+  },
+  "bamboo-blowpipe": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 520,
+    "weapon": "blowpipe",
+    "attack": 31,
+    "magicAttack": 6,
+    "accuracy": 100
+  },
+  "boar-spear": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "rare",
+    "weapon": "spear",
+    "attack": 77,
+    "magicAttack": 15,
+    "accuracy": 100,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "beast",
+          "percent": 20
+        }
+      ]
+    },
+    "price": 320
+  },
+  "bone-blowpipe": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 1680,
+    "weapon": "blowpipe",
+    "attack": 30,
+    "magicAttack": 6,
+    "accuracy": 100,
+    "criticalChance": 4
+  },
+  "bronze-axe": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 520,
+    "weapon": "axe",
+    "attack": 78,
+    "magicAttack": 16,
+    "accuracy": 85
+  },
+  "bronze-dagger": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 520,
+    "weapon": "dagger",
+    "attack": 36,
+    "magicAttack": 7,
+    "accuracy": 100,
+    "bonus": {
+      "agility": 4
+    }
+  },
+  "bronze-greatsword": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 520,
+    "weapon": "greatsword",
+    "attack": 70,
+    "magicAttack": 14,
+    "accuracy": 90
+  },
+  "bronze-mace": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 520,
+    "weapon": "mace",
+    "attack": 60,
+    "magicAttack": 30
+  },
+  "bronze-spear": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 520,
+    "weapon": "spear",
+    "attack": 62,
+    "magicAttack": 12,
+    "accuracy": 100
+  },
+  "bronze-sword": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 520,
+    "weapon": "sword",
+    "attack": 52,
+    "magicAttack": 10,
+    "accuracy": 100
+  },
+  "copper-axe": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 80,
+    "weapon": "axe",
+    "attack": 60,
+    "magicAttack": 12,
+    "accuracy": 85
+  },
+  "copper-dagger": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 80,
+    "weapon": "dagger",
+    "attack": 28,
+    "magicAttack": 6,
+    "accuracy": 100,
+    "bonus": {
+      "agility": 2
+    }
+  },
+  "copper-greatsword": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 80,
+    "weapon": "greatsword",
+    "attack": 54,
+    "magicAttack": 11,
+    "accuracy": 90
+  },
+  "copper-mace": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 80,
+    "weapon": "mace",
+    "attack": 46,
+    "magicAttack": 23
+  },
+  "copper-spear": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 80,
+    "weapon": "spear",
+    "attack": 48,
+    "magicAttack": 10,
+    "accuracy": 100
+  },
+  "copper-sword": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 80,
+    "weapon": "sword",
+    "attack": 40,
+    "magicAttack": 8,
+    "accuracy": 100
+  },
+  "dawnsteel-sword": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "epic",
+    "weapon": "sword",
+    "attack": 86,
+    "magicAttack": 17,
+    "accuracy": 100,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "undead",
+          "percent": 15
+        },
+        {
+          "type": "auto_cast",
+          "action": "holy-light",
+          "percent": 4
+        }
+      ]
+    },
+    "price": 720
+  },
+  "gatewatch-crossbow": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "rare",
+    "weapon": "crossbow",
+    "attack": 80,
+    "magicAttack": 16,
+    "accuracy": 90,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "humanoid",
+          "percent": 20
+        }
+      ]
+    },
+    "price": 320
+  },
+  "gravecleaver": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "epic",
+    "weapon": "greatsword",
+    "attack": 116,
+    "magicAttack": 23,
+    "accuracy": 90,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "undead",
+          "percent": 20
+        },
+        {
+          "type": "triumph",
+          "hp": 5,
+          "mp": 0
+        }
+      ]
+    },
+    "price": 720
+  },
+  "hedgewarden-sword": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "rare",
+    "weapon": "sword",
+    "attack": 64,
+    "magicAttack": 13,
+    "accuracy": 100,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "humanoid",
+          "percent": 20
+        }
+      ]
+    },
+    "price": 320
+  },
+  "iron-axe": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 1680,
+    "weapon": "axe",
+    "attack": 75,
+    "magicAttack": 15,
+    "accuracy": 90
+  },
+  "iron-dagger": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 1680,
+    "weapon": "dagger",
+    "attack": 35,
+    "magicAttack": 7,
+    "accuracy": 100,
+    "criticalChance": 4,
+    "bonus": {
+      "agility": 6
+    }
+  },
+  "iron-greatsword": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 1680,
+    "weapon": "greatsword",
+    "attack": 68,
+    "magicAttack": 14,
+    "accuracy": 95
+  },
+  "iron-mace": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 1680,
+    "weapon": "mace",
+    "attack": 57,
+    "magicAttack": 28,
+    "criticalChance": 4
+  },
+  "iron-spear": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 1680,
+    "weapon": "spear",
+    "attack": 60,
+    "magicAttack": 12,
+    "accuracy": 100,
+    "criticalChance": 4
+  },
+  "iron-sword": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 1680,
+    "weapon": "sword",
+    "attack": 50,
+    "magicAttack": 10,
+    "accuracy": 100,
+    "criticalChance": 4
+  },
+  "ironjaw-crossbow": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "epic",
+    "weapon": "crossbow",
+    "attack": 108,
+    "magicAttack": 22,
+    "accuracy": 90,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_size",
+          "size": "large",
+          "percent": 15
+        },
+        {
+          "type": "damage_vs_boss",
+          "percent": 10
+        }
+      ]
+    },
+    "price": 720
+  },
+  "lantern-staff": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "rare",
+    "weapon": "staff",
+    "attack": 26,
+    "magicAttack": 64,
+    "magicDefense": 2,
+    "bonus": {
+      "mpPercent": 10
+    },
+    "price": 320
+  },
+  "light-crossbow": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 80,
+    "weapon": "crossbow",
+    "attack": 50,
+    "magicAttack": 10,
+    "accuracy": 90
+  },
+  "marsh-blowpipe": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "rare",
+    "weapon": "blowpipe",
+    "attack": 38,
+    "magicAttack": 8,
+    "accuracy": 100,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "insect",
+          "percent": 25
+        }
+      ]
+    },
+    "price": 320
+  },
+  "nightsting": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "epic",
+    "weapon": "dagger",
+    "attack": 60,
+    "magicAttack": 12,
+    "accuracy": 100,
+    "bonus": {
+      "luck": 4,
+      "criticalDamage": 20,
+      "passives": [
+        {
+          "type": "drain",
+          "hp": 4,
+          "mp": 0
+        }
+      ],
+      "agility": 3
+    },
+    "price": 720
+  },
+  "oak-staff": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 80,
+    "weapon": "staff",
+    "attack": 16,
+    "magicAttack": 40,
+    "magicDefense": 1
+  },
+  "rat-tooth-knife": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "rare",
+    "weapon": "dagger",
+    "attack": 45,
+    "magicAttack": 9,
+    "accuracy": 100,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_size",
+          "size": "small",
+          "percent": 20
+        }
+      ],
+      "agility": 3
+    },
+    "price": 320
+  },
+  "redmaw-axe": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "epic",
+    "weapon": "axe",
+    "attack": 129,
+    "magicAttack": 26,
+    "accuracy": 85,
+    "bonus": {
+      "criticalDamage": 15,
+      "passives": [
+        {
+          "type": "drain",
+          "hp": 6,
+          "mp": 0
+        }
+      ]
+    },
+    "price": 720
+  },
+  "reed-blowpipe": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 80,
+    "weapon": "blowpipe",
+    "attack": 24,
+    "magicAttack": 5,
+    "accuracy": 100
+  },
+  "reedwind-spear": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "epic",
+    "weapon": "spear",
+    "attack": 103,
+    "magicAttack": 21,
+    "accuracy": 100,
+    "bonus": {
+      "agility": 3,
+      "passives": [
+        {
+          "type": "auto_cast",
+          "action": "wind-bolt",
+          "percent": 5
+        }
+      ]
+    },
+    "price": 720
+  },
+  "riverglass-staff": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "epic",
+    "weapon": "staff",
+    "attack": 34,
+    "magicAttack": 86,
+    "magicDefense": 2,
+    "bonus": {
+      "magic": 4,
+      "passives": [
+        {
+          "type": "thrift",
+          "percent": 15
+        }
+      ]
+    },
+    "price": 720
+  },
+  "skylark-bow": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "rare",
+    "weapon": "bow",
+    "attack": 67,
+    "magicAttack": 13,
+    "accuracy": 100,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "winged_beast",
+          "percent": 25
+        }
+      ]
+    },
+    "price": 320
+  },
+  "slimecrusher": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "rare",
+    "weapon": "mace",
+    "attack": 74,
+    "magicAttack": 37,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "amorphous",
+          "percent": 25
+        }
+      ]
+    },
+    "price": 320
+  },
+  "thornwood-bow": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "epic",
+    "weapon": "bow",
+    "attack": 90,
+    "magicAttack": 18,
+    "accuracy": 100,
+    "bonus": {
+      "criticalDamage": 20,
+      "passives": [
+        {
+          "type": "auto_cast",
+          "action": "wind-bolt",
+          "percent": 5
+        }
+      ]
+    },
+    "price": 720
+  },
+  "trollhewer": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "rare",
+    "weapon": "greatsword",
+    "attack": 86,
+    "magicAttack": 17,
+    "accuracy": 90,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_size",
+          "size": "large",
+          "percent": 20
+        }
+      ]
+    },
+    "price": 320
+  },
+  "vesper-mace": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "epic",
+    "weapon": "mace",
+    "attack": 99,
+    "magicAttack": 50,
+    "bonus": {
+      "spirit": 4,
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "undead",
+          "percent": 15
+        },
+        {
+          "type": "auto_cast",
+          "action": "holy-light",
+          "percent": 4
+        }
+      ]
+    },
+    "price": 720
+  },
+  "whisperreed": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "epic",
+    "weapon": "blowpipe",
+    "attack": 52,
+    "magicAttack": 10,
+    "accuracy": 100,
+    "bonus": {
+      "luck": 5,
+      "passives": [
+        {
+          "type": "status_chance",
+          "percent": 15
+        }
+      ]
+    },
+    "price": 720
+  },
+  "willow-bow": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 80,
+    "weapon": "bow",
+    "attack": 42,
+    "magicAttack": 8,
+    "accuracy": 100
+  },
+  "woodsman-axe": {
+    "slot": "right_hand",
+    "level": 1,
+    "rarity": "rare",
+    "weapon": "axe",
+    "attack": 96,
+    "magicAttack": 19,
+    "accuracy": 85,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "beast",
+          "percent": 20
+        }
+      ]
+    },
+    "price": 320
+  },
+  "yew-bow": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 1680,
+    "weapon": "bow",
+    "attack": 52,
+    "magicAttack": 10,
+    "accuracy": 100,
+    "criticalChance": 4
+  },
+  "yew-crossbow": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 1680,
+    "weapon": "crossbow",
+    "attack": 62,
+    "magicAttack": 12,
+    "accuracy": 95
+  },
+  "yew-staff": {
+    "slot": "right_hand",
+    "level": 1,
+    "price": 1680,
+    "weapon": "staff",
+    "attack": 20,
+    "magicAttack": 50,
+    "magicDefense": 3,
+    "criticalChance": 4
+  },
+  "bronze-round-shield": {
+    "slot": "left_hand",
+    "level": 1,
+    "price": 310,
+    "shield": "sturdy",
+    "defense": 5,
+    "magicDefense": 4
+  },
+  "bronze-tower-shield": {
+    "slot": "left_hand",
+    "level": 1,
+    "price": 310,
+    "shield": "heavy",
+    "defense": 7,
+    "magicDefense": 2
+  },
+  "copper-tower-shield": {
+    "slot": "left_hand",
+    "level": 1,
+    "price": 50,
+    "shield": "heavy",
+    "defense": 5,
+    "magicDefense": 2
+  },
+  "iron-buckler": {
+    "slot": "left_hand",
+    "level": 1,
+    "price": 1010,
+    "shield": "light",
+    "defense": 3,
+    "magicDefense": 2,
+    "evasion": 2
+  },
+  "iron-round-shield": {
+    "slot": "left_hand",
+    "level": 1,
+    "price": 1010,
+    "shield": "sturdy",
+    "defense": 5,
+    "magicDefense": 4
+  },
+  "iron-tower-shield": {
+    "slot": "left_hand",
+    "level": 1,
+    "price": 1010,
+    "shield": "heavy",
+    "defense": 7,
+    "magicDefense": 2
+  },
+  "leather-buckler": {
+    "slot": "left_hand",
+    "level": 1,
+    "price": 310,
+    "shield": "light",
+    "defense": 3,
+    "magicDefense": 2,
+    "evasion": 1
+  },
+  "oathbound-shield": {
+    "slot": "left_hand",
+    "level": 1,
+    "rarity": "epic",
+    "shield": "sturdy",
+    "defense": 8,
+    "magicDefense": 6,
+    "bonus": {
+      "passives": [
+        {
+          "type": "cast_when_hit",
+          "action": "cure",
+          "percent": 8
+        },
+        {
+          "type": "ranged_ward",
+          "percent": 10
+        }
+      ]
+    },
+    "price": 450
+  },
+  "spiked-buckler": {
+    "slot": "left_hand",
+    "level": 1,
+    "rarity": "rare",
+    "shield": "light",
+    "defense": 4,
+    "magicDefense": 3,
+    "evasion": 2,
+    "bonus": {
+      "passives": [
+        {
+          "type": "thorns",
+          "percent": 10
+        }
+      ]
+    },
+    "price": 200
+  },
+  "wicker-buckler": {
+    "slot": "left_hand",
+    "level": 1,
+    "price": 50,
+    "shield": "light",
+    "defense": 2,
+    "magicDefense": 2,
+    "evasion": 1
+  },
+  "wooden-round-shield": {
+    "slot": "left_hand",
+    "level": 1,
+    "price": 50,
+    "shield": "sturdy",
+    "defense": 4,
+    "magicDefense": 3
+  },
+  "bronze-helm": {
+    "slot": "head",
+    "level": 1,
+    "price": 230,
+    "armor": "metal",
+    "defense": 3,
+    "magicDefense": 1
+  },
+  "copper-helm": {
+    "slot": "head",
+    "level": 1,
+    "price": 40,
+    "armor": "metal",
+    "defense": 2,
+    "magicDefense": 1
+  },
+  "cotton-hood": {
+    "slot": "head",
+    "level": 1,
+    "price": 230,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 3
+  },
+  "hardened-cap": {
+    "slot": "head",
+    "level": 1,
+    "price": 760,
+    "armor": "leather",
+    "defense": 2,
+    "magicDefense": 2
+  },
+  "hide-cap": {
+    "slot": "head",
+    "level": 1,
+    "price": 40,
+    "armor": "leather",
+    "defense": 2,
+    "magicDefense": 1
+  },
+  "iron-helm": {
+    "slot": "head",
+    "level": 1,
+    "price": 760,
+    "armor": "metal",
+    "defense": 3,
+    "magicDefense": 1
+  },
+  "leather-cap": {
+    "slot": "head",
+    "level": 1,
+    "price": 230,
+    "armor": "leather",
+    "defense": 2,
+    "magicDefense": 2
+  },
+  "linen-hood": {
+    "slot": "head",
+    "level": 1,
+    "price": 40,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 2
+  },
+  "runed-hardened-cap": {
+    "slot": "head",
+    "level": 1,
+    "price": 830,
+    "armor": "leather",
+    "defense": 2,
+    "magicDefense": 2
+  },
+  "runed-iron-helm": {
+    "slot": "head",
+    "level": 1,
+    "price": 830,
+    "armor": "metal",
+    "defense": 2,
+    "magicDefense": 2
+  },
+  "runed-wool-hood": {
+    "slot": "head",
+    "level": 1,
+    "price": 830,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 4
+  },
+  "wool-hood": {
+    "slot": "head",
+    "level": 1,
+    "price": 760,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 3
+  },
+  "bronze-cuirass": {
+    "slot": "chest",
+    "level": 1,
+    "price": 360,
+    "armor": "metal",
+    "defense": 5,
+    "magicDefense": 2
+  },
+  "bulwark-mail": {
+    "slot": "chest",
+    "level": 1,
+    "rarity": "rare",
+    "armor": "metal",
+    "defense": 7,
+    "magicDefense": 3,
+    "bonus": {
+      "passives": [
+        {
+          "type": "race_ward",
+          "race": "humanoid",
+          "percent": 15
+        }
+      ]
+    },
+    "price": 240
+  },
+  "copper-cuirass": {
+    "slot": "chest",
+    "level": 1,
+    "price": 60,
+    "armor": "metal",
+    "defense": 4,
+    "magicDefense": 2
+  },
+  "cotton-robe": {
+    "slot": "chest",
+    "level": 1,
+    "price": 360,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 5
+  },
+  "hardened-jerkin": {
+    "slot": "chest",
+    "level": 1,
+    "price": 1180,
+    "armor": "leather",
+    "defense": 4,
+    "magicDefense": 3,
+    "evasion": 1
+  },
+  "hearth-robe": {
+    "slot": "chest",
+    "level": 1,
+    "rarity": "rare",
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 7,
+    "bonus": {
+      "passives": [
+        {
+          "type": "thrift",
+          "percent": 10
+        }
+      ]
+    },
+    "price": 240
+  },
+  "hide-jerkin": {
+    "slot": "chest",
+    "level": 1,
+    "price": 60,
+    "armor": "leather",
+    "defense": 3,
+    "magicDefense": 2
+  },
+  "iron-cuirass": {
+    "slot": "chest",
+    "level": 1,
+    "price": 1180,
+    "armor": "metal",
+    "defense": 5,
+    "magicDefense": 2
+  },
+  "leather-jerkin": {
+    "slot": "chest",
+    "level": 1,
+    "price": 360,
+    "armor": "leather",
+    "defense": 4,
+    "magicDefense": 3,
+    "evasion": 1
+  },
+  "linen-robe": {
+    "slot": "chest",
+    "level": 1,
+    "price": 60,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 4
+  },
+  "runed-hardened-jerkin": {
+    "slot": "chest",
+    "level": 1,
+    "price": 1300,
+    "armor": "leather",
+    "defense": 3,
+    "magicDefense": 4,
+    "evasion": 1
+  },
+  "runed-iron-cuirass": {
+    "slot": "chest",
+    "level": 1,
+    "price": 1300,
+    "armor": "metal",
+    "defense": 4,
+    "magicDefense": 4
+  },
+  "runed-wool-robe": {
+    "slot": "chest",
+    "level": 1,
+    "price": 1300,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 7
+  },
+  "scout-coat": {
+    "slot": "chest",
+    "level": 1,
+    "rarity": "rare",
+    "armor": "leather",
+    "defense": 5,
+    "magicDefense": 4,
+    "evasion": 1,
+    "bonus": {
+      "passives": [
+        {
+          "type": "ranged_ward",
+          "percent": 15
+        }
+      ]
+    },
+    "price": 240
+  },
+  "wool-robe": {
+    "slot": "chest",
+    "level": 1,
+    "price": 1180,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 5
+  },
+  "bronze-greaves": {
+    "slot": "legs",
+    "level": 1,
+    "price": 260,
+    "armor": "metal",
+    "defense": 4,
+    "magicDefense": 2
+  },
+  "copper-greaves": {
+    "slot": "legs",
+    "level": 1,
+    "price": 40,
+    "armor": "metal",
+    "defense": 3,
+    "magicDefense": 1
+  },
+  "cotton-trousers": {
+    "slot": "legs",
+    "level": 1,
+    "price": 260,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 4
+  },
+  "hardened-leggings": {
+    "slot": "legs",
+    "level": 1,
+    "price": 840,
+    "armor": "leather",
+    "defense": 3,
+    "magicDefense": 2
+  },
+  "hide-leggings": {
+    "slot": "legs",
+    "level": 1,
+    "price": 40,
+    "armor": "leather",
+    "defense": 2,
+    "magicDefense": 2
+  },
+  "iron-greaves": {
+    "slot": "legs",
+    "level": 1,
+    "price": 840,
+    "armor": "metal",
+    "defense": 4,
+    "magicDefense": 2
+  },
+  "leather-leggings": {
+    "slot": "legs",
+    "level": 1,
+    "price": 260,
+    "armor": "leather",
+    "defense": 3,
+    "magicDefense": 2
+  },
+  "linen-trousers": {
+    "slot": "legs",
+    "level": 1,
+    "price": 40,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 3
+  },
+  "runed-hardened-leggings": {
+    "slot": "legs",
+    "level": 1,
+    "price": 930,
+    "armor": "leather",
+    "defense": 2,
+    "magicDefense": 3
+  },
+  "runed-iron-greaves": {
+    "slot": "legs",
+    "level": 1,
+    "price": 930,
+    "armor": "metal",
+    "defense": 3,
+    "magicDefense": 3
+  },
+  "runed-wool-trousers": {
+    "slot": "legs",
+    "level": 1,
+    "price": 930,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 5
+  },
+  "wool-trousers": {
+    "slot": "legs",
+    "level": 1,
+    "price": 840,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 4
+  },
+  "bronze-boots": {
+    "slot": "feet",
+    "level": 1,
+    "price": 210,
+    "armor": "metal",
+    "defense": 3,
+    "magicDefense": 1
+  },
+  "copper-boots": {
+    "slot": "feet",
+    "level": 1,
+    "price": 30,
+    "armor": "metal",
+    "defense": 2,
+    "magicDefense": 1
+  },
+  "cotton-shoes": {
+    "slot": "feet",
+    "level": 1,
+    "price": 210,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 3
+  },
+  "hardened-boots": {
+    "slot": "feet",
+    "level": 1,
+    "price": 670,
+    "armor": "leather",
+    "defense": 2,
+    "magicDefense": 2
+  },
+  "hide-boots": {
+    "slot": "feet",
+    "level": 1,
+    "price": 30,
+    "armor": "leather",
+    "defense": 2,
+    "magicDefense": 1
+  },
+  "iron-boots": {
+    "slot": "feet",
+    "level": 1,
+    "price": 670,
+    "armor": "metal",
+    "defense": 3,
+    "magicDefense": 1
+  },
+  "leather-boots": {
+    "slot": "feet",
+    "level": 1,
+    "price": 210,
+    "armor": "leather",
+    "defense": 2,
+    "magicDefense": 2
+  },
+  "linen-shoes": {
+    "slot": "feet",
+    "level": 1,
+    "price": 30,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 2
+  },
+  "runed-hardened-boots": {
+    "slot": "feet",
+    "level": 1,
+    "price": 740,
+    "armor": "leather",
+    "defense": 2,
+    "magicDefense": 2
+  },
+  "runed-iron-boots": {
+    "slot": "feet",
+    "level": 1,
+    "price": 740,
+    "armor": "metal",
+    "defense": 2,
+    "magicDefense": 2
+  },
+  "runed-wool-shoes": {
+    "slot": "feet",
+    "level": 1,
+    "price": 740,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 4
+  },
+  "wool-shoes": {
+    "slot": "feet",
+    "level": 1,
+    "price": 670,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 3
+  },
+  "fur-cape": {
+    "slot": "cape",
+    "level": 1,
+    "price": 2020,
+    "defense": 2,
+    "magicDefense": 2,
+    "evasion": 1,
+    "rarity": "rare"
+  },
+  "storm-cape": {
+    "slot": "cape",
+    "level": 1,
+    "price": 4810,
+    "magicDefense": 3,
+    "elementBoost": {
+      "lightning": 20
+    },
+    "rarity": "rare"
+  },
+  "guard-ring": {
+    "slot": "accessory",
+    "level": 1,
+    "price": 2020,
+    "defense": 3,
+    "rarity": "rare"
+  },
+  "hare-foot-charm": {
+    "slot": "accessory",
+    "level": 1,
+    "rarity": "rare",
+    "bonus": {
+      "luck": 5,
+      "agility": 2
+    },
+    "price": 320
+  },
+  "lucky-charm": {
+    "slot": "accessory",
+    "level": 1,
+    "price": 620,
+    "criticalChance": 3,
+    "rarity": "rare"
+  },
+  "scholar-pendant": {
+    "slot": "accessory",
+    "level": 1,
+    "rarity": "rare",
+    "bonus": {
+      "mpPercent": 10,
+      "spirit": 2
+    },
+    "price": 320
+  },
+  "vigor-band": {
+    "slot": "accessory",
+    "level": 1,
+    "rarity": "rare",
+    "bonus": {
+      "hpPercent": 8
+    },
+    "price": 320
+  },
+  "ward-amulet": {
+    "slot": "accessory",
+    "level": 1,
+    "price": 4810,
+    "magicDefense": 5,
+    "rarity": "rare"
+  },
+  "cliffwatch-crossbow": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "rare",
+    "weapon": "crossbow",
+    "attack": 170,
+    "magicAttack": 34,
+    "accuracy": 90,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "winged_beast",
+          "percent": 20
+        }
+      ]
+    },
+    "price": 16040
+  },
+  "composite-bow": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 4010,
+    "weapon": "bow",
+    "attack": 89,
+    "magicAttack": 18,
+    "accuracy": 100
+  },
+  "composite-crossbow": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 4010,
+    "weapon": "crossbow",
+    "attack": 106,
+    "magicAttack": 21,
+    "accuracy": 90
+  },
+  "crimsonwake-axe": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "epic",
+    "weapon": "axe",
+    "attack": 274,
+    "magicAttack": 55,
+    "accuracy": 85,
+    "bonus": {
+      "passives": [
+        {
+          "type": "drain",
+          "hp": 6,
+          "mp": 0
+        },
+        {
+          "type": "triumph",
+          "hp": 4,
+          "mp": 0
+        }
+      ]
+    },
+    "price": 36090
+  },
+  "crystal-staff": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 4010,
+    "weapon": "staff",
+    "attack": 34,
+    "magicAttack": 85,
+    "magicDefense": 4
+  },
+  "darksteel-axe": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 7990,
+    "weapon": "axe",
+    "attack": 166,
+    "magicAttack": 33,
+    "accuracy": 85
+  },
+  "darksteel-dagger": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 7990,
+    "weapon": "dagger",
+    "attack": 77,
+    "magicAttack": 15,
+    "accuracy": 100,
+    "bonus": {
+      "agility": 10
+    }
+  },
+  "darksteel-greatsword": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 7990,
+    "weapon": "greatsword",
+    "attack": 149,
+    "magicAttack": 30,
+    "accuracy": 90
+  },
+  "darksteel-mace": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 7990,
+    "weapon": "mace",
+    "attack": 127,
+    "magicAttack": 64
+  },
+  "darksteel-spear": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 7990,
+    "weapon": "spear",
+    "attack": 133,
+    "magicAttack": 27,
+    "accuracy": 100
+  },
+  "darksteel-sword": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 7990,
+    "weapon": "sword",
+    "attack": 110,
+    "magicAttack": 22,
+    "accuracy": 100
+  },
+  "duskpetal": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "epic",
+    "weapon": "dagger",
+    "attack": 128,
+    "magicAttack": 26,
+    "accuracy": 100,
+    "bonus": {
+      "criticalDamage": 25,
+      "passives": [
+        {
+          "type": "drain",
+          "hp": 0,
+          "mp": 3
+        }
+      ],
+      "agility": 5
+    },
+    "price": 36090
+  },
+  "ember-blade": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 26050,
+    "weapon": "sword",
+    "attack": 183,
+    "magicAttack": 37,
+    "accuracy": 100,
+    "element": "fire",
+    "rarity": "epic",
+    "bonus": {
+      "passives": [
+        {
+          "type": "auto_cast",
+          "action": "fire-bolt",
+          "percent": 5
+        }
+      ]
+    }
+  },
+  "galeheart-bow": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 26050,
+    "weapon": "bow",
+    "attack": 192,
+    "magicAttack": 38,
+    "accuracy": 100,
+    "element": "wind",
+    "rarity": "epic",
+    "bonus": {
+      "passives": [
+        {
+          "type": "auto_cast",
+          "action": "wind-bolt",
+          "percent": 6
+        }
+      ]
+    }
+  },
+  "heartwood-blowpipe": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 14150,
+    "weapon": "blowpipe",
+    "attack": 64,
+    "magicAttack": 13,
+    "accuracy": 100,
+    "criticalChance": 4
+  },
+  "heartwood-bow": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 14150,
+    "weapon": "bow",
+    "attack": 112,
+    "magicAttack": 22,
+    "accuracy": 100,
+    "criticalChance": 4
+  },
+  "heartwood-crossbow": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 14150,
+    "weapon": "crossbow",
+    "attack": 133,
+    "magicAttack": 27,
+    "accuracy": 95
+  },
+  "ironwood-blowpipe": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 7990,
+    "weapon": "blowpipe",
+    "attack": 66,
+    "magicAttack": 13,
+    "accuracy": 100
+  },
+  "ironwood-bow": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 7990,
+    "weapon": "bow",
+    "attack": 116,
+    "magicAttack": 23,
+    "accuracy": 100
+  },
+  "ironwood-crossbow": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 7990,
+    "weapon": "crossbow",
+    "attack": 138,
+    "magicAttack": 28,
+    "accuracy": 90
+  },
+  "kingsfall": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "epic",
+    "weapon": "greatsword",
+    "attack": 247,
+    "magicAttack": 49,
+    "accuracy": 90,
+    "bonus": {
+      "criticalDamage": 15,
+      "passives": [
+        {
+          "type": "damage_vs_boss",
+          "percent": 15
+        }
+      ]
+    },
+    "price": 36090
+  },
+  "lacquered-blowpipe": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 4010,
+    "weapon": "blowpipe",
+    "attack": 51,
+    "magicAttack": 10,
+    "accuracy": 100
+  },
+  "lantern-maul": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "rare",
+    "weapon": "mace",
+    "attack": 156,
+    "magicAttack": 78,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "undead",
+          "percent": 20
+        }
+      ]
+    },
+    "price": 16040
+  },
+  "mistthorn": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "epic",
+    "weapon": "blowpipe",
+    "attack": 110,
+    "magicAttack": 22,
+    "accuracy": 100,
+    "bonus": {
+      "luck": 6,
+      "passives": [
+        {
+          "type": "status_chance",
+          "percent": 20
+        }
+      ]
+    },
+    "price": 36090
+  },
+  "moonwood-staff": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 7990,
+    "weapon": "staff",
+    "attack": 44,
+    "magicAttack": 110,
+    "magicDefense": 6
+  },
+  "ramhorn-axe": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "rare",
+    "weapon": "axe",
+    "attack": 204,
+    "magicAttack": 41,
+    "accuracy": 85,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "beast",
+          "percent": 20
+        }
+      ]
+    },
+    "price": 16040
+  },
+  "riverwatch-bow": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "rare",
+    "weapon": "bow",
+    "attack": 143,
+    "magicAttack": 29,
+    "accuracy": 100,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "reptile",
+          "percent": 20
+        }
+      ]
+    },
+    "price": 16040
+  },
+  "saintsbell": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "epic",
+    "weapon": "mace",
+    "attack": 210,
+    "magicAttack": 105,
+    "bonus": {
+      "spirit": 6,
+      "passives": [
+        {
+          "type": "auto_cast",
+          "action": "holy-light",
+          "percent": 6
+        }
+      ]
+    },
+    "price": 36090
+  },
+  "skyhook-spear": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "rare",
+    "weapon": "spear",
+    "attack": 163,
+    "magicAttack": 33,
+    "accuracy": 100,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "winged_beast",
+          "percent": 20
+        }
+      ]
+    },
+    "price": 16040
+  },
+  "starsteel-axe": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 14150,
+    "weapon": "axe",
+    "attack": 159,
+    "magicAttack": 32,
+    "accuracy": 90
+  },
+  "starsteel-dagger": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 14150,
+    "weapon": "dagger",
+    "attack": 74,
+    "magicAttack": 15,
+    "accuracy": 100,
+    "criticalChance": 4,
+    "bonus": {
+      "agility": 13
+    }
+  },
+  "starsteel-greatsword": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 14150,
+    "weapon": "greatsword",
+    "attack": 143,
+    "magicAttack": 29,
+    "accuracy": 95
+  },
+  "starsteel-mace": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 14150,
+    "weapon": "mace",
+    "attack": 122,
+    "magicAttack": 61,
+    "criticalChance": 4
+  },
+  "starsteel-spear": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 14150,
+    "weapon": "spear",
+    "attack": 128,
+    "magicAttack": 26,
+    "accuracy": 100,
+    "criticalChance": 4
+  },
+  "starsteel-sword": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 14150,
+    "weapon": "sword",
+    "attack": 106,
+    "magicAttack": 21,
+    "accuracy": 100,
+    "criticalChance": 4
+  },
+  "starwood-staff": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 14150,
+    "weapon": "staff",
+    "attack": 42,
+    "magicAttack": 106,
+    "magicDefense": 8,
+    "criticalChance": 4
+  },
+  "steel-axe": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 4010,
+    "weapon": "axe",
+    "attack": 128,
+    "magicAttack": 26,
+    "accuracy": 85
+  },
+  "steel-dagger": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 4010,
+    "weapon": "dagger",
+    "attack": 59,
+    "magicAttack": 12,
+    "accuracy": 100,
+    "bonus": {
+      "agility": 7
+    }
+  },
+  "steel-greatsword": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 4010,
+    "weapon": "greatsword",
+    "attack": 115,
+    "magicAttack": 23,
+    "accuracy": 90
+  },
+  "steel-mace": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 4010,
+    "weapon": "mace",
+    "attack": 98,
+    "magicAttack": 49
+  },
+  "steel-spear": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 4010,
+    "weapon": "spear",
+    "attack": 102,
+    "magicAttack": 20,
+    "accuracy": 100
+  },
+  "steel-sword": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 4010,
+    "weapon": "sword",
+    "attack": 85,
+    "magicAttack": 17,
+    "accuracy": 100
+  },
+  "stonesplitter": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "rare",
+    "weapon": "greatsword",
+    "attack": 184,
+    "magicAttack": 37,
+    "accuracy": 90,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "construct",
+          "percent": 25
+        }
+      ]
+    },
+    "price": 16040
+  },
+  "stormtine": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "epic",
+    "weapon": "spear",
+    "attack": 219,
+    "magicAttack": 44,
+    "accuracy": 100,
+    "bonus": {
+      "agility": 4,
+      "passives": [
+        {
+          "type": "auto_cast",
+          "action": "thunderbolt",
+          "percent": 5
+        }
+      ]
+    },
+    "price": 36090
+  },
+  "thunderlatch": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "epic",
+    "weapon": "crossbow",
+    "attack": 228,
+    "magicAttack": 46,
+    "accuracy": 90,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_boss",
+          "percent": 12
+        },
+        {
+          "type": "auto_cast",
+          "action": "thunderbolt",
+          "percent": 4
+        }
+      ]
+    },
+    "price": 36090
+  },
+  "tidecaller-staff": {
+    "slot": "right_hand",
+    "level": 15,
+    "price": 26050,
+    "weapon": "staff",
+    "attack": 73,
+    "magicAttack": 183,
+    "magicDefense": 8,
+    "elementBoost": {
+      "water": 15
+    },
+    "rarity": "epic",
+    "bonus": {
+      "passives": [
+        {
+          "type": "thrift",
+          "percent": 15
+        }
+      ]
+    }
+  },
+  "viper-fang": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "rare",
+    "weapon": "dagger",
+    "attack": 95,
+    "magicAttack": 19,
+    "accuracy": 100,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "reptile",
+          "percent": 20
+        }
+      ],
+      "agility": 5
+    },
+    "price": 16040
+  },
+  "viperreed": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "rare",
+    "weapon": "blowpipe",
+    "attack": 82,
+    "magicAttack": 16,
+    "accuracy": 100,
+    "bonus": {
+      "passives": [
+        {
+          "type": "status_chance",
+          "percent": 15
+        }
+      ]
+    },
+    "price": 16040
+  },
+  "windbreaker-sword": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "rare",
+    "weapon": "sword",
+    "attack": 136,
+    "magicAttack": 27,
+    "accuracy": 100,
+    "bonus": {
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "winged_beast",
+          "percent": 20
+        }
+      ]
+    },
+    "price": 16040
+  },
+  "windchime-staff": {
+    "slot": "right_hand",
+    "level": 15,
+    "rarity": "rare",
+    "weapon": "staff",
+    "attack": 54,
+    "magicAttack": 136,
+    "magicDefense": 3,
+    "elementBoost": {
+      "wind": 15
+    },
+    "price": 16040
+  },
+  "darksteel-buckler": {
+    "slot": "left_hand",
+    "level": 15,
+    "price": 4790,
+    "shield": "light",
+    "defense": 7,
+    "magicDefense": 5,
+    "evasion": 3
+  },
+  "darksteel-round-shield": {
+    "slot": "left_hand",
+    "level": 15,
+    "price": 4790,
+    "shield": "sturdy",
+    "defense": 11,
+    "magicDefense": 8
+  },
+  "darksteel-tower-shield": {
+    "slot": "left_hand",
+    "level": 15,
+    "price": 4790,
+    "shield": "heavy",
+    "defense": 15,
+    "magicDefense": 5
+  },
+  "ravine-buckler": {
+    "slot": "left_hand",
+    "level": 15,
+    "rarity": "rare",
+    "shield": "light",
+    "defense": 8,
+    "magicDefense": 6,
+    "evasion": 3,
+    "bonus": {
+      "passives": [
+        {
+          "type": "ranged_ward",
+          "percent": 15
+        }
+      ]
+    },
+    "price": 9640
+  },
+  "starsteel-buckler": {
+    "slot": "left_hand",
+    "level": 15,
+    "price": 8490,
+    "shield": "light",
+    "defense": 6,
+    "magicDefense": 5,
+    "evasion": 3
+  },
+  "starsteel-round-shield": {
+    "slot": "left_hand",
+    "level": 15,
+    "price": 8490,
+    "shield": "sturdy",
+    "defense": 10,
+    "magicDefense": 8
+  },
+  "starsteel-tower-shield": {
+    "slot": "left_hand",
+    "level": 15,
+    "price": 8490,
+    "shield": "heavy",
+    "defense": 15,
+    "magicDefense": 5
+  },
+  "steel-buckler": {
+    "slot": "left_hand",
+    "level": 15,
+    "price": 2410,
+    "shield": "light",
+    "defense": 5,
+    "magicDefense": 4,
+    "evasion": 2
+  },
+  "steel-round-shield": {
+    "slot": "left_hand",
+    "level": 15,
+    "price": 2410,
+    "shield": "sturdy",
+    "defense": 8,
+    "magicDefense": 6
+  },
+  "steel-tower-shield": {
+    "slot": "left_hand",
+    "level": 15,
+    "price": 2410,
+    "shield": "heavy",
+    "defense": 12,
+    "magicDefense": 4
+  },
+  "wardstone-shield": {
+    "slot": "left_hand",
+    "level": 15,
+    "rarity": "epic",
+    "shield": "heavy",
+    "defense": 25,
+    "magicDefense": 8,
+    "bonus": {
+      "passives": [
+        {
+          "type": "cast_when_hit",
+          "action": "regen",
+          "percent": 8
+        },
+        {
+          "type": "thorns",
+          "percent": 10
+        }
+      ]
+    },
+    "price": 21690
+  },
+  "crocodile-cap": {
+    "slot": "head",
+    "level": 15,
+    "price": 3590,
+    "armor": "leather",
+    "defense": 5,
+    "magicDefense": 4
+  },
+  "darksteel-helm": {
+    "slot": "head",
+    "level": 15,
+    "price": 3590,
+    "armor": "metal",
+    "defense": 7,
+    "magicDefense": 3
+  },
+  "moonweave-hood": {
+    "slot": "head",
+    "level": 15,
+    "price": 3590,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 7
+  },
+  "ramguard-helm": {
+    "slot": "head",
+    "level": 15,
+    "rarity": "rare",
+    "armor": "metal",
+    "defense": 8,
+    "magicDefense": 3,
+    "bonus": {
+      "vitality": 2
+    },
+    "price": 7920
+  },
+  "runed-crocodile-cap": {
+    "slot": "head",
+    "level": 15,
+    "price": 3950,
+    "armor": "leather",
+    "defense": 3,
+    "magicDefense": 5
+  },
+  "runed-darksteel-helm": {
+    "slot": "head",
+    "level": 15,
+    "price": 3950,
+    "armor": "metal",
+    "defense": 5,
+    "magicDefense": 5
+  },
+  "runed-moonweave-hood": {
+    "slot": "head",
+    "level": 15,
+    "price": 3950,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 9
+  },
+  "runed-silk-hood": {
+    "slot": "head",
+    "level": 15,
+    "price": 1980,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 7
+  },
+  "runed-starsteel-helm": {
+    "slot": "head",
+    "level": 15,
+    "price": 7010,
+    "armor": "metal",
+    "defense": 5,
+    "magicDefense": 5
+  },
+  "runed-starweave-hood": {
+    "slot": "head",
+    "level": 15,
+    "price": 7010,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 9
+  },
+  "runed-steel-helm": {
+    "slot": "head",
+    "level": 15,
+    "price": 1980,
+    "armor": "metal",
+    "defense": 4,
+    "magicDefense": 4
+  },
+  "runed-studded-cap": {
+    "slot": "head",
+    "level": 15,
+    "price": 1980,
+    "armor": "leather",
+    "defense": 3,
+    "magicDefense": 4
+  },
+  "runed-wyvern-cap": {
+    "slot": "head",
+    "level": 15,
+    "price": 7010,
+    "armor": "leather",
+    "defense": 3,
+    "magicDefense": 5
+  },
+  "silk-hood": {
+    "slot": "head",
+    "level": 15,
+    "price": 1800,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 5
+  },
+  "starsteel-helm": {
+    "slot": "head",
+    "level": 15,
+    "price": 6370,
+    "armor": "metal",
+    "defense": 6,
+    "magicDefense": 3
+  },
+  "starweave-hood": {
+    "slot": "head",
+    "level": 15,
+    "price": 6370,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 6
+  },
+  "steel-helm": {
+    "slot": "head",
+    "level": 15,
+    "price": 1800,
+    "armor": "metal",
+    "defense": 5,
+    "magicDefense": 2
+  },
+  "studded-cap": {
+    "slot": "head",
+    "level": 15,
+    "price": 1800,
+    "armor": "leather",
+    "defense": 4,
+    "magicDefense": 3
+  },
+  "tidesage-hood": {
+    "slot": "head",
+    "level": 15,
+    "rarity": "rare",
+    "armor": "fabric",
+    "defense": 3,
+    "magicDefense": 8,
+    "bonus": {
+      "magic": 2
+    },
+    "price": 7920
+  },
+  "windrunner-cap": {
+    "slot": "head",
+    "level": 15,
+    "rarity": "rare",
+    "armor": "leather",
+    "defense": 6,
+    "magicDefense": 5,
+    "evasion": 2,
+    "bonus": {
+      "agility": 2
+    },
+    "price": 7920
+  },
+  "wyvern-cap": {
+    "slot": "head",
+    "level": 15,
+    "price": 6370,
+    "armor": "leather",
+    "defense": 5,
+    "magicDefense": 4
+  },
+  "crocodile-jerkin": {
+    "slot": "chest",
+    "level": 15,
+    "price": 5590,
+    "armor": "leather",
+    "defense": 8,
+    "magicDefense": 7,
+    "evasion": 2
+  },
+  "darksteel-cuirass": {
+    "slot": "chest",
+    "level": 15,
+    "price": 5590,
+    "armor": "metal",
+    "defense": 12,
+    "magicDefense": 5
+  },
+  "moonweave-robe": {
+    "slot": "chest",
+    "level": 15,
+    "price": 5590,
+    "armor": "fabric",
+    "defense": 4,
+    "magicDefense": 12
+  },
+  "ramguard-plate": {
+    "slot": "chest",
+    "level": 15,
+    "rarity": "rare",
+    "armor": "metal",
+    "defense": 15,
+    "magicDefense": 6,
+    "bonus": {
+      "vitality": 2
+    },
+    "price": 12360
+  },
+  "runed-crocodile-jerkin": {
+    "slot": "chest",
+    "level": 15,
+    "price": 6150,
+    "armor": "leather",
+    "defense": 6,
+    "magicDefense": 9,
+    "evasion": 2
+  },
+  "runed-darksteel-cuirass": {
+    "slot": "chest",
+    "level": 15,
+    "price": 6150,
+    "armor": "metal",
+    "defense": 9,
+    "magicDefense": 9
+  },
+  "runed-moonweave-robe": {
+    "slot": "chest",
+    "level": 15,
+    "price": 6150,
+    "armor": "fabric",
+    "defense": 3,
+    "magicDefense": 17
+  },
+  "runed-silk-robe": {
+    "slot": "chest",
+    "level": 15,
+    "price": 3090,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 13
+  },
+  "runed-starsteel-cuirass": {
+    "slot": "chest",
+    "level": 15,
+    "price": 10900,
+    "armor": "metal",
+    "defense": 9,
+    "magicDefense": 9
+  },
+  "runed-starweave-robe": {
+    "slot": "chest",
+    "level": 15,
+    "price": 10900,
+    "armor": "fabric",
+    "defense": 3,
+    "magicDefense": 16
+  },
+  "runed-steel-cuirass": {
+    "slot": "chest",
+    "level": 15,
+    "price": 3090,
+    "armor": "metal",
+    "defense": 7,
+    "magicDefense": 7
+  },
+  "runed-studded-jerkin": {
+    "slot": "chest",
+    "level": 15,
+    "price": 3090,
+    "armor": "leather",
+    "defense": 5,
+    "magicDefense": 7,
+    "evasion": 2
+  },
+  "runed-wyvern-jerkin": {
+    "slot": "chest",
+    "level": 15,
+    "price": 10900,
+    "armor": "leather",
+    "defense": 6,
+    "magicDefense": 9,
+    "evasion": 3
+  },
+  "silk-robe": {
+    "slot": "chest",
+    "level": 15,
+    "price": 2810,
+    "armor": "fabric",
+    "defense": 3,
+    "magicDefense": 9
+  },
+  "starsteel-cuirass": {
+    "slot": "chest",
+    "level": 15,
+    "price": 9910,
+    "armor": "metal",
+    "defense": 11,
+    "magicDefense": 5
+  },
+  "starweave-robe": {
+    "slot": "chest",
+    "level": 15,
+    "price": 9910,
+    "armor": "fabric",
+    "defense": 4,
+    "magicDefense": 11
+  },
+  "steel-cuirass": {
+    "slot": "chest",
+    "level": 15,
+    "price": 2810,
+    "armor": "metal",
+    "defense": 9,
+    "magicDefense": 4
+  },
+  "studded-jerkin": {
+    "slot": "chest",
+    "level": 15,
+    "price": 2810,
+    "armor": "leather",
+    "defense": 6,
+    "magicDefense": 5,
+    "evasion": 2
+  },
+  "tidesage-robe": {
+    "slot": "chest",
+    "level": 15,
+    "rarity": "rare",
+    "armor": "fabric",
+    "defense": 5,
+    "magicDefense": 15,
+    "bonus": {
+      "magic": 2
+    },
+    "price": 12360
+  },
+  "windrunner-jerkin": {
+    "slot": "chest",
+    "level": 15,
+    "rarity": "rare",
+    "armor": "leather",
+    "defense": 10,
+    "magicDefense": 8,
+    "evasion": 2,
+    "bonus": {
+      "agility": 2
+    },
+    "price": 12360
+  },
+  "wyvern-jerkin": {
+    "slot": "chest",
+    "level": 15,
+    "price": 9910,
+    "armor": "leather",
+    "defense": 8,
+    "magicDefense": 6,
+    "evasion": 3
+  },
+  "crocodile-leggings": {
+    "slot": "legs",
+    "level": 15,
+    "price": 3990,
+    "armor": "leather",
+    "defense": 6,
+    "magicDefense": 5
+  },
+  "darksteel-greaves": {
+    "slot": "legs",
+    "level": 15,
+    "price": 3990,
+    "armor": "metal",
+    "defense": 8,
+    "magicDefense": 3
+  },
+  "moonweave-trousers": {
+    "slot": "legs",
+    "level": 15,
+    "price": 3990,
+    "armor": "fabric",
+    "defense": 3,
+    "magicDefense": 8
+  },
+  "ramguard-greaves": {
+    "slot": "legs",
+    "level": 15,
+    "rarity": "rare",
+    "armor": "metal",
+    "defense": 10,
+    "magicDefense": 4,
+    "bonus": {
+      "vitality": 2
+    },
+    "price": 8840
+  },
+  "runed-crocodile-leggings": {
+    "slot": "legs",
+    "level": 15,
+    "price": 4390,
+    "armor": "leather",
+    "defense": 4,
+    "magicDefense": 7
+  },
+  "runed-darksteel-greaves": {
+    "slot": "legs",
+    "level": 15,
+    "price": 4390,
+    "armor": "metal",
+    "defense": 6,
+    "magicDefense": 7
+  },
+  "runed-moonweave-trousers": {
+    "slot": "legs",
+    "level": 15,
+    "price": 4390,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 12
+  },
+  "runed-silk-trousers": {
+    "slot": "legs",
+    "level": 15,
+    "price": 2210,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 9
+  },
+  "runed-starsteel-greaves": {
+    "slot": "legs",
+    "level": 15,
+    "price": 7780,
+    "armor": "metal",
+    "defense": 6,
+    "magicDefense": 6
+  },
+  "runed-starweave-trousers": {
+    "slot": "legs",
+    "level": 15,
+    "price": 7780,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 11
+  },
+  "runed-steel-greaves": {
+    "slot": "legs",
+    "level": 15,
+    "price": 2210,
+    "armor": "metal",
+    "defense": 5,
+    "magicDefense": 5
+  },
+  "runed-studded-leggings": {
+    "slot": "legs",
+    "level": 15,
+    "price": 2210,
+    "armor": "leather",
+    "defense": 3,
+    "magicDefense": 5
+  },
+  "runed-wyvern-leggings": {
+    "slot": "legs",
+    "level": 15,
+    "price": 7780,
+    "armor": "leather",
+    "defense": 4,
+    "magicDefense": 6
+  },
+  "silk-trousers": {
+    "slot": "legs",
+    "level": 15,
+    "price": 2000,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 6
+  },
+  "starsteel-greaves": {
+    "slot": "legs",
+    "level": 15,
+    "price": 7080,
+    "armor": "metal",
+    "defense": 8,
+    "magicDefense": 3
+  },
+  "starweave-trousers": {
+    "slot": "legs",
+    "level": 15,
+    "price": 7080,
+    "armor": "fabric",
+    "defense": 3,
+    "magicDefense": 8
+  },
+  "steel-greaves": {
+    "slot": "legs",
+    "level": 15,
+    "price": 2000,
+    "armor": "metal",
+    "defense": 6,
+    "magicDefense": 3
+  },
+  "studded-leggings": {
+    "slot": "legs",
+    "level": 15,
+    "price": 2000,
+    "armor": "leather",
+    "defense": 5,
+    "magicDefense": 4
+  },
+  "tidesage-trousers": {
+    "slot": "legs",
+    "level": 15,
+    "rarity": "rare",
+    "armor": "fabric",
+    "defense": 4,
+    "magicDefense": 10,
+    "bonus": {
+      "magic": 2
+    },
+    "price": 8840
+  },
+  "windrunner-leggings": {
+    "slot": "legs",
+    "level": 15,
+    "rarity": "rare",
+    "armor": "leather",
+    "defense": 7,
+    "magicDefense": 6,
+    "evasion": 2,
+    "bonus": {
+      "agility": 2
+    },
+    "price": 8840
+  },
+  "wyvern-leggings": {
+    "slot": "legs",
+    "level": 15,
+    "price": 7080,
+    "armor": "leather",
+    "defense": 6,
+    "magicDefense": 4
+  },
+  "crocodile-boots": {
+    "slot": "feet",
+    "level": 15,
+    "price": 3200,
+    "armor": "leather",
+    "defense": 5,
+    "magicDefense": 4
+  },
+  "darksteel-boots": {
+    "slot": "feet",
+    "level": 15,
+    "price": 3200,
+    "armor": "metal",
+    "defense": 7,
+    "magicDefense": 3
+  },
+  "moonweave-shoes": {
+    "slot": "feet",
+    "level": 15,
+    "price": 3200,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 7
+  },
+  "ramguard-boots": {
+    "slot": "feet",
+    "level": 15,
+    "rarity": "rare",
+    "armor": "metal",
+    "defense": 8,
+    "magicDefense": 3,
+    "bonus": {
+      "vitality": 2
+    },
+    "price": 7040
+  },
+  "runed-crocodile-boots": {
+    "slot": "feet",
+    "level": 15,
+    "price": 3510,
+    "armor": "leather",
+    "defense": 3,
+    "magicDefense": 5
+  },
+  "runed-darksteel-boots": {
+    "slot": "feet",
+    "level": 15,
+    "price": 3510,
+    "armor": "metal",
+    "defense": 5,
+    "magicDefense": 5
+  },
+  "runed-moonweave-shoes": {
+    "slot": "feet",
+    "level": 15,
+    "price": 3510,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 9
+  },
+  "runed-silk-shoes": {
+    "slot": "feet",
+    "level": 15,
+    "price": 1760,
+    "armor": "fabric",
+    "defense": 1,
+    "magicDefense": 7
+  },
+  "runed-starsteel-boots": {
+    "slot": "feet",
+    "level": 15,
+    "price": 6230,
+    "armor": "metal",
+    "defense": 5,
+    "magicDefense": 5
+  },
+  "runed-starweave-shoes": {
+    "slot": "feet",
+    "level": 15,
+    "price": 6230,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 9
+  },
+  "runed-steel-boots": {
+    "slot": "feet",
+    "level": 15,
+    "price": 1760,
+    "armor": "metal",
+    "defense": 4,
+    "magicDefense": 4
+  },
+  "runed-studded-boots": {
+    "slot": "feet",
+    "level": 15,
+    "price": 1760,
+    "armor": "leather",
+    "defense": 3,
+    "magicDefense": 4
+  },
+  "runed-wyvern-boots": {
+    "slot": "feet",
+    "level": 15,
+    "price": 6230,
+    "armor": "leather",
+    "defense": 3,
+    "magicDefense": 5
+  },
+  "silk-shoes": {
+    "slot": "feet",
+    "level": 15,
+    "price": 1600,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 5
+  },
+  "starsteel-boots": {
+    "slot": "feet",
+    "level": 15,
+    "price": 5660,
+    "armor": "metal",
+    "defense": 6,
+    "magicDefense": 3
+  },
+  "starweave-shoes": {
+    "slot": "feet",
+    "level": 15,
+    "price": 5660,
+    "armor": "fabric",
+    "defense": 2,
+    "magicDefense": 6
+  },
+  "steel-boots": {
+    "slot": "feet",
+    "level": 15,
+    "price": 1600,
+    "armor": "metal",
+    "defense": 5,
+    "magicDefense": 2
+  },
+  "studded-boots": {
+    "slot": "feet",
+    "level": 15,
+    "price": 1600,
+    "armor": "leather",
+    "defense": 4,
+    "magicDefense": 3
+  },
+  "tidesage-shoes": {
+    "slot": "feet",
+    "level": 15,
+    "rarity": "rare",
+    "armor": "fabric",
+    "defense": 3,
+    "magicDefense": 8,
+    "bonus": {
+      "magic": 2
+    },
+    "price": 7040
+  },
+  "windrunner-boots": {
+    "slot": "feet",
+    "level": 15,
+    "rarity": "rare",
+    "armor": "leather",
+    "defense": 6,
+    "magicDefense": 5,
+    "evasion": 2,
+    "bonus": {
+      "agility": 2
+    },
+    "price": 7040
+  },
+  "wyvern-boots": {
+    "slot": "feet",
+    "level": 15,
+    "price": 5660,
+    "armor": "leather",
+    "defense": 5,
+    "magicDefense": 4
+  },
+  "ember-cape": {
+    "slot": "cape",
+    "level": 15,
+    "price": 9590,
+    "magicDefense": 4,
+    "elementBoost": {
+      "fire": 20
+    },
+    "rarity": "rare"
+  },
+  "harpy-plume": {
+    "slot": "cape",
+    "level": 15,
+    "rarity": "rare",
+    "bonus": {
+      "agility": 3,
+      "passives": [
+        {
+          "type": "ranged_ward",
+          "percent": 10
+        }
+      ]
+    },
+    "price": 16000
+  },
+  "shadow-cape": {
+    "slot": "cape",
+    "level": 15,
+    "price": 16980,
+    "defense": 4,
+    "magicDefense": 4,
+    "evasion": 4,
+    "rarity": "rare"
+  },
+  "flame-ring": {
+    "slot": "accessory",
+    "level": 15,
+    "price": 16980,
+    "criticalChance": 3,
+    "elementBoost": {
+      "fire": 15
+    },
+    "rarity": "rare"
+  },
+  "hunter-sigil": {
+    "slot": "accessory",
+    "level": 15,
+    "rarity": "rare",
+    "bonus": {
+      "precision": 5,
+      "passives": [
+        {
+          "type": "damage_vs_race",
+          "race": "beast",
+          "percent": 10
+        }
+      ]
+    },
+    "price": 16000
+  },
+  "troll-knuckle": {
+    "slot": "accessory",
+    "level": 15,
+    "rarity": "rare",
+    "bonus": {
+      "strength": 5,
+      "hpPercent": 5
+    },
+    "price": 16000
+  },
+  "water-amulet": {
+    "slot": "accessory",
+    "level": 15,
+    "price": 9590,
+    "magicDefense": 3,
+    "elementBoost": {
+      "water": 20
+    },
+    "rarity": "rare"
+  }
 }

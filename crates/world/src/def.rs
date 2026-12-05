@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ids::{
     ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, LootId, MonsterId, NodeId,
-    Position, QuestId, QuestItemId, RegionId, ShopId, ToolId,
+    Position, QuestId, QuestItemId, RegionId, SetId, ShopId, ToolId,
 };
 
 /// Everything in `content/world/`.
@@ -40,6 +40,8 @@ pub struct WorldDef {
     pub shops: BTreeMap<ShopId, ShopDef>,
     /// Weapons, armor, shields, capes and accessories.
     pub equipment: BTreeMap<EquipmentId, EquipmentDef>,
+    /// Sets of pieces, by id: worn together, they give their bonus.
+    pub sets: BTreeMap<SetId, SetDef>,
     /// What monsters leave that is only worth selling
     /// (`content/world/loot.json`).
     pub loot: BTreeMap<LootId, LootDef>,
@@ -674,10 +676,10 @@ pub struct MasteryStart {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ClassDef {
-    /// Max HP at level 1 and at level 99, before Vitality raises it.
-    pub hp: [u32; 2],
-    /// Max MP at level 1 and at level 99, before Spirit raises it.
-    pub mp: [u32; 2],
+    /// How its max HP grows: with the level and with Vitality.
+    pub hp: Pool,
+    /// How its max MP grows: with the level and with Spirit.
+    pub mp: Pool,
     /// What the class gives on its own at level 99 (about 100, 100, 75, 75,
     /// 60, 50, 40): every level adds its share, no points spent.
     pub curve: Targets,
@@ -702,6 +704,56 @@ pub struct ClassDef {
     /// kinds and weapon kinds.
     #[serde(default)]
     pub gear: ClassGear,
+}
+
+/// How a class's max HP or MP grows (`PLAN.md`, HP e MP):
+/// `base + level × levelⁿ + attribute × weight × multiplier`, with Vitality
+/// for HP and Spirit for MP (see `progression::max_of`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Pool {
+    /// What it has at level 0 with no Vitality (or Spirit).
+    pub base: Hundredths,
+    /// How much each step of the level curve adds.
+    pub level: Hundredths,
+    /// How much each point of Vitality (or Spirit) is worth to the class,
+    /// on top of the pool's own weight.
+    pub multiplier: Hundredths,
+}
+
+/// A number with up to two decimals, written as one in the content
+/// (`10.25`) and kept as hundredths (1025), so classes compare exactly.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(try_from = "f64", into = "f64")]
+pub struct Hundredths(u32);
+
+impl Hundredths {
+    /// The number as a float, for formulas with a fractional power.
+    #[must_use]
+    pub fn value(self) -> f64 {
+        f64::from(self.0) / 100.0
+    }
+}
+
+impl TryFrom<f64> for Hundredths {
+    type Error = String;
+
+    /// Reads a number from 0 up, with at most two decimals.
+    fn try_from(number: f64) -> Result<Self, Self::Error> {
+        let hundredths = utils::numbers::round_to_u32(number * 100.0);
+        if number < 0.0 || (f64::from(hundredths) - number * 100.0).abs() > 1e-6 {
+            return Err(format!(
+                "expected a number from 0 with at most two decimals, got {number}"
+            ));
+        }
+        Ok(Self(hundredths))
+    }
+}
+
+impl From<Hundredths> for f64 {
+    fn from(number: Hundredths) -> Self {
+        number.value()
+    }
 }
 
 /// The equipment a class may wear (`PLAN.md`, Equipamento).
@@ -751,9 +803,13 @@ pub struct HeroDef {
     #[serde(default)]
     pub mastery: MasteryStart,
     /// The skills it fights with as a guest, each at level 1, unless the
-    /// scene that brings it names others.
+    /// scene that brings it names others; on top of its Mastery.
     #[serde(default)]
     pub guest_skills: Vec<ActionId>,
+    /// How it fights when nobody commands it (a guest), instead of its
+    /// class's gambits; empty: the class's.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gambits: Vec<Gambit>,
 }
 
 /// A monster kind.
@@ -1028,6 +1084,93 @@ pub enum ShieldKind {
     Light,
 }
 
+/// What a piece (or a whole set) gives on top of its own numbers
+/// (`PLAN.md`, Efeitos de equipamento).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields, default)]
+pub struct GearBonus {
+    /// Strength.
+    pub strength: u16,
+    /// Dexterity.
+    pub dexterity: u16,
+    /// Agility (a dagger's lightness).
+    pub agility: u16,
+    /// Vitality.
+    pub vitality: u16,
+    /// Magic.
+    pub magic: u16,
+    /// Spirit.
+    pub spirit: u16,
+    /// Luck.
+    pub luck: u16,
+    /// Max HP, percent.
+    pub hp_percent: u8,
+    /// Max MP, percent.
+    pub mp_percent: u8,
+    /// Critical damage, percent on top of the base.
+    pub critical_damage: u8,
+    /// Points added to the weapon's hit chance.
+    pub precision: u8,
+    /// What it does in battle (damage against a race, an action set off on
+    /// a hit…), as the engine reads it.
+    pub passives: Vec<engine::Passive>,
+}
+
+impl GearBonus {
+    /// Whether it gives nothing.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// Its numbers by name (`strength`… `luck`, `hpPercent`, `mpPercent`,
+    /// `criticalDamage`, `precision`), the non-zero ones.
+    #[must_use]
+    pub fn stats(&self) -> Vec<(&'static str, u16)> {
+        [
+            ("strength", self.strength),
+            ("dexterity", self.dexterity),
+            ("agility", self.agility),
+            ("vitality", self.vitality),
+            ("magic", self.magic),
+            ("spirit", self.spirit),
+            ("luck", self.luck),
+            ("hpPercent", u16::from(self.hp_percent)),
+            ("mpPercent", u16::from(self.mp_percent)),
+            ("criticalDamage", u16::from(self.critical_damage)),
+            ("precision", u16::from(self.precision)),
+        ]
+        .into_iter()
+        .filter(|&(_, value)| value > 0)
+        .collect()
+    }
+
+    /// Its attributes, in the game's order (Strength to Luck).
+    #[must_use]
+    pub fn attributes(&self) -> [u16; 7] {
+        [
+            self.strength,
+            self.dexterity,
+            self.agility,
+            self.vitality,
+            self.magic,
+            self.spirit,
+            self.luck,
+        ]
+    }
+}
+
+/// Pieces that together give more (`content/world/sets.json`): worn all at
+/// once, the set's bonus joins theirs.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SetDef {
+    /// The pieces, at least two.
+    pub pieces: Vec<EquipmentId>,
+    /// What the whole set gives.
+    pub bonus: GearBonus,
+}
+
 /// A piece of equipment. Who may wear it follows from its kind (weapon,
 /// armor, shield) and the class's [`ClassDef`] gear; capes and accessories
 /// fit anyone.
@@ -1044,9 +1187,12 @@ pub struct EquipmentDef {
     /// An armor piece's kind (head, chest, legs, feet).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub armor: Option<ArmorKind>,
-    /// Weapon attack.
+    /// Weapon Attack (Atk): neutral blows and technics.
     #[serde(default)]
     pub attack: u16,
+    /// Weapon Magic Attack (M.Atk): spells and elemental basic attacks.
+    #[serde(default)]
+    pub magic_attack: u16,
     /// Weapon hit chance in percent; 95 when absent.
     #[serde(default)]
     pub accuracy: Option<u8>,
@@ -1062,6 +1208,10 @@ pub struct EquipmentDef {
     /// Armor evasion in percent.
     #[serde(default)]
     pub evasion: u8,
+    /// What else it gives its wearer: attributes, max HP and MP, critical
+    /// damage, precision and passives.
+    #[serde(default, skip_serializing_if = "GearBonus::is_empty")]
+    pub bonus: GearBonus,
     /// Extra damage dealt with an element, in percent (a cape that
     /// strengthens lightning).
     #[serde(default)]
@@ -1079,6 +1229,29 @@ pub struct EquipmentDef {
     /// How rare it is (its color).
     #[serde(default)]
     pub rarity: engine::Rarity,
+}
+
+impl EquipmentDef {
+    /// Its numbers by name (`attack`, `magicAttack`, `defense`,
+    /// `magicDefense`, `evasion`, `criticalChance`, `accuracy` and its
+    /// bonus's), the non-zero ones.
+    #[must_use]
+    pub fn stats(&self) -> BTreeMap<String, u16> {
+        [
+            ("attack", self.attack),
+            ("magicAttack", self.magic_attack),
+            ("defense", self.defense),
+            ("magicDefense", self.magic_defense),
+            ("evasion", u16::from(self.evasion)),
+            ("criticalChance", u16::from(self.critical_chance)),
+            ("accuracy", self.accuracy.map_or(0, u16::from)),
+        ]
+        .into_iter()
+        .filter(|&(_, value)| value > 0)
+        .chain(self.bonus.stats())
+        .map(|(name, value)| (name.to_owned(), value))
+        .collect()
+    }
 }
 
 #[cfg(test)]

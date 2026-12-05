@@ -3,11 +3,27 @@
     "party": [
       {
         "hero": "tauryen",
-        "level": 20
+        "level": 20,
+        "gear": {
+          "right_hand": "darksteel-sword",
+          "left_hand": "steel-round-shield",
+          "head": "steel-helm",
+          "chest": "darksteel-cuirass",
+          "legs": "steel-greaves",
+          "feet": "darksteel-boots"
+        }
       },
       {
         "hero": "lyra",
-        "level": 20
+        "level": 20,
+        "gear": {
+          "right_hand": "ironwood-bow",
+          "left_hand": "steel-buckler",
+          "head": "studded-cap",
+          "chest": "crocodile-jerkin",
+          "legs": "studded-leggings",
+          "feet": "crocodile-boots"
+        }
       },
       {
         "hero": "merrick",

@@ -15,7 +15,7 @@ use crate::ids::{
     RegionId, ShopId, ToolId,
 };
 use crate::save::GameMode;
-use crate::{ShopGood, progression};
+use crate::{ShopGood, World, progression};
 
 /// Everything the game screen shows.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
@@ -326,11 +326,12 @@ pub struct HeroView {
 pub struct HeroStatsView {
     /// The Attack of the hero's blows ([`engine::Stats::attack`]).
     pub attack: u32,
-    /// Vitality + armor.
+    /// Half the Vitality and twice the armor ([`engine::Stats::defense`]).
     pub defense: u16,
     /// The Attack of the hero's spells ([`engine::Stats::magic_attack`]).
     pub magic_attack: u32,
-    /// Spirit + armor.
+    /// Half the Spirit and twice the armor
+    /// ([`engine::Stats::magic_defense`]).
     pub magic_defense: u16,
     /// ATB speed, evasion.
     pub agility: u16,
@@ -361,22 +362,56 @@ pub struct PieceView {
     pub armor: Option<crate::def::ArmorKind>,
     /// A shield's kind.
     pub shield: Option<crate::def::ShieldKind>,
+    /// What it does in battle (damage against a race, an action set off on
+    /// a hit…).
+    pub passives: Vec<engine::Passive>,
+    /// The set it belongs to, if any.
+    pub set: Option<SetView>,
+}
+
+/// A set of pieces and what it gives worn whole.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SetView {
+    /// Its id (name: `set-<id>`).
+    pub id: String,
+    /// Its pieces (names: `equipment-<id>`).
+    pub pieces: Vec<EquipmentId>,
+    /// What the whole set adds, by name (as a piece's bonus).
+    pub stats: BTreeMap<String, u16>,
+    /// What the whole set does in battle.
+    pub passives: Vec<engine::Passive>,
+}
+
+impl SetView {
+    /// The set `piece` belongs to.
+    #[must_use]
+    pub fn of_piece(world: &World, piece: &EquipmentId) -> Option<Self> {
+        let (id, set) = world
+            .map
+            .sets
+            .iter()
+            .find(|(_, set)| set.pieces.contains(piece))?;
+        Some(Self {
+            id: id.to_string(),
+            pieces: set.pieces.clone(),
+            stats: set
+                .bonus
+                .stats()
+                .into_iter()
+                .map(|(name, value)| (name.to_owned(), value))
+                .collect(),
+            passives: set.bonus.passives.clone(),
+        })
+    }
 }
 
 impl PieceView {
-    fn of(def: &crate::def::EquipmentDef) -> Self {
-        let stats = [
-            ("attack", def.attack),
-            ("defense", def.defense),
-            ("magicDefense", def.magic_defense),
-            ("evasion", u16::from(def.evasion)),
-            ("criticalChance", u16::from(def.critical_chance)),
-            ("accuracy", def.accuracy.map_or(0, u16::from)),
-        ]
-        .into_iter()
-        .filter(|&(_, value)| value > 0)
-        .map(|(name, value)| (name.to_owned(), value))
-        .collect();
+    /// `def` (of id `id`) as the menu shows it.
+    #[must_use]
+    pub fn of(world: &World, id: &EquipmentId, def: &crate::def::EquipmentDef) -> Self {
+        let stats = def.stats();
         Self {
             slot: def.slot,
             level: def.level,
@@ -393,6 +428,8 @@ impl PieceView {
             weapon: def.weapon,
             armor: def.armor,
             shield: def.shield,
+            passives: def.bonus.passives.clone(),
+            set: SetView::of_piece(world, id),
         }
     }
 }
@@ -579,7 +616,12 @@ impl Game {
                 .bag
                 .keys()
                 .chain(self.save.party.iter().flat_map(|hero| hero.gear.values()))
-                .filter_map(|id| Some((id.clone(), PieceView::of(world.map.equipment.get(id)?))))
+                .filter_map(|id| {
+                    Some((
+                        id.clone(),
+                        PieceView::of(world, id, world.map.equipment.get(id)?),
+                    ))
+                })
                 .collect(),
             loot: self.save.loot.clone(),
             tools: self.save.tools.iter().cloned().collect(),
@@ -624,12 +666,13 @@ impl Game {
     /// A line of a shop: for a piece of equipment, its numbers and who may
     /// wear it too.
     fn shop_entry(&self, good: ShopGood, price: u32, owned: u16) -> ShopEntry {
-        let def = match &good {
-            ShopGood::Equipment { id } => self.world.map.equipment.get(id),
+        let piece = match &good {
+            ShopGood::Equipment { id } => self.world.map.equipment.get(id).map(|def| (id, def)),
             _ => None,
         };
+        let def = piece.map(|(_, def)| def);
         ShopEntry {
-            piece: def.map(PieceView::of),
+            piece: piece.map(|(id, def)| PieceView::of(&self.world, id, def)),
             wearers: def.map_or_else(Vec::new, |def| self.wearers(def)),
             good,
             price,

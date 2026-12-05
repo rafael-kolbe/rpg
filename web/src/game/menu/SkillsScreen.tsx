@@ -36,7 +36,7 @@ interface Staged {
  * stages it, Apply sends every staged level, Undo drops them. "Show
  * prerequisites" (L) lights the skills it needs, with the level each asks;
  * the cursor still walks the tree (to read or raise those skills) until L
- * again. A guest's skills are shown, fixed at level 1.
+ * again. A guest's skills are shown as they are, fixed for its stay.
  */
 export function SkillsScreen({ party, hero: index, onSwitch, onRaise, onBack }: Props) {
   const { t } = useTranslation()
@@ -68,9 +68,14 @@ export function SkillsScreen({ party, hero: index, onSwitch, onRaise, onBack }: 
   )
 }
 
-/** A guest's skills: fixed at level 1 for this stay. */
+/**
+ * A guest's skills, fixed for this stay: its Mastery's at their levels, and
+ * those its scene brought at level 1.
+ */
 function GuestSkills({ hero, onBack }: { hero: HeroView; onBack: () => void }) {
   const { t } = useTranslation()
+  const learned = Object.keys(hero.skills)
+  const brought = hero.actions.filter((action) => !learned.includes(action))
   useMenuKeys((key) => {
     if (key !== 'cancel') return false
     onBack()
@@ -80,7 +85,13 @@ function GuestSkills({ hero, onBack }: { hero: HeroView; onBack: () => void }) {
     <>
       <p className="menu-screen__hint">{t('ui-menu-guest-skills')}</p>
       <ul className="guest-skills" data-testid="guest-skills">
-        {hero.actions.map((action) => (
+        {learned.map((skill) => (
+          <li key={skill}>
+            {t(`skill-${skill}`)}{' '}
+            <small>{t('ui-mastery-level', { level: hero.skills[skill]?.length ?? 0 })}</small>
+          </li>
+        ))}
+        {brought.map((action) => (
           <li key={action}>
             {t(`action-${action}`)} <small>{t('ui-mastery-level', { level: 1 })}</small>
           </li>

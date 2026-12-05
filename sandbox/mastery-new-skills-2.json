@@ -1,0 +1,1244 @@
+{
+ "campaign": {
+  "party": [
+   {
+    "hero": "tauryen",
+    "level": 70,
+    "mastery": [
+     {
+      "skill": "heavy-strike",
+      "pick": 0
+     },
+     {
+      "skill": "sundering-blow",
+      "pick": 0
+     },
+     {
+      "skill": "sundering-blow",
+      "pick": 0
+     },
+     {
+      "skill": "sundering-blow",
+      "pick": 0
+     },
+     {
+      "skill": "sundering-blow",
+      "pick": 0
+     },
+     {
+      "skill": "sundering-blow",
+      "pick": 0
+     },
+     {
+      "skill": "blade-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "true-strike",
+      "pick": 0
+     },
+     {
+      "skill": "spellbreaker",
+      "pick": 0
+     },
+     {
+      "skill": "spellbreaker",
+      "pick": 0
+     },
+     {
+      "skill": "spellbreaker",
+      "pick": 0
+     },
+     {
+      "skill": "spellbreaker",
+      "pick": 0
+     },
+     {
+      "skill": "spellbreaker",
+      "pick": 0
+     },
+     {
+      "skill": "polearm-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "axe-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "impact-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "size-reading",
+      "pick": 0
+     },
+     {
+      "skill": "study-foe",
+      "pick": 0
+     },
+     {
+      "skill": "study-foe",
+      "pick": 0
+     },
+     {
+      "skill": "study-foe",
+      "pick": 0
+     },
+     {
+      "skill": "study-foe",
+      "pick": 0
+     },
+     {
+      "skill": "study-foe",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-strike",
+      "pick": 0
+     },
+     {
+      "skill": "takedown",
+      "pick": 0
+     },
+     {
+      "skill": "takedown",
+      "pick": 0
+     },
+     {
+      "skill": "takedown",
+      "pick": 0
+     },
+     {
+      "skill": "takedown",
+      "pick": 0
+     },
+     {
+      "skill": "takedown",
+      "pick": 0
+     },
+     {
+      "skill": "armor-break",
+      "pick": 0
+     },
+     {
+      "skill": "armor-break",
+      "pick": 0
+     },
+     {
+      "skill": "onslaught",
+      "pick": 0
+     },
+     {
+      "skill": "sweeping-blow",
+      "pick": 0
+     },
+     {
+      "skill": "sweeping-blow",
+      "pick": 0
+     },
+     {
+      "skill": "sweeping-blow",
+      "pick": 0
+     },
+     {
+      "skill": "sweeping-blow",
+      "pick": 0
+     },
+     {
+      "skill": "sweeping-blow",
+      "pick": 0
+     },
+     {
+      "skill": "battle-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "battle-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "second-wind",
+      "pick": 0
+     },
+     {
+      "skill": "second-wind",
+      "pick": 0
+     },
+     {
+      "skill": "second-wind",
+      "pick": 0
+     },
+     {
+      "skill": "second-wind",
+      "pick": 0
+     },
+     {
+      "skill": "second-wind",
+      "pick": 0
+     },
+     {
+      "skill": "provoke",
+      "pick": 0
+     },
+     {
+      "skill": "provoke",
+      "pick": 0
+     },
+     {
+      "skill": "counterattack",
+      "pick": 0
+     },
+     {
+      "skill": "counterattack",
+      "pick": 0
+     },
+     {
+      "skill": "iron-skin",
+      "pick": 0
+     },
+     {
+      "skill": "iron-skin",
+      "pick": 0
+     },
+     {
+      "skill": "battle-cry",
+      "pick": 0
+     },
+     {
+      "skill": "steadfast-cry",
+      "pick": 0
+     },
+     {
+      "skill": "steadfast-cry",
+      "pick": 0
+     },
+     {
+      "skill": "steadfast-cry",
+      "pick": 0
+     },
+     {
+      "skill": "steadfast-cry",
+      "pick": 0
+     },
+     {
+      "skill": "steadfast-cry",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-cut",
+      "pick": 0
+     },
+     {
+      "skill": "elemental-affinity",
+      "pick": 0
+     },
+     {
+      "skill": "discipline",
+      "pick": 0
+     },
+     {
+      "skill": "ethereal-cut",
+      "pick": 0
+     },
+     {
+      "skill": "ethereal-cut",
+      "pick": 0
+     },
+     {
+      "skill": "ethereal-cut",
+      "pick": 0
+     },
+     {
+      "skill": "ethereal-cut",
+      "pick": 0
+     },
+     {
+      "skill": "ethereal-cut",
+      "pick": 0
+     }
+    ],
+    "gear": {
+     "right_hand": "starsteel-axe",
+     "head": "starsteel-helm",
+     "chest": "starsteel-cuirass",
+     "legs": "starsteel-greaves",
+     "feet": "starsteel-boots"
+    },
+    "gambits": [
+     {
+      "who": "ally",
+      "when": {
+       "type": "knocked_out"
+      },
+      "act": {
+       "type": "item",
+       "id": "revival-stone"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "hp_below",
+       "percent": 35
+      },
+      "act": {
+       "type": "item",
+       "id": "strong-health-potion"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "mp_below",
+       "percent": 15
+      },
+      "act": {
+       "type": "item",
+       "id": "strong-mana-potion"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "lacks_status",
+       "status": "steadfast"
+      },
+      "act": {
+       "type": "action",
+       "id": "steadfast-cry"
+      }
+     },
+     {
+      "who": "foe",
+      "when": {
+       "type": "has_status",
+       "status": "flight"
+      },
+      "act": {
+       "type": "action",
+       "id": "takedown"
+      }
+     },
+     {
+      "who": "foe",
+      "when": {
+       "type": "lacks_status",
+       "status": "studied"
+      },
+      "act": {
+       "type": "action",
+       "id": "study-foe"
+      }
+     },
+     {
+      "who": "foe",
+      "when": {
+       "type": "has_status",
+       "status": "barrier"
+      },
+      "act": {
+       "type": "action",
+       "id": "spellbreaker"
+      }
+     },
+     {
+      "who": "foe",
+      "when": {
+       "type": "foes_at_least",
+       "count": 3
+      },
+      "act": {
+       "type": "action",
+       "id": "sweeping-blow"
+      }
+     },
+     {
+      "who": "foe",
+      "when": {
+       "type": "hp_at_least",
+       "percent": 60
+      },
+      "act": {
+       "type": "action",
+       "id": "ethereal-cut"
+      }
+     },
+     {
+      "who": "foe",
+      "act": {
+       "type": "action",
+       "id": "sundering-blow"
+      }
+     },
+     {
+      "who": "foe",
+      "act": {
+       "type": "attack"
+      }
+     }
+    ]
+   },
+   {
+    "hero": "lyra",
+    "level": 70,
+    "mastery": [
+     {
+      "skill": "crossbow-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "serrated-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "stunning-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "stunning-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "stunning-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "stunning-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "stunning-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "bow-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "eagle-eye",
+      "pick": 0
+     },
+     {
+      "skill": "eagle-eye",
+      "pick": 0
+     },
+     {
+      "skill": "mark-prey",
+      "pick": 0
+     },
+     {
+      "skill": "mark-prey",
+      "pick": 0
+     },
+     {
+      "skill": "mark-prey",
+      "pick": 0
+     },
+     {
+      "skill": "mark-prey",
+      "pick": 0
+     },
+     {
+      "skill": "mark-prey",
+      "pick": 0
+     },
+     {
+      "skill": "keen-eye",
+      "pick": 0
+     },
+     {
+      "skill": "keen-eye",
+      "pick": 0
+     },
+     {
+      "skill": "keen-eye",
+      "pick": 0
+     },
+     {
+      "skill": "keen-eye",
+      "pick": 0
+     },
+     {
+      "skill": "keen-eye",
+      "pick": 0
+     }
+    ],
+    "gear": {
+     "right_hand": "heartwood-crossbow",
+     "head": "wyvern-cap",
+     "chest": "wyvern-jerkin",
+     "legs": "wyvern-leggings",
+     "feet": "wyvern-boots"
+    },
+    "gambits": [
+     {
+      "who": "ally",
+      "when": {
+       "type": "knocked_out"
+      },
+      "act": {
+       "type": "item",
+       "id": "revival-stone"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "hp_below",
+       "percent": 35
+      },
+      "act": {
+       "type": "item",
+       "id": "strong-health-potion"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "mp_below",
+       "percent": 15
+      },
+      "act": {
+       "type": "item",
+       "id": "strong-mana-potion"
+      }
+     },
+     {
+      "who": "foe",
+      "when": {
+       "type": "lacks_status",
+       "status": "marked"
+      },
+      "act": {
+       "type": "action",
+       "id": "mark-prey"
+      }
+     },
+     {
+      "who": "foe",
+      "act": {
+       "type": "action",
+       "id": "stunning-bolt"
+      }
+     },
+     {
+      "who": "foe",
+      "act": {
+       "type": "attack"
+      }
+     }
+    ]
+   },
+   {
+    "hero": "aldren",
+    "level": 70,
+    "mastery": [
+     {
+      "skill": "shield-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-armor",
+      "pick": 0
+     },
+     {
+      "skill": "meditation",
+      "pick": 0
+     },
+     {
+      "skill": "meditation",
+      "pick": 0
+     },
+     {
+      "skill": "meditation",
+      "pick": 0
+     },
+     {
+      "skill": "meditation",
+      "pick": 0
+     },
+     {
+      "skill": "meditation",
+      "pick": 0
+     },
+     {
+      "skill": "protective-aura",
+      "pick": 0
+     },
+     {
+      "skill": "unbreakable-oath",
+      "pick": 0
+     },
+     {
+      "skill": "unbreakable-oath",
+      "pick": 0
+     },
+     {
+      "skill": "martyrdom",
+      "pick": 0
+     },
+     {
+      "skill": "merciful-blade",
+      "pick": 0
+     },
+     {
+      "skill": "merciful-blade",
+      "pick": 0
+     },
+     {
+      "skill": "merciful-blade",
+      "pick": 0
+     },
+     {
+      "skill": "merciful-blade",
+      "pick": 0
+     },
+     {
+      "skill": "merciful-blade",
+      "pick": 0
+     },
+     {
+      "skill": "devotion",
+      "pick": 0
+     },
+     {
+      "skill": "devotion",
+      "pick": 0
+     },
+     {
+      "skill": "holy-light",
+      "pick": 0
+     },
+     {
+      "skill": "judgment",
+      "pick": 0
+     },
+     {
+      "skill": "serene-prayer",
+      "pick": 0
+     },
+     {
+      "skill": "serene-prayer",
+      "pick": 0
+     },
+     {
+      "skill": "serene-prayer",
+      "pick": 0
+     },
+     {
+      "skill": "serene-prayer",
+      "pick": 0
+     },
+     {
+      "skill": "serene-prayer",
+      "pick": 0
+     },
+     {
+      "skill": "grace",
+      "pick": 0
+     },
+     {
+      "skill": "mending",
+      "pick": 0
+     },
+     {
+      "skill": "purification",
+      "pick": 0
+     },
+     {
+      "skill": "purification",
+      "pick": 0
+     },
+     {
+      "skill": "purification",
+      "pick": 0
+     },
+     {
+      "skill": "purification",
+      "pick": 0
+     },
+     {
+      "skill": "purification",
+      "pick": 0
+     },
+     {
+      "skill": "mending",
+      "pick": 0
+     },
+     {
+      "skill": "blessed-vigor",
+      "pick": 0
+     },
+     {
+      "skill": "balm",
+      "pick": 0
+     },
+     {
+      "skill": "balm",
+      "pick": 0
+     },
+     {
+      "skill": "balm",
+      "pick": 0
+     },
+     {
+      "skill": "balm",
+      "pick": 0
+     },
+     {
+      "skill": "balm",
+      "pick": 0
+     },
+     {
+      "skill": "restoring-light",
+      "pick": 0
+     },
+     {
+      "skill": "restoring-light",
+      "pick": 0
+     },
+     {
+      "skill": "restoring-light",
+      "pick": 0
+     },
+     {
+      "skill": "restoring-light",
+      "pick": 0
+     },
+     {
+      "skill": "restoring-light",
+      "pick": 0
+     },
+     {
+      "skill": "resolve",
+      "pick": 0
+     },
+     {
+      "skill": "resolve",
+      "pick": 0
+     },
+     {
+      "skill": "shield-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "heavy-armor",
+      "pick": 0
+     },
+     {
+      "skill": "shield-block",
+      "pick": 0
+     },
+     {
+      "skill": "reflect-shield",
+      "pick": 0
+     },
+     {
+      "skill": "sacred-veil",
+      "pick": 0
+     },
+     {
+      "skill": "sacred-veil",
+      "pick": 0
+     },
+     {
+      "skill": "sacred-veil",
+      "pick": 0
+     },
+     {
+      "skill": "sacred-veil",
+      "pick": 0
+     },
+     {
+      "skill": "sacred-veil",
+      "pick": 0
+     }
+    ],
+    "gear": {
+     "right_hand": "starsteel-sword",
+     "left_hand": "starsteel-tower-shield",
+     "head": "starsteel-helm",
+     "chest": "starsteel-cuirass",
+     "legs": "starsteel-greaves",
+     "feet": "starsteel-boots"
+    },
+    "gambits": [
+     {
+      "who": "ally",
+      "when": {
+       "type": "knocked_out"
+      },
+      "act": {
+       "type": "item",
+       "id": "revival-stone"
+      }
+     },
+     {
+      "who": "user",
+      "when": {
+       "type": "mp_below",
+       "percent": 95
+      },
+      "act": {
+       "type": "action",
+       "id": "meditation"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "hp_below",
+       "percent": 90
+      },
+      "act": {
+       "type": "action",
+       "id": "balm"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "hp_below",
+       "percent": 95
+      },
+      "act": {
+       "type": "action",
+       "id": "purification"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "lacks_status",
+       "status": "sacred_veil"
+      },
+      "act": {
+       "type": "action",
+       "id": "sacred-veil"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "lacks_status",
+       "status": "regen"
+      },
+      "act": {
+       "type": "action",
+       "id": "restoring-light"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "lacks_status",
+       "status": "serenity"
+      },
+      "act": {
+       "type": "action",
+       "id": "serene-prayer"
+      }
+     },
+     {
+      "who": "foe",
+      "act": {
+       "type": "attack"
+      }
+     }
+    ]
+   },
+   {
+    "hero": "rain",
+    "level": 70,
+    "mastery": [
+     {
+      "skill": "fire-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "fire-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "ember-aura",
+      "pick": 0
+     },
+     {
+      "skill": "ember-aura",
+      "pick": 0
+     },
+     {
+      "skill": "ember-aura",
+      "pick": 0
+     },
+     {
+      "skill": "ember-aura",
+      "pick": 0
+     },
+     {
+      "skill": "ember-aura",
+      "pick": 0
+     },
+     {
+      "skill": "water-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "water-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "tide-aura",
+      "pick": 0
+     },
+     {
+      "skill": "tide-aura",
+      "pick": 0
+     },
+     {
+      "skill": "tide-aura",
+      "pick": 0
+     },
+     {
+      "skill": "tide-aura",
+      "pick": 0
+     },
+     {
+      "skill": "tide-aura",
+      "pick": 0
+     },
+     {
+      "skill": "wind-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "wind-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "gale-aura",
+      "pick": 0
+     },
+     {
+      "skill": "gale-aura",
+      "pick": 0
+     },
+     {
+      "skill": "gale-aura",
+      "pick": 0
+     },
+     {
+      "skill": "gale-aura",
+      "pick": 0
+     },
+     {
+      "skill": "gale-aura",
+      "pick": 0
+     },
+     {
+      "skill": "earth-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "earth-mastery",
+      "pick": 0
+     },
+     {
+      "skill": "stone-aura",
+      "pick": 0
+     },
+     {
+      "skill": "stone-aura",
+      "pick": 0
+     },
+     {
+      "skill": "stone-aura",
+      "pick": 0
+     },
+     {
+      "skill": "stone-aura",
+      "pick": 0
+     },
+     {
+      "skill": "stone-aura",
+      "pick": 0
+     },
+     {
+      "skill": "fire-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "fire-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "stone-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "eruption",
+      "pick": 0
+     },
+     {
+      "skill": "ignite",
+      "pick": 0
+     },
+     {
+      "skill": "ignite",
+      "pick": 0
+     },
+     {
+      "skill": "ignite",
+      "pick": 0
+     },
+     {
+      "skill": "ignite",
+      "pick": 0
+     },
+     {
+      "skill": "ignite",
+      "pick": 0
+     },
+     {
+      "skill": "water-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "tidal-pulse",
+      "pick": 0
+     },
+     {
+      "skill": "healing-mist",
+      "pick": 0
+     },
+     {
+      "skill": "healing-mist",
+      "pick": 0
+     },
+     {
+      "skill": "healing-mist",
+      "pick": 0
+     },
+     {
+      "skill": "healing-mist",
+      "pick": 0
+     },
+     {
+      "skill": "healing-mist",
+      "pick": 0
+     },
+     {
+      "skill": "wind-bolt",
+      "pick": 0
+     },
+     {
+      "skill": "cyclone",
+      "pick": 0
+     },
+     {
+      "skill": "updraft",
+      "pick": 0
+     },
+     {
+      "skill": "updraft",
+      "pick": 0
+     },
+     {
+      "skill": "updraft",
+      "pick": 0
+     },
+     {
+      "skill": "updraft",
+      "pick": 0
+     },
+     {
+      "skill": "updraft",
+      "pick": 0
+     },
+     {
+      "skill": "stone-spikes",
+      "pick": 0
+     },
+     {
+      "skill": "stoneskin",
+      "pick": 0
+     },
+     {
+      "skill": "stoneskin",
+      "pick": 0
+     },
+     {
+      "skill": "stoneskin",
+      "pick": 0
+     },
+     {
+      "skill": "stoneskin",
+      "pick": 0
+     },
+     {
+      "skill": "stoneskin",
+      "pick": 0
+     },
+     {
+      "skill": "vast-mind",
+      "pick": 0
+     },
+     {
+      "skill": "mana-drain",
+      "pick": 0
+     },
+     {
+      "skill": "mana-drain",
+      "pick": 0
+     },
+     {
+      "skill": "mana-transfer",
+      "pick": 0
+     },
+     {
+      "skill": "channeling",
+      "pick": 0
+     },
+     {
+      "skill": "channeling",
+      "pick": 0
+     },
+     {
+      "skill": "channeling",
+      "pick": 0
+     },
+     {
+      "skill": "channeling",
+      "pick": 0
+     },
+     {
+      "skill": "channeling",
+      "pick": 0
+     }
+    ],
+    "gear": {
+     "right_hand": "starwood-staff",
+     "head": "starweave-hood",
+     "chest": "starweave-robe",
+     "legs": "starweave-trousers",
+     "feet": "starweave-shoes"
+    },
+    "gambits": [
+     {
+      "who": "ally",
+      "when": {
+       "type": "knocked_out"
+      },
+      "act": {
+       "type": "item",
+       "id": "revival-stone"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "hp_below",
+       "percent": 35
+      },
+      "act": {
+       "type": "item",
+       "id": "strong-health-potion"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "mp_below",
+       "percent": 15
+      },
+      "act": {
+       "type": "item",
+       "id": "strong-mana-potion"
+      }
+     },
+     {
+      "who": "user",
+      "when": {
+       "type": "lacks_status",
+       "status": "element_aura"
+      },
+      "act": {
+       "type": "action",
+       "id": "tide-aura"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "hp_below",
+       "percent": 90
+      },
+      "act": {
+       "type": "action",
+       "id": "healing-mist"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "lacks_status",
+       "status": "impetus"
+      },
+      "act": {
+       "type": "action",
+       "id": "updraft"
+      }
+     },
+     {
+      "who": "ally",
+      "when": {
+       "type": "lacks_status",
+       "status": "barrier"
+      },
+      "act": {
+       "type": "action",
+       "id": "stoneskin"
+      }
+     },
+     {
+      "who": "foe",
+      "when": {
+       "type": "has_status",
+       "status": "burn"
+      },
+      "act": {
+       "type": "action",
+       "id": "ignite"
+      }
+     },
+     {
+      "who": "foe",
+      "act": {
+       "type": "action",
+       "id": "ignite"
+      }
+     },
+     {
+      "who": "foe",
+      "act": {
+       "type": "attack"
+      }
+     }
+    ]
+   }
+  ],
+  "enemies": [
+   "silver-harpy",
+   "sewer-troll",
+   "giant-leech"
+  ],
+  "enemyPercent": 300,
+  "enemyHpPercent": 2000,
+  "inventory": {
+   "strong-health-potion": 6,
+   "strong-mana-potion": 6,
+   "revival-stone": 3
+  }
+ }
+}

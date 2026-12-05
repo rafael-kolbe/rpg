@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 
 import type { Attributes } from '../protocol/generated/Attributes.ts'
-import type { DamageCurve } from '../protocol/generated/DamageCurve.ts'
 import type { DamageQuery } from '../protocol/generated/DamageQuery.ts'
+import type { DamageReport } from '../protocol/generated/DamageReport.ts'
 import type { Slot } from '../protocol/generated/Slot.ts'
 import type { Wiki } from '../protocol/generated/Wiki.ts'
 import { fetchDamage } from '../api/fetch-damage.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
+import { AgainstTable } from './AgainstTable.tsx'
 import { AttributeEditor } from './AttributeEditor.tsx'
-import { DamageChart } from './DamageChart.tsx'
-import { averageOf } from './damage-chart.ts'
+import { BlowStepsTable } from './BlowStepsTable.tsx'
+import { MasteryBuild } from './MasteryBuild.tsx'
+import { TakenTable } from './TakenTable.tsx'
 
 const SLOTS: Slot[] = [
   'right_hand',
@@ -24,22 +26,23 @@ const SLOTS: Slot[] = [
 
 /**
  * The damage calculator: a class at a level, its attributes (its own growth
- * or placed by hand), what it wears and the skill it uses, against a monster
- * (or a plain target). The server answers with the battle's own numbers;
- * the chart shows them from level 1 to 99.
+ * or placed by hand), what it wears, its Mastery build and the skill it
+ * uses, against a monster (or a plain target). The server answers with the
+ * battle's own numbers: the blow step by step, what the monster's attacks do
+ * back, and the blow against every monster.
  */
-export function DamageCalculator({ wiki }: { wiki: Wiki }) {
+export function DamageCalculator({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
   const { t } = useTranslation()
   const [query, setQuery] = useState<DamageQuery>(() => ({
     class: wiki.classes[0]?.id ?? 'warrior',
     level: 16,
     attributes: null,
     gear: {},
+    skills: {},
     action: null,
-    skillLevel: 1,
     monster: null,
   }))
-  const [answer, setAnswer] = useState<DamageCurve | null>(null)
+  const [answer, setAnswer] = useState<DamageReport | null>(null)
   useEffect(() => {
     const controller = new AbortController()
     fetchDamage(query, controller.signal)
@@ -52,9 +55,12 @@ export function DamageCalculator({ wiki }: { wiki: Wiki }) {
 
   const change = (patch: Partial<DamageQuery>) => setQuery((q) => ({ ...q, ...patch }))
   const tree = wiki.classes.find((c) => c.id === query.class)
-  const skills = (tree?.skills ?? []).filter((s) => s.kind !== 'passive' && !s.heals)
+  // The skills it can strike with: the build's, that deal damage.
+  const usable = (tree?.skills ?? []).filter(
+    (s) => s.kind !== 'passive' && !s.heals && (query.skills[s.id]?.length ?? 0) > 0,
+  )
   const build = answer?.build ?? null
-  const damage = build?.damage ?? null
+  const blow = answer?.blow ?? null
   const hp = answer?.monsterHp ?? null
   return (
     <article className="wk-calc" data-testid="damage-calculator">
@@ -66,7 +72,13 @@ export function DamageCalculator({ wiki }: { wiki: Wiki }) {
           <select
             value={query.class}
             onChange={(e) =>
-              change({ class: e.target.value, gear: {}, action: null, attributes: null })
+              change({
+                class: e.target.value,
+                gear: {},
+                skills: {},
+                action: null,
+                attributes: null,
+              })
             }
             data-testid="calc-class"
           >
@@ -93,37 +105,6 @@ export function DamageCalculator({ wiki }: { wiki: Wiki }) {
             data-testid="calc-level"
           />
         </label>
-        <label>
-          <span>{t('ui-calc-skill')}</span>
-          <select
-            value={query.action ?? ''}
-            onChange={(e) => change({ action: e.target.value === '' ? null : e.target.value })}
-            data-testid="calc-skill"
-          >
-            <option value="">{t('ui-calc-basic-attack')}</option>
-            {skills.map((s) => (
-              <option key={s.id} value={s.id}>
-                {t(`skill-${s.id}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {query.action !== null && (
-          <label>
-            <span>{t('ui-calc-skill-level')}</span>
-            <select
-              value={query.skillLevel}
-              onChange={(e) => change({ skillLevel: Number(e.target.value) })}
-              data-testid="calc-skill-level"
-            >
-              {[1, 2, 3, 4, 5].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
         <label>
           <span>{t('ui-calc-monster')}</span>
           <select
@@ -200,9 +181,52 @@ export function DamageCalculator({ wiki }: { wiki: Wiki }) {
           onChange={(attributes: Attributes) => change({ attributes })}
         />
       )}
-      {answer?.problem != null && (
-        <p className="wk-calc__over">{t(`ui-calc-problem-${answer.problem}`)}</p>
+      {tree !== undefined && (
+        <>
+          <h2>{t('ui-calc-mastery')}</h2>
+          {build !== null && (
+            <p
+              className={build.masterySpent > build.masteryPoints ? 'wk-calc__over' : 'wk-muted'}
+              data-testid="calc-mastery-spent"
+            >
+              {t('ui-calc-mastery-spent', {
+                spent: build.masterySpent,
+                points: build.masteryPoints,
+              })}
+            </p>
+          )}
+          <MasteryBuild
+            tree={tree}
+            build={query.skills}
+            onChange={(skills) =>
+              change({
+                skills,
+                action:
+                  query.action !== null && (skills[query.action]?.length ?? 0) > 0
+                    ? query.action
+                    : null,
+              })
+            }
+          />
+        </>
       )}
+      <div className="wk-calc__form">
+        <label>
+          <span>{t('ui-calc-skill')}</span>
+          <select
+            value={query.action ?? ''}
+            onChange={(e) => change({ action: e.target.value === '' ? null : e.target.value })}
+            data-testid="calc-skill"
+          >
+            <option value="">{t('ui-calc-basic-attack')}</option>
+            {usable.map((s) => (
+              <option key={s.id} value={s.id}>
+                {t(`skill-${s.id}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       {build !== null && (
         <dl className="wk-calc__result" data-testid="calc-result">
           <div>
@@ -210,35 +234,44 @@ export function DamageCalculator({ wiki }: { wiki: Wiki }) {
             <dd>{build.attack}</dd>
           </div>
           <div>
-            <dt>{t('ui-calc-magic-attack')}</dt>
+            <dt>{t('ui-wiki-stat-magicAttack')}</dt>
             <dd>{build.magicAttack}</dd>
           </div>
-          {damage !== null && (
-            <div>
-              <dt>{t('ui-calc-damage')}</dt>
-              <dd data-testid="calc-damage">
-                {t('ui-calc-damage-range', {
-                  min: damage.min,
-                  max: damage.max,
-                  average: averageOf(damage),
-                })}
-                {damage.hitPercent !== null &&
-                  ` · ${t('ui-calc-hit', { percent: damage.hitPercent })}`}
-              </dd>
-            </div>
-          )}
-          {damage !== null && hp !== null && (
-            <div>
-              <dt>{t('ui-calc-to-fall')}</dt>
-              <dd>
-                {t('ui-calc-blows', { blows: Math.ceil(hp / Math.max(1, averageOf(damage))) })}
-              </dd>
-            </div>
-          )}
+          <div>
+            <dt>{t('ui-calc-col-hp')}</dt>
+            <dd>{build.maxHp}</dd>
+          </div>
+          <div>
+            <dt>{t('ui-wiki-stat-defense')}</dt>
+            <dd>{build.defense}</dd>
+          </div>
+          <div>
+            <dt>{t('ui-wiki-stat-magicDefense')}</dt>
+            <dd>{build.magicDefense}</dd>
+          </div>
         </dl>
       )}
-      {answer !== null && answer.curve.length > 0 && (
-        <DamageChart curve={answer.curve} level={query.level} mark={damage} monsterHp={hp} />
+      {answer?.problem != null && (
+        <p className="wk-calc__over">{t(`ui-calc-problem-${answer.problem}`)}</p>
+      )}
+      {blow !== null && (
+        <>
+          <h2>{t('ui-calc-steps')}</h2>
+          <BlowStepsTable steps={blow} hp={hp} />
+        </>
+      )}
+      {build !== null && answer !== null && query.monster !== null && (
+        <>
+          <h2>{t('ui-calc-taken')}</h2>
+          <p className="wk-muted">{t('ui-calc-taken-about', { hp: build.maxHp })}</p>
+          <TakenTable taken={answer.taken} hp={build.maxHp} />
+        </>
+      )}
+      {answer !== null && answer.against.length > 0 && (
+        <>
+          <h2>{t('ui-calc-against')}</h2>
+          <AgainstTable against={answer.against} monsters={wiki.monsters} whole={whole} />
+        </>
       )}
     </article>
   )

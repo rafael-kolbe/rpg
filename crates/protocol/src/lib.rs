@@ -32,7 +32,7 @@ pub use account::{
     AccountError, AccountErrorResponse, Credentials, RecoverRequest, RecoveryKeyResponse,
     SessionResponse,
 };
-pub use damage::{DamageBuild, DamageCurve, DamagePoint, DamageProblem, DamageQuery};
+pub use damage::{BlowOnMonster, DamageBuild, DamageProblem, DamageQuery, DamageReport, TakenBlow};
 pub use game::GameSummary;
 pub use health::{HealthResponse, ServiceStatus};
 pub use messages::{

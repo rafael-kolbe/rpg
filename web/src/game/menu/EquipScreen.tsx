@@ -10,6 +10,7 @@ import { Button } from '../../ui/Button.tsx'
 import { MenuList } from '../../ui/MenuList.tsx'
 import { Window } from '../../ui/Window.tsx'
 import { HeroSwitch } from './HeroSwitch.tsx'
+import { GearEffects } from './GearEffects.tsx'
 import { PIECE_STATS, SIZES, SLOTS } from './slots.ts'
 
 /** What taking it off means: no piece, so nothing to compare. */
@@ -37,12 +38,20 @@ export function EquipScreen({ party, hero, bag, pieces, onSwitch, onEquip, onBac
   const member = party[hero]
   if (member === undefined) return null
   const worn = slot === null ? undefined : member.gear[slot]
+  // A dagger goes in the left hand beside another in the right.
+  const right = member.gear.right_hand
+  const offHandDagger = (id: string) =>
+    pieces[id]?.weapon === 'dagger' && right !== undefined && pieces[right]?.weapon === 'dagger'
   const stat = (id: string | undefined, name: string) =>
     id === undefined || id === NOTHING ? 0 : (pieces[id]?.stats[name] ?? 0)
   const choices =
     slot === null
       ? []
-      : bag.filter((entry) => entry.slot === slot && entry.wearers.includes(member.hero))
+      : bag.filter(
+          (entry) =>
+            entry.wearers.includes(member.hero) &&
+            (entry.slot === slot || (slot === 'left_hand' && offHandDagger(entry.id))),
+        )
 
   return (
     <div className="menu-screen menu-screen--equip" data-testid="equip-screen">
@@ -119,7 +128,10 @@ export function EquipScreen({ party, hero, bag, pieces, onSwitch, onEquip, onBac
               testId="equip-choices"
             />
             <dl className="equip-compare" data-testid="equip-compare">
-              {PIECE_STATS.map((name) => {
+              {PIECE_STATS.filter(
+                // The four main numbers always; the rest when either piece has them.
+                (name, index) => index < 4 || stat(worn, name) > 0 || stat(aimed, name) > 0,
+              ).map((name) => {
                 const now = stat(worn, name)
                 const then = stat(aimed, name)
                 const change = then - now
@@ -155,6 +167,9 @@ export function EquipScreen({ party, hero, bag, pieces, onSwitch, onEquip, onBac
                   )
                 })}
               </dl>
+            )}
+            {aimed !== NOTHING && pieces[aimed] !== undefined && (
+              <GearEffects passives={pieces[aimed].passives} set={pieces[aimed].set} />
             )}
           </>
         )}

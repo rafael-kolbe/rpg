@@ -124,6 +124,23 @@ impl Element {
         }
     }
 
+    /// Its kin across tiers 1 and 2: Fire and Lava, Water and Ice, Wind
+    /// and Lightning, Earth and Shadow (the schools a mage masters together).
+    #[must_use]
+    pub fn kin(self) -> Option<Self> {
+        match self {
+            Self::Fire => Some(Self::Lava),
+            Self::Lava => Some(Self::Fire),
+            Self::Water => Some(Self::Ice),
+            Self::Ice => Some(Self::Water),
+            Self::Wind => Some(Self::Lightning),
+            Self::Lightning => Some(Self::Wind),
+            Self::Earth => Some(Self::Shadow),
+            Self::Shadow => Some(Self::Earth),
+            _ => None,
+        }
+    }
+
     /// The element paired with this one: each is strong against the other.
     #[must_use]
     pub fn pair(self) -> Option<Self> {

@@ -266,18 +266,21 @@
 }
 
 .status-icon {
+  position: relative;
   display: inline-block;
   width: 20px;
   height: 20px;
 }
 
 /* Analyzed lasts the whole battle: an endless clock. */
-.status-icon--analyzed {
-  position: relative;
-}
-
 .status-icon--analyzed::after {
   content: '∞';
+}
+
+/* What a status counts instead of time (charges, or ∞), in the bottom right
+   corner. */
+.status-icon--analyzed::after,
+.status-icon__corner {
   position: absolute;
   right: -3px;
   bottom: -5px;

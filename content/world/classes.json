@@ -1,8 +1,8 @@
 {
   "warrior": {
     "gear": {"armor": "metal", "shields": ["sturdy", "light"], "weapons": ["dagger", "sword", "greatsword", "spear", "axe", "mace"]},
-    "hp": [80, 7400],
-    "mp": [30, 480],
+    "hp": {"base": 264, "level": 10.25, "multiplier": 1.55},
+    "mp": {"base": 10, "level": 0.91, "multiplier": 1},
     "curve": {"strength": 100, "dexterity": 75, "agility": 75, "vitality": 100, "magic": 40, "spirit": 50, "luck": 60},
     "story": {"strength": 255, "dexterity": 98, "agility": 165, "vitality": 255, "magic": 67, "spirit": 76, "luck": 84},
     "attack": "attack",
@@ -42,8 +42,8 @@
   },
   "archer": {
     "gear": {"armor": "leather", "shields": ["light"], "weapons": ["bow", "crossbow", "blowpipe"]},
-    "hp": [70, 5500],
-    "mp": [35, 580],
+    "hp": {"base": 148, "level": 9.44, "multiplier": 1.26},
+    "mp": {"base": 15, "level": 0.94, "multiplier": 1.1},
     "curve": {"strength": 75, "dexterity": 100, "agility": 100, "vitality": 50, "magic": 40, "spirit": 60, "luck": 75},
     "story": {"strength": 98, "dexterity": 255, "agility": 255, "vitality": 76, "magic": 67, "spirit": 84, "luck": 165},
     "ranged": true,
@@ -78,43 +78,10 @@
       {"who": "foe", "act": {"type": "attack"}}
     ]
   },
-  "guard": {
-    "gear": {"armor": "metal", "shields": ["heavy", "sturdy"], "weapons": ["sword", "spear"]},
-    "hp": [90, 7800],
-    "mp": [30, 500],
-    "curve": {"strength": 100, "dexterity": 75, "agility": 75, "vitality": 100, "magic": 40, "spirit": 50, "luck": 60},
-    "story": {"strength": 255, "dexterity": 98, "agility": 165, "vitality": 255, "magic": 67, "spirit": 76, "luck": 84},
-    "attack": "attack",
-    "gambits": [
-      {"who": "user", "when": {"type": "lacks_status", "status": "cover"}, "act": {"type": "action", "id": "cover"}},
-      {"who": "ally", "when": {"type": "knocked_out"}, "act": {"type": "item", "id": "revival-stone"}},
-      {"who": "ally", "when": {"type": "hp_below", "percent": 30}, "act": {"type": "item", "id": "strong-health-potion"}},
-      {"who": "ally", "when": {"type": "hp_below", "percent": 40}, "act": {"type": "item", "id": "health-potion"}},
-      {"who": "ally", "when": {"type": "hp_below", "percent": 40}, "act": {"type": "item", "id": "light-health-potion"}},
-      {"who": "ally", "when": {"type": "has_status", "status": "poison"}, "act": {"type": "item", "id": "antidote"}},
-      {"who": "foe", "act": {"type": "attack"}}
-    ]
-  },
-  "soldier": {
-    "gear": {"armor": "metal", "shields": ["sturdy", "light"], "weapons": ["sword", "spear"]},
-    "hp": [85, 7400],
-    "mp": [25, 400],
-    "curve": {"strength": 100, "dexterity": 75, "agility": 75, "vitality": 100, "magic": 40, "spirit": 50, "luck": 60},
-    "story": {"strength": 255, "dexterity": 98, "agility": 165, "vitality": 255, "magic": 67, "spirit": 76, "luck": 84},
-    "attack": "attack",
-    "gambits": [
-      {"who": "ally", "when": {"type": "knocked_out"}, "act": {"type": "item", "id": "revival-stone"}},
-      {"who": "ally", "when": {"type": "hp_below", "percent": 30}, "act": {"type": "item", "id": "strong-health-potion"}},
-      {"who": "ally", "when": {"type": "hp_below", "percent": 40}, "act": {"type": "item", "id": "health-potion"}},
-      {"who": "ally", "when": {"type": "hp_below", "percent": 40}, "act": {"type": "item", "id": "light-health-potion"}},
-      {"who": "ally", "when": {"type": "has_status", "status": "poison"}, "act": {"type": "item", "id": "antidote"}},
-      {"who": "foe", "act": {"type": "attack"}}
-    ]
-  },
   "paladin": {
     "gear": {"armor": "metal", "shields": ["heavy", "sturdy", "light"], "weapons": ["sword", "mace"]},
-    "hp": [90, 8000],
-    "mp": [40, 620],
+    "hp": {"base": 300, "level": 10.5, "multiplier": 1.7},
+    "mp": {"base": 17, "level": 0.96, "multiplier": 1.13},
     "curve": {"strength": 40, "dexterity": 50, "agility": 60, "vitality": 100, "magic": 75, "spirit": 100, "luck": 75},
     "story": {"strength": 67, "dexterity": 76, "agility": 84, "vitality": 255, "magic": 165, "spirit": 255, "luck": 98},
     "attack": "attack",
@@ -154,8 +121,8 @@
   },
   "mage": {
     "gear": {"armor": "fabric", "shields": [], "weapons": ["staff"]},
-    "hp": [60, 4700],
-    "mp": [50, 900],
+    "hp": {"base": 100, "level": 9.1, "multiplier": 1},
+    "mp": {"base": 30, "level": 1.05, "multiplier": 1.4},
     "curve": {"strength": 40, "dexterity": 60, "agility": 75, "vitality": 50, "magic": 100, "spirit": 100, "luck": 75},
     "story": {"strength": 67, "dexterity": 84, "agility": 165, "vitality": 76, "magic": 255, "spirit": 255, "luck": 98},
     "ranged": true,

@@ -416,6 +416,12 @@
   padding-left: 20px;
 }
 
+/* Gear among the rewards stands apart from potions and loot. */
+.notice__equipment {
+  color: #7fd4ff;
+  font-weight: 700;
+}
+
 /* --- dialogue -------------------------------------------------------------- */
 
 .dialogue {

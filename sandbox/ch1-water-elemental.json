@@ -3,19 +3,43 @@
     "party": [
       {
         "hero": "tauryen",
-        "level": 16
+        "level": 16,
+        "gear": {
+          "right_hand": "steel-sword",
+          "left_hand": "steel-round-shield",
+          "head": "steel-helm",
+          "chest": "steel-cuirass",
+          "legs": "steel-greaves",
+          "feet": "steel-boots"
+        }
       },
       {
         "hero": "aldren",
-        "level": 16
+        "level": 16,
+        "gear": {
+          "right_hand": "steel-sword",
+          "left_hand": "steel-tower-shield",
+          "head": "steel-helm",
+          "chest": "steel-cuirass",
+          "legs": "steel-greaves",
+          "feet": "steel-boots"
+        }
       },
       {
         "hero": "rain",
-        "level": 16
+        "level": 16,
+        "gear": {
+          "right_hand": "crystal-staff",
+          "head": "silk-hood",
+          "chest": "silk-robe",
+          "legs": "silk-trousers",
+          "feet": "silk-shoes",
+          "cape": "storm-cape"
+        }
       }
     ],
     "enemies": [
-      "water-elemental"
+      "plains-water-elemental"
     ],
     "inventory": {
       "health-potion": 5,

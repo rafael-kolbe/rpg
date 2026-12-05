@@ -2,9 +2,10 @@
   "goblin": {
     "battle": {
       "name": "monster-goblin",
+      "race": "humanoid",
       "stats": {
         "level": 2,
-        "maxHp": 35,
+        "maxHp": 250,
         "maxMp": 10,
         "attributes": {
           "strength": 11,
@@ -14,6 +15,9 @@
           "magic": 3,
           "spirit": 5,
           "luck": 8
+        },
+        "equipment": {
+          "weaponAttack": 1
         }
       },
       "attack": "attack",
@@ -37,7 +41,7 @@
         }
       }
     },
-    "xp": 22,
+    "xp": 28,
     "kalds": 12,
     "drops": [
       {
@@ -61,6 +65,18 @@
       {
         "id": "hide-cap",
         "chance": "3%"
+      },
+      {
+        "id": "hedgewarden-sword",
+        "chance": "1%"
+      },
+      {
+        "id": "cotton-robe",
+        "chance": "3%"
+      },
+      {
+        "id": "leather-leggings",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -81,9 +97,10 @@
   "goblin-archer": {
     "battle": {
       "name": "monster-goblin-archer",
+      "race": "humanoid",
       "stats": {
         "level": 3,
-        "maxHp": 70,
+        "maxHp": 255,
         "maxMp": 10,
         "attributes": {
           "strength": 11,
@@ -93,6 +110,9 @@
           "magic": 3,
           "spirit": 5,
           "luck": 9
+        },
+        "equipment": {
+          "weaponAttack": 1
         }
       },
       "attack": "arrow-shot",
@@ -130,7 +150,7 @@
         }
       }
     },
-    "xp": 30,
+    "xp": 38,
     "kalds": 15,
     "drops": [
       {
@@ -153,6 +173,18 @@
       },
       {
         "id": "hide-boots",
+        "chance": "3%"
+      },
+      {
+        "id": "scout-coat",
+        "chance": "1%"
+      },
+      {
+        "id": "hardened-jerkin",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-hardened-leggings",
         "chance": "3%"
       }
     ],
@@ -178,9 +210,10 @@
   "goblin-shaman": {
     "battle": {
       "name": "monster-goblin-shaman",
+      "race": "humanoid",
       "stats": {
         "level": 5,
-        "maxHp": 180,
+        "maxHp": 465,
         "maxMp": 20,
         "attributes": {
           "strength": 8,
@@ -190,6 +223,11 @@
           "magic": 11,
           "spirit": 11,
           "luck": 9
+        },
+        "equipment": {
+          "weaponMagicAttack": 23,
+          "weaponAttack": 11,
+          "armorMagicDefense": 6
         }
       },
       "attack": "attack",
@@ -259,6 +297,22 @@
       {
         "id": "lucky-charm",
         "chance": "0.5%"
+      },
+      {
+        "id": "lantern-staff",
+        "chance": "1.5%"
+      },
+      {
+        "id": "scholar-pendant",
+        "chance": "1%"
+      },
+      {
+        "id": "runed-hardened-jerkin",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-iron-greaves",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -283,9 +337,10 @@
   "forest-wolf": {
     "battle": {
       "name": "monster-forest-wolf",
+      "race": "beast",
       "stats": {
         "level": 3,
-        "maxHp": 85,
+        "maxHp": 470,
         "maxMp": 15,
         "attributes": {
           "strength": 9,
@@ -295,6 +350,9 @@
           "magic": 3,
           "spirit": 5,
           "luck": 9
+        },
+        "equipment": {
+          "weaponAttack": 11
         }
       },
       "attack": "bite",
@@ -352,6 +410,22 @@
       {
         "id": "hide-leggings",
         "chance": "3%"
+      },
+      {
+        "id": "woodsman-axe",
+        "chance": "1%"
+      },
+      {
+        "id": "hare-foot-charm",
+        "chance": "1%"
+      },
+      {
+        "id": "runed-iron-cuirass",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-wool-trousers",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -376,9 +450,10 @@
   "bandit": {
     "battle": {
       "name": "monster-bandit",
+      "race": "humanoid",
       "stats": {
         "level": 5,
-        "maxHp": 200,
+        "maxHp": 465,
         "maxMp": 20,
         "attributes": {
           "strength": 19,
@@ -390,7 +465,8 @@
           "luck": 10
         },
         "equipment": {
-          "armorDefense": 2
+          "weaponAttack": 1,
+          "armorDefense": 4
         }
       },
       "attack": "attack",
@@ -480,6 +556,22 @@
       {
         "id": "wicker-buckler",
         "chance": "3%"
+      },
+      {
+        "id": "gatewatch-crossbow",
+        "chance": "1.5%"
+      },
+      {
+        "id": "nightsting",
+        "chance": "0.3%"
+      },
+      {
+        "id": "runed-wool-robe",
+        "chance": "3%"
+      },
+      {
+        "id": "ash-bow",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -496,9 +588,10 @@
   "grosk": {
     "battle": {
       "name": "monster-grosk",
+      "race": "humanoid",
       "stats": {
         "level": 10,
-        "maxHp": 1555,
+        "maxHp": 1930,
         "maxMp": 150,
         "attributes": {
           "strength": 19,
@@ -510,7 +603,8 @@
           "luck": 10
         },
         "equipment": {
-          "armorDefense": 2
+          "weaponAttack": 15,
+          "armorDefense": 5
         }
       },
       "attack": "attack",
@@ -737,6 +831,18 @@
       {
         "id": "lucky-charm",
         "chance": "5%"
+      },
+      {
+        "id": "hedgewarden-sword",
+        "chance": "20%"
+      },
+      {
+        "id": "bulwark-mail",
+        "chance": "15%"
+      },
+      {
+        "id": "redmaw-axe",
+        "chance": "5%"
       }
     ],
     "loot": [
@@ -757,9 +863,10 @@
   "sewer-rat": {
     "battle": {
       "name": "monster-sewer-rat",
+      "race": "beast",
       "stats": {
         "level": 6,
-        "maxHp": 160,
+        "maxHp": 390,
         "maxMp": 15,
         "attributes": {
           "strength": 13,
@@ -769,6 +876,9 @@
           "magic": 2,
           "spirit": 5,
           "luck": 8
+        },
+        "equipment": {
+          "weaponAttack": 22
         }
       },
       "attack": "bite",
@@ -827,6 +937,18 @@
       {
         "id": "linen-shoes",
         "chance": "2%"
+      },
+      {
+        "id": "rat-tooth-knife",
+        "chance": "1%"
+      },
+      {
+        "id": "bronze-boots",
+        "chance": "3%"
+      },
+      {
+        "id": "ash-crossbow",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -843,9 +965,10 @@
   "giant-rat": {
     "battle": {
       "name": "monster-giant-rat",
+      "race": "beast",
       "stats": {
         "level": 8,
-        "maxHp": 335,
+        "maxHp": 385,
         "maxMp": 15,
         "attributes": {
           "strength": 19,
@@ -855,11 +978,14 @@
           "magic": 3,
           "spirit": 7,
           "luck": 9
+        },
+        "equipment": {
+          "weaponAttack": 15
         }
       },
       "attack": "bite",
       "actions": [
-        "poison-fang"
+        "frenzied-bite"
       ],
       "ai": {
         "script": {
@@ -871,7 +997,7 @@
                   "weight": 1,
                   "act": {
                     "type": "action",
-                    "id": "poison-fang"
+                    "id": "frenzied-bite"
                   },
                   "target": {
                     "type": "random_opponent"
@@ -917,6 +1043,18 @@
       {
         "id": "bronze-dagger",
         "chance": "2%"
+      },
+      {
+        "id": "boar-spear",
+        "chance": "1%"
+      },
+      {
+        "id": "cotton-shoes",
+        "chance": "3%"
+      },
+      {
+        "id": "ash-staff",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -941,9 +1079,10 @@
   "sewer-slime": {
     "battle": {
       "name": "monster-sewer-slime",
+      "race": "amorphous",
       "stats": {
         "level": 7,
-        "maxHp": 250,
+        "maxHp": 370,
         "maxMp": 20,
         "attributes": {
           "strength": 15,
@@ -953,6 +1092,11 @@
           "magic": 8,
           "spirit": 14,
           "luck": 6
+        },
+        "equipment": {
+          "weaponMagicAttack": 38,
+          "weaponAttack": 22,
+          "armorMagicDefense": 9
         }
       },
       "attack": "attack",
@@ -1017,6 +1161,18 @@
       {
         "id": "cotton-hood",
         "chance": "2%"
+      },
+      {
+        "id": "slimecrusher",
+        "chance": "1.5%"
+      },
+      {
+        "id": "runed-hardened-boots",
+        "chance": "3%"
+      },
+      {
+        "id": "bamboo-blowpipe",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1037,9 +1193,10 @@
   "giant-roach": {
     "battle": {
       "name": "monster-giant-roach",
+      "race": "insect",
       "stats": {
         "level": 9,
-        "maxHp": 420,
+        "maxHp": 425,
         "maxMp": 20,
         "attributes": {
           "strength": 18,
@@ -1049,6 +1206,10 @@
           "magic": 3,
           "spirit": 5,
           "luck": 10
+        },
+        "equipment": {
+          "weaponAttack": 14,
+          "armorDefense": 8
         }
       },
       "attack": "claw",
@@ -1109,6 +1270,18 @@
       {
         "id": "leather-cap",
         "chance": "2%"
+      },
+      {
+        "id": "marsh-blowpipe",
+        "chance": "1.5%"
+      },
+      {
+        "id": "runed-iron-boots",
+        "chance": "3%"
+      },
+      {
+        "id": "bone-blowpipe",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1129,9 +1302,10 @@
   "mutant-rat": {
     "battle": {
       "name": "monster-mutant-rat",
+      "race": "beast",
       "stats": {
         "level": 15,
-        "maxHp": 900,
+        "maxHp": 490,
         "maxMp": 15,
         "attributes": {
           "strength": 26,
@@ -1141,6 +1315,9 @@
           "magic": 4,
           "spirit": 11,
           "luck": 13
+        },
+        "equipment": {
+          "weaponAttack": 31
         }
       },
       "attack": "bite",
@@ -1199,6 +1376,18 @@
       {
         "id": "hardened-boots",
         "chance": "2%"
+      },
+      {
+        "id": "nightsting",
+        "chance": "0.5%"
+      },
+      {
+        "id": "runed-wool-shoes",
+        "chance": "3%"
+      },
+      {
+        "id": "bronze-greatsword",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1227,9 +1416,10 @@
   "giant-leech": {
     "battle": {
       "name": "monster-giant-leech",
+      "race": "insect",
       "stats": {
         "level": 14,
-        "maxHp": 760,
+        "maxHp": 470,
         "maxMp": 20,
         "attributes": {
           "strength": 27,
@@ -1239,6 +1429,10 @@
           "magic": 5,
           "spirit": 15,
           "luck": 10
+        },
+        "equipment": {
+          "weaponAttack": 34,
+          "armorMagicDefense": 7
         }
       },
       "attack": "bite",
@@ -1293,6 +1487,18 @@
       {
         "id": "wool-trousers",
         "chance": "2%"
+      },
+      {
+        "id": "hearth-robe",
+        "chance": "1%"
+      },
+      {
+        "id": "wool-shoes",
+        "chance": "3%"
+      },
+      {
+        "id": "bronze-spear",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1305,9 +1511,10 @@
   "sewer-crawler": {
     "battle": {
       "name": "monster-sewer-crawler",
+      "race": "insect",
       "stats": {
         "level": 17,
-        "maxHp": 1190,
+        "maxHp": 630,
         "maxMp": 20,
         "attributes": {
           "strength": 31,
@@ -1317,6 +1524,10 @@
           "magic": 4,
           "spirit": 13,
           "luck": 11
+        },
+        "equipment": {
+          "weaponAttack": 26,
+          "armorDefense": 9
         }
       },
       "attack": "attack",
@@ -1374,6 +1585,18 @@
       {
         "id": "iron-boots",
         "chance": "2%"
+      },
+      {
+        "id": "spiked-buckler",
+        "chance": "1.5%"
+      },
+      {
+        "id": "runed-hardened-cap",
+        "chance": "3%"
+      },
+      {
+        "id": "bronze-sword",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1394,9 +1617,10 @@
   "injured-lich": {
     "battle": {
       "name": "monster-injured-lich",
+      "race": "undead",
       "stats": {
         "level": 56,
-        "maxHp": 34625,
+        "maxHp": 9160,
         "maxMp": 340,
         "attributes": {
           "strength": 21,
@@ -1406,6 +1630,11 @@
           "magic": 35,
           "spirit": 31,
           "luck": 18
+        },
+        "equipment": {
+          "weaponMagicAttack": 90,
+          "weaponAttack": 1,
+          "armorMagicDefense": 17
         }
       },
       "attack": "attack",
@@ -1551,6 +1780,18 @@
       {
         "id": "ward-amulet",
         "chance": "15%"
+      },
+      {
+        "id": "dawnsteel-sword",
+        "chance": "10%"
+      },
+      {
+        "id": "gravecleaver",
+        "chance": "8%"
+      },
+      {
+        "id": "vesper-mace",
+        "chance": "8%"
       }
     ],
     "loot": [
@@ -1571,9 +1812,10 @@
   "zombie": {
     "battle": {
       "name": "monster-zombie",
+      "race": "undead",
       "stats": {
         "level": 22,
-        "maxHp": 1060,
+        "maxHp": 1190,
         "maxMp": 25,
         "attributes": {
           "strength": 26,
@@ -1583,6 +1825,9 @@
           "magic": 3,
           "spirit": 8,
           "luck": 6
+        },
+        "equipment": {
+          "weaponAttack": 38
         }
       },
       "attack": "claw",
@@ -1644,14 +1889,33 @@
         "id": "rotten-bandage",
         "chance": "40%"
       }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "vigor-band",
+        "chance": "1%"
+      },
+      {
+        "id": "lantern-maul",
+        "chance": "1%"
+      },
+      {
+        "id": "runed-wool-hood",
+        "chance": "3%"
+      },
+      {
+        "id": "iron-axe",
+        "chance": "3%"
+      }
     ]
   },
   "skeleton": {
     "battle": {
       "name": "monster-skeleton",
+      "race": "undead",
       "stats": {
         "level": 22,
-        "maxHp": 705,
+        "maxHp": 1010,
         "maxMp": 15,
         "attributes": {
           "strength": 34,
@@ -1661,6 +1925,10 @@
           "magic": 3,
           "spirit": 10,
           "luck": 8
+        },
+        "equipment": {
+          "weaponAttack": 28,
+          "armorDefense": 10
         }
       },
       "attack": "attack",
@@ -1709,14 +1977,33 @@
       }
     },
     "xp": 0,
-    "kalds": 0
+    "kalds": 0,
+    "equipmentDrops": [
+      {
+        "id": "iron-sword",
+        "chance": "3%"
+      },
+      {
+        "id": "gravecleaver",
+        "chance": "0.3%"
+      },
+      {
+        "id": "bronze-round-shield",
+        "chance": "3%"
+      },
+      {
+        "id": "iron-mace",
+        "chance": "3%"
+      }
+    ]
   },
   "hobgoblin": {
     "battle": {
       "name": "monster-hobgoblin",
+      "race": "humanoid",
       "stats": {
         "level": 7,
-        "maxHp": 410,
+        "maxHp": 515,
         "maxMp": 20,
         "attributes": {
           "strength": 26,
@@ -1728,7 +2015,8 @@
           "luck": 9
         },
         "equipment": {
-          "armorDefense": 3
+          "weaponAttack": 12,
+          "armorDefense": 5
         }
       },
       "attack": "attack",
@@ -1794,6 +2082,18 @@
       {
         "id": "wooden-round-shield",
         "chance": "3%"
+      },
+      {
+        "id": "oathbound-shield",
+        "chance": "0.5%"
+      },
+      {
+        "id": "bronze-tower-shield",
+        "chance": "3%"
+      },
+      {
+        "id": "yew-crossbow",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1810,9 +2110,10 @@
   "cave-bat": {
     "battle": {
       "name": "monster-cave-bat",
+      "race": "beast",
       "stats": {
         "level": 6,
-        "maxHp": 165,
+        "maxHp": 400,
         "maxMp": 20,
         "attributes": {
           "strength": 10,
@@ -1822,6 +2123,9 @@
           "magic": 2,
           "spirit": 4,
           "luck": 9
+        },
+        "equipment": {
+          "weaponAttack": 24
         }
       },
       "attack": "bite",
@@ -1880,6 +2184,14 @@
       {
         "id": "leather-boots",
         "chance": "2%"
+      },
+      {
+        "id": "whisperreed",
+        "chance": "0.5%"
+      },
+      {
+        "id": "iron-tower-shield",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1896,9 +2208,10 @@
   "cave-troll": {
     "battle": {
       "name": "monster-cave-troll",
+      "race": "humanoid",
       "stats": {
         "level": 9,
-        "maxHp": 640,
+        "maxHp": 710,
         "maxMp": 20,
         "attributes": {
           "strength": 39,
@@ -1908,6 +2221,10 @@
           "magic": 2,
           "spirit": 7,
           "luck": 7
+        },
+        "equipment": {
+          "weaponAttack": 1,
+          "armorDefense": 4
         }
       },
       "attack": "attack",
@@ -1977,6 +2294,18 @@
       {
         "id": "guard-ring",
         "chance": "1%"
+      },
+      {
+        "id": "trollhewer",
+        "chance": "2%"
+      },
+      {
+        "id": "ironjaw-crossbow",
+        "chance": "0.5%"
+      },
+      {
+        "id": "leather-buckler",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1993,9 +2322,10 @@
   "sewer-bat": {
     "battle": {
       "name": "monster-sewer-bat",
+      "race": "beast",
       "stats": {
         "level": 14,
-        "maxHp": 665,
+        "maxHp": 905,
         "maxMp": 30,
         "attributes": {
           "strength": 17,
@@ -2005,6 +2335,9 @@
           "magic": 3,
           "spirit": 7,
           "luck": 12
+        },
+        "equipment": {
+          "weaponAttack": 56
         }
       },
       "attack": "bite",
@@ -2059,6 +2392,14 @@
       {
         "id": "hardened-cap",
         "chance": "2%"
+      },
+      {
+        "id": "thornwood-bow",
+        "chance": "0.5%"
+      },
+      {
+        "id": "cotton-trousers",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2079,9 +2420,10 @@
   "acid-slime": {
     "battle": {
       "name": "monster-acid-slime",
+      "race": "amorphous",
       "stats": {
         "level": 15,
-        "maxHp": 690,
+        "maxHp": 1540,
         "maxMp": 15,
         "attributes": {
           "strength": 25,
@@ -2091,6 +2433,10 @@
           "magic": 12,
           "spirit": 21,
           "luck": 7
+        },
+        "equipment": {
+          "weaponAttack": 77,
+          "armorMagicDefense": 18
         }
       },
       "attack": "attack",
@@ -2158,6 +2504,14 @@
       {
         "id": "runed-iron-helm",
         "chance": "1%"
+      },
+      {
+        "id": "riverglass-staff",
+        "chance": "0.5%"
+      },
+      {
+        "id": "hardened-leggings",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2182,9 +2536,10 @@
   "sewer-troll": {
     "battle": {
       "name": "monster-sewer-troll",
+      "race": "humanoid",
       "stats": {
         "level": 18,
-        "maxHp": 1435,
+        "maxHp": 2025,
         "maxMp": 20,
         "attributes": {
           "strength": 49,
@@ -2194,6 +2549,10 @@
           "magic": 3,
           "spirit": 11,
           "luck": 9
+        },
+        "equipment": {
+          "weaponAttack": 54,
+          "armorDefense": 8
         }
       },
       "attack": "attack",
@@ -2277,6 +2636,22 @@
       {
         "id": "fur-cape",
         "chance": "2%"
+      },
+      {
+        "id": "trollhewer",
+        "chance": "2%"
+      },
+      {
+        "id": "reedwind-spear",
+        "chance": "0.5%"
+      },
+      {
+        "id": "troll-knuckle",
+        "chance": "1%"
+      },
+      {
+        "id": "iron-greaves",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2297,9 +2672,10 @@
   "river-crocodile": {
     "battle": {
       "name": "monster-river-crocodile",
+      "race": "reptile",
       "stats": {
         "level": 17,
-        "maxHp": 1235,
+        "maxHp": 2465,
         "maxMp": 30,
         "attributes": {
           "strength": 39,
@@ -2309,6 +2685,10 @@
           "magic": 3,
           "spirit": 11,
           "luck": 9
+        },
+        "equipment": {
+          "weaponAttack": 90,
+          "armorDefense": 14
         }
       },
       "attack": "bite",
@@ -2370,6 +2750,38 @@
       {
         "id": "crocodile-boots",
         "chance": "0.5%"
+      },
+      {
+        "id": "viper-fang",
+        "chance": "1%"
+      },
+      {
+        "id": "riverwatch-bow",
+        "chance": "1%"
+      },
+      {
+        "id": "tidesage-trousers",
+        "chance": "2%"
+      },
+      {
+        "id": "crocodile-jerkin",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-starsteel-boots",
+        "chance": "3%"
+      },
+      {
+        "id": "starweave-hood",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-starweave-trousers",
+        "chance": "3%"
+      },
+      {
+        "id": "ironwood-blowpipe",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2394,9 +2806,10 @@
   "stonecrab": {
     "battle": {
       "name": "monster-stonecrab",
+      "race": "aquatic",
       "stats": {
         "level": 15,
-        "maxHp": 645,
+        "maxHp": 2005,
         "maxMp": 30,
         "attributes": {
           "strength": 32,
@@ -2406,6 +2819,10 @@
           "magic": 3,
           "spirit": 15,
           "luck": 9
+        },
+        "equipment": {
+          "weaponAttack": 97,
+          "armorDefense": 20
         }
       },
       "attack": "claw",
@@ -2469,6 +2886,30 @@
       {
         "id": "steel-helm",
         "chance": "2%"
+      },
+      {
+        "id": "tidesage-shoes",
+        "chance": "2%"
+      },
+      {
+        "id": "moonweave-robe",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-starweave-shoes",
+        "chance": "3%"
+      },
+      {
+        "id": "wyvern-cap",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-wyvern-leggings",
+        "chance": "3%"
+      },
+      {
+        "id": "starsteel-axe",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2485,9 +2926,10 @@
   "giant-bullfrog": {
     "battle": {
       "name": "monster-giant-bullfrog",
+      "race": "aquatic",
       "stats": {
         "level": 14,
-        "maxHp": 620,
+        "maxHp": 1780,
         "maxMp": 15,
         "attributes": {
           "strength": 28,
@@ -2497,6 +2939,9 @@
           "magic": 6,
           "spirit": 13,
           "luck": 11
+        },
+        "equipment": {
+          "weaponAttack": 100
         }
       },
       "attack": "bite",
@@ -2557,6 +3002,34 @@
       {
         "id": "silk-shoes",
         "chance": "2%"
+      },
+      {
+        "id": "tidesage-hood",
+        "chance": "2%"
+      },
+      {
+        "id": "windchime-staff",
+        "chance": "1%"
+      },
+      {
+        "id": "runed-crocodile-jerkin",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-wyvern-boots",
+        "chance": "3%"
+      },
+      {
+        "id": "darksteel-buckler",
+        "chance": "3%"
+      },
+      {
+        "id": "starsteel-greaves",
+        "chance": "3%"
+      },
+      {
+        "id": "starsteel-dagger",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2577,9 +3050,10 @@
   "plains-boar": {
     "battle": {
       "name": "monster-plains-boar",
+      "race": "beast",
       "stats": {
         "level": 16,
-        "maxHp": 1145,
+        "maxHp": 2520,
         "maxMp": 20,
         "attributes": {
           "strength": 36,
@@ -2589,6 +3063,9 @@
           "magic": 3,
           "spirit": 9,
           "luck": 9
+        },
+        "equipment": {
+          "weaponAttack": 92
         }
       },
       "attack": "attack",
@@ -2647,6 +3124,38 @@
       {
         "id": "studded-cap",
         "chance": "2%"
+      },
+      {
+        "id": "ramguard-greaves",
+        "chance": "2%"
+      },
+      {
+        "id": "ramhorn-axe",
+        "chance": "1%"
+      },
+      {
+        "id": "hunter-sigil",
+        "chance": "1%"
+      },
+      {
+        "id": "runed-darksteel-cuirass",
+        "chance": "3%"
+      },
+      {
+        "id": "starsteel-boots",
+        "chance": "3%"
+      },
+      {
+        "id": "darksteel-round-shield",
+        "chance": "3%"
+      },
+      {
+        "id": "starweave-trousers",
+        "chance": "3%"
+      },
+      {
+        "id": "starsteel-greatsword",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2663,9 +3172,10 @@
   "steppe-hawk": {
     "battle": {
       "name": "monster-steppe-hawk",
+      "race": "winged_beast",
       "stats": {
         "level": 15,
-        "maxHp": 665,
+        "maxHp": 1385,
         "maxMp": 20,
         "attributes": {
           "strength": 26,
@@ -2675,6 +3185,9 @@
           "magic": 6,
           "spirit": 10,
           "luck": 15
+        },
+        "equipment": {
+          "weaponAttack": 101
         }
       },
       "attack": "claw",
@@ -2736,6 +3249,34 @@
       {
         "id": "fur-cape",
         "chance": "0.5%"
+      },
+      {
+        "id": "windrunner-cap",
+        "chance": "2%"
+      },
+      {
+        "id": "skyhook-spear",
+        "chance": "1%"
+      },
+      {
+        "id": "runed-starsteel-cuirass",
+        "chance": "3%"
+      },
+      {
+        "id": "starweave-shoes",
+        "chance": "3%"
+      },
+      {
+        "id": "starsteel-buckler",
+        "chance": "3%"
+      },
+      {
+        "id": "wyvern-leggings",
+        "chance": "3%"
+      },
+      {
+        "id": "starsteel-mace",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2756,9 +3297,10 @@
   "grass-viper": {
     "battle": {
       "name": "monster-grass-viper",
+      "race": "reptile",
       "stats": {
         "level": 14,
-        "maxHp": 575,
+        "maxHp": 1365,
         "maxMp": 15,
         "attributes": {
           "strength": 26,
@@ -2768,6 +3310,9 @@
           "magic": 4,
           "spirit": 10,
           "luck": 12
+        },
+        "equipment": {
+          "weaponAttack": 100
         }
       },
       "attack": "bite",
@@ -2832,6 +3377,38 @@
       {
         "id": "lacquered-blowpipe",
         "chance": "2%"
+      },
+      {
+        "id": "windrunner-boots",
+        "chance": "2%"
+      },
+      {
+        "id": "viperreed",
+        "chance": "1.5%"
+      },
+      {
+        "id": "mistthorn",
+        "chance": "0.3%"
+      },
+      {
+        "id": "runed-starweave-robe",
+        "chance": "3%"
+      },
+      {
+        "id": "wyvern-boots",
+        "chance": "3%"
+      },
+      {
+        "id": "starsteel-round-shield",
+        "chance": "3%"
+      },
+      {
+        "id": "darksteel-dagger",
+        "chance": "3%"
+      },
+      {
+        "id": "starsteel-spear",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2848,9 +3425,10 @@
   "wild-ram": {
     "battle": {
       "name": "monster-wild-ram",
+      "race": "beast",
       "stats": {
         "level": 18,
-        "maxHp": 1290,
+        "maxHp": 2445,
         "maxMp": 25,
         "attributes": {
           "strength": 40,
@@ -2860,6 +3438,9 @@
           "magic": 3,
           "spirit": 13,
           "luck": 9
+        },
+        "equipment": {
+          "weaponAttack": 89
         }
       },
       "attack": "attack",
@@ -2921,6 +3502,34 @@
       {
         "id": "runed-steel-boots",
         "chance": "1%"
+      },
+      {
+        "id": "ramguard-plate",
+        "chance": "2%"
+      },
+      {
+        "id": "ramhorn-axe",
+        "chance": "1%"
+      },
+      {
+        "id": "runed-wyvern-jerkin",
+        "chance": "3%"
+      },
+      {
+        "id": "darksteel-helm",
+        "chance": "3%"
+      },
+      {
+        "id": "starsteel-tower-shield",
+        "chance": "3%"
+      },
+      {
+        "id": "darksteel-greatsword",
+        "chance": "3%"
+      },
+      {
+        "id": "starwood-staff",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -2941,9 +3550,10 @@
   "ravine-harpy": {
     "battle": {
       "name": "monster-ravine-harpy",
+      "race": "winged_beast",
       "stats": {
         "level": 20,
-        "maxHp": 820,
+        "maxHp": 2050,
         "maxMp": 20,
         "attributes": {
           "strength": 46,
@@ -2953,6 +3563,9 @@
           "magic": 10,
           "spirit": 11,
           "luck": 11
+        },
+        "equipment": {
+          "weaponAttack": 120
         }
       },
       "attack": "claw",
@@ -3014,6 +3627,34 @@
       {
         "id": "moonweave-hood",
         "chance": "1.5%"
+      },
+      {
+        "id": "windrunner-leggings",
+        "chance": "2%"
+      },
+      {
+        "id": "harpy-plume",
+        "chance": "1.5%"
+      },
+      {
+        "id": "windbreaker-sword",
+        "chance": "1%"
+      },
+      {
+        "id": "starsteel-cuirass",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-crocodile-cap",
+        "chance": "3%"
+      },
+      {
+        "id": "crocodile-leggings",
+        "chance": "3%"
+      },
+      {
+        "id": "darksteel-mace",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -3034,9 +3675,10 @@
   "cliff-lizard": {
     "battle": {
       "name": "monster-cliff-lizard",
+      "race": "reptile",
       "stats": {
         "level": 19,
-        "maxHp": 915,
+        "maxHp": 1925,
         "maxMp": 20,
         "attributes": {
           "strength": 52,
@@ -3048,7 +3690,8 @@
           "luck": 7
         },
         "equipment": {
-          "armorDefense": 4
+          "weaponAttack": 120,
+          "armorDefense": 20
         }
       },
       "attack": "bite",
@@ -3110,6 +3753,26 @@
       {
         "id": "darksteel-greaves",
         "chance": "1.5%"
+      },
+      {
+        "id": "ravine-buckler",
+        "chance": "1.5%"
+      },
+      {
+        "id": "darksteel-boots",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-moonweave-hood",
+        "chance": "3%"
+      },
+      {
+        "id": "moonweave-trousers",
+        "chance": "3%"
+      },
+      {
+        "id": "darksteel-spear",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -3130,9 +3793,10 @@
   "cliff-vulture": {
     "battle": {
       "name": "monster-cliff-vulture",
+      "race": "winged_beast",
       "stats": {
         "level": 22,
-        "maxHp": 935,
+        "maxHp": 2065,
         "maxMp": 20,
         "attributes": {
           "strength": 52,
@@ -3142,6 +3806,9 @@
           "magic": 5,
           "spirit": 13,
           "luck": 13
+        },
+        "equipment": {
+          "weaponAttack": 143
         }
       },
       "attack": "claw",
@@ -3203,6 +3870,30 @@
       {
         "id": "runed-darksteel-helm",
         "chance": "1%"
+      },
+      {
+        "id": "windrunner-jerkin",
+        "chance": "2%"
+      },
+      {
+        "id": "cliffwatch-crossbow",
+        "chance": "1%"
+      },
+      {
+        "id": "moonweave-shoes",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-starsteel-helm",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-crocodile-leggings",
+        "chance": "3%"
+      },
+      {
+        "id": "darksteel-sword",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -3223,9 +3914,10 @@
   "crag-ram": {
     "battle": {
       "name": "monster-crag-ram",
+      "race": "beast",
       "stats": {
         "level": 23,
-        "maxHp": 1400,
+        "maxHp": 2865,
         "maxMp": 30,
         "attributes": {
           "strength": 64,
@@ -3237,7 +3929,8 @@
           "luck": 9
         },
         "equipment": {
-          "armorDefense": 4
+          "weaponAttack": 136,
+          "armorDefense": 18
         }
       },
       "attack": "bite",
@@ -3300,6 +3993,30 @@
       {
         "id": "darksteel-tower-shield",
         "chance": "1%"
+      },
+      {
+        "id": "ramguard-helm",
+        "chance": "2%"
+      },
+      {
+        "id": "crimsonwake-axe",
+        "chance": "0.4%"
+      },
+      {
+        "id": "runed-crocodile-boots",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-starweave-hood",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-darksteel-greaves",
+        "chance": "3%"
+      },
+      {
+        "id": "heartwood-blowpipe",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -3324,9 +4041,10 @@
   "stone-gargoyle": {
     "battle": {
       "name": "monster-stone-gargoyle",
+      "race": "construct",
       "stats": {
         "level": 26,
-        "maxHp": 1590,
+        "maxHp": 2750,
         "maxMp": 30,
         "attributes": {
           "strength": 54,
@@ -3338,7 +4056,8 @@
           "luck": 8
         },
         "equipment": {
-          "armorDefense": 8
+          "weaponAttack": 159,
+          "armorDefense": 31
         }
       },
       "attack": "claw",
@@ -3428,6 +4147,34 @@
       {
         "id": "ember-blade",
         "chance": "0.3%"
+      },
+      {
+        "id": "ramguard-boots",
+        "chance": "2%"
+      },
+      {
+        "id": "stonesplitter",
+        "chance": "1.5%"
+      },
+      {
+        "id": "wardstone-shield",
+        "chance": "0.4%"
+      },
+      {
+        "id": "runed-darksteel-boots",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-wyvern-cap",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-moonweave-trousers",
+        "chance": "3%"
+      },
+      {
+        "id": "heartwood-bow",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -3448,9 +4195,10 @@
   "gale-wisp": {
     "battle": {
       "name": "monster-gale-wisp",
+      "race": "elemental",
       "stats": {
         "level": 27,
-        "maxHp": 1210,
+        "maxHp": 1570,
         "maxMp": 40,
         "attributes": {
           "strength": 10,
@@ -3460,6 +4208,11 @@
           "magic": 58,
           "spirit": 37,
           "luck": 16
+        },
+        "equipment": {
+          "weaponMagicAttack": 73,
+          "weaponAttack": 200,
+          "armorMagicDefense": 31
         }
       },
       "attack": "buffet",
@@ -3533,6 +4286,30 @@
       {
         "id": "galeheart-bow",
         "chance": "0.3%"
+      },
+      {
+        "id": "tidesage-robe",
+        "chance": "2%"
+      },
+      {
+        "id": "stormtine",
+        "chance": "0.4%"
+      },
+      {
+        "id": "runed-moonweave-shoes",
+        "chance": "3%"
+      },
+      {
+        "id": "starsteel-helm",
+        "chance": "3%"
+      },
+      {
+        "id": "runed-starsteel-greaves",
+        "chance": "3%"
+      },
+      {
+        "id": "heartwood-crossbow",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -3549,9 +4326,10 @@
   "silver-harpy": {
     "battle": {
       "name": "monster-silver-harpy",
+      "race": "winged_beast",
       "stats": {
         "level": 28,
-        "maxHp": 6205,
+        "maxHp": 16555,
         "maxMp": 500,
         "attributes": {
           "strength": 40,
@@ -3561,6 +4339,11 @@
           "magic": 42,
           "spirit": 34,
           "luck": 18
+        },
+        "equipment": {
+          "weaponMagicAttack": 206,
+          "weaponAttack": 140,
+          "armorMagicDefense": 19
         }
       },
       "attack": "claw",
@@ -3932,7 +4715,23 @@
       },
       {
         "id": "galeheart-bow",
-        "chance": "3%"
+        "chance": "8%"
+      },
+      {
+        "id": "harpy-plume",
+        "chance": "25%"
+      },
+      {
+        "id": "kingsfall",
+        "chance": "6%"
+      },
+      {
+        "id": "stormtine",
+        "chance": "6%"
+      },
+      {
+        "id": "thunderlatch",
+        "chance": "6%"
       }
     ],
     "loot": [
@@ -3957,9 +4756,10 @@
   "water-elemental": {
     "battle": {
       "name": "monster-water-elemental",
+      "race": "elemental",
       "stats": {
         "level": 33,
-        "maxHp": 5545,
+        "maxHp": 8585,
         "maxMp": 500,
         "attributes": {
           "strength": 10,
@@ -3969,6 +4769,171 @@
           "magic": 42,
           "spirit": 40,
           "luck": 16
+        },
+        "equipment": {
+          "weaponMagicAttack": 177,
+          "weaponAttack": 33,
+          "armorMagicDefense": 24
+        }
+      },
+      "attack": "water-lash",
+      "actions": [
+        "tide-bolt",
+        "twin-torrent",
+        "maelstrom",
+        "focus"
+      ],
+      "element": {
+        "kind": "water",
+        "level": 2
+      },
+      "statusImmunities": [
+        "poison",
+        "sleep"
+      ],
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "when": {
+                    "type": "lacks_status_for",
+                    "status": "focus",
+                    "actions": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "focus"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "weight": 3,
+                  "act": {
+                    "type": "action",
+                    "id": "tide-bolt"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "twin-torrent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "maelstrom"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "size": "large",
+      "sturdy": true
+    },
+    "xp": 70000,
+    "kalds": 800,
+    "equipmentDrops": [
+      {
+        "id": "tidecaller-staff",
+        "chance": "5%"
+      },
+      {
+        "id": "starweave-robe",
+        "chance": "15%"
+      },
+      {
+        "id": "flame-ring",
+        "chance": "2%"
+      },
+      {
+        "id": "water-amulet",
+        "chance": "2%"
+      },
+      {
+        "id": "saintsbell",
+        "chance": "6%"
+      },
+      {
+        "id": "duskpetal",
+        "chance": "6%"
+      }
+    ],
+    "drops": [
+      {
+        "item": "strong-health-potion",
+        "chance": "60%"
+      },
+      {
+        "item": "strong-mana-potion",
+        "chance": "30%"
+      },
+      {
+        "item": "revival-stone",
+        "chance": "20%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      }
+    ],
+    "loot": [
+      {
+        "id": "water-essence",
+        "chance": "60%"
+      },
+      {
+        "id": "tide-pearl",
+        "chance": "8%"
+      }
+    ]
+  },
+  "plains-water-elemental": {
+    "battle": {
+      "name": "monster-plains-water-elemental",
+      "race": "elemental",
+      "stats": {
+        "level": 33,
+        "maxHp": 8585,
+        "maxMp": 500,
+        "attributes": {
+          "strength": 10,
+          "dexterity": 40,
+          "agility": 40,
+          "vitality": 26,
+          "magic": 42,
+          "spirit": 40,
+          "luck": 16
+        },
+        "equipment": {
+          "weaponMagicAttack": 177,
+          "weaponAttack": 33,
+          "armorMagicDefense": 24
         }
       },
       "attack": "water-lash",
@@ -4068,8 +5033,12 @@
         "chance": "2%"
       },
       {
-        "id": "water-amulet",
-        "chance": "2%"
+        "id": "saintsbell",
+        "chance": "6%"
+      },
+      {
+        "id": "duskpetal",
+        "chance": "6%"
       }
     ],
     "drops": [

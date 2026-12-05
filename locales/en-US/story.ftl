@@ -256,8 +256,8 @@ dialogue-lich-final-13 = Lyra? Corporal Merrick? What happened here?
 dialogue-lich-final-14 = A wounded Lich, sir. Defeated, with the Guild’s help.
 dialogue-lich-final-15 = ...Understood. The army takes over from here. Everyone out; this place is sealed off.
 dialogue-lich-final-16 = The team climbs back to the surface. In the plaza, each goes their own way.
-dialogue-lich-final-17 = See you around, Tauryen. And careful with those promises: you’re the kind who keeps them.
-dialogue-lich-final-18 = I am. See you, Lyra.
+dialogue-lich-final-17 = See you around, Tauryen. And I’ll remember that promise: next time, I want to see you stronger.
+dialogue-lich-final-18 = Hold me to it. See you, Lyra.
 dialogue-lich-final-19 = Before anything else, Tauryen wants to thank Delia.
 
 dialogue-delia-later-1 = Missions are on the board, right here. Remember: your rank or below!

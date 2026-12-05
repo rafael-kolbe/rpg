@@ -28,11 +28,12 @@ pub(crate) fn stats(level: u8, agility: u16) -> Stats {
             spirit: 15,
             luck: 10,
         },
-        // Heavy armor keeps a blow near 20 HP of the 300, so a test's
-        // fight lasts long enough to see what it is about.
+        // Heavy armor (Defense 415, Magic Defense 265) keeps a blow near 20
+        // HP of the 300, so a test's fight lasts long enough to see what it
+        // is about.
         equipment: Equipment {
-            armor_defense: 400,
-            armor_magic_defense: 250,
+            armor_defense: 204,
+            armor_magic_defense: 129,
             ..Equipment::default()
         },
     }
@@ -53,6 +54,7 @@ pub(crate) fn fighter(name: &str) -> CombatantSetup {
         escape_offer: None,
         status_immunities: Vec::new(),
         size: crate::size::Size::Medium,
+        race: None,
         sturdy: false,
         ranged: false,
         skills: BTreeMap::new(),
@@ -142,7 +144,7 @@ fn guardian_actions() -> [(ActionId, ActionDef); 6] {
                 T::User,
                 0,
                 Effect::Summon {
-                    form: "skeleton".to_owned(),
+                    forms: vec!["skeleton".to_owned()],
                     up_to: 3,
                     count: 1,
                 },

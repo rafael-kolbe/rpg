@@ -80,7 +80,7 @@
       "x": 100,
       "y": 600,
       "label": "label-dark-cistern",
-      "kind": {"type": "chest", "flag": "dark-cistern-chest", "items": {"mana-potion": 2}, "equipment": ["composite-bow"]},
+      "kind": {"type": "chest", "flag": "dark-cistern-chest", "items": {"mana-potion": 2}, "equipment": ["skylark-bow"]},
       "thoughts": [{"key": "default", "count": 2}]
     },
     "drain": {

@@ -204,13 +204,21 @@ test('every battle rule shows in the wiki, and a player’s own wiki asks for a 
   await expect(page.getByTestId('wiki-login')).toBeVisible()
 })
 
-test('the wiki calculator draws the damage of a build by level', async ({ page }) => {
+test("the wiki calculator shows a build's blow step by step, back and against all", async ({
+  page,
+}) => {
   await page.goto('/sandbox/wiki/calculator')
   await page.getByTestId('calc-class').selectOption('warrior')
   await page.getByTestId('calc-gear-right_hand').selectOption('steel-greatsword')
   await page.getByTestId('calc-monster').selectOption('river-crocodile')
-  await expect(page.getByTestId('calc-damage')).toContainText('average')
-  await expect(page.getByTestId('damage-chart')).toBeVisible()
+  await expect(page.getByTestId('calc-step-damage')).toBeVisible()
+  await expect(page.getByTestId('calc-step-hit')).toBeVisible()
+  await expect(page.locator('[data-testid^="calc-taken-"]').first()).toBeVisible()
+  await expect(page.getByTestId('calc-against-river-crocodile')).toBeVisible()
+  // A skill is used once the build has it.
+  await page.getByTestId('calc-path-combat').click()
+  await page.getByTestId('calc-skill-level-heavy-strike').selectOption('3')
+  await expect(page.getByTestId('calc-mastery-spent')).toContainText(/4\W+of\W+90/)
   await page.getByTestId('calc-skill').selectOption('heavy-strike')
-  await expect(page.getByTestId('calc-skill-level')).toBeVisible()
+  await expect(page.getByTestId('calc-step-power')).toBeVisible()
 })

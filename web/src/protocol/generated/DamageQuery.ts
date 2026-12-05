@@ -4,6 +4,7 @@ import type { Attributes } from "./Attributes";
 import type { ClassId } from "./ClassId";
 import type { EquipmentId } from "./EquipmentId";
 import type { MonsterId } from "./MonsterId";
+import type { SkillId } from "./SkillId";
 import type { Slot } from "./Slot";
 
 /**
@@ -28,13 +29,14 @@ attributes: Attributes | null,
  */
 gear: { [key in Slot]?: EquipmentId }, 
 /**
+ * The Mastery build: each skill learned and the option chosen at each
+ * level it reached (its passives count too).
+ */
+skills: { [key in SkillId]: Array<number> }, 
+/**
  * The skill used; `None` for the basic attack.
  */
 action: ActionId | null, 
-/**
- * The skill's level (`1..=5`), each level taking its damage option.
- */
-skillLevel: number, 
 /**
  * The monster struck; `None` for a plain target (no Defense, no
  * element, medium size).

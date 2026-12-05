@@ -14,6 +14,8 @@ const piece = (slot: Slot): PieceView => ({
   weapon: null,
   armor: null,
   shield: null,
+  passives: [],
+  set: null,
 })
 
 const entry = (good: ShopEntry['good'], slot?: Slot): ShopEntry => ({

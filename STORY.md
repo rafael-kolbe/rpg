@@ -194,7 +194,10 @@ O que acontece no jogo, em ordem. Cada cena entra aqui quando o autor a conta.
     convidados a sair e deixar o local com o exército. A party sai do esgoto e
     volta à cidade; ali a **party se desfaz** (mecânica, como sair da party
     depois de uma caçada num MMO): Tauryen volta a ficar sozinho na party, mas
-    todos continuam amigos e podem formar equipe de novo no futuro. O esgoto
+    todos continuam amigos e podem formar equipe de novo no futuro. Na
+    despedida, Lyra diz que vai lembrar da promessa que ouviu ali e que quer
+    vê-lo mais forte da próxima vez; Tauryen responde que ela pode cobrar (ela
+    o conhece há pouco: cobra o que ouviu, não afirma que ele cumpre). O esgoto
     fica **fechado por um tempo**; a missão dos ratos continua aberta até
     Tauryen poder voltar.
 15. **O conselho de Delia (Guilda).** Tauryen volta à Guilda para agradecer a
@@ -912,7 +915,9 @@ importantes no futuro; por ora, só o encontro no esgoto (cena 13).
 - **Na história:** surge do rio na chuva forte da cena 17 e ataca a party na
   volta das missões. É uma das peças do mistério **Elementais nas Planícies**.
 - **Em batalha:** golpes mágicos de água em 1, 2 ou 3 alvos; **Focus** (+30%
-  no dano mágico por 60 s); elemento Água 2.
+  no dano mágico por 60 s); elemento Água 2. O da cena 17 bate com **metade
+  da força** de um Elemental comum (um monstro à parte por baixo dos panos:
+  `plains-water-elemental`); só ele oferece a fuga.
   Ao perder 30% do HP, a party pode fugir por 15 s. Monstro comum, não chefe.
   Na cena 17, vencê-lo garante o **Amuleto de Água**; fora dela (quando tiver
   um lugar próprio onde aparece), o amuleto é um drop raro (2%).

@@ -62,8 +62,9 @@ pub struct LineState {
 pub struct EscapeState {
     /// Fluent message id of what is said.
     pub message: String,
-    /// The battle tick it closes at.
-    pub until_tick: u32,
+    /// Ticks left before it closes (its own clock: it runs while Wait holds
+    /// the battle too).
+    pub ticks_left: u32,
 }
 
 /// One combatant on the battle screen.
@@ -230,6 +231,10 @@ pub struct StatusState {
     pub harmful: bool,
     /// Time left; `None` for statuses that end on an event.
     pub timer: Option<StatusTimer>,
+    /// Charges left, on the statuses that count them (Sacred Veil, Impetus).
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub charges: Option<u16>,
 }
 
 /// Body of `GET /api/sandbox`: the scenarios, and what the setup screen
@@ -288,6 +293,7 @@ impl BattleState {
                         kind,
                         harmful: kind.is_harmful(),
                         timer,
+                        charges: c.charges(kind),
                     })
                     .collect(),
                 fled: c.has_fled(),
@@ -330,7 +336,7 @@ impl BattleState {
             }),
             escape: battle.escape_window().map(|window| EscapeState {
                 message: window.message.clone(),
-                until_tick: window.until_tick,
+                ticks_left: window.ticks_left,
             }),
         }
     }

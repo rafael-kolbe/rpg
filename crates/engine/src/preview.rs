@@ -10,14 +10,13 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::action::{ActionDef, Effect, TargetRule};
+use crate::action::{ActionCategory, ActionDef, Effect, TargetRule};
 use crate::battle::{Battle, CommandKind};
-use crate::combatant::Combatant;
+use crate::combatant::{Combatant, Strike};
 use crate::damage::{MAX_DAMAGE, after_defense, hit_chance, scale, status_chance, with_variance};
 use crate::effects::{Delivery, ElementPart, Modifiers, elemental_part, finish};
 use crate::element::{Attunement, Element};
-use crate::ids::{CombatantId, Side};
-use crate::setup::CombatantSetup;
+use crate::ids::CombatantId;
 use crate::stats::Stats;
 use crate::status::StatusKind;
 
@@ -117,20 +116,6 @@ impl Battle {
     }
 }
 
-/// What `def` from a hero set up as `user` would do to a monster set up as
-/// `target`, all of it known: the number a battle shows over an analyzed
-/// foe (no critical, no roll). For the wiki's damage calculator.
-#[must_use]
-pub fn preview_against(
-    user: &CombatantSetup,
-    def: &ActionDef,
-    target: &CombatantSetup,
-) -> Option<Preview> {
-    let user = Combatant::new(CombatantId(0), Side::Party, user.clone(), true);
-    let target = Combatant::new(CombatantId(1), Side::Enemies, target.clone(), false);
-    preview_with(&user, def, &target, Knowledge(Some(&target)))
-}
-
 /// What `def` from `user` would do to `target`, as far as `user` knows
 /// `target` ([`known`]).
 pub(crate) fn preview_on(user: &Combatant, def: &ActionDef, target: &Combatant) -> Option<Preview> {
@@ -155,7 +140,14 @@ fn preview_with(
             let defense = known
                 .stats()
                 .map_or(0, |stats| stats.defense() * (100 - ignore) / 100);
-            let raw = after_defense(user.blow_attack(true, def.melee), *power, defense);
+            let strike = if def.category == ActionCategory::Attack
+                && (element.is_some() || user.attacks_with_an_element())
+            {
+                Strike::Elemental
+            } else {
+                Strike::Neutral
+            };
+            let raw = after_defense(user.blow_attack(strike, def.melee), *power, defense);
             let size = crate::size::size_percent(user.stats.equipment.weapon, target.size, 0);
             let raw = raw * u64::from(size) / 100;
             let raw = scale(raw, delivery.amount_bp);
@@ -180,7 +172,7 @@ fn preview_with(
         }
         Effect::MagicalDamage { power, element } => {
             let raw = after_defense(
-                user.blow_attack(false, def.melee),
+                user.blow_attack(Strike::Magical, def.melee),
                 *power,
                 known.stats().map_or(0, Stats::magic_defense),
             );
@@ -296,7 +288,7 @@ impl<'a> Knowledge<'a> {
 
     /// The element it defends with, when known.
     pub(crate) fn attunement(self) -> Option<Attunement> {
-        self.0.map(|c| c.element)
+        self.0.map(Combatant::attunement)
     }
 
     /// Whether it is known that actions of `category` cannot hurt it.

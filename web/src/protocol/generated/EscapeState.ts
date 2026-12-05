@@ -9,6 +9,7 @@ export type EscapeState = {
  */
 message: string, 
 /**
- * The battle tick it closes at.
+ * Ticks left before it closes (its own clock: it runs while Wait holds
+ * the battle too).
  */
-untilTick: number, };
+ticksLeft: number, };

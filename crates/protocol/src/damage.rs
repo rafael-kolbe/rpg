@@ -1,20 +1,20 @@
-//! The wiki's damage calculator (`POST /api/wiki/damage`): what a hero of a
-//! class, at a level, with its attributes, gear and a skill, deals to a
-//! monster, and the curve of it from level 1 to 99. The numbers are the
-//! battle's own: [`engine::preview_against`], the preview a battle shows over
-//! an analyzed foe (no critical, no roll).
+//! The wiki's damage calculator (`POST /api/wiki/damage`): a hero of a
+//! class at a level, with its attributes, gear and Mastery build, against a
+//! monster. Each step of the blow ([`engine::explain_against`], the battle's
+//! own numbers without the rolls), what the monster's attacks do back, and
+//! the blow against every monster.
 
 use std::collections::BTreeMap;
 
-use engine::{ActionId, Attributes, Preview};
+use engine::{ActionId, Attributes, BlowSteps, Side};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use world::def::Slot;
-use world::mastery::Trait;
+use world::mastery::{MASTERY_POINTS, points_for};
 use world::progression::{auto_attributes, raise_cost, story_points};
 use world::{ClassId, EquipmentId, HeroState, MonsterId, SkillId, World};
 
-/// Highest level the curve reaches.
+/// Highest level a hero reaches.
 const TOP_LEVEL: u8 = 99;
 
 /// What to calculate.
@@ -31,28 +31,14 @@ pub struct DamageQuery {
     pub attributes: Option<Attributes>,
     /// What the hero wears.
     pub gear: BTreeMap<Slot, EquipmentId>,
+    /// The Mastery build: each skill learned and the option chosen at each
+    /// level it reached (its passives count too).
+    pub skills: BTreeMap<SkillId, Vec<u8>>,
     /// The skill used; `None` for the basic attack.
     pub action: Option<ActionId>,
-    /// The skill's level (`1..=5`), each level taking its damage option.
-    pub skill_level: u8,
     /// The monster struck; `None` for a plain target (no Defense, no
     /// element, medium size).
     pub monster: Option<MonsterId>,
-}
-
-/// The damage at one level.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
-#[ts(export)]
-#[serde(rename_all = "camelCase")]
-pub struct DamagePoint {
-    /// The level.
-    pub level: u8,
-    /// Lowest roll.
-    pub min: u32,
-    /// Highest roll.
-    pub max: u32,
-    /// Chance to hit, for a blow the monster can dodge.
-    pub hit_percent: Option<u8>,
 }
 
 /// The build at the chosen level.
@@ -74,8 +60,40 @@ pub struct DamageBuild {
     pub attack: u32,
     /// The Attack of a spell.
     pub magic_attack: u32,
-    /// The damage.
-    pub damage: Option<DamagePoint>,
+    /// Max HP.
+    pub max_hp: u32,
+    /// Defense.
+    pub defense: u16,
+    /// Magic Defense.
+    pub magic_defense: u16,
+    /// Mastery points the build spends.
+    pub mastery_spent: u32,
+    /// Mastery points a character ends with.
+    pub mastery_points: u32,
+}
+
+/// One of the monster's attacks against the hero.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "camelCase")]
+pub struct TakenBlow {
+    /// The monster's action.
+    pub action: ActionId,
+    /// Its steps.
+    pub steps: BlowSteps,
+}
+
+/// The hero's blow against one monster.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "camelCase")]
+pub struct BlowOnMonster {
+    /// The monster.
+    pub monster: MonsterId,
+    /// Its max HP.
+    pub hp: u32,
+    /// The blow's steps.
+    pub steps: BlowSteps,
 }
 
 /// Why nothing could be calculated.
@@ -85,7 +103,8 @@ pub struct DamageBuild {
 pub enum DamageProblem {
     /// No hero of that class, or no such monster.
     Unknown,
-    /// The skill does not fit the gear (a weapon kind, a shield).
+    /// The skill is not learned, or does not fit the gear (a weapon kind, a
+    /// shield).
     SkillDoesNotFit,
     /// The action deals no damage.
     NoDamage,
@@ -95,163 +114,171 @@ pub enum DamageProblem {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "camelCase")]
-pub struct DamageCurve {
-    /// The damage at every level from 1 to 99, the class growing on its own.
-    pub curve: Vec<DamagePoint>,
+pub struct DamageReport {
     /// The build at the chosen level.
     pub build: Option<DamageBuild>,
-    /// The monster's HP, when one is chosen.
+    /// The blow against the chosen monster (or the plain target), step by
+    /// step.
+    pub blow: Option<BlowSteps>,
+    /// The chosen monster's HP.
     pub monster_hp: Option<u32>,
-    /// Why there is nothing, if so.
+    /// What the chosen monster's attacks do to the hero.
+    pub taken: Vec<TakenBlow>,
+    /// The blow against every monster.
+    pub against: Vec<BlowOnMonster>,
+    /// Why there is no blow, if so.
     pub problem: Option<DamageProblem>,
 }
 
-impl DamageCurve {
+impl DamageReport {
     /// The damage `query` asks for.
     #[must_use]
     pub fn of(world: &World, query: &DamageQuery) -> Self {
-        let empty = |problem| Self {
-            curve: Vec::new(),
+        let unknown = Self {
             build: None,
+            blow: None,
             monster_hp: None,
-            problem: Some(problem),
+            taken: Vec::new(),
+            against: Vec::new(),
+            problem: Some(DamageProblem::Unknown),
         };
-        let monster = match &query.monster {
+        let chosen = match &query.monster {
             Some(id) => world.monster_setup(id),
             None => plain_target(world),
         };
-        let (Some(class), Some(hero), Some(monster)) = (
+        let (Some(class), Some(tree), Some(hero), Some(chosen)) = (
             world.map.classes.get(&query.class),
+            world.map.trees.get(&query.class),
             world
                 .map
                 .heroes
                 .iter()
                 .find(|(_, def)| def.class == query.class)
                 .map(|(id, _)| id.clone()),
-            monster,
+            chosen,
         ) else {
-            return empty(DamageProblem::Unknown);
+            return unknown;
         };
         let level = query.level.clamp(1, TOP_LEVEL);
-        let at = |level: u8, attributes| hero_blow(world, &hero, query, level, attributes);
-        let point = |level: u8, attributes: Option<Attributes>| {
-            let (setup, def) = at(level, attributes)?;
-            Some(damage_of(level, &setup, &def, &monster))
+        let mut state = HeroState::new(world, &hero, level);
+        state.gear.clone_from(&query.gear);
+        state.mastery.skills.clone_from(&query.skills);
+        let Some(mut setup) = world.hero_setup(&state) else {
+            return unknown;
         };
-        let curve: Vec<DamagePoint> = (1..=TOP_LEVEL)
-            .filter_map(|level| point(level, None)?.ok())
+        if let Some(attributes) = query.attributes {
+            setup.stats.attributes = attributes;
+        }
+        let build = build_of(world, class, tree, level, query, &setup);
+        let def = match &query.action {
+            None => world.actions.get(&setup.attack).cloned(),
+            Some(action) => world.hero_skills(&state).remove(action),
+        };
+        let taken = query
+            .monster
+            .as_ref()
+            .map_or_else(Vec::new, |_| taken_by(world, &chosen, &setup));
+        let Some(def) = def else {
+            return Self {
+                build: Some(build),
+                blow: None,
+                monster_hp: query.monster.is_some().then_some(chosen.stats.max_hp),
+                taken,
+                against: Vec::new(),
+                problem: Some(DamageProblem::SkillDoesNotFit),
+            };
+        };
+        let blow = engine::explain_against(&setup, Side::Party, &def, &chosen);
+        let against = world
+            .map
+            .monsters
+            .iter()
+            .filter_map(|(id, monster)| {
+                Some(BlowOnMonster {
+                    monster: id.clone(),
+                    hp: monster.battle.stats.max_hp,
+                    steps: engine::explain_against(&setup, Side::Party, &def, &monster.battle)?,
+                })
+            })
             .collect();
-        let Some((setup, _)) = at(level, query.attributes) else {
-            return empty(DamageProblem::SkillDoesNotFit);
-        };
-        let damage = point(level, query.attributes).and_then(Result::ok);
-        let problem = match point(level, query.attributes) {
-            None => Some(DamageProblem::SkillDoesNotFit),
-            Some(Err(problem)) => Some(problem),
-            Some(Ok(_)) => None,
-        };
-        let base = attributes_of(auto_attributes(class, level));
-        let story = story_points(class, level);
-        let grown = attributes_of(std::array::from_fn(|i| {
-            auto_attributes(class, level)[i] + story[i]
-        }));
-        // What the class's own distribution would cost at this level's
-        // prices: the budget a hand-placed build shares with it.
-        let points = cost(&base, &grown);
-        let ranged = world
-            .actions
-            .get(&setup.attack)
-            .is_some_and(|attack| !attack.melee);
-        let attributes = query.attributes.unwrap_or(grown);
         Self {
-            curve,
-            build: Some(DamageBuild {
-                attributes,
-                base,
-                points,
-                points_left: i32::try_from(i64::from(points) - i64::from(cost(&base, &attributes)))
-                    .unwrap_or(i32::MIN),
-                attack: setup.stats.attack(!ranged),
-                magic_attack: setup.stats.magic_attack(),
-                damage,
-            }),
-            monster_hp: query.monster.is_some().then_some(monster.stats.max_hp),
-            problem,
+            build: Some(build),
+            problem: blow.is_none().then_some(DamageProblem::NoDamage),
+            blow,
+            monster_hp: query.monster.is_some().then_some(chosen.stats.max_hp),
+            taken,
+            against,
         }
     }
 }
 
-/// A hero of the class at `level`, wearing the query's gear and knowing its
-/// skill at the asked level (`attributes` placed by hand, if any), and the
-/// action it strikes with; `None` when the skill does not fit the gear.
-fn hero_blow(
+/// The hero's numbers at `level` (`setup`, with any hand-placed
+/// attributes), and what its attributes and Mastery build cost.
+fn build_of(
     world: &World,
-    hero: &world::HeroId,
-    query: &DamageQuery,
+    class: &world::def::ClassDef,
+    tree: &world::mastery::TreeDef,
     level: u8,
-    attributes: Option<Attributes>,
-) -> Option<(engine::CombatantSetup, engine::ActionDef)> {
-    let mut state = HeroState::new(world, hero, level);
-    state.gear.clone_from(&query.gear);
-    state.mastery.skills.clear();
-    if let Some(action) = &query.action {
-        let skill = SkillId::new(action.as_str());
-        let picks = world
-            .tree_of(&state)
-            .and_then(|tree| tree.skills.get(&skill))
-            .map_or_else(Vec::new, |def| damage_picks(def, query.skill_level));
-        state.mastery.skills.insert(skill, picks);
+    query: &DamageQuery,
+    setup: &engine::CombatantSetup,
+) -> DamageBuild {
+    let base = attributes_of(auto_attributes(class, level));
+    let story = story_points(class, level);
+    let grown = attributes_of(std::array::from_fn(|i| {
+        auto_attributes(class, level)[i] + story[i]
+    }));
+    // What the class's own distribution would cost at this level's prices:
+    // the budget a hand-placed build shares with it.
+    let points = cost(&base, &grown);
+    let attributes = query.attributes.unwrap_or(grown);
+    let ranged = world
+        .actions
+        .get(&setup.attack)
+        .is_some_and(|attack| !attack.melee);
+    let levels = query
+        .skills
+        .iter()
+        .map(|(skill, picks)| (skill.clone(), u8::try_from(picks.len()).unwrap_or(u8::MAX)))
+        .collect();
+    DamageBuild {
+        attributes,
+        base,
+        points,
+        points_left: i32::try_from(i64::from(points) - i64::from(cost(&base, &attributes)))
+            .unwrap_or(i32::MIN),
+        attack: setup.stats.attack(!ranged),
+        magic_attack: setup.stats.magic_attack(),
+        max_hp: setup.stats.max_hp,
+        defense: setup.stats.defense(),
+        magic_defense: setup.stats.magic_defense(),
+        mastery_spent: points_for(tree, &levels),
+        mastery_points: MASTERY_POINTS,
     }
-    let mut setup = world.hero_setup(&state)?;
-    if let Some(attributes) = attributes {
-        setup.stats.attributes = attributes;
-    }
-    let def = match &query.action {
-        None => world.actions.get(&setup.attack)?.clone(),
-        Some(action) => world.hero_skills(&state).remove(action)?,
-    };
-    Some((setup, def))
 }
 
-/// The options taken up to `skill_level`: the damage one where a level
-/// offers it, else the first.
-fn damage_picks(skill: &world::mastery::SkillDef, skill_level: u8) -> Vec<u8> {
-    skill
-        .levels
-        .iter()
-        .take(usize::from(skill_level.clamp(1, 5)))
-        .map(|options| {
-            let damage = options.iter().position(|o| {
-                matches!(
-                    o.pick,
-                    Trait::Damage | Trait::MoreDamage | Trait::MostDamage
-                )
-            });
-            u8::try_from(damage.unwrap_or(0)).unwrap_or(0)
+/// What each of `monster`'s damaging actions (its attack first) does to
+/// `hero`.
+fn taken_by(
+    world: &World,
+    monster: &engine::CombatantSetup,
+    hero: &engine::CombatantSetup,
+) -> Vec<TakenBlow> {
+    let mut seen = Vec::new();
+    std::iter::once(&monster.attack)
+        .chain(&monster.actions)
+        .filter(|id| {
+            let new = !seen.contains(*id);
+            seen.push((*id).clone());
+            new
+        })
+        .filter_map(|id| {
+            let def = world.actions.get(id)?;
+            Some(TakenBlow {
+                action: id.clone(),
+                steps: engine::explain_against(monster, Side::Enemies, def, hero)?,
+            })
         })
         .collect()
-}
-
-/// The damage `def` from `setup` does to `monster` at `level`.
-fn damage_of(
-    level: u8,
-    setup: &engine::CombatantSetup,
-    def: &engine::ActionDef,
-    monster: &engine::CombatantSetup,
-) -> Result<DamagePoint, DamageProblem> {
-    match engine::preview_against(setup, def, monster) {
-        Some(Preview::Damage {
-            min,
-            max,
-            hit_percent,
-        }) => Ok(DamagePoint {
-            level,
-            min,
-            max,
-            hit_percent,
-        }),
-        _ => Err(DamageProblem::NoDamage),
-    }
 }
 
 /// A target that changes nothing: no Defense, no element, no immunity,
@@ -313,8 +340,8 @@ mod tests {
             level: 16,
             attributes: None,
             gear: BTreeMap::from([(Slot::RightHand, EquipmentId::new("steel-greatsword"))]),
+            skills: BTreeMap::new(),
             action: None,
-            skill_level: 1,
             monster: Some(MonsterId::new("river-crocodile")),
         }
     }
@@ -327,28 +354,31 @@ mod tests {
     }
 
     #[test]
-    fn the_curve_runs_from_level_1_to_99_and_grows() {
-        let answer = DamageCurve::of(&world(), &query());
+    fn the_blow_comes_step_by_step_with_the_monster_s_attacks_and_every_monster() {
+        let world = world();
+        let answer = DamageReport::of(&world, &query());
         assert_eq!(answer.problem, None);
-        assert_eq!(answer.curve.len(), 99);
-        assert!(answer.curve[98].max > answer.curve[0].max * 3);
+        let blow = answer.blow.unwrap();
+        assert!(blow.physical && blow.min > 0 && blow.min <= blow.max);
+        assert!(blow.defense > 0, "a crocodile has Defense");
+        assert_ne!(answer.taken.len(), 0);
+        assert_eq!(answer.against.len(), world.map.monsters.len());
         let build = answer.build.unwrap();
-        assert_eq!(build.damage.unwrap().level, 16);
         assert!(build.points_left >= 0);
+        assert_eq!(build.mastery_spent, 0);
     }
 
     #[test]
-    fn without_a_monster_a_plain_target_takes_more() {
+    fn without_a_monster_a_plain_target_takes_more_and_strikes_nothing_back() {
         let world = world();
-        // A medium monster, like the plain target, with some Defense.
-        let against = DamageCurve::of(
+        let against = DamageReport::of(
             &world,
             &DamageQuery {
                 monster: Some(MonsterId::new("stonecrab")),
                 ..query()
             },
         );
-        let plain = DamageCurve::of(
+        let plain = DamageReport::of(
             &world,
             &DamageQuery {
                 monster: None,
@@ -356,36 +386,33 @@ mod tests {
             },
         );
         assert_eq!(plain.monster_hp, None);
-        assert!(plain.curve[15].max > against.curve[15].max);
+        assert_eq!(plain.taken, Vec::new());
+        assert!(plain.blow.unwrap().max > against.blow.unwrap().max);
     }
 
     #[test]
-    fn a_skill_hits_harder_than_the_basic_attack() {
+    fn a_learned_skill_hits_harder_and_its_levels_spend_mastery_points() {
         let world = world();
-        let basic = DamageCurve::of(&world, &query())
-            .build
-            .unwrap()
-            .damage
-            .unwrap();
-        let heavy = DamageQuery {
-            action: Some(ActionId::new("heavy-strike")),
-            ..query()
-        };
-        let strike = DamageCurve::of(&world, &heavy)
-            .build
-            .unwrap()
-            .damage
-            .unwrap();
-        assert!(strike.max > basic.max, "{strike:?} vs {basic:?}");
+        let basic = DamageReport::of(&world, &query()).blow.unwrap();
+        let heavy = DamageReport::of(
+            &world,
+            &DamageQuery {
+                skills: BTreeMap::from([(SkillId::new("heavy-strike"), vec![0, 0, 0])]),
+                action: Some(ActionId::new("heavy-strike")),
+                ..query()
+            },
+        );
+        assert!(heavy.blow.unwrap().max > basic.max);
+        assert_eq!(heavy.build.unwrap().mastery_spent, 1 + 1 + 2);
     }
 
     #[test]
     fn hand_placed_attributes_spend_the_level_s_points() {
         let world = world();
-        let auto = DamageCurve::of(&world, &query()).build.unwrap();
+        let auto = DamageReport::of(&world, &query()).build.unwrap();
         let mut strong = auto.base;
         strong.strength = 255;
-        let placed = DamageCurve::of(
+        let placed = DamageReport::of(
             &world,
             &DamageQuery {
                 attributes: Some(strong),
@@ -402,14 +429,24 @@ mod tests {
     }
 
     #[test]
-    fn a_skill_the_gear_does_not_allow_is_a_problem() {
-        let answer = DamageCurve::of(
-            &world(),
+    fn a_skill_not_learned_or_the_gear_does_not_allow_is_a_problem() {
+        let world = world();
+        let unlearned = DamageReport::of(
+            &world,
             &DamageQuery {
+                action: Some(ActionId::new("heavy-strike")),
+                ..query()
+            },
+        );
+        assert_eq!(unlearned.problem, Some(DamageProblem::SkillDoesNotFit));
+        let no_shield = DamageReport::of(
+            &world,
+            &DamageQuery {
+                skills: BTreeMap::from([(SkillId::new("shield-bash"), vec![0])]),
                 action: Some(ActionId::new("shield-bash")),
                 ..query()
             },
         );
-        assert_eq!(answer.problem, Some(DamageProblem::SkillDoesNotFit));
+        assert_eq!(no_shield.problem, Some(DamageProblem::SkillDoesNotFit));
     }
 }

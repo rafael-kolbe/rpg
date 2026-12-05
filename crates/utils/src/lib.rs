@@ -13,7 +13,7 @@
 //!
 //! | Module | Topic |
 //! | --- | --- |
-//! | [`numbers`] | Clamping and saturating integer conversions |
+//! | [`numbers`] | Clamping, saturating and rounding number conversions |
 //! | [`text`] | String format checks |
 
 pub mod numbers;

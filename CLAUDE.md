@@ -18,13 +18,14 @@ change.
 | Concept | Location |
 | --- | --- |
 | Battle loop: ticks, commands given while charging, withdrawing, action queue, lines said in battle (time stops until read), end of battle | `crates/engine/src/battle.rs` |
-| Applying action effects (damage rolls, healing, statuses), what carries them (reach, secondary attribute), a spell's echo | `crates/engine/src/effects.rs` |
+| Applying action effects (a blow's numbers before its rolls, then the rolls; healing, statuses), what carries them (reach, secondary attribute), a spell's echo | `crates/engine/src/effects.rs` |
 | Damage and healing formulas (pure math; the monsters' reduced Attack) | `crates/engine/src/damage.rs` |
 | The elemental table: elements, tiers, relations and minor weaknesses, the defender's level, what a blow does (pure math) | `crates/engine/src/element.rs` |
 | ATB gauge speed | `crates/engine/src/atb.rs` |
-| Status kinds and timers, passives (Guard, Counterattack, the Mastery Tree's) | `crates/engine/src/status.rs` |
-| Placing and ending statuses (potency, Break stacks, a sturdy boss's firmness, Disease), pulses (Poison, Bleeding, Burn, Regen) and MP drains | `crates/engine/src/conditions.rs` |
+| Status kinds and timers, passives (Guard, Counterattack, the Mastery Tree's and the gear's: damage against a race, a size or a boss, wards, a spell set off on a hit, drain, thorns, thrift, channel, triumph) | `crates/engine/src/status.rs` |
+| Placing and ending statuses (potency, Break stacks, a sturdy boss's firmness, Disease, a Sacred Veil's and an Impetus's charges), pulses (Poison, Bleeding, Burn, Regen, Serenity) and MP drains | `crates/engine/src/conditions.rs` |
 | Body size and weapon kinds (the size × weapon table) | `crates/engine/src/size.rs` |
+| Races (every monster has one; heroes are Humanoid) | `crates/engine/src/race.rs` |
 | Monster AI scripts, the AI choice (script or gambits) and intents (announced targets) | `crates/engine/src/ai.rs` |
 | Hero gambits (auto-battle, guests): conditions, judging what an action is worth | `crates/engine/src/gambit.rs` |
 | What an action would do as its user sees it (target preview, what identifying reveals) | `crates/engine/src/preview.rs` |
@@ -41,8 +42,8 @@ change.
 | Battle simulator CLI | `crates/sim/src/main.rs` |
 | Campaign bot (plays chapter 1, trains before bosses, raises its class build; balancing and the arc test) | `crates/sim/src/campaign.rs` |
 | The bot's gambit sets by fight (Common, Boss, Survival; `sim --gambits`) | `crates/sim/src/gambit_sets.rs` |
-| Campaign content types (regions, instances, nodes, trails, heroes and the skills a guest brings, monsters, dialogues, shops, equipment and its slots and kinds, a class's gear, loot, tools, quest items, missions, Guild ranks, story effects) | `crates/world/src/def.rs` |
-| A game in progress: commands, scenes, story effects, battles ordered (and escaped), rewards and drops (items, gear, loot, quest drops), equipping, buying and selling, missions (kill, gather, collect), looking around (banter, thoughts), the sky, auto saves and Game Over | `crates/world/src/game.rs` |
+| Campaign content types (regions, instances, nodes, trails, heroes (the skills a guest brings, gambits of their own), monsters, dialogues, shops, equipment and its slots and kinds, what a piece or set gives (`GearBonus`, `SetDef`), a class's gear, loot, tools, quest items, missions, Guild ranks, story effects) | `crates/world/src/def.rs` |
+| A game in progress: commands, scenes, story effects, battles ordered (and escaped), rewards and drops (items, gear, loot, quest drops), equipping, buying and selling, missions (kill, gather, collect), the party's conversations on arrival and looking around (thoughts), the sky, auto saves and Game Over | `crates/world/src/game.rs` |
 | Levels, experience, hero stats and gear | `crates/world/src/progression.rs` |
 | Mastery Trees: skills, the five-level pattern, prerequisites, point costs and budget rules, a hero's Mastery (level, EXP, raises), a skill's own action from its chosen options | `crates/world/src/mastery.rs`; data in `content/world/trees.json`, texts in `locales/<locale>/skills.ftl`; what a hero fights with (own skills, passives) in `crates/world/src/lib.rs` |
 | What is saved: shared progress, per-mode save, modes, checkpoints, content epoch | `crates/world/src/save.rs` |
@@ -50,7 +51,7 @@ change.
 | World content checks and needed messages | `crates/world/src/validate.rs` |
 | World unit-test fixture | `crates/world/src/test_world.rs` |
 | Actions and items (data); where they sit in the battle menus | `content/actions.json`, `content/items.json`; `content/menus.json` |
-| Campaign world (data; `start.json` holds the content epoch, `tools.json` the tools that open secret trails, `quest-items.json` what the story and the collecting missions ask the party to carry, `loot.json` what is only worth selling) | `content/world/*.json`, `content/world/instances/<id>.json` |
+| Campaign world (data; `start.json` holds the content epoch, `tools.json` the tools that open secret trails, `quest-items.json` what the story and the collecting missions ask the party to carry, `loot.json` what is only worth selling, `sets.json` the gear sets) | `content/world/*.json`, `content/world/instances/<id>.json` |
 | Sandbox scenarios (data) | `sandbox/*.json` |
 | Sandbox-only engine tools (KO, apply status, fill gauge) | `crates/engine/src/debug.rs` |
 | Generic Rust helpers (numbers, text…) | `crates/utils/src/` |
@@ -79,7 +80,7 @@ change.
 | API calls from the client | `web/src/api/` |
 | Sign-up, login and recovery pages, recovery key notice, account status | `web/src/account/` |
 | Mode choice, game screen, instance map and the Move list (keyboard walking to any neighbor), dialogue, shop, trainer, world map and mission board windows, mission tracker | `web/src/game/` |
-| The game menu (party, commands) and its screens: items, skills (the Mastery Tree as icons, each skill's own in `skill-icons.ts`), equip, status, config (and its credits); the hero carousel | `web/src/game/menu/` |
+| The game menu (party, commands) and its screens: items, skills (the Mastery Tree as icons, each skill's own in `skill-icons.ts`), equip, status, config (and its credits); the hero carousel; a piece's effects and set (`GearEffects`, `passive-text.ts`) | `web/src/game/menu/` |
 | Generic TypeScript helpers (classNames, percentOf, fetchJson…) | `web/src/utils/` |
 | Shared UI components (Window, MenuList as a list or a grid, Gauge, Button, Select…), menu keyboard keys (`useMenuKeys`) and grid cursor moves | `web/src/ui/` |
 | App-level components (language picker) | `web/src/components/` |
@@ -87,7 +88,7 @@ change.
 | Battle screen, command panel (Action and Description windows, packed spell grids), HP/MP/ATB bars under the avatars, intents, chosen commands and target lines, the preview over the aimed target, the withdraw (C) flow, the line box, which sound each event plays, WebSocket hook | `web/src/battle/` |
 | Sound synthesizer and the sound definitions | `web/src/audio/` |
 | Sandbox page, battle setup screen and debug panel | `web/src/sandbox/` |
-| Game wiki: the player's (`/wiki`, what the account knows, `GET /api/wiki`) and the whole one (`/sandbox/wiki`, sandbox builds, `GET /api/sandbox/wiki`); a database website of its own look: search, sortable lists, a page per monster, item, equipment, action, class (its Mastery Tree drawn) and place (each node and what is there), the elemental chart, statuses and the damage calculator (Damage × Level, `POST /api/wiki/damage`) | `web/src/wiki/`; data from `crates/protocol/src/wiki.rs` (places: `wiki_instances.rs`; the calculator: `damage.rs`, by `engine::preview_against`); what the account knows: `world::Known` in `crates/world/src/save.rs`, noted in `crates/world/src/game.rs` |
+| Game wiki: the player's (`/wiki`, what the account knows, `GET /api/wiki`) and the whole one (`/sandbox/wiki`, sandbox builds, `GET /api/sandbox/wiki`); a database website of its own look: search, sortable lists, a page per monster, item, equipment, action, class (its Mastery Tree drawn) and place (each node and what is there), the elemental chart, statuses and the damage calculator (a Mastery build, the blow step by step, what the monster does back, against every monster; `POST /api/wiki/damage`) | `web/src/wiki/`; data from `crates/protocol/src/wiki.rs` (places: `wiki_instances.rs`; the calculator: `damage.rs`, by `engine::explain_against` in `crates/engine/src/explain.rs`); what the account knows: `world::Known` in `crates/world/src/save.rs`, noted in `crates/world/src/game.rs` |
 | Pages and routing | `web/src/pages/`, `web/src/App.tsx` |
 | Browser tests (Playwright) | `web/e2e/` |
 | Quality scripts used by `make check` | `scripts/`, `web/scripts/` |
@@ -242,11 +243,11 @@ Generic helpers live in **`crates/utils`** (Rust) and **`web/src/utils/`**
   so balance changes show at once. A campaign hero may bring a Mastery build
   (`mastery`, on top of its own start), gear and gambits, and the monsters
   may be strengthened (`enemyPercent`, `enemyHpPercent`):
-  `sandbox/mastery-*.json` test every skill of the four classes this way with
+  `sandbox/mastery-*.json` test every skill of the four classes this way (`mastery-new-skills-*` the newest, at level 5) with
   `make sim` (the setup screen builds plain heroes). A campaign scenario (and `/sandbox`) opens
   the setup screen: heroes and their levels, monsters, bag and opening;
   `?level=N` presets the heroes' level (`--level` in `sim`); guests keep
-  theirs. `sandbox/ch1-*.json` cover every chapter 1 fight. Wait is the
+  theirs. `sandbox/ch1-*.json` cover every chapter 1 fight, each hero in the gear a player has at that level. Wait is the
   sandbox's default time mode (`?time=active` for Active).
 
 ## Content rules

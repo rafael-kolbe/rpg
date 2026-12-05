@@ -18,21 +18,6 @@ pub(crate) const DISTRACTED_BP: u64 = 15_000;
 /// Halving: elemental resistance, Guard, Barrier, Magic Barrier.
 pub(crate) const HALF_BP: u64 = 5_000;
 
-/// A monster's Attack for a physical blow: the FF7 base of its main
-/// attribute and level, `A + ⌊(A + Level) / 32⌋ × ⌊(A × Level) / 32⌋`.
-/// Monsters keep the damage the HP of the game was tuned to; heroes use
-/// [`crate::Stats::attack`].
-pub(crate) fn monster_physical_attack(main: u16, level: u8) -> u32 {
-    let main = u32::from(main);
-    let level = u32::from(level);
-    main + (main + level) / 32 * (main * level / 32)
-}
-
-/// A monster's Attack for a spell: `1.5 × (Magic + Level)`.
-pub(crate) fn monster_magic_attack(magic: u16, level: u8) -> u32 {
-    3 * (u32::from(magic) + u32::from(level)) / 2
-}
-
 /// What softens a blow: the share `Defense / (Defense + 100)` is taken off,
 /// each point worth a little less than the one before (30 takes 23%, 70
 /// takes 41%, 300 takes 75%), never all of it.
@@ -153,14 +138,6 @@ pub(crate) fn paralysis_fail_bp(vitality: u16) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_monster_keeps_the_old_bases() {
-        // 200 + ⌊299 / 32⌋ × ⌊19800 / 32⌋ = 200 + 9 × 618
-        assert_eq!(monster_physical_attack(200, 99), 5762);
-        assert_eq!(monster_physical_attack(20, 10), 20);
-        assert_eq!(monster_magic_attack(40, 10), 75);
-    }
 
     #[test]
     fn each_point_of_power_adds_a_tenth_of_the_attack_and_defense_takes_a_share() {

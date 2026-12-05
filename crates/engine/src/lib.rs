@@ -49,6 +49,7 @@
 //!     escape_offer: None,
 //!     status_immunities: Vec::new(),
 //!     size: Size::Medium,
+//!     race: None,
 //!     sturdy: false,
 //!     ranged: false,
 //!     skills: BTreeMap::new(),
@@ -116,9 +117,11 @@ mod debug;
 mod effects;
 pub mod element;
 mod event;
+mod explain;
 mod gambit;
 mod ids;
 mod preview;
+mod race;
 mod record;
 mod rng;
 mod setup;
@@ -144,9 +147,11 @@ pub use battle::{
 pub use combatant::{Combatant, TurnState};
 pub use element::{Attunement, Element, ElementLevel};
 pub use event::{BattleEvent, CancelReason, FailReason, StatusEndReason};
+pub use explain::{BlowSteps, ExtraHit, explain_against};
 pub use gambit::{Gambit, GambitCondition, GambitSubject};
 pub use ids::{ActionId, CombatantId, ItemId, Side};
-pub use preview::{Preview, TargetPreview, preview_against};
+pub use preview::{Preview, TargetPreview};
+pub use race::Race;
 pub use record::{BattleRecord, PlayerInput, RecordedInput, ReplayError};
 pub use rng::Rng;
 pub use setup::{
@@ -154,5 +159,5 @@ pub use setup::{
     Opening, SetupError,
 };
 pub use size::{Size, WeaponKind, WeaponSignature, size_percent};
-pub use stats::{Attributes, Equipment, MAX_HP, MAX_MP, Stats, from_item, max_from_toughness};
+pub use stats::{Attributes, Equipment, MAX_HP, MAX_MP, Stats, from_item};
 pub use status::{Passive, StatusKind, StatusTimer};

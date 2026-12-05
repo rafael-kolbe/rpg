@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Ticks between two Regen, Bleeding or Burn pulses (3 s).
+/// Ticks between two Regen, Serenity, Bleeding or Burn pulses (3 s).
 pub(crate) const PULSE_INTERVAL_TICKS: u16 = 30;
 /// Ticks between two Poison pulses (2 s): little, often, for long.
 pub(crate) const POISON_INTERVAL_TICKS: u16 = 20;
@@ -39,6 +39,10 @@ pub enum StatusKind {
     Haste,
     /// ATB gauge fills at half speed. Replaces Haste.
     Slow,
+    /// Charges (potency, 1 to 4), each one gauge fill at Haste speed. A
+    /// charge starts only on an empty gauge, so none goes to a gauge already
+    /// half full; no timer, the last one spent ends it.
+    Impetus,
     /// Physical damage taken is halved.
     Barrier,
     /// Magical damage taken is halved.
@@ -126,11 +130,24 @@ pub enum StatusKind {
     UnbreakableOath,
     /// Marked: blows of the element it names hit it its potency in percent harder, from anyone.
     ElementalSeal,
+    /// Charges (its potency) that each stop the next hostile status outright;
+    /// no timer, it ends with the last charge.
+    SacredVeil,
+    /// Takes on the element it names: defends with it, its plain blows strike with it, and spells of that element and its tier 2 kin deal its potency in percent more.
+    ElementAura,
+    /// Recovers its potency in percent of max MP every 3 s.
+    Serenity,
+    /// Studied: damage from anyone hits it its potency in percent harder.
+    Studied,
+    /// Marked as prey: damage from afar hits it its potency in percent harder.
+    Marked,
+    /// Defense and Magic Defense its potency in percent higher, and hostile statuses take hold that much less often.
+    Steadfast,
 }
 
 impl StatusKind {
     /// Every status, in the order the wiki lists them.
-    pub const ALL: [Self; 45] = [
+    pub const ALL: [Self; 52] = [
         Self::Poison,
         Self::Regen,
         Self::Sleep,
@@ -176,6 +193,13 @@ impl StatusKind {
         Self::ArcaneBarrier,
         Self::UnbreakableOath,
         Self::ElementalSeal,
+        Self::SacredVeil,
+        Self::ElementAura,
+        Self::Serenity,
+        Self::Studied,
+        Self::Marked,
+        Self::Steadfast,
+        Self::Impetus,
     ];
 
     /// Whether the status hurts whoever has it (shown with its time left).
@@ -202,9 +226,12 @@ impl StatusKind {
             | Self::Electrified
             | Self::ShadowBind
             | Self::Weakened
-            | Self::ElementalSeal => true,
+            | Self::ElementalSeal
+            | Self::Studied
+            | Self::Marked => true,
             Self::Regen
             | Self::Haste
+            | Self::Impetus
             | Self::Barrier
             | Self::MagicBarrier
             | Self::Cover
@@ -226,7 +253,11 @@ impl StatusKind {
             | Self::BattleCry
             | Self::SacredWeapon
             | Self::ArcaneBarrier
-            | Self::UnbreakableOath => false,
+            | Self::UnbreakableOath
+            | Self::SacredVeil
+            | Self::ElementAura
+            | Self::Serenity
+            | Self::Steadfast => false,
         }
     }
 
@@ -235,7 +266,12 @@ impl StatusKind {
     pub fn needs_duration(self) -> bool {
         !matches!(
             self,
-            Self::Distracted | Self::Analyzed | Self::Break | Self::Aegis
+            Self::Distracted
+                | Self::Analyzed
+                | Self::Break
+                | Self::Aegis
+                | Self::SacredVeil
+                | Self::Impetus
         )
     }
 }
@@ -333,6 +369,83 @@ pub enum Passive {
         /// Percent.
         percent: u8,
     },
+    /// More damage on a foe of a race.
+    DamageVsRace {
+        /// The race.
+        race: crate::race::Race,
+        /// Percent.
+        percent: u8,
+    },
+    /// More damage on a foe of a size.
+    DamageVsSize {
+        /// The size.
+        size: crate::size::Size,
+        /// Percent.
+        percent: u8,
+    },
+    /// More damage on a boss (a sturdy foe).
+    DamageVsBoss {
+        /// Percent.
+        percent: u8,
+    },
+    /// Damage taken from a foe of a race is lower.
+    RaceWard {
+        /// The race.
+        race: crate::race::Race,
+        /// Percent.
+        percent: u8,
+    },
+    /// Physical damage taken from afar (arrows, bolts, darts) is lower.
+    RangedWard {
+        /// Percent.
+        percent: u8,
+    },
+    /// A landed basic attack has a chance to set off an action on its
+    /// target, free of MP (a blade that bursts into flame).
+    AutoCast {
+        /// The action.
+        action: crate::ids::ActionId,
+        /// Chance.
+        percent: u8,
+    },
+    /// A physical hit taken has a chance to set off an action, free of MP:
+    /// a hostile one on the striker, a friendly one on itself.
+    CastWhenHit {
+        /// The action.
+        action: crate::ids::ActionId,
+        /// Chance.
+        percent: u8,
+    },
+    /// A share of the physical damage it deals comes back as HP and MP.
+    Drain {
+        /// HP, percent of the damage.
+        hp: u8,
+        /// MP, percent of the damage.
+        mp: u8,
+    },
+    /// A share of the close-range physical damage it takes goes back to the
+    /// striker.
+    Thorns {
+        /// Percent.
+        percent: u8,
+    },
+    /// A chance for an action to cost half its MP.
+    Channel {
+        /// Chance.
+        percent: u8,
+    },
+    /// Its actions cost less MP.
+    Thrift {
+        /// Percent off.
+        percent: u8,
+    },
+    /// Knocking out a foe restores some of its HP and MP.
+    Triumph {
+        /// HP, percent of its max HP.
+        hp: u8,
+        /// MP, percent of its max MP.
+        mp: u8,
+    },
 }
 
 /// Time left on a timed status.
@@ -362,16 +475,33 @@ pub(crate) struct ActiveStatus {
     /// Who put it there, for the statuses that point back (Provoked,
     /// Redemption, Electrified).
     pub(crate) by: Option<crate::ids::CombatantId>,
-    /// The element it is about (Elemental Seal).
+    /// The element it is about (Elemental Seal, an Element Aura).
     pub(crate) element: Option<crate::element::Element>,
     /// MP it drains every 5 s (Aegis, Arcane Barrier).
     pub(crate) drain: u16,
     /// Max HP and MP it added (a Blessing), taken back when it ends.
     pub(crate) hp_boost: u32,
     pub(crate) mp_boost: u16,
+    /// An Impetus: the gauge fill now running is hasted and spends a charge
+    /// when full.
+    pub(crate) counting: bool,
 }
 
 impl ActiveStatus {
+    /// The pulses it still has to give, one every `every` ticks, before its
+    /// timer runs out (none without a timer).
+    pub(crate) fn pulses_left(&self, every: u16) -> u16 {
+        let Some(timer) = self.timer else {
+            return 0;
+        };
+        let next = every.saturating_sub(self.pulse_ticks).max(1);
+        if timer.remaining_ticks < next {
+            0
+        } else {
+            1 + (timer.remaining_ticks - next) / every
+        }
+    }
+
     pub(crate) fn new(kind: StatusKind, duration_ticks: Option<u16>) -> Self {
         Self {
             kind,
@@ -387,6 +517,7 @@ impl ActiveStatus {
             drain: 0,
             hp_boost: 0,
             mp_boost: 0,
+            counting: false,
         }
     }
 }
@@ -444,6 +575,13 @@ mod tests {
             StatusKind::ArcaneBarrier => 42,
             StatusKind::UnbreakableOath => 43,
             StatusKind::ElementalSeal => 44,
+            StatusKind::SacredVeil => 45,
+            StatusKind::ElementAura => 46,
+            StatusKind::Serenity => 47,
+            StatusKind::Studied => 48,
+            StatusKind::Marked => 49,
+            StatusKind::Steadfast => 50,
+            StatusKind::Impetus => 51,
         };
         for (index, kind) in StatusKind::ALL.into_iter().enumerate() {
             assert_eq!(position(kind), index);

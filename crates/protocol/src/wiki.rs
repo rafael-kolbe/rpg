@@ -311,7 +311,8 @@ pub struct WikiMonster {
     pub max_mp: u16,
     /// Strength, Dexterity, Agility, Vitality, Magic, Spirit, Luck, by name.
     pub attributes: BTreeMap<String, u16>,
-    /// Weapon attack and armor defense, by name (only those it has).
+    /// Its natural weapon's Atk and M.Atk (claws, fangs, a spell's focus)
+    /// and its armor, by name (only those it has).
     pub equipment: BTreeMap<String, u16>,
     /// Its basic attack.
     pub attack: ActionId,
@@ -339,6 +340,10 @@ pub struct WikiMonster {
     pub loot: Vec<WikiDrop>,
     /// A boss: met in a boss fight.
     pub boss: bool,
+    /// What kind of being it is.
+    pub race: Option<engine::Race>,
+    /// Its body size.
+    pub size: engine::Size,
     /// Where it is met.
     pub found_in: Vec<InstanceId>,
 }
@@ -396,8 +401,16 @@ pub struct WikiEquipment {
     pub classes: Vec<String>,
     /// Its numbers by name (attack, defense, accuracy…), the non-zero ones.
     pub stats: BTreeMap<String, u16>,
+    /// A weapon's damage against a small, a medium and a large target, in
+    /// percent (the size table).
+    pub sizes: Option<[u8; 3]>,
     /// How rare it is.
     pub rarity: Rarity,
+    /// What it does in battle (damage against a race, an action set off on
+    /// a hit…).
+    pub passives: Vec<engine::Passive>,
+    /// The set it belongs to, if any.
+    pub set: Option<world::view::SetView>,
 }
 
 /// Loot: only worth selling.
@@ -507,18 +520,17 @@ impl Wiki {
                     .filter(|(_, class)| class.gear.fits(def))
                     .map(|(class, _)| class.to_string())
                     .collect(),
-                stats: [
-                    ("attack", def.attack),
-                    ("defense", def.defense),
-                    ("magicDefense", def.magic_defense),
-                    ("accuracy", def.accuracy.map_or(0, u16::from)),
-                    ("criticalChance", u16::from(def.critical_chance)),
-                    ("evasion", u16::from(def.evasion)),
-                ]
-                .into_iter()
-                .filter(|&(_, value)| value > 0)
-                .map(|(name, value)| (name.to_owned(), value))
-                .collect(),
+                stats: def.stats(),
+                sizes: def.weapon.map(|weapon| {
+                    [
+                        engine::Size::Small,
+                        engine::Size::Medium,
+                        engine::Size::Large,
+                    ]
+                    .map(|size| weapon.against(size))
+                }),
+                passives: def.bonus.passives.clone(),
+                set: world::view::SetView::of_piece(world, id),
             })
             .collect();
         Self {
@@ -695,6 +707,7 @@ fn monster_entry(
         ]),
         equipment: [
             ("weaponAttack", gear.weapon_attack),
+            ("weaponMagicAttack", gear.weapon_magic_attack),
             ("armorDefense", gear.armor_defense),
             ("armorMagicDefense", gear.armor_magic_defense),
         ]
@@ -719,6 +732,8 @@ fn monster_entry(
         loot: loot_of(world, def),
         boss,
         found_in: places,
+        race: setup.race,
+        size: setup.size,
     }
 }
 

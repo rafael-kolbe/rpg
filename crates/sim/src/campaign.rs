@@ -859,6 +859,10 @@ impl Bot {
         // Gear first: a better piece for each hero and slot, when the purse
         // can spare it beside the inn and the potions.
         for (index, hero) in self.game.view().party.iter().enumerate() {
+            // A guest keeps its own gear.
+            if hero.guest {
+                continue;
+            }
             for slot in self.open_slots(hero) {
                 let current = hero.gear.get(&slot).map_or(0, |id| self.score(id));
                 let best = goods
@@ -935,7 +939,11 @@ impl Bot {
 
     fn score(&self, id: &EquipmentId) -> u16 {
         self.world.map.equipment.get(id).map_or(0, |def| {
-            def.attack + def.defense + def.magic_defense + u16::from(def.evasion)
+            // A staff is worth its M.Atk, any other weapon its Atk.
+            def.attack.max(def.magic_attack)
+                + def.defense
+                + def.magic_defense
+                + u16::from(def.evasion)
         })
     }
 
@@ -977,6 +985,10 @@ impl Bot {
     /// Puts on the best piece in the bag for each hero and slot.
     fn equip_best(&mut self) -> anyhow::Result<()> {
         for (index, hero) in self.game.view().party.iter().enumerate() {
+            // A guest keeps its own gear.
+            if hero.guest {
+                continue;
+            }
             for slot in self.open_slots(hero) {
                 let current = hero.gear.get(&slot).map_or(0, |id| self.score(id));
                 let best = self
@@ -988,11 +1000,17 @@ impl Bot {
                     .filter(|id| self.wearable(index, slot, id))
                     .max_by_key(|id| self.score(id));
                 if let Some(id) = best.filter(|id| self.score(id) > current) {
-                    self.game.act(GameCommand::Equip {
+                    let equipped = self.game.act(GameCommand::Equip {
                         hero: u8::try_from(index)?,
                         slot,
                         id: Some(id),
-                    })?;
+                    });
+                    // A two-handed weapon just taken leaves no hand for a
+                    // shield: the shield stays in the bag.
+                    match equipped {
+                        Ok(_) | Err(world::GameError::HandsFull) => {}
+                        Err(error) => return Err(error.into()),
+                    }
                 }
             }
         }

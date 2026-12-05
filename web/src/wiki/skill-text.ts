@@ -107,6 +107,7 @@ const FAMILY: Record<Trait, TraitFamily> = {
   duration: 'duration',
   more_duration: 'duration',
   target: 'target',
+  more_target: 'target',
   hit: 'hit',
   more_hits: 'hit',
   critical: 'critical',

@@ -2,6 +2,66 @@
   "valcrest-arsenal": {
     "equipment": [
       {
+        "id": "copper-cuirass",
+        "price": 60
+      },
+      {
+        "id": "hide-jerkin",
+        "price": 60
+      },
+      {
+        "id": "linen-robe",
+        "price": 60
+      },
+      {
+        "id": "copper-boots",
+        "price": 30
+      },
+      {
+        "id": "hide-boots",
+        "price": 30
+      },
+      {
+        "id": "linen-shoes",
+        "price": 30
+      },
+      {
+        "id": "copper-helm",
+        "price": 40
+      },
+      {
+        "id": "hide-cap",
+        "price": 40
+      },
+      {
+        "id": "linen-hood",
+        "price": 40
+      },
+      {
+        "id": "copper-tower-shield",
+        "price": 50
+      },
+      {
+        "id": "wicker-buckler",
+        "price": 50
+      },
+      {
+        "id": "wooden-round-shield",
+        "price": 50
+      },
+      {
+        "id": "copper-greaves",
+        "price": 40
+      },
+      {
+        "id": "hide-leggings",
+        "price": 40
+      },
+      {
+        "id": "linen-trousers",
+        "price": 40
+      },
+      {
         "id": "copper-axe",
         "price": 80
       },
@@ -42,264 +102,112 @@
         "price": 80
       },
       {
-        "id": "copper-tower-shield",
-        "price": 50
+        "id": "runed-silk-robe",
+        "price": 3090
       },
       {
-        "id": "wicker-buckler",
-        "price": 50
+        "id": "runed-steel-cuirass",
+        "price": 3090
       },
       {
-        "id": "wooden-round-shield",
-        "price": 50
+        "id": "runed-studded-jerkin",
+        "price": 3090
       },
       {
-        "id": "copper-helm",
-        "price": 40
+        "id": "silk-robe",
+        "price": 2810
       },
       {
-        "id": "hide-cap",
-        "price": 40
+        "id": "steel-cuirass",
+        "price": 2810
       },
       {
-        "id": "linen-hood",
-        "price": 40
+        "id": "studded-jerkin",
+        "price": 2810
       },
       {
-        "id": "copper-cuirass",
-        "price": 60
+        "id": "runed-silk-shoes",
+        "price": 1760
       },
       {
-        "id": "hide-jerkin",
-        "price": 60
+        "id": "runed-steel-boots",
+        "price": 1760
       },
       {
-        "id": "linen-robe",
-        "price": 60
+        "id": "runed-studded-boots",
+        "price": 1760
       },
       {
-        "id": "copper-greaves",
-        "price": 40
+        "id": "silk-shoes",
+        "price": 1600
       },
       {
-        "id": "hide-leggings",
-        "price": 40
+        "id": "steel-boots",
+        "price": 1600
       },
       {
-        "id": "linen-trousers",
-        "price": 40
+        "id": "studded-boots",
+        "price": 1600
       },
       {
-        "id": "copper-boots",
-        "price": 30
+        "id": "runed-silk-hood",
+        "price": 1980
       },
       {
-        "id": "hide-boots",
-        "price": 30
+        "id": "runed-steel-helm",
+        "price": 1980
       },
       {
-        "id": "linen-shoes",
-        "price": 30
+        "id": "runed-studded-cap",
+        "price": 1980
       },
       {
-        "id": "ash-bow",
-        "price": 520
+        "id": "silk-hood",
+        "price": 1800
       },
       {
-        "id": "ash-crossbow",
-        "price": 520
+        "id": "steel-helm",
+        "price": 1800
       },
       {
-        "id": "ash-staff",
-        "price": 520
+        "id": "studded-cap",
+        "price": 1800
       },
       {
-        "id": "bamboo-blowpipe",
-        "price": 520
+        "id": "steel-buckler",
+        "price": 2410
       },
       {
-        "id": "bronze-axe",
-        "price": 520
+        "id": "steel-round-shield",
+        "price": 2410
       },
       {
-        "id": "bronze-dagger",
-        "price": 520
+        "id": "steel-tower-shield",
+        "price": 2410
       },
       {
-        "id": "bronze-greatsword",
-        "price": 520
+        "id": "runed-silk-trousers",
+        "price": 2210
       },
       {
-        "id": "bronze-mace",
-        "price": 520
+        "id": "runed-steel-greaves",
+        "price": 2210
       },
       {
-        "id": "bronze-spear",
-        "price": 520
+        "id": "runed-studded-leggings",
+        "price": 2210
       },
       {
-        "id": "bronze-sword",
-        "price": 520
+        "id": "silk-trousers",
+        "price": 2000
       },
       {
-        "id": "bronze-round-shield",
-        "price": 310
+        "id": "steel-greaves",
+        "price": 2000
       },
       {
-        "id": "bronze-tower-shield",
-        "price": 310
-      },
-      {
-        "id": "leather-buckler",
-        "price": 310
-      },
-      {
-        "id": "bronze-helm",
-        "price": 230
-      },
-      {
-        "id": "cotton-hood",
-        "price": 230
-      },
-      {
-        "id": "leather-cap",
-        "price": 230
-      },
-      {
-        "id": "bronze-cuirass",
-        "price": 360
-      },
-      {
-        "id": "cotton-robe",
-        "price": 360
-      },
-      {
-        "id": "leather-jerkin",
-        "price": 360
-      },
-      {
-        "id": "bronze-greaves",
-        "price": 260
-      },
-      {
-        "id": "cotton-trousers",
-        "price": 260
-      },
-      {
-        "id": "leather-leggings",
-        "price": 260
-      },
-      {
-        "id": "bronze-boots",
-        "price": 210
-      },
-      {
-        "id": "cotton-shoes",
-        "price": 210
-      },
-      {
-        "id": "leather-boots",
-        "price": 210
-      },
-      {
-        "id": "bone-blowpipe",
-        "price": 1680
-      },
-      {
-        "id": "iron-axe",
-        "price": 1680
-      },
-      {
-        "id": "iron-dagger",
-        "price": 1680
-      },
-      {
-        "id": "iron-greatsword",
-        "price": 1680
-      },
-      {
-        "id": "iron-mace",
-        "price": 1680
-      },
-      {
-        "id": "iron-spear",
-        "price": 1680
-      },
-      {
-        "id": "iron-sword",
-        "price": 1680
-      },
-      {
-        "id": "yew-bow",
-        "price": 1680
-      },
-      {
-        "id": "yew-crossbow",
-        "price": 1680
-      },
-      {
-        "id": "yew-staff",
-        "price": 1680
-      },
-      {
-        "id": "iron-buckler",
-        "price": 1010
-      },
-      {
-        "id": "iron-round-shield",
-        "price": 1010
-      },
-      {
-        "id": "iron-tower-shield",
-        "price": 1010
-      },
-      {
-        "id": "hardened-cap",
-        "price": 760
-      },
-      {
-        "id": "iron-helm",
-        "price": 760
-      },
-      {
-        "id": "wool-hood",
-        "price": 760
-      },
-      {
-        "id": "hardened-jerkin",
-        "price": 1180
-      },
-      {
-        "id": "iron-cuirass",
-        "price": 1180
-      },
-      {
-        "id": "wool-robe",
-        "price": 1180
-      },
-      {
-        "id": "hardened-leggings",
-        "price": 840
-      },
-      {
-        "id": "iron-greaves",
-        "price": 840
-      },
-      {
-        "id": "wool-trousers",
-        "price": 840
-      },
-      {
-        "id": "hardened-boots",
-        "price": 670
-      },
-      {
-        "id": "iron-boots",
-        "price": 670
-      },
-      {
-        "id": "wool-shoes",
-        "price": 670
+        "id": "studded-leggings",
+        "price": 2000
       },
       {
         "id": "composite-bow",
@@ -340,166 +248,6 @@
       {
         "id": "steel-sword",
         "price": 4010
-      },
-      {
-        "id": "steel-buckler",
-        "price": 2410
-      },
-      {
-        "id": "steel-round-shield",
-        "price": 2410
-      },
-      {
-        "id": "steel-tower-shield",
-        "price": 2410
-      },
-      {
-        "id": "silk-hood",
-        "price": 1800
-      },
-      {
-        "id": "steel-helm",
-        "price": 1800
-      },
-      {
-        "id": "studded-cap",
-        "price": 1800
-      },
-      {
-        "id": "silk-robe",
-        "price": 2810
-      },
-      {
-        "id": "steel-cuirass",
-        "price": 2810
-      },
-      {
-        "id": "studded-jerkin",
-        "price": 2810
-      },
-      {
-        "id": "silk-trousers",
-        "price": 2000
-      },
-      {
-        "id": "steel-greaves",
-        "price": 2000
-      },
-      {
-        "id": "studded-leggings",
-        "price": 2000
-      },
-      {
-        "id": "silk-shoes",
-        "price": 1600
-      },
-      {
-        "id": "steel-boots",
-        "price": 1600
-      },
-      {
-        "id": "studded-boots",
-        "price": 1600
-      },
-      {
-        "id": "darksteel-axe",
-        "price": 7990
-      },
-      {
-        "id": "darksteel-dagger",
-        "price": 7990
-      },
-      {
-        "id": "darksteel-greatsword",
-        "price": 7990
-      },
-      {
-        "id": "darksteel-mace",
-        "price": 7990
-      },
-      {
-        "id": "darksteel-spear",
-        "price": 7990
-      },
-      {
-        "id": "darksteel-sword",
-        "price": 7990
-      },
-      {
-        "id": "ironwood-blowpipe",
-        "price": 7990
-      },
-      {
-        "id": "ironwood-bow",
-        "price": 7990
-      },
-      {
-        "id": "ironwood-crossbow",
-        "price": 7990
-      },
-      {
-        "id": "moonwood-staff",
-        "price": 7990
-      },
-      {
-        "id": "darksteel-buckler",
-        "price": 4790
-      },
-      {
-        "id": "darksteel-round-shield",
-        "price": 4790
-      },
-      {
-        "id": "darksteel-tower-shield",
-        "price": 4790
-      },
-      {
-        "id": "crocodile-cap",
-        "price": 3590
-      },
-      {
-        "id": "darksteel-helm",
-        "price": 3590
-      },
-      {
-        "id": "moonweave-hood",
-        "price": 3590
-      },
-      {
-        "id": "crocodile-jerkin",
-        "price": 5590
-      },
-      {
-        "id": "darksteel-cuirass",
-        "price": 5590
-      },
-      {
-        "id": "moonweave-robe",
-        "price": 5590
-      },
-      {
-        "id": "crocodile-leggings",
-        "price": 3990
-      },
-      {
-        "id": "darksteel-greaves",
-        "price": 3990
-      },
-      {
-        "id": "moonweave-trousers",
-        "price": 3990
-      },
-      {
-        "id": "crocodile-boots",
-        "price": 3200
-      },
-      {
-        "id": "darksteel-boots",
-        "price": 3200
-      },
-      {
-        "id": "moonweave-shoes",
-        "price": 3200
       }
     ]
   },

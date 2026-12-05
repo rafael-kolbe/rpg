@@ -1,6 +1,6 @@
 # 0035 — Guests are read-only, with skills fixed when they join
 
-- **Status:** accepted
+- **Status:** accepted; what a guest fights with revised by 0051
 - **Date:** 2026-11-28
 
 ## Context

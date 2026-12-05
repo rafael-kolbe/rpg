@@ -97,6 +97,12 @@ export function describeEvent(
       return t('ui-log-max-mp-lost', { target: name(event.target), amount: event.amount })
     case 'knocked_out':
       return t('ui-log-knocked-out', { target: name(event.combatant) })
+    case 'set_off':
+      return t('ui-log-set-off', {
+        actor: name(event.actor),
+        action: t(`action-${event.action}`),
+        target: name(event.target),
+      })
     case 'action_failed':
       return t('ui-log-failed', { actor: name(event.actor), action: t(`action-${event.action}`) })
     case 'action_cancelled':

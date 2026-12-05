@@ -7,7 +7,9 @@ import type { ElementTaken } from "./ElementTaken";
 import type { InstanceId } from "./InstanceId";
 import type { ItemId } from "./ItemId";
 import type { MonsterId } from "./MonsterId";
+import type { Race } from "./Race";
 import type { Rank } from "./Rank";
+import type { Size } from "./Size";
 import type { StatusKind } from "./StatusKind";
 import type { WikiDrop } from "./WikiDrop";
 
@@ -40,7 +42,8 @@ maxMp: number,
  */
 attributes: { [key in string]: number }, 
 /**
- * Weapon attack and armor defense, by name (only those it has).
+ * Its natural weapon's Atk and M.Atk (claws, fangs, a spell's focus)
+ * and its armor, by name (only those it has).
  */
 equipment: { [key in string]: number }, 
 /**
@@ -95,6 +98,14 @@ loot: Array<WikiDrop>,
  * A boss: met in a boss fight.
  */
 boss: boolean, 
+/**
+ * What kind of being it is.
+ */
+race: Race | null, 
+/**
+ * Its body size.
+ */
+size: Size, 
 /**
  * Where it is met.
  */

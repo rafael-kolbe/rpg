@@ -64,6 +64,8 @@ export function MonsterPage({ monster, wiki, whole }: Props) {
     [t('ui-stat-hp'), monster.maxHp],
     [t('ui-stat-mp'), monster.maxMp],
     [t('ui-wiki-col-rank'), t(`ui-rank-${monster.rank}`)],
+    [t('ui-wiki-col-race'), monster.race === null ? '—' : t(`race-${monster.race}`)],
+    [t('ui-wiki-col-size'), t(`ui-size-${monster.size}`)],
     [
       t('ui-wiki-col-element'),
       <ElementBadge key="e" element={monster.element.kind} level={monster.element.level} />,

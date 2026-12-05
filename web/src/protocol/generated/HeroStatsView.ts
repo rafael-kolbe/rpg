@@ -9,7 +9,7 @@ export type HeroStatsView = {
  */
 attack: number, 
 /**
- * Vitality + armor.
+ * Half the Vitality and twice the armor ([`engine::Stats::defense`]).
  */
 defense: number, 
 /**
@@ -17,7 +17,8 @@ defense: number,
  */
 magicAttack: number, 
 /**
- * Spirit + armor.
+ * Half the Spirit and twice the armor
+ * ([`engine::Stats::magic_defense`]).
  */
 magicDefense: number, 
 /**

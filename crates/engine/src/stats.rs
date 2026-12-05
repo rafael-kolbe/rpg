@@ -21,20 +21,22 @@ pub(crate) const DEFAULT_WEAPON_ACCURACY: u8 = 95;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Attributes {
-    /// Close-range power (Attack = Strength + weapon), and the strength of
-    /// a critical hit and of an echo.
+    /// Close-range power (the main attribute of a blow up close), and the
+    /// strength of a critical hit and of an echo.
     pub strength: u16,
-    /// Accuracy, and long-range power (Attack = Dexterity + weapon).
+    /// Accuracy, and long-range power (the main attribute of a blow from
+    /// afar).
     pub dexterity: u16,
     /// ATB speed and evasion.
     pub agility: u16,
-    /// Physical toughness (Defense = Vitality + armor), max HP and the HP
+    /// Physical toughness (half of it goes into Defense), max HP and the HP
     /// items restore.
     pub vitality: u16,
-    /// Magic Attack and healing power.
+    /// Magic Attack, healing power, and the second attribute of an
+    /// elemental basic attack.
     pub magic: u16,
-    /// Magical toughness (Magic Defense = Spirit + armor), max MP and the MP
-    /// items restore.
+    /// Magical toughness (half of it goes into Magic Defense), max MP and the
+    /// MP items restore.
     pub spirit: u16,
     /// Critical and echo chance, status resistance, stealing, Guard.
     pub luck: u16,
@@ -61,18 +63,22 @@ impl Attributes {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields, default)]
 pub struct Equipment {
-    /// The weapon's Attack: weighs six times in a blow's Attack, five in a
-    /// spell's ([`Stats::attack`], [`Stats::magic_attack`]).
+    /// The weapon's Attack (Atk): what it adds to a neutral blow and a
+    /// technic ([`Stats::attack`]).
     pub weapon_attack: u16,
+    /// The weapon's Magic Attack (M.Atk): what it adds to a spell
+    /// ([`Stats::magic_attack`]) and to an elemental basic attack
+    /// ([`Stats::elemental_attack`]).
+    pub weapon_magic_attack: u16,
     /// Base hit chance of physical attacks, in percent (`1..=100`; 95 by
     /// default, light weapons higher, heavy ones lower).
     pub weapon_accuracy: u8,
     /// Chance subtracted from physical attacks aimed at the wearer, in
     /// percent (`0..=100`; armor and shields).
     pub evasion: u8,
-    /// Added to Vitality to form Defense.
+    /// Twice this joins half the Vitality to form Defense.
     pub armor_defense: u16,
-    /// Added to Spirit to form Magic Defense.
+    /// Twice this joins half the Spirit to form Magic Defense.
     pub armor_magic_defense: u16,
     /// Extra critical chance, in percentage points.
     pub critical_chance: u8,
@@ -100,6 +106,7 @@ impl Default for Equipment {
     fn default() -> Self {
         Self {
             weapon_attack: 0,
+            weapon_magic_attack: 0,
             weapon_accuracy: DEFAULT_WEAPON_ACCURACY,
             evasion: 0,
             armor_defense: 0,
@@ -122,10 +129,11 @@ impl Default for Equipment {
 pub struct Stats {
     /// Level, `1..=99`. Enters the damage formulas.
     pub level: u8,
-    /// Maximum HP, `1..=999_999` (a class's curve raised by Vitality, see
-    /// [`max_from_toughness`]).
+    /// Maximum HP, `1..=999_999` (a hero's from its class, its level and
+    /// its Vitality).
     pub max_hp: u32,
-    /// Maximum MP, `1..=65_535` (a class's curve raised by Spirit).
+    /// Maximum MP, `1..=65_535` (a hero's from its class, its level and its
+    /// Spirit).
     pub max_mp: u16,
     /// Primary attributes.
     pub attributes: Attributes,
@@ -134,7 +142,9 @@ pub struct Stats {
     pub equipment: Equipment,
 }
 
-/// How much each part weighs in an Attack, in quarters.
+/// How much each part weighs in an Attack, in hundredths (`PLAN.md`,
+/// Attack): about 10% from the level, 35–40% from the attributes and
+/// 50–55% from the weapon, for a common weapon halfway through its band.
 struct Weights {
     main: u32,
     second: u32,
@@ -142,21 +152,22 @@ struct Weights {
     weapon: u32,
 }
 
-/// A blow: main × 2, other × 0.75, level × 4, weapon × 6.
+/// A blow: main × 2.3, second × 0.86, level × 1.95, weapon × 2.6.
 const PHYSICAL: Weights = Weights {
-    main: 8,
-    second: 3,
-    level: 16,
-    weapon: 24,
+    main: 230,
+    second: 86,
+    level: 195,
+    weapon: 260,
 };
 
-/// A spell: Magic × 1.5, Spirit × 0.5, level × 2.5, weapon × 5. A little
-/// below a blow's: the Mage ends with both Magic and Spirit at the top.
+/// A spell: Magic × 1.08, Spirit × 0.5, level × 1.2, the weapon's M.Atk ×
+/// 1.35. About 0.56 of a blow's with a weapon of the same band: spells make
+/// up for it with more Power.
 const MAGICAL: Weights = Weights {
-    main: 6,
-    second: 2,
-    level: 10,
-    weapon: 20,
+    main: 108,
+    second: 50,
+    level: 120,
+    weapon: 135,
 };
 
 /// The Attack by `weights`, rounded down.
@@ -165,21 +176,24 @@ fn attack_of(weights: &Weights, main: u16, second: u16, level: u8, weapon: u16) 
         + weights.second * u32::from(second)
         + weights.level * u32::from(level)
         + weights.weapon * u32::from(weapon))
-        / 4
+        / 100
+}
+
+/// Half of a toughness attribute and twice the armor, at most 511.
+fn toughness(attribute: u16, armor: u16) -> u16 {
+    (attribute / 2)
+        .saturating_add(armor.saturating_mul(2))
+        .min(MAX_DEFENSE)
 }
 
 impl Stats {
-    /// The Attack of a physical blow: the main attribute × 2, the other
-    /// × 0.75, the level × 4 and the weapon × 6 (Strength then Dexterity up
-    /// close, Dexterity then Strength from afar: a bow, a crossbow, a
-    /// blowpipe). Each point of an action's power adds a tenth of it.
+    /// The Attack of a neutral blow or a technic: the main attribute
+    /// (Strength up close, Dexterity from afar: a bow, a crossbow, a
+    /// blowpipe), the other one, the level and the weapon's Atk. Each point
+    /// of an action's power adds a tenth of it.
     #[must_use]
     pub fn attack(&self, melee: bool) -> u32 {
-        let (main, second) = if melee {
-            (self.attributes.strength, self.attributes.dexterity)
-        } else {
-            (self.attributes.dexterity, self.attributes.strength)
-        };
+        let (main, second) = self.blow_attributes(melee);
         attack_of(
             &PHYSICAL,
             main,
@@ -189,17 +203,40 @@ impl Stats {
         )
     }
 
-    /// Vitality + armor, at most 511.
+    /// The Attack of a basic attack that strikes with an element (an
+    /// enchanted weapon, elemental ammunition, a chakra): a blow's, with
+    /// Magic in place of the second attribute and the weapon's M.Atk in
+    /// place of its Atk.
     #[must_use]
-    pub fn defense(&self) -> u16 {
-        self.attributes
-            .vitality
-            .saturating_add(self.equipment.armor_defense)
-            .min(MAX_DEFENSE)
+    pub fn elemental_attack(&self, melee: bool) -> u32 {
+        let (main, _) = self.blow_attributes(melee);
+        attack_of(
+            &PHYSICAL,
+            main,
+            self.attributes.magic,
+            self.level,
+            self.equipment.weapon_magic_attack,
+        )
     }
 
-    /// The Attack of a spell: Magic × 1.5, Spirit × 0.5, the level × 2.5
-    /// and the weapon × 5 (a staff), as [`Stats::attack`] for blows.
+    /// A blow's main attribute and its second: Strength then Dexterity up
+    /// close, the other way from afar.
+    fn blow_attributes(&self, melee: bool) -> (u16, u16) {
+        if melee {
+            (self.attributes.strength, self.attributes.dexterity)
+        } else {
+            (self.attributes.dexterity, self.attributes.strength)
+        }
+    }
+
+    /// Half the Vitality and twice the armor, at most 511.
+    #[must_use]
+    pub fn defense(&self) -> u16 {
+        toughness(self.attributes.vitality, self.equipment.armor_defense)
+    }
+
+    /// The Attack of a spell: Magic, Spirit, the level and the weapon's
+    /// M.Atk, as [`Stats::attack`] for blows.
     #[must_use]
     pub fn magic_attack(&self) -> u32 {
         attack_of(
@@ -207,17 +244,14 @@ impl Stats {
             self.attributes.magic,
             self.attributes.spirit,
             self.level,
-            self.equipment.weapon_attack,
+            self.equipment.weapon_magic_attack,
         )
     }
 
-    /// Spirit + armor, at most 511.
+    /// Half the Spirit and twice the armor's, at most 511.
     #[must_use]
     pub fn magic_defense(&self) -> u16 {
-        self.attributes
-            .spirit
-            .saturating_add(self.equipment.armor_magic_defense)
-            .min(MAX_DEFENSE)
+        toughness(self.attributes.spirit, self.equipment.armor_magic_defense)
     }
 
     /// The first rule these stats break, if any.
@@ -258,17 +292,6 @@ impl Stats {
     }
 }
 
-/// A class's max HP (or MP) at its level, raised by Vitality (or Spirit):
-/// 1.5% more every 4 points (+95% at 255), capped at `cap`.
-///
-/// Monsters are written with their final numbers; this makes a hero's.
-#[must_use]
-pub fn max_from_toughness(base: u32, points: u16, cap: u32) -> u32 {
-    // 1.5% per 4 points is 3/8 of a percent per point.
-    let raised = u64::from(base) * (800 + 3 * u64::from(points)) / 800;
-    u32::try_from(raised).unwrap_or(cap).min(cap)
-}
-
 /// HP (or MP) an item restores to someone of `points` Vitality (or
 /// Spirit): 1.5% more every 5 points.
 #[must_use]
@@ -282,34 +305,56 @@ mod tests {
     use crate::test_support::stats;
 
     #[test]
-    fn armor_adds_to_defenses() {
+    fn defense_is_half_the_toughness_and_twice_the_armor() {
         let mut s = stats(10, 50);
-        s.attributes.strength = 30;
-        s.attributes.vitality = 20;
+        s.attributes.vitality = 21;
         s.attributes.spirit = 25;
-        s.equipment.weapon_attack = 12;
         s.equipment.armor_defense = 8;
         s.equipment.armor_magic_defense = 5;
 
-        assert_eq!(s.defense(), 28);
-        assert_eq!(s.magic_defense(), 30);
+        assert_eq!(s.defense(), 10 + 16);
+        assert_eq!(s.magic_defense(), 12 + 10);
     }
 
     #[test]
     fn attack_weighs_the_main_attribute_the_other_the_level_and_the_weapon() {
-        // A Warrior at level 16, Strength 46, Dexterity 21, a Steel
-        // Greatsword (31): 92 + 15.75 + 64 + 186.
+        // A Warrior at level 16, Strength 46, Dexterity 21, a sword of 85
+        // Atk: 105.8 + 18.06 + 31.2 + 221.
         let mut s = stats(16, 50);
         s.attributes.strength = 46;
         s.attributes.dexterity = 21;
-        s.equipment.weapon_attack = 31;
-        assert_eq!(s.attack(true), 357);
+        s.equipment.weapon_attack = 85;
+        assert_eq!(s.attack(true), 376);
         // From afar the two attributes swap.
-        assert_eq!(s.attack(false), (8 * 21 + 3 * 46 + 16 * 16 + 24 * 31) / 4);
-        // A spell: Magic × 1.5, Spirit × 0.5, level × 2.5, weapon × 5.
-        s.attributes.magic = 40;
-        s.attributes.spirit = 20;
-        assert_eq!(s.magic_attack(), 60 + 10 + 40 + 155);
+        assert_eq!(
+            s.attack(false),
+            (230 * 21 + 86 * 46 + 195 * 16 + 260 * 85) / 100
+        );
+    }
+
+    #[test]
+    fn a_spell_weighs_magic_spirit_the_level_and_the_weapon_s_magic_attack() {
+        let mut s = stats(16, 50);
+        s.attributes.magic = 46;
+        s.attributes.spirit = 45;
+        s.equipment.weapon_attack = 34;
+        s.equipment.weapon_magic_attack = 85;
+        // 49.68 + 22.5 + 19.2 + 114.75: the Atk plays no part.
+        assert_eq!(s.magic_attack(), 206);
+    }
+
+    #[test]
+    fn an_elemental_basic_attack_swaps_in_magic_and_the_magic_attack() {
+        let mut s = stats(16, 50);
+        s.attributes.strength = 46;
+        s.attributes.dexterity = 21;
+        s.attributes.magic = 13;
+        s.equipment.weapon_attack = 85;
+        s.equipment.weapon_magic_attack = 120;
+        assert_eq!(
+            s.elemental_attack(true),
+            (230 * 46 + 86 * 13 + 195 * 16 + 260 * 120) / 100
+        );
     }
 
     #[test]
@@ -327,14 +372,6 @@ mod tests {
         s.attributes.luck = 0;
 
         assert_eq!(s.violation().unwrap(), "luck must be 1..=255, got 0");
-    }
-
-    #[test]
-    fn toughness_raises_max_hp_by_one_and_a_half_percent_every_4_points() {
-        assert_eq!(max_from_toughness(3000, 0, MAX_HP), 3000);
-        assert_eq!(max_from_toughness(3000, 40, MAX_HP), 3450);
-        assert_eq!(max_from_toughness(3000, 255, MAX_HP), 5868);
-        assert_eq!(max_from_toughness(60_000, 255, 65_535), 65_535);
     }
 
     #[test]

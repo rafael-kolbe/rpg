@@ -78,6 +78,27 @@ skill-elemental-seal = Selo Elemental
     .description = Marca um inimigo por { $seconds } s: todo golpe do elemento da arma do Warrior, de qualquer um, o acerta { $percent }% mais forte. Exige arma com elemento.
     .effect = +{ $percent }% desse elemento
 
+skill-sundering-blow = Golpe Rachador
+    .description = Um golpe que ignora { $percent }% da Defense do inimigo.
+    .effect = +{ $percent }% da Defense ignorada
+skill-spellbreaker = Quebra-Encanto
+    .description = Um golpe com { $percent }% de chance de tirar um buff do inimigo.
+skill-study-foe = Estudar o Inimigo
+    .description = Lê a guarda de um inimigo por { $seconds } s: o dano de qualquer um o acerta { $percent }% mais forte.
+    .effect = +{ $percent }% de dano recebido
+skill-takedown = Derrubar
+    .description = Um golpe com salto que alcança quem voa e o derruba (o Voo acaba).
+skill-sweeping-blow = Varredura
+    .description = Um golpe largo que acerta todos os inimigos ao alcance.
+skill-second-wind = Segundo Fôlego
+    .description = Derrubar um inimigo recupera { $percent }% do HP máximo.
+    .effect = { $percent }% do HP máximo ao derrubar
+skill-steadfast-cry = Brado Firme
+    .description = Um brado para a party inteira: +{ $percent }% de Defense e Magic Defense, e status hostis pegam { $percent }% menos vezes, por { $seconds } s.
+    .effect = +{ $percent }% de Defense e de resistência a status
+skill-ethereal-cut = Corte Etéreo
+    .description = Um golpe que acerta a menor entre a Defense e a Magic Defense do inimigo.
+
 ## Archer
 
 skill-precise-shot = Disparo Preciso
@@ -153,6 +174,19 @@ skill-plague-dart = Dardo da Peste
 skill-patient-hunter = Caçador Paciente
     .description = +{ $percent }% de dano num inimigo com algum status hostil.
     .effect = +{ $percent }% de dano
+
+skill-homing-arrow = Flecha Rastreadora
+    .description = Uma flecha que não erra, e nem Guarda nem Barreira a amortecem.
+skill-mark-prey = Marcar Presa
+    .description = Marca um inimigo por { $seconds } s: golpes à distância, de qualquer um, o acertam { $percent }% mais forte. Vale com qualquer arma.
+    .effect = +{ $percent }% de dano recebido à distância
+skill-keen-eye = Olhar Atento
+    .description = +{ $percent }% de chance de crítico com qualquer arma.
+    .effect = +{ $percent }% de chance de crítico
+skill-stunning-bolt = Virote Atordoante
+    .description = Um virote pesado com { $percent }% de chance de atordoar por 3 s.
+skill-corrosive-dart = Dardo Corrosivo
+    .description = Um dardo com { $percent }% de chance de somar um Break: −6% de Defense cada, até 5, até o fim da batalha.
 
 ## Paladin
 
@@ -232,6 +266,32 @@ skill-blinding-flash = Clarão Ofuscante
 skill-bane-of-darkness = Flagelo das Trevas
     .description = +{ $percent }% de dano em inimigos do elemento Trevas.
     .effect = +{ $percent }% de dano em inimigos de Trevas
+
+skill-meditation = Meditação
+    .description = O Paladin firma a respiração e recupera { $amount } de MP.
+    .effect = +{ $amount } de MP
+skill-merciful-blade = Lâmina Piedosa
+    .description = { $percent }% do dano físico causado volta como HP.
+    .effect = { $percent }% do dano em HP
+skill-serene-prayer = Prece Serena
+    .description = A party inteira recupera { $percent }% do MP máximo a cada 3 s por { $seconds } s.
+    .effect = +{ $percent }% do MP máximo por pulso
+skill-purification = Purificação
+    .description = Cura os status hostis de um aliado (menos Break e Morte) e o cura um pouco.
+skill-balm = Bálsamo
+    .description = Uma cura média em todos os aliados.
+skill-restoring-light = Luz Restauradora
+    .description = Regen na party inteira por { $seconds } s: 5% do HP máximo a cada 3 s.
+    .effect = +{ $seconds } s
+skill-sacred-veil = Véu Sagrado
+    .description = Um aliado ganha { $charges } { $charges ->
+        [one] carga
+       *[other] cargas
+    }: cada uma bloqueia o próximo status hostil. Até 4 cargas.
+    .effect = +{ $charges } { $charges ->
+        [one] carga
+       *[other] cargas
+    }
 
 ## Mage
 
@@ -324,3 +384,35 @@ skill-resonance = Ressonância
     .effect = +{ $percent }% de chance de eco
 skill-meteor-shower = Chuva de Meteoros
     .description = { $hits } meteoros Neutros em inimigos ao acaso, cada um com { $percent }% de chance de atordoar por { $seconds } s.
+skill-ember-aura = Aura Ígnea
+    .description = Buff só no Mage por { $seconds } s: defende com Fogo e ataca com ele, e magias de Fogo e Lava causam { $percent }% a mais. Uma aura por vez.
+    .effect = +{ $percent }% de dano
+skill-tide-aura = Aura das Marés
+    .description = Buff só no Mage por { $seconds } s: defende com Água e ataca com ele, e magias de Água e Gelo causam { $percent }% a mais. Uma aura por vez.
+    .effect = +{ $percent }% de dano
+skill-gale-aura = Aura dos Ventos
+    .description = Buff só no Mage por { $seconds } s: defende com Vento e ataca com ele, e magias de Vento e Raio causam { $percent }% a mais. Uma aura por vez.
+    .effect = +{ $percent }% de dano
+skill-stone-aura = Aura Telúrica
+    .description = Buff só no Mage por { $seconds } s: defende com Terra e ataca com ele, e magias de Terra e Sombra causam { $percent }% a mais. Uma aura por vez.
+    .effect = +{ $percent }% de dano
+skill-ignite = Incendiar
+    .description = Uma explosão de Fogo; num inimigo queimando, acaba com a Queimadura e soma ao golpe { $percent }% do dano que ela ainda causaria. Sem Queimadura, causa metade.
+    .effect = +{ $percent }% da Queimadura restante
+skill-healing-mist = Névoa Curativa
+    .description = Cura um pouco um aliado e lhe dá Regen por 30 s.
+skill-updraft = Corrente Ascendente
+    .description = Ímpeto num aliado: { $charges } { $charges ->
+        [one] carga
+       *[other] cargas
+    }, cada uma um turno de ATB em velocidade dobrada, contado a partir da próxima barra vazia (a do próprio mago, na hora). Até 4 cargas.
+    .effect = +{ $charges } { $charges ->
+        [one] carga
+       *[other] cargas
+    }
+skill-stoneskin = Pele de Pedra
+    .description = Barreira num aliado por { $seconds } s: dano físico pela metade.
+    .effect = +{ $seconds } s
+skill-channeling = Canalizar
+    .description = { $percent }% de chance de uma ação custar metade do MP.
+    .effect = { $percent }% de chance de metade do MP

@@ -5,12 +5,13 @@
  */
 export type Attributes = { 
 /**
- * Close-range power (Attack = Strength + weapon), and the strength of
- * a critical hit and of an echo.
+ * Close-range power (the main attribute of a blow up close), and the
+ * strength of a critical hit and of an echo.
  */
 strength: number, 
 /**
- * Accuracy, and long-range power (Attack = Dexterity + weapon).
+ * Accuracy, and long-range power (the main attribute of a blow from
+ * afar).
  */
 dexterity: number, 
 /**
@@ -18,17 +19,18 @@ dexterity: number,
  */
 agility: number, 
 /**
- * Physical toughness (Defense = Vitality + armor), max HP and the HP
+ * Physical toughness (half of it goes into Defense), max HP and the HP
  * items restore.
  */
 vitality: number, 
 /**
- * Magic Attack and healing power.
+ * Magic Attack, healing power, and the second attribute of an
+ * elemental basic attack.
  */
 magic: number, 
 /**
- * Magical toughness (Magic Defense = Spirit + armor), max MP and the MP
- * items restore.
+ * Magical toughness (half of it goes into Magic Defense), max MP and the
+ * MP items restore.
  */
 spirit: number, 
 /**

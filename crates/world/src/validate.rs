@@ -3,12 +3,14 @@
 //! battle, and a battle effect is always the last of its list. Run by
 //! `content-check` (and so by `make check`).
 
+use std::collections::BTreeMap;
+
 use engine::{Battle, BattleSetup, Encounter, ItemId, Opening, PartyControl};
 
 use crate::World;
 use crate::def::{Condition, NodeKind, QuestGoal, Slot, StoryEffect};
 use crate::ids::{
-    DialogueId, EquipmentId, HeroId, MonsterId, Position, QuestId, QuestItemId, ToolId,
+    DialogueId, EquipmentId, HeroId, MonsterId, Position, QuestId, QuestItemId, SetId, ToolId,
 };
 use crate::progression::MAX_LEVEL;
 use crate::save::HeroState;
@@ -30,6 +32,7 @@ pub fn problems(world: &World) -> Vec<String> {
     check.dialogues();
     check.shops();
     check.equipment();
+    check.sets();
     check.quests();
     check.trees();
     check.problems
@@ -73,6 +76,7 @@ pub fn message_ids(world: &World) -> Vec<String> {
         );
     }
     ids.extend(map.equipment.keys().map(|id| format!("equipment-{id}")));
+    ids.extend(map.sets.keys().map(|id| format!("set-{id}")));
     for (instance_id, instance) in &map.instances {
         ids.extend(
             instance
@@ -499,6 +503,16 @@ impl Checker<'_> {
                 }
             }
             self.mastery_start(&owner, id, def);
+            for gambit in &def.gambits {
+                let known = match &gambit.act {
+                    engine::AiAct::Action { id } => self.world.actions.contains_key(id),
+                    engine::AiAct::Item { id } => self.world.items.contains_key(id),
+                    engine::AiAct::Attack => true,
+                };
+                if !known {
+                    self.report(format!("{owner}: a gambit uses an unknown action or item"));
+                }
+            }
             for level in [1, MAX_LEVEL] {
                 let state = HeroState::new(self.world, id, level);
                 if let Some(setup) = self.world.hero_setup(&state) {
@@ -551,11 +565,10 @@ impl Checker<'_> {
             if def.battle.name != format!("monster-{id}") {
                 self.report(format!("{owner}: its name must be `monster-{id}`"));
             }
-            // A weapon's Attack adds to every blow's power; monsters hold
-            // none: their might is in Strength or Dexterity.
-            if def.battle.stats.equipment.weapon_attack > 0 {
-                self.report(format!("{owner}: monsters hold no weapon (weaponAttack)"));
+            if def.battle.race.is_none() {
+                self.report(format!("{owner}: a monster needs a race"));
             }
+            self.passive_actions(&owner, &def.battle.passives);
             for drop in &def.drops {
                 self.item(&owner, &drop.item);
                 let rarity = self.world.items.get(&drop.item).map(|i| i.rarity);
@@ -711,7 +724,41 @@ impl Checker<'_> {
         }
     }
 
-    /// Each piece is of the kind its slot takes, at a level a hero reaches.
+    /// Each set has two pieces or more, all known, none in another set.
+    fn sets(&mut self) {
+        let mut seen: BTreeMap<&EquipmentId, &SetId> = BTreeMap::new();
+        for (id, set) in &self.world.map.sets {
+            let owner = format!("set `{id}`");
+            if set.pieces.len() < 2 {
+                self.report(format!("{owner}: a set needs two pieces or more"));
+            }
+            for piece in &set.pieces {
+                if !self.world.map.equipment.contains_key(piece) {
+                    self.report(format!("{owner}: unknown piece `{piece}`"));
+                }
+                if let Some(other) = seen.insert(piece, id) {
+                    self.report(format!("{owner}: `{piece}` is already in set `{other}`"));
+                }
+            }
+            self.passive_actions(&owner, &set.bonus.passives);
+        }
+    }
+
+    /// The actions passives set off exist.
+    fn passive_actions(&mut self, owner: &str, passives: &[engine::Passive]) {
+        for passive in passives {
+            if let engine::Passive::AutoCast { action, .. }
+            | engine::Passive::CastWhenHit { action, .. } = passive
+                && !self.world.actions.contains_key(action)
+            {
+                self.report(format!("{owner}: sets off unknown action `{action}`"));
+            }
+        }
+    }
+
+    /// Each piece is of the kind its slot takes, at a level a hero reaches;
+    /// a weapon has some Atk and some M.Atk (every weapon serves both builds,
+    /// if only a little).
     fn equipment(&mut self) {
         for (id, piece) in &self.world.map.equipment {
             let fits = match piece.slot {
@@ -722,6 +769,12 @@ impl Checker<'_> {
             };
             if !fits {
                 self.report(format!("equipment `{id}`: not of the kind its slot takes"));
+            }
+            self.passive_actions(&format!("equipment `{id}`"), &piece.bonus.passives);
+            if piece.weapon.is_some() && (piece.attack == 0 || piece.magic_attack == 0) {
+                self.report(format!(
+                    "equipment `{id}`: a weapon needs both attack and magicAttack"
+                ));
             }
             if piece.level == 0 || piece.level > MAX_LEVEL {
                 self.report(format!(
@@ -741,14 +794,54 @@ mod tests {
     use crate::test_world::world;
 
     #[test]
-    fn a_monster_with_a_weapon_is_a_problem() {
+    fn a_monster_without_a_race_is_a_problem() {
         let mut world = (*world()).clone();
         let monster = world.map.monsters.values_mut().next().unwrap();
-        monster.battle.stats.equipment.weapon_attack = 5;
+        monster.battle.race = None;
         assert!(
             problems(&world)
                 .iter()
-                .any(|p| p.contains("monsters hold no weapon"))
+                .any(|p| p.contains("a monster needs a race"))
+        );
+    }
+
+    #[test]
+    fn a_set_of_one_piece_or_of_unknown_pieces_is_a_problem() {
+        let mut world = (*world()).clone();
+        world.map.sets.insert(
+            SetId::new("lonely"),
+            crate::def::SetDef {
+                pieces: vec![EquipmentId::new("sword"), EquipmentId::new("nothing")],
+                bonus: crate::def::GearBonus::default(),
+            },
+        );
+        world.map.sets.insert(
+            SetId::new("other"),
+            crate::def::SetDef {
+                pieces: vec![EquipmentId::new("sword")],
+                bonus: crate::def::GearBonus::default(),
+            },
+        );
+        let found = problems(&world);
+        assert!(found.iter().any(|p| p.contains("unknown piece `nothing`")));
+        assert!(found.iter().any(|p| p.contains("needs two pieces")));
+        assert!(found.iter().any(|p| p.contains("already in set")));
+    }
+
+    #[test]
+    fn a_weapon_without_magic_attack_is_a_problem() {
+        let mut world = (*world()).clone();
+        let weapon = world
+            .map
+            .equipment
+            .values_mut()
+            .find(|piece| piece.weapon.is_some())
+            .unwrap();
+        weapon.magic_attack = 0;
+        assert!(
+            problems(&world)
+                .iter()
+                .any(|p| p.contains("needs both attack and magicAttack"))
         );
     }
 

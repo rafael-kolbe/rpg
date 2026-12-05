@@ -1,4 +1,4 @@
-//! Clamping and saturating integer conversions.
+//! Clamping, saturating and rounding number conversions.
 //!
 //! `as` casts silently wrap or truncate; these helpers make the intended
 //! behavior (clamp or saturate) explicit and impossible to get wrong.
@@ -58,4 +58,36 @@ pub fn saturating_u16(value: u64) -> u16 {
 #[must_use]
 pub fn saturating_u32(value: u64) -> u32 {
     u32::try_from(value).unwrap_or(u32::MAX)
+}
+
+/// Rounds a non-negative `f64` to the nearest `u32`: below zero (or NaN)
+/// gives 0, above `u32::MAX` gives `u32::MAX`.
+///
+/// For a formula that needs a fractional power or weight and ends in a
+/// whole number (a max HP).
+///
+/// # Examples
+///
+/// ```
+/// use utils::numbers::round_to_u32;
+///
+/// assert_eq!(round_to_u32(2.5), 3);
+/// assert_eq!(round_to_u32(1_234.49), 1_234);
+/// assert_eq!(round_to_u32(-3.0), 0);
+/// assert_eq!(round_to_u32(f64::NAN), 0);
+/// assert_eq!(round_to_u32(1e12), u32::MAX);
+/// ```
+#[must_use]
+pub fn round_to_u32(value: f64) -> u32 {
+    if value.is_nan() || value <= 0.0 {
+        0
+    } else if value >= f64::from(u32::MAX) {
+        u32::MAX
+    } else {
+        // In range and non-negative after the checks above: the cast cannot
+        // truncate or lose the sign.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let rounded = value.round() as u32;
+        rounded
+    }
 }

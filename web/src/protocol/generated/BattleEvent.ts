@@ -299,7 +299,19 @@ combatant: CombatantId,
 /**
  * The item, back in the bag.
  */
-item: ItemId, } | { "type": "knocked_out", 
+item: ItemId, } | { "type": "set_off", 
+/**
+ * Whose gear.
+ */
+actor: CombatantId, 
+/**
+ * The action.
+ */
+action: ActionId, 
+/**
+ * Where it goes.
+ */
+target: CombatantId, } | { "type": "knocked_out", 
 /**
  * Who.
  */

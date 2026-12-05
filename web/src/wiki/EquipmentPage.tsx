@@ -2,20 +2,45 @@ import type { ReactNode } from 'react'
 
 import type { Wiki } from '../protocol/generated/Wiki.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
+import { passiveText } from '../game/menu/passive-text.ts'
 import { DroppedBy } from './DroppedBy.tsx'
 import { InfoTable } from './InfoTable.tsx'
 import { droppersOf } from './loot.ts'
 import { wikiHref } from './wiki-route.ts'
 
+/** A weapon's first numbers, in the grid's order. */
+const WEAPON_STATS = ['attack', 'magicAttack', 'accuracy']
+
 /**
  * A piece of equipment's entry: level, slot, kind, price, rarity, who can
- * use it, its numbers, who drops it.
+ * use it, its numbers, its effects and set, who drops it.
  */
 export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; whole: boolean }) {
   const { t } = useTranslation()
   const piece = wiki.equipment.find((e) => e.id === id)
   if (piece === undefined) return <p>{t('ui-wiki-not-found')}</p>
   const name = t(`equipment-${id}`)
+  const sizes = piece.sizes
+  // A weapon's numbers close the grid in a square: Attack and Magic Attack,
+  // then Base hit % beside its damage by size; the rest after.
+  const first = sizes === null ? [] : WEAPON_STATS
+  const stats: [string, ReactNode][] = [
+    ...first.map((stat): [string, ReactNode] => [
+      t(`ui-wiki-stat-${stat}`),
+      piece.stats[stat] ?? 0,
+    ]),
+    ...(sizes === null
+      ? []
+      : [
+          [
+            t('ui-wiki-sizes'),
+            t('ui-wiki-sizes-value', { small: sizes[0], medium: sizes[1], large: sizes[2] }),
+          ] as [string, ReactNode],
+        ]),
+    ...Object.entries(piece.stats)
+      .filter(([stat]) => !first.includes(stat))
+      .map(([stat, value]): [string, ReactNode] => [t(`ui-wiki-stat-${stat}`), value]),
+  ]
   const fields: [string, ReactNode][] = [
     [t('ui-wiki-col-level'), piece.level],
     [t('ui-wiki-col-slot'), t(`ui-wiki-slot-${piece.slot}`)],
@@ -23,10 +48,7 @@ export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; who
     [t('ui-wiki-col-price'), t('ui-kalds', { amount: piece.price })],
     [t('ui-wiki-col-rarity'), t(`ui-rarity-${piece.rarity}`)],
     [t('ui-wiki-col-classes'), piece.classes.map((c) => t(`class-${c}`)).join(', ') || '—'],
-    ...Object.entries(piece.stats).map(([stat, value]): [string, ReactNode] => [
-      t(`ui-wiki-stat-${stat}`),
-      value,
-    ]),
+    ...stats,
   ]
   return (
     <article data-testid={`wiki-page-${id}`}>
@@ -37,6 +59,39 @@ export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; who
         {name} <small>({id})</small>
       </h1>
       <InfoTable fields={fields} perRow={2} />
+      {piece.passives.length > 0 && (
+        <>
+          <h2>{t('ui-gear-effects')}</h2>
+          <ul>
+            {piece.passives.map((passive, index) => (
+              <li key={index}>{passiveText(passive, t)}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {piece.set !== null && (
+        <>
+          <h2>{t('ui-gear-set', { name: t(`set-${piece.set.id}`) })}</h2>
+          <ul>
+            {piece.set.pieces.map((other) => (
+              <li key={other}>
+                <a href={wikiHref(whole, 'equipment', other)}>{t(`equipment-${other}`)}</a>
+              </li>
+            ))}
+          </ul>
+          <p>{t('ui-gear-set-bonus')}</p>
+          <ul>
+            {Object.entries(piece.set.stats).map(([stat, value]) => (
+              <li key={stat}>
+                {t(`ui-wiki-stat-${stat}`)} +{value}
+              </li>
+            ))}
+            {piece.set.passives.map((passive, index) => (
+              <li key={`p${index}`}>{passiveText(passive, t)}</li>
+            ))}
+          </ul>
+        </>
+      )}
       <h2>{t('ui-wiki-dropped-by')}</h2>
       <DroppedBy droppers={droppersOf(wiki.monsters, 'equipment', id)} whole={whole} />
     </article>

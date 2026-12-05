@@ -254,6 +254,17 @@ pub enum BattleEvent {
         /// The item, back in the bag.
         item: ItemId,
     },
+    /// A piece of gear (or a passive) set off an action, free of MP: a
+    /// blade that bursts into flame on a hit, armor that answers a blow.
+    /// What it does follows as its own events.
+    SetOff {
+        /// Whose gear.
+        actor: CombatantId,
+        /// The action.
+        action: ActionId,
+        /// Where it goes.
+        target: CombatantId,
+    },
     /// HP reached 0. Statuses are cleared and queued actions cancelled.
     KnockedOut {
         /// Who.

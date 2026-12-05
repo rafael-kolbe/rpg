@@ -69,13 +69,13 @@ test('a new player starts the Campaign, walks and talks, and the game is saved',
   // Fluent wraps each number in isolation marks.
   await expect(page.getByTestId('skill-points')).toContainText(/Mastery\W*1\W/)
   await expect(page.getByTestId('skill-cell-heavy-strike')).toContainText('1/5')
-  // Twin Cleave's prerequisites light up in the tree, with the level asked.
-  await page.getByTestId('skill-cell-twin-cleave').click()
+  // Takedown's prerequisites light up in the tree, with the level asked.
+  await page.getByTestId('skill-cell-takedown').click()
   await page.getByTestId('skill-show-needs').click()
-  await expect(page.getByTestId('skill-cell-heavy-strike')).toContainText(/Lv\W*3/)
+  await expect(page.getByTestId('skill-cell-heavy-strike')).toContainText(/Lv\W*2/)
   // The cursor walks to a prerequisite while they stay lit; only L leaves.
   await page.keyboard.press('Escape')
-  await expect(page.getByTestId('skill-cell-heavy-strike')).toContainText(/Lv\W*3/)
+  await expect(page.getByTestId('skill-cell-heavy-strike')).toContainText(/Lv\W*2/)
   await page.keyboard.press('l')
   await expect(page.getByTestId('skill-cell-heavy-strike')).toContainText('1/5')
   await page.keyboard.press('Escape')

@@ -78,6 +78,27 @@ skill-elemental-seal = Elemental Seal
     .description = Marks a foe for { $seconds } s: every blow of the element of the Warrior's weapon, from anyone, hits it { $percent }% harder. Needs an elemental weapon.
     .effect = +{ $percent }% from that element
 
+skill-sundering-blow = Sundering Blow
+    .description = A blow that ignores { $percent }% of the foe's Defense.
+    .effect = +{ $percent }% of Defense ignored
+skill-spellbreaker = Spellbreaker
+    .description = A blow with a { $percent }% chance to strip one of the foe's buffs.
+skill-study-foe = Study the Foe
+    .description = Reads a foe's guard for { $seconds } s: damage from anyone hits it { $percent }% harder.
+    .effect = +{ $percent }% damage taken
+skill-takedown = Takedown
+    .description = A leaping blow that reaches a flying foe and brings it down (its Flight ends).
+skill-sweeping-blow = Sweeping Blow
+    .description = A wide swing that strikes every foe within reach.
+skill-second-wind = Second Wind
+    .description = Knocking out a foe restores { $percent }% of max HP.
+    .effect = { $percent }% of max HP on a knockout
+skill-steadfast-cry = Steadfast Cry
+    .description = A shout to the whole party: +{ $percent }% Defense and Magic Defense, and hostile statuses take hold { $percent }% less often, for { $seconds } s.
+    .effect = +{ $percent }% Defense and status resistance
+skill-ethereal-cut = Ethereal Cut
+    .description = A blow that strikes the lower of the foe's Defense and Magic Defense.
+
 ## Archer
 
 skill-precise-shot = Precise Shot
@@ -153,6 +174,19 @@ skill-plague-dart = Plague Dart
 skill-patient-hunter = Patient Hunter
     .description = +{ $percent }% damage on a foe that has a hostile status.
     .effect = +{ $percent }% damage
+
+skill-homing-arrow = Homing Arrow
+    .description = An arrow that never misses, and neither Guard nor a Barrier softens it.
+skill-mark-prey = Mark the Prey
+    .description = Marks a foe for { $seconds } s: blows from afar, from anyone, hit it { $percent }% harder. Any weapon.
+    .effect = +{ $percent }% damage taken from afar
+skill-keen-eye = Keen Eye
+    .description = +{ $percent }% critical chance with any weapon.
+    .effect = +{ $percent }% critical chance
+skill-stunning-bolt = Stunning Bolt
+    .description = A heavy bolt with a { $percent }% chance to stun for 3 s.
+skill-corrosive-dart = Corrosive Dart
+    .description = A dart with a { $percent }% chance to add a Break stack: −6% Defense each, up to 5, for the whole battle.
 
 ## Paladin
 
@@ -232,6 +266,32 @@ skill-blinding-flash = Blinding Flash
 skill-bane-of-darkness = Bane of Darkness
     .description = +{ $percent }% damage on foes of the Dark element.
     .effect = +{ $percent }% damage on Dark foes
+
+skill-meditation = Meditation
+    .description = The Paladin steadies the breath and recovers { $amount } MP.
+    .effect = +{ $amount } MP
+skill-merciful-blade = Merciful Blade
+    .description = { $percent }% of the physical damage dealt comes back as HP.
+    .effect = { $percent }% of the damage as HP
+skill-serene-prayer = Serene Prayer
+    .description = The whole party recovers { $percent }% of max MP every 3 s for { $seconds } s.
+    .effect = +{ $percent }% of max MP a pulse
+skill-purification = Purification
+    .description = Cures an ally's hostile statuses (but Break and Death) and heals a little.
+skill-balm = Balm
+    .description = A moderate heal on every ally.
+skill-restoring-light = Restoring Light
+    .description = Regen on the whole party for { $seconds } s: 5% of max HP every 3 s.
+    .effect = +{ $seconds } s
+skill-sacred-veil = Sacred Veil
+    .description = An ally gets { $charges } { $charges ->
+        [one] charge
+       *[other] charges
+    }: each stops the next hostile status outright. Up to 4 charges.
+    .effect = +{ $charges } { $charges ->
+        [one] charge
+       *[other] charges
+    }
 
 ## Mage
 
@@ -324,3 +384,35 @@ skill-resonance = Resonance
     .effect = +{ $percent }% echo chance
 skill-meteor-shower = Meteor Shower
     .description = { $hits } Neutral meteors on foes at random, each with a { $percent }% chance to stun for { $seconds } s.
+skill-ember-aura = Ember Aura
+    .description = A buff on the Mage alone for { $seconds } s: defends with Fire and strikes with it, and Fire and Lava spells deal { $percent }% more. One aura at a time.
+    .effect = +{ $percent }% damage
+skill-tide-aura = Tide Aura
+    .description = A buff on the Mage alone for { $seconds } s: defends with Water and strikes with it, and Water and Ice spells deal { $percent }% more. One aura at a time.
+    .effect = +{ $percent }% damage
+skill-gale-aura = Gale Aura
+    .description = A buff on the Mage alone for { $seconds } s: defends with Wind and strikes with it, and Wind and Lightning spells deal { $percent }% more. One aura at a time.
+    .effect = +{ $percent }% damage
+skill-stone-aura = Stone Aura
+    .description = A buff on the Mage alone for { $seconds } s: defends with Earth and strikes with it, and Earth and Shadow spells deal { $percent }% more. One aura at a time.
+    .effect = +{ $percent }% damage
+skill-ignite = Ignite
+    .description = A Fire blast; on a burning foe it ends the Burn and adds to the blow { $percent }% of the damage the Burn had left to deal. With no Burn, it deals half.
+    .effect = +{ $percent }% of the Burn left
+skill-healing-mist = Healing Mist
+    .description = Heals an ally a little and gives it Regen for 30 s.
+skill-updraft = Updraft
+    .description = Impetus on an ally: { $charges } { $charges ->
+        [one] charge
+       *[other] charges
+    }, each one ATB fill at double speed, counted from its next empty gauge (the caster's own at once). Up to 4 charges.
+    .effect = +{ $charges } { $charges ->
+        [one] charge
+       *[other] charges
+    }
+skill-stoneskin = Stoneskin
+    .description = A Barrier on an ally for { $seconds } s: physical damage halved.
+    .effect = +{ $seconds } s
+skill-channeling = Channeling
+    .description = A { $percent }% chance for an action to cost half its MP.
+    .effect = { $percent }% chance of half MP

@@ -830,8 +830,10 @@ impl Game {
         }
     }
 
-    /// Plays a scene waiting in line, or the current node's arrival scene
-    /// if its time has come.
+    /// Plays a scene waiting in line, the current node's arrival scene if
+    /// its time has come, or else a conversation of the party here not seen
+    /// yet whose moment it is (who is in the party, the story's flags): the
+    /// party talks as it passes, once a save, without the player asking.
     fn arrive(&mut self) {
         if self.mode != GameMode::Campaign {
             return;
@@ -846,6 +848,19 @@ impl Game {
             .and_then(|node| self.arrival_event(node))
             .map(|event| event.dialogue.clone());
         if let Some(dialogue) = event {
+            self.scene = Scene::Dialogue { dialogue, line: 0 };
+            return;
+        }
+        let talk = self.here().and_then(|node| {
+            node.banter
+                .iter()
+                .find(|talk| {
+                    !self.save.banter_seen.contains(&talk.dialogue) && self.holds(&talk.when)
+                })
+                .map(|talk| talk.dialogue.clone())
+        });
+        if let Some(dialogue) = talk {
+            self.save.banter_seen.insert(dialogue.clone());
             self.scene = Scene::Dialogue { dialogue, line: 0 };
         }
     }
@@ -1050,22 +1065,10 @@ impl Game {
         }
     }
 
-    /// Enter where there is nothing else to do: a conversation of the party
-    /// not seen yet, or Tauryen's next thought here.
+    /// Enter where there is nothing else to do: Tauryen's thoughts here (the
+    /// party's conversations play on their own, on arrival).
     fn look(&mut self) -> Result<(), GameError> {
         let node = self.here().ok_or(GameError::NoSuchNode)?.clone();
-        if let Some(talk) = node
-            .banter
-            .iter()
-            .find(|talk| !self.save.banter_seen.contains(&talk.dialogue) && self.holds(&talk.when))
-        {
-            self.save.banter_seen.insert(talk.dialogue.clone());
-            self.scene = Scene::Dialogue {
-                dialogue: talk.dialogue.clone(),
-                line: 0,
-            };
-            return Ok(());
-        }
         let set = node
             .thoughts
             .iter()
@@ -1849,7 +1852,9 @@ impl Game {
 
     /// Wears `id` in `slot` (or takes off what is there): its kind must
     /// suit the hero's class, its level the hero's. A two-handed weapon
-    /// leaves the left hand empty; a shield cannot go beside one.
+    /// leaves the left hand empty; a shield cannot go beside one. A dagger
+    /// may go in the left hand beside another (half its Attack counts), and
+    /// comes off when the right hand takes anything but a dagger.
     fn equip(&mut self, hero: u8, slot: Slot, id: Option<EquipmentId>) -> Result<(), GameError> {
         if !matches!(self.scene, Scene::Map | Scene::Shop { .. }) {
             return Err(GameError::Busy);
@@ -1866,16 +1871,29 @@ impl Game {
             .get(&state.hero)
             .and_then(|def| world.map.classes.get(&def.class))
             .ok_or(GameError::NoSuchHero)?;
-        let two_handed = |piece: Option<&EquipmentId>| {
+        let kind = |piece: Option<&EquipmentId>| {
             piece
                 .and_then(|id| world.map.equipment.get(id))
                 .and_then(|def| def.weapon)
-                .is_some_and(engine::WeaponKind::two_handed)
         };
+        let two_handed =
+            |piece: Option<&EquipmentId>| kind(piece).is_some_and(engine::WeaponKind::two_handed);
+        let dagger = |piece: Option<&EquipmentId>| kind(piece) == Some(engine::WeaponKind::Dagger);
         let mut freed = None;
+        // Taking a dagger off the right hand, or putting anything else there,
+        // leaves no dagger to pair the left one with.
+        if slot == Slot::RightHand
+            && dagger(state.gear.get(&Slot::LeftHand))
+            && !dagger(id.as_ref())
+        {
+            freed = Some(Slot::LeftHand);
+        }
         if let Some(id) = &id {
             let def = world.map.equipment.get(id).ok_or(GameError::CannotEquip)?;
-            if def.slot != slot || !class.gear.fits(def) {
+            let off_hand = slot == Slot::LeftHand
+                && dagger(Some(id))
+                && dagger(state.gear.get(&Slot::RightHand));
+            if (def.slot != slot && !off_hand) || !class.gear.fits(def) {
                 return Err(GameError::CannotEquip);
             }
             if state.level < def.level {
@@ -2188,23 +2206,37 @@ mod tests {
         );
     }
 
+    /// Walks to `node`, winning the fight met there: the scene after.
+    fn arrive_at(game: &mut Game, node: &str) -> Scene {
+        if walk(game, node).is_some() {
+            let party = vec![(40, 3); game.save.party.len()];
+            finish(game, Outcome::Victory, &party);
+            game.act(GameCommand::Next).unwrap();
+        }
+        game.scene.clone()
+    }
+
     #[test]
-    fn a_party_talk_plays_once_before_the_thoughts_of_that_company() {
+    fn a_party_talk_plays_on_arrival_once_and_looking_shows_the_thoughts() {
         let mut game = new_game();
+        let talk = Scene::Dialogue {
+            dialogue: DialogueId::new("road-chat"),
+            line: 0,
+        };
+        // Without Bea its moment has not come.
+        assert_eq!(arrive_at(&mut game, "road"), Scene::Map);
+        arrive_at(&mut game, "home");
         game.apply(&[StoryEffect::Join {
             hero: crate::HeroId::new("bea"),
             level: None,
             guest: false,
             skills: None,
         }]);
-        let talk = Scene::Dialogue {
-            dialogue: DialogueId::new("road-chat"),
-            line: 0,
-        };
 
-        assert_eq!(look_on_the_road(&mut game), talk);
-        game.act(GameCommand::Next).unwrap();
-        game.act(GameCommand::Next).unwrap();
+        assert_eq!(arrive_at(&mut game, "road"), talk);
+        while game.scene != Scene::Map {
+            game.act(GameCommand::Next).unwrap();
+        }
         assert_eq!(
             look_on_the_road(&mut game),
             Scene::Thought {
@@ -2212,6 +2244,9 @@ mod tests {
                 line: 0
             }
         );
+        game.act(GameCommand::Next).unwrap();
+        arrive_at(&mut game, "home");
+        assert_eq!(arrive_at(&mut game, "road"), Scene::Map, "only once");
     }
 
     /// Sizes of the groups met walking back and forth from home.
@@ -2539,6 +2574,10 @@ mod tests {
             Err(GameError::NothingHere)
         );
         walk(&mut game, "road");
+        // With Bea along, the road's conversation plays first.
+        while game.scene != Scene::Map {
+            game.act(GameCommand::Next).unwrap();
+        }
         assert!(
             walk(&mut game, "secret").is_none(),
             "the won fight opened the trail"
@@ -2888,6 +2927,30 @@ mod tests {
     }
 
     #[test]
+    fn a_hero_with_gambits_of_its_own_follows_them_not_its_classs() {
+        let mut world = (*world()).clone();
+        let own = vec![engine::Gambit {
+            who: engine::GambitSubject::Foe,
+            when: engine::GambitCondition::Any,
+            act: engine::AiAct::Attack,
+        }];
+        if let Some(bea) = world.map.heroes.get_mut(&crate::HeroId::new("bea")) {
+            bea.gambits.clone_from(&own);
+        }
+        let world = Arc::new(world);
+        let bea = HeroState::new(&world, &crate::HeroId::new("bea"), 1);
+        let ann = HeroState::new(&world, &crate::HeroId::new("ann"), 1);
+
+        let gambits = |hero: &HeroState| match world.hero_setup(hero).unwrap().ai {
+            Some(engine::Ai::Gambits(gambits)) => gambits,
+            _ => Vec::new(),
+        };
+
+        assert_eq!(gambits(&bea), own);
+        assert_ne!(gambits(&ann), own, "the class's gambits");
+    }
+
+    #[test]
     fn a_guest_keeps_its_own_gear_and_skills() {
         let mut game = new_game();
         game.apply(&[StoryEffect::Join {
@@ -2951,6 +3014,51 @@ mod tests {
     }
 
     #[test]
+    fn two_daggers_go_in_both_hands_the_second_at_half_its_attack() {
+        let mut game = new_game();
+        let dagger = EquipmentId::new("dagger");
+        let sword = EquipmentId::new("sword");
+        for piece in [&dagger, &dagger, &sword] {
+            game.add_equipment(piece);
+        }
+        let equip = |game: &mut Game, slot, id: &EquipmentId| {
+            game.act(GameCommand::Equip {
+                hero: 0,
+                slot,
+                id: Some(id.clone()),
+            })
+        };
+        let bare = game.world.hero_stats(&game.save.party[0]).unwrap();
+
+        // Nothing to pair it with yet.
+        assert_eq!(
+            equip(&mut game, Slot::LeftHand, &dagger),
+            Err(GameError::CannotEquip)
+        );
+        equip(&mut game, Slot::RightHand, &dagger).unwrap();
+        equip(&mut game, Slot::LeftHand, &dagger).unwrap();
+        let armed = game.world.hero_stats(&game.save.party[0]).unwrap();
+        assert_eq!(armed.equipment.weapon_attack, 8 + 4);
+        assert_eq!(armed.attributes.agility, bare.attributes.agility + 3 + 3);
+        // A sword in the right hand sends the left dagger back to the bag.
+        equip(&mut game, Slot::RightHand, &sword).unwrap();
+        assert_eq!(game.save.party[0].gear.get(&Slot::LeftHand), None);
+        assert_eq!(game.save.bag.get(&dagger), Some(&2));
+
+        // Emptying the right hand does the same.
+        equip(&mut game, Slot::RightHand, &dagger).unwrap();
+        equip(&mut game, Slot::LeftHand, &dagger).unwrap();
+        game.act(GameCommand::Equip {
+            hero: 0,
+            slot: Slot::RightHand,
+            id: None,
+        })
+        .unwrap();
+        assert!(game.save.party[0].gear.is_empty());
+        assert_eq!(game.save.bag.get(&dagger), Some(&2));
+    }
+
+    #[test]
     fn the_shop_buys_sells_and_the_bag_equips() {
         let mut game = new_game();
         let slimes = slimes_met(&walk(&mut game, "road").unwrap());
@@ -2985,10 +3093,12 @@ mod tests {
         let stats = game.world.hero_stats(&game.save.party[0]).unwrap();
         let mut bare = stats;
         bare.equipment.weapon_attack = 0;
-        // The sword's 12 Attack counts six times.
-        assert_eq!(
-            game.view().party[0].stats.attack,
-            bare.attack(true) + 6 * 12
+        // The sword's 12 Atk counts 2.6 times (the sum is rounded down).
+        let attack = game.view().party[0].stats.attack;
+        assert_eq!(attack, stats.attack(true));
+        assert!(
+            (31..=32).contains(&(attack - bare.attack(true))),
+            "{attack}"
         );
         assert_eq!(
             game.act(GameCommand::Sell {

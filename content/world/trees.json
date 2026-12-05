@@ -58,7 +58,7 @@
         "kind": "technic",
         "path": "arms",
         "at": [1, 0],
-        "requires": {"blade-mastery": 2},
+        "requires": {"blade-mastery": 1},
         "levels": [
           [{"trait": "unlock", "power": 2, "mp": 10}],
           [{"trait": "damage", "power": 4}],
@@ -71,7 +71,7 @@
         "kind": "technic",
         "path": "arms",
         "at": [2, 0],
-        "requires": {"true-strike": 3},
+        "requires": {"true-strike": 2},
         "levels": [
           [{"trait": "unlock", "power": 1, "mp": 15, "percent": 60, "seconds": 20}],
           [{"trait": "damage", "power": 4}, {"trait": "effect", "seconds": 5}],
@@ -84,7 +84,7 @@
         "kind": "passive",
         "path": "arms",
         "at": [1, 1],
-        "requires": {"blade-mastery": 3, "polearm-mastery": 3, "axe-mastery": 3, "impact-mastery": 3},
+        "requires": {"blade-mastery": 1, "polearm-mastery": 1, "axe-mastery": 1, "impact-mastery": 1},
         "passive": {"type": "size_reading"},
         "levels": [
           [{"trait": "effect", "points": 4}],
@@ -98,7 +98,7 @@
         "kind": "technic",
         "path": "arms",
         "at": [1, 3],
-        "requires": {"axe-mastery": 3, "impact-mastery": 3, "heavy-strike": 2},
+        "requires": {"axe-mastery": 1, "impact-mastery": 1, "heavy-strike": 1},
         "levels": [
           [{"trait": "unlock", "power": 8, "mp": 20, "percent": 55, "seconds": 3}],
           [{"trait": "damage", "power": 6}, {"trait": "effect", "seconds": 1}],
@@ -112,7 +112,7 @@
         "path": "arms",
         "core": true,
         "at": [2, 1],
-        "requires": {"true-strike": 3, "size-reading": 3, "smashing-blow": 3},
+        "requires": {"true-strike": 3, "size-reading": 3, "smashing-blow": 3, "sundering-blow": 3, "study-foe": 2},
         "levels": [
           [{"trait": "unlock", "power": 12, "mp": 35, "per": 2}],
           [{"trait": "damage", "power": 8}],
@@ -137,7 +137,7 @@
         "kind": "technic",
         "path": "combat",
         "at": [1, 4],
-        "requires": {"heavy-strike": 2},
+        "requires": {"heavy-strike": 1},
         "levels": [
           [{"trait": "unlock", "power": 2, "percent": 70, "mp": 15}],
           [{"trait": "damage", "power": 4}],
@@ -150,7 +150,7 @@
         "kind": "technic",
         "path": "combat",
         "at": [2, 4],
-        "requires": {"armor-break": 3},
+        "requires": {"armor-break": 2},
         "levels": [
           [{"trait": "unlock", "power": 6, "mp": 15, "percent": 30}],
           [{"trait": "damage", "power": 6}, {"trait": "effect", "percent": 10}],
@@ -163,7 +163,7 @@
         "kind": "technic",
         "path": "combat",
         "at": [1, 5],
-        "requires": {"heavy-strike": 3, "true-strike": 2},
+        "requires": {"heavy-strike": 1, "true-strike": 1},
         "levels": [
           [{"trait": "unlock", "power": 5, "hits": 2, "mp": 20}],
           [{"trait": "damage", "power": 5}],
@@ -201,7 +201,7 @@
         "kind": "passive",
         "path": "combat",
         "at": [1, 6],
-        "requires": {"provoke": 2, "battle-vigor": 1},
+        "requires": {"provoke": 1, "battle-vigor": 1},
         "passive": {"type": "counterattack"},
         "levels": [
           [{"trait": "effect", "percent": 8}],
@@ -215,7 +215,7 @@
         "kind": "passive",
         "path": "combat",
         "at": [2, 6],
-        "requires": {"counterattack": 3},
+        "requires": {"counterattack": 2},
         "passive": {"type": "toughness"},
         "levels": [
           [{"trait": "effect", "percent": 2}],
@@ -229,7 +229,7 @@
         "kind": "technic",
         "path": "combat",
         "at": [3, 6],
-        "requires": {"provoke": 3, "iron-skin": 2},
+        "requires": {"provoke": 2, "iron-skin": 2},
         "levels": [
           [{"trait": "unlock", "mp": 20, "percent": 10, "seconds": 60}],
           [{"trait": "effect", "percent": 5}],
@@ -243,7 +243,7 @@
         "path": "combat",
         "core": true,
         "at": [4, 5],
-        "requires": {"twin-cleave": 3, "armor-break": 3, "battle-cry": 3, "onslaught": 2},
+        "requires": {"twin-cleave": 3, "armor-break": 3, "battle-cry": 3, "onslaught": 2, "sweeping-blow": 2, "takedown": 2},
         "levels": [
           [{"trait": "unlock", "power": 15, "mp": 40}],
           [{"trait": "damage", "power": 8}],
@@ -268,7 +268,7 @@
         "kind": "passive",
         "path": "elemental",
         "at": [1, 7],
-        "requires": {"elemental-cut": 2},
+        "requires": {"elemental-cut": 1},
         "passive": {"type": "element_boost"},
         "levels": [
           [{"trait": "effect", "percent": 3}],
@@ -282,7 +282,7 @@
         "kind": "passive",
         "path": "elemental",
         "at": [2, 7],
-        "requires": {"elemental-affinity": 3, "iron-skin": 1},
+        "requires": {"elemental-affinity": 2, "iron-skin": 1},
         "passive": {"type": "element_ward"},
         "levels": [
           [{"trait": "effect", "percent": 3}],
@@ -296,7 +296,7 @@
         "kind": "technic",
         "path": "elemental",
         "at": [1, 8],
-        "requires": {"elemental-cut": 3, "heavy-strike": 2},
+        "requires": {"elemental-cut": 1, "heavy-strike": 1},
         "levels": [
           [{"trait": "unlock", "power": 9, "mp": 18}],
           [{"trait": "damage", "power": 2}],
@@ -309,7 +309,7 @@
         "kind": "passive",
         "path": "elemental",
         "at": [1, 9],
-        "requires": {"elemental-affinity": 2},
+        "requires": {"elemental-affinity": 1},
         "passive": {"type": "max_mp"},
         "levels": [
           [{"trait": "effect", "percent": 4}],
@@ -323,7 +323,7 @@
         "kind": "technic",
         "path": "elemental",
         "at": [2, 9],
-        "requires": {"discipline": 3},
+        "requires": {"discipline": 2},
         "levels": [
           [{"trait": "unlock", "mp": 15, "percent": 15, "seconds": 20}],
           [{"trait": "effect", "percent": 5}],
@@ -336,7 +336,7 @@
         "kind": "magic",
         "path": "elemental",
         "at": [2, 8],
-        "requires": {"elemental-charge": 3, "discipline": 1},
+        "requires": {"elemental-charge": 2, "discipline": 1},
         "levels": [
           [{"trait": "unlock", "power": 12, "mp": 20}],
           [{"trait": "damage", "power": 2}],
@@ -363,13 +363,118 @@
         "path": "elemental",
         "core": true,
         "at": [4, 8],
-        "requires": {"elemental-affinity": 3, "elemental-charge": 3, "cutting-wave": 3, "resonant-blade": 3},
+        "requires": {"elemental-affinity": 3, "elemental-charge": 3, "cutting-wave": 3, "resonant-blade": 3, "ethereal-cut": 2},
         "levels": [
           [{"trait": "unlock", "power": 0, "hits": 3, "mp": 40}],
           [{"trait": "damage", "power": 1}],
           [{"trait": "hit", "hits": 1, "mp": 10}, {"trait": "less_mp", "mp": 8}],
           [{"trait": "more_damage", "power": 2}],
           [{"trait": "more_hits", "hits": 2, "mp": 20}, {"trait": "much_less_mp", "mp": 16}, {"trait": "most_damage", "power": 3}]
+        ]
+      },
+      "sundering-blow": {
+        "kind": "technic",
+        "path": "arms",
+        "at": [1, 2],
+        "requires": {"heavy-strike": 1},
+        "levels": [
+          [{"trait": "unlock", "power": 4, "mp": 15, "percent": 20}],
+          [{"trait": "damage", "power": 3}, {"trait": "effect", "percent": 5}],
+          [{"trait": "target", "mp": 7}, {"trait": "less_mp", "mp": 3}, {"trait": "critical", "percent": 10}],
+          [{"trait": "more_damage", "power": 6}, {"trait": "more_effect", "percent": 10}],
+          [{"trait": "target", "mp": 7}, {"trait": "much_less_mp", "mp": 6}, {"trait": "most_damage", "power": 9}, {"trait": "more_critical", "percent": 20}]
+        ]
+      },
+      "spellbreaker": {
+        "kind": "technic",
+        "path": "arms",
+        "at": [2, 2],
+        "requires": {"sundering-blow": 1, "true-strike": 1},
+        "levels": [
+          [{"trait": "unlock", "power": 2, "mp": 15, "percent": 70}],
+          [{"trait": "damage", "power": 2}],
+          [{"trait": "target", "mp": 7}, {"trait": "less_mp", "mp": 3}, {"trait": "status", "percent": 10}],
+          [{"trait": "more_damage", "power": 4}],
+          [{"trait": "target", "mp": 7}, {"trait": "much_less_mp", "mp": 6}, {"trait": "most_damage", "power": 6}, {"trait": "more_status", "percent": 20}]
+        ]
+      },
+      "study-foe": {
+        "kind": "technic",
+        "path": "arms",
+        "at": [2, 3],
+        "requires": {"size-reading": 1},
+        "levels": [
+          [{"trait": "unlock", "mp": 12, "percent": 10, "seconds": 20}],
+          [{"trait": "effect", "percent": 3}],
+          [{"trait": "target", "mp": 6}, {"trait": "duration", "seconds": 10}, {"trait": "less_mp", "mp": 2}],
+          [{"trait": "more_effect", "percent": 6}],
+          [{"trait": "target", "mp": 6}, {"trait": "more_duration", "seconds": 20}, {"trait": "much_less_mp", "mp": 4}]
+        ]
+      },
+      "takedown": {
+        "kind": "technic",
+        "path": "combat",
+        "at": [2, 5],
+        "requires": {"heavy-strike": 2},
+        "levels": [
+          [{"trait": "unlock", "power": 6, "mp": 14}],
+          [{"trait": "damage", "power": 3}],
+          [{"trait": "target", "mp": 7}, {"trait": "less_mp", "mp": 2}, {"trait": "critical", "percent": 10}],
+          [{"trait": "more_damage", "power": 6}],
+          [{"trait": "target", "mp": 7}, {"trait": "much_less_mp", "mp": 4}, {"trait": "most_damage", "power": 9}, {"trait": "more_critical", "percent": 20}]
+        ]
+      },
+      "sweeping-blow": {
+        "kind": "technic",
+        "path": "combat",
+        "at": [3, 4],
+        "requires": {"onslaught": 1},
+        "levels": [
+          [{"trait": "unlock", "power": 2, "mp": 20}],
+          [{"trait": "damage", "power": 1}],
+          [{"trait": "less_mp", "mp": 4}, {"trait": "critical", "percent": 10}],
+          [{"trait": "more_damage", "power": 2}],
+          [{"trait": "much_less_mp", "mp": 8}, {"trait": "most_damage", "power": 3}, {"trait": "more_critical", "percent": 20}]
+        ]
+      },
+      "second-wind": {
+        "kind": "passive",
+        "path": "combat",
+        "at": [3, 5],
+        "requires": {"battle-vigor": 2},
+        "passive": {"type": "triumph"},
+        "levels": [
+          [{"trait": "effect", "percent": 2}],
+          [{"trait": "effect", "percent": 4}],
+          [{"trait": "effect", "percent": 6}],
+          [{"trait": "effect", "percent": 8}],
+          [{"trait": "effect", "percent": 10}]
+        ]
+      },
+      "steadfast-cry": {
+        "kind": "technic",
+        "path": "combat",
+        "at": [4, 6],
+        "requires": {"battle-cry": 1, "provoke": 1},
+        "levels": [
+          [{"trait": "unlock", "mp": 25, "percent": 10, "seconds": 30}],
+          [{"trait": "effect", "percent": 3}],
+          [{"trait": "duration", "seconds": 15}, {"trait": "less_mp", "mp": 5}],
+          [{"trait": "more_effect", "percent": 6}],
+          [{"trait": "more_duration", "seconds": 30}, {"trait": "much_less_mp", "mp": 10}]
+        ]
+      },
+      "ethereal-cut": {
+        "kind": "technic",
+        "path": "elemental",
+        "at": [3, 7],
+        "requires": {"elemental-cut": 1, "discipline": 1},
+        "levels": [
+          [{"trait": "unlock", "power": 5, "mp": 15}],
+          [{"trait": "damage", "power": 3}],
+          [{"trait": "target", "mp": 7}, {"trait": "less_mp", "mp": 3}, {"trait": "critical", "percent": 10}],
+          [{"trait": "more_damage", "power": 6}],
+          [{"trait": "target", "mp": 7}, {"trait": "much_less_mp", "mp": 6}, {"trait": "most_damage", "power": 9}, {"trait": "more_critical", "percent": 20}]
         ]
       }
     }
@@ -406,7 +511,7 @@
         "kind": "technic",
         "path": "bow",
         "at": [1, 0],
-        "requires": {"precise-shot": 3},
+        "requires": {"precise-shot": 1},
         "levels": [
           [{"trait": "unlock", "power": 0, "hits": 2, "mp": 18}],
           [{"trait": "damage", "power": 1}],
@@ -419,7 +524,7 @@
         "kind": "technic",
         "path": "bow",
         "at": [1, 1],
-        "requires": {"precise-shot": 3, "bow-mastery": 2},
+        "requires": {"precise-shot": 1, "bow-mastery": 1},
         "levels": [
           [{"trait": "unlock", "power": 0, "hits": 3, "mp": 20}],
           [{"trait": "damage", "power": 1}],
@@ -432,7 +537,7 @@
         "kind": "technic",
         "path": "bow",
         "at": [2, 0],
-        "requires": {"double-arrow": 3},
+        "requires": {"double-arrow": 2},
         "levels": [
           [{"trait": "unlock", "power": 5, "mp": 16}],
           [{"trait": "damage", "power": 2}],
@@ -458,7 +563,7 @@
         "kind": "technic",
         "path": "bow",
         "at": [2, 2],
-        "requires": {"arrow-rain": 3},
+        "requires": {"arrow-rain": 2},
         "levels": [
           [{"trait": "unlock", "power": 1, "mp": 18}],
           [{"trait": "damage", "power": 1}],
@@ -472,7 +577,7 @@
         "path": "bow",
         "core": true,
         "at": [3, 1],
-        "requires": {"arrow-rain": 3, "piercing-arrow": 3, "eagle-eye": 3},
+        "requires": {"arrow-rain": 3, "piercing-arrow": 3, "eagle-eye": 3, "homing-arrow": 3, "mark-prey": 2},
         "levels": [
           [{"trait": "unlock", "power": 0, "hits": 5, "mp": 40}],
           [{"trait": "damage", "power": 1}],
@@ -497,7 +602,7 @@
         "kind": "technic",
         "path": "crossbow",
         "at": [1, 3],
-        "requires": {"heavy-bolt": 3},
+        "requires": {"heavy-bolt": 1},
         "levels": [
           [{"trait": "unlock", "power": 4, "hits": 2, "mp": 22}],
           [{"trait": "damage", "power": 4}],
@@ -510,7 +615,7 @@
         "kind": "technic",
         "path": "crossbow",
         "at": [2, 3],
-        "requires": {"double-bolt": 3},
+        "requires": {"double-bolt": 2},
         "levels": [
           [{"trait": "unlock", "power": 8, "percent": 70, "mp": 18}],
           [{"trait": "damage", "power": 6}],
@@ -523,7 +628,7 @@
         "kind": "technic",
         "path": "crossbow",
         "at": [1, 4],
-        "requires": {"heavy-bolt": 2, "eagle-eye": 1},
+        "requires": {"heavy-bolt": 1, "eagle-eye": 1},
         "levels": [
           [{"trait": "unlock", "mp": 15, "percent": 8, "seconds": 30}],
           [{"trait": "effect", "percent": 4}],
@@ -536,7 +641,7 @@
         "kind": "technic",
         "path": "crossbow",
         "at": [2, 4],
-        "requires": {"double-bolt": 3, "steady-aim": 2},
+        "requires": {"double-bolt": 2, "steady-aim": 2},
         "levels": [
           [{"trait": "unlock", "power": 2, "hits": 3, "mp": 30}],
           [{"trait": "damage", "power": 4}],
@@ -550,7 +655,7 @@
         "path": "crossbow",
         "core": true,
         "at": [3, 4],
-        "requires": {"piercing-bolt": 3, "triple-volley": 3, "quick-reload": 3},
+        "requires": {"piercing-bolt": 3, "triple-volley": 3, "quick-reload": 3, "stunning-bolt": 2, "keen-eye": 3},
         "levels": [
           [{"trait": "unlock", "power": 21, "percent": 50, "mp": 45}],
           [{"trait": "damage", "power": 11}],
@@ -576,7 +681,7 @@
         "kind": "technic",
         "path": "crossbow",
         "at": [1, 5],
-        "requires": {"crossbow-mastery": 3},
+        "requires": {"crossbow-mastery": 1},
         "levels": [
           [{"trait": "unlock", "mp": 15, "percent": 15, "seconds": 60}],
           [{"trait": "effect", "percent": 5}],
@@ -589,7 +694,7 @@
         "kind": "technic",
         "path": "crossbow",
         "at": [2, 5],
-        "requires": {"steady-aim": 3},
+        "requires": {"steady-aim": 2},
         "levels": [
           [{"trait": "unlock", "mp": 12, "percent": 15, "seconds": 30}],
           [{"trait": "effect", "percent": 5}],
@@ -602,7 +707,7 @@
         "kind": "technic",
         "path": "crossbow",
         "at": [1, 6],
-        "requires": {"crossbow-mastery": 3},
+        "requires": {"crossbow-mastery": 1},
         "levels": [
           [{"trait": "unlock", "power": 5, "mp": 16, "percent": 60, "seconds": 30}],
           [{"trait": "damage", "power": 5}, {"trait": "effect", "seconds": 5}],
@@ -627,7 +732,7 @@
         "kind": "technic",
         "path": "blowpipe",
         "at": [1, 7],
-        "requires": {"poison-dart": 2},
+        "requires": {"poison-dart": 1},
         "levels": [
           [{"trait": "unlock", "power": 0, "percent": 55, "mp": 14, "seconds": 20}],
           [{"trait": "damage", "power": 1}, {"trait": "effect", "seconds": 5}],
@@ -653,7 +758,7 @@
         "kind": "technic",
         "path": "blowpipe",
         "at": [1, 8],
-        "requires": {"poison-dart": 3},
+        "requires": {"poison-dart": 1},
         "levels": [
           [{"trait": "unlock", "power": 0, "percent": 60, "mp": 14, "seconds": 30}],
           [{"trait": "damage", "power": 1}, {"trait": "effect", "seconds": 10}],
@@ -680,7 +785,7 @@
         "path": "blowpipe",
         "core": true,
         "at": [3, 8],
-        "requires": {"paralysis-dart": 3, "exhaust-dart": 3, "camouflage": 2, "blowpipe-mastery": 3},
+        "requires": {"paralysis-dart": 3, "exhaust-dart": 3, "camouflage": 2, "blowpipe-mastery": 3, "corrosive-dart": 3},
         "levels": [
           [{"trait": "unlock", "power": 0, "percent": 50, "mp": 35, "statuses": 2}],
           [{"trait": "damage", "power": 2}, {"trait": "effect", "statuses": 1}],
@@ -706,7 +811,7 @@
         "kind": "technic",
         "path": "blowpipe",
         "at": [1, 9],
-        "requires": {"blowpipe-mastery": 3},
+        "requires": {"blowpipe-mastery": 1},
         "levels": [
           [{"trait": "unlock", "mp": 15, "percent": 35, "seconds": 30}],
           [{"trait": "effect", "fewer": 5}],
@@ -719,7 +824,7 @@
         "kind": "technic",
         "path": "blowpipe",
         "at": [2, 9],
-        "requires": {"silence-dart": 3},
+        "requires": {"silence-dart": 2},
         "levels": [
           [{"trait": "unlock", "power": 0, "percent": 60, "mp": 16, "seconds": 120, "share": 25}],
           [{"trait": "damage", "power": 1}, {"trait": "effect", "percent": 5}],
@@ -740,6 +845,71 @@
           [{"trait": "effect", "percent": 9}],
           [{"trait": "effect", "percent": 12}],
           [{"trait": "effect", "percent": 15}]
+        ]
+      },
+      "homing-arrow": {
+        "kind": "technic",
+        "path": "bow",
+        "at": [2, 1],
+        "requires": {"double-arrow": 1, "bow-mastery": 1},
+        "levels": [
+          [{"trait": "unlock", "power": 4, "mp": 12}],
+          [{"trait": "damage", "power": 3}],
+          [{"trait": "target", "mp": 6}, {"trait": "less_mp", "mp": 2}, {"trait": "critical", "percent": 10}],
+          [{"trait": "more_damage", "power": 6}],
+          [{"trait": "target", "mp": 6}, {"trait": "much_less_mp", "mp": 4}, {"trait": "most_damage", "power": 9}, {"trait": "more_critical", "percent": 20}]
+        ]
+      },
+      "mark-prey": {
+        "kind": "technic",
+        "path": "bow",
+        "at": [3, 2],
+        "requires": {"eagle-eye": 2},
+        "levels": [
+          [{"trait": "unlock", "mp": 12, "percent": 15, "seconds": 20}],
+          [{"trait": "effect", "percent": 5}],
+          [{"trait": "target", "mp": 6}, {"trait": "duration", "seconds": 10}, {"trait": "less_mp", "mp": 2}],
+          [{"trait": "more_effect", "percent": 10}],
+          [{"trait": "target", "mp": 6}, {"trait": "more_duration", "seconds": 20}, {"trait": "much_less_mp", "mp": 4}]
+        ]
+      },
+      "keen-eye": {
+        "kind": "passive",
+        "path": "crossbow",
+        "at": [0, 4],
+        "passive": {"type": "critical"},
+        "levels": [
+          [{"trait": "effect", "percent": 2}],
+          [{"trait": "effect", "percent": 4}],
+          [{"trait": "effect", "percent": 6}],
+          [{"trait": "effect", "percent": 8}],
+          [{"trait": "effect", "percent": 10}]
+        ]
+      },
+      "stunning-bolt": {
+        "kind": "technic",
+        "path": "crossbow",
+        "at": [2, 6],
+        "requires": {"serrated-bolt": 1},
+        "levels": [
+          [{"trait": "unlock", "power": 6, "mp": 16, "percent": 50}],
+          [{"trait": "damage", "power": 3}],
+          [{"trait": "target", "mp": 8}, {"trait": "less_mp", "mp": 3}, {"trait": "status", "percent": 10}, {"trait": "critical", "percent": 10}],
+          [{"trait": "more_damage", "power": 6}],
+          [{"trait": "target", "mp": 8}, {"trait": "much_less_mp", "mp": 6}, {"trait": "most_damage", "power": 9}, {"trait": "more_status", "percent": 20}, {"trait": "more_critical", "percent": 20}]
+        ]
+      },
+      "corrosive-dart": {
+        "kind": "technic",
+        "path": "blowpipe",
+        "at": [3, 7],
+        "requires": {"paralysis-dart": 1},
+        "levels": [
+          [{"trait": "unlock", "power": 1, "mp": 12, "percent": 70}],
+          [{"trait": "damage", "power": 2}],
+          [{"trait": "target", "mp": 6}, {"trait": "less_mp", "mp": 2}, {"trait": "status", "percent": 10}],
+          [{"trait": "more_damage", "power": 4}],
+          [{"trait": "target", "mp": 6}, {"trait": "much_less_mp", "mp": 4}, {"trait": "most_damage", "power": 6}, {"trait": "more_status", "percent": 20}]
         ]
       }
     }
@@ -764,7 +934,7 @@
         "kind": "passive",
         "path": "bulwark",
         "at": [1, 0],
-        "requires": {"shield-mastery": 2},
+        "requires": {"shield-mastery": 1},
         "passive": {"type": "max_hp"},
         "levels": [
           [{"trait": "effect", "percent": 2}],
@@ -778,7 +948,7 @@
         "kind": "passive",
         "path": "bulwark",
         "at": [2, 0],
-        "requires": {"shield-mastery": 3, "heavy-armor": 3},
+        "requires": {"shield-mastery": 2, "heavy-armor": 2},
         "passive": {"type": "guard", "needsShield": true},
         "levels": [
           [{"trait": "effect", "percent": 10}],
@@ -804,7 +974,7 @@
         "kind": "technic",
         "path": "bulwark",
         "at": [1, 1],
-        "requires": {"shield-mastery": 2, "cover": 2},
+        "requires": {"shield-mastery": 1, "cover": 1},
         "levels": [
           [{"trait": "unlock", "power": 4, "mp": 14, "percent": 45, "seconds": 3}],
           [{"trait": "damage", "power": 4}, {"trait": "effect", "seconds": 1}],
@@ -817,7 +987,7 @@
         "kind": "technic",
         "path": "bulwark",
         "at": [2, 1],
-        "requires": {"heavy-armor": 3, "cover": 3},
+        "requires": {"heavy-armor": 2, "cover": 2},
         "levels": [
           [{"trait": "unlock", "mp": 18, "percent": 20, "seconds": 30}],
           [{"trait": "effect", "percent": 5}],
@@ -830,7 +1000,7 @@
         "kind": "technic",
         "path": "bulwark",
         "at": [3, 1],
-        "requires": {"fortress": 3, "shield-block": 3, "shield-bash": 3},
+        "requires": {"fortress": 3, "shield-block": 3, "shield-bash": 3, "meditation": 2, "merciful-blade": 3},
         "core": true,
         "levels": [
           [{"trait": "unlock", "mp": 35, "seconds": 15}],
@@ -857,7 +1027,7 @@
         "kind": "technic",
         "path": "bulwark",
         "at": [1, 2],
-        "requires": {"protective-aura": 3},
+        "requires": {"protective-aura": 1},
         "levels": [
           [{"trait": "unlock", "mp": 20, "seconds": 10, "percent": 0}],
           [{"trait": "effect", "percent": 5}],
@@ -870,7 +1040,7 @@
         "kind": "passive",
         "path": "bulwark",
         "at": [2, 2],
-        "requires": {"unbreakable-oath": 3},
+        "requires": {"unbreakable-oath": 2},
         "passive": {"type": "martyrdom"},
         "levels": [
           [{"trait": "effect", "percent": 4}],
@@ -896,7 +1066,7 @@
         "kind": "magic",
         "path": "light",
         "at": [1, 3],
-        "requires": {"holy-light": 3, "devotion": 3},
+        "requires": {"holy-light": 1, "devotion": 1},
         "levels": [
           [{"trait": "unlock", "power": 25, "mp": 25}],
           [{"trait": "damage", "power": 5}],
@@ -909,7 +1079,7 @@
         "kind": "magic",
         "path": "light",
         "at": [2, 3],
-        "requires": {"judgment": 3},
+        "requires": {"judgment": 2},
         "levels": [
           [{"trait": "unlock", "power": 15, "mp": 22, "percent": 55, "seconds": 20}],
           [{"trait": "damage", "power": 2}, {"trait": "effect", "seconds": 5}],
@@ -923,7 +1093,7 @@
         "path": "light",
         "core": true,
         "at": [3, 3],
-        "requires": {"judgment": 3, "holy-blade": 3, "consecration": 3},
+        "requires": {"judgment": 3, "holy-blade": 3, "consecration": 3, "serene-prayer": 2},
         "levels": [
           [{"trait": "unlock", "power": 45, "mp": 45}],
           [{"trait": "damage", "power": 8}],
@@ -949,7 +1119,7 @@
         "kind": "technic",
         "path": "light",
         "at": [1, 4],
-        "requires": {"devotion": 2},
+        "requires": {"devotion": 1},
         "levels": [
           [{"trait": "unlock", "mp": 15, "percent": 5, "seconds": 60}],
           [{"trait": "effect", "percent": 5}],
@@ -975,7 +1145,7 @@
         "kind": "technic",
         "path": "light",
         "at": [3, 4],
-        "requires": {"holy-blade": 3},
+        "requires": {"holy-blade": 2},
         "levels": [
           [{"trait": "unlock", "power": 4, "mp": 18, "percent": 60}],
           [{"trait": "damage", "power": 2}],
@@ -988,7 +1158,7 @@
         "kind": "magic",
         "path": "light",
         "at": [4, 4],
-        "requires": {"purifying-strike": 3},
+        "requires": {"purifying-strike": 2},
         "levels": [
           [{"trait": "unlock", "power": 20, "mp": 20}],
           [{"trait": "damage", "power": 5}],
@@ -1014,7 +1184,7 @@
         "kind": "magic",
         "path": "grace",
         "at": [1, 5],
-        "requires": {"grace": 3},
+        "requires": {"grace": 1},
         "heals": true,
         "levels": [
           [{"trait": "unlock", "power": 2, "mp": 12}],
@@ -1054,7 +1224,7 @@
         "kind": "magic",
         "path": "grace",
         "at": [1, 6],
-        "requires": {"grace": 3, "blessed-vigor": 3},
+        "requires": {"grace": 1, "blessed-vigor": 1},
         "levels": [
           [{"trait": "unlock", "mp": 25, "points": 20, "seconds": 60}],
           [{"trait": "effect", "points": 10}],
@@ -1068,7 +1238,7 @@
         "path": "grace",
         "core": true,
         "at": [2, 6],
-        "requires": {"blessing": 3, "reflect-shield": 3, "mending": 3},
+        "requires": {"blessing": 3, "reflect-shield": 3, "mending": 3, "sacred-veil": 3, "balm": 2},
         "levels": [
           [{"trait": "unlock", "mp": 40, "drain": 10, "percent": 40}],
           [{"trait": "effect", "drain": 1}],
@@ -1094,7 +1264,7 @@
         "kind": "technic",
         "path": "grace",
         "at": [1, 7],
-        "requires": {"resolve": 3, "shield-block": 1},
+        "requires": {"resolve": 1, "shield-block": 1},
         "levels": [
           [{"trait": "unlock", "mp": 20, "percent": 10, "seconds": 30}],
           [{"trait": "effect", "percent": 5}],
@@ -1115,6 +1285,98 @@
           [{"trait": "effect", "percent": 12}],
           [{"trait": "effect", "percent": 16}],
           [{"trait": "effect", "percent": 20}]
+        ]
+      },
+      "meditation": {
+        "kind": "technic",
+        "path": "bulwark",
+        "at": [3, 0],
+        "requires": {"heavy-armor": 1},
+        "levels": [
+          [{"trait": "unlock", "mp": 5, "amount": 30}],
+          [{"trait": "effect", "amount": 10}],
+          [{"trait": "less_mp", "mp": 1}],
+          [{"trait": "more_effect", "amount": 20}],
+          [{"trait": "much_less_mp", "mp": 2}]
+        ]
+      },
+      "merciful-blade": {
+        "kind": "passive",
+        "path": "bulwark",
+        "at": [3, 2],
+        "requires": {"martyrdom": 1},
+        "passive": {"type": "drain"},
+        "levels": [
+          [{"trait": "effect", "percent": 2}],
+          [{"trait": "effect", "percent": 4}],
+          [{"trait": "effect", "percent": 6}],
+          [{"trait": "effect", "percent": 8}],
+          [{"trait": "effect", "percent": 10}]
+        ]
+      },
+      "serene-prayer": {
+        "kind": "magic",
+        "path": "light",
+        "at": [4, 3],
+        "requires": {"devotion": 2, "judgment": 1},
+        "levels": [
+          [{"trait": "unlock", "mp": 20, "percent": 2, "seconds": 30}],
+          [{"trait": "effect", "percent": 1}],
+          [{"trait": "duration", "seconds": 15}, {"trait": "less_mp", "mp": 4}],
+          [{"trait": "more_effect", "percent": 2}],
+          [{"trait": "more_duration", "seconds": 30}, {"trait": "much_less_mp", "mp": 8}]
+        ]
+      },
+      "purification": {
+        "kind": "magic",
+        "path": "grace",
+        "at": [3, 5],
+        "requires": {"mending": 1},
+        "levels": [
+          [{"trait": "unlock", "power": 1, "mp": 10}],
+          [{"trait": "damage", "power": 1}],
+          [{"trait": "target", "mp": 5}, {"trait": "less_mp", "mp": 2}],
+          [{"trait": "more_damage", "power": 2}],
+          [{"trait": "target", "mp": 5}, {"trait": "much_less_mp", "mp": 4}, {"trait": "most_damage", "power": 3}]
+        ]
+      },
+      "balm": {
+        "kind": "magic",
+        "path": "grace",
+        "at": [3, 6],
+        "requires": {"mending": 2, "blessed-vigor": 1},
+        "levels": [
+          [{"trait": "unlock", "power": 2, "mp": 28}],
+          [{"trait": "damage", "power": 1}],
+          [{"trait": "less_mp", "mp": 5}],
+          [{"trait": "more_damage", "power": 2}],
+          [{"trait": "much_less_mp", "mp": 10}, {"trait": "most_damage", "power": 3}]
+        ]
+      },
+      "restoring-light": {
+        "kind": "magic",
+        "path": "grace",
+        "at": [4, 6],
+        "requires": {"balm": 1},
+        "levels": [
+          [{"trait": "unlock", "mp": 24, "seconds": 30}],
+          [{"trait": "effect", "seconds": 5}],
+          [{"trait": "duration", "seconds": 10}, {"trait": "less_mp", "mp": 4}],
+          [{"trait": "more_effect", "seconds": 10}],
+          [{"trait": "more_duration", "seconds": 20}, {"trait": "much_less_mp", "mp": 8}]
+        ]
+      },
+      "sacred-veil": {
+        "kind": "magic",
+        "path": "grace",
+        "at": [3, 7],
+        "requires": {"resolve": 2, "reflect-shield": 1},
+        "levels": [
+          [{"trait": "unlock", "mp": 30, "charges": 1}],
+          [{"trait": "less_mp", "mp": 6}],
+          [{"trait": "effect", "charges": 1}, {"trait": "target", "mp": 8}],
+          [{"trait": "much_less_mp", "mp": 12}],
+          [{"trait": "more_effect", "charges": 2}, {"trait": "more_target", "mp": 16}]
         ]
       }
     }
@@ -1151,7 +1413,7 @@
         "kind": "magic",
         "path": "fire",
         "at": [1, 0],
-        "requires": {"fire-bolt": 2},
+        "requires": {"fire-bolt": 1},
         "levels": [
           [{"trait": "unlock", "power": 5, "hits": 2, "mp": 18}],
           [{"trait": "damage", "power": 2}],
@@ -1164,7 +1426,7 @@
         "kind": "magic",
         "path": "fire",
         "at": [1, 1],
-        "requires": {"fire-bolt": 3, "fire-mastery": 2},
+        "requires": {"fire-bolt": 1, "fire-mastery": 1},
         "levels": [
           [{"trait": "unlock", "power": 15, "mp": 22}],
           [{"trait": "damage", "power": 2}],
@@ -1177,7 +1439,7 @@
         "kind": "magic",
         "path": "fire",
         "at": [2, 0],
-        "requires": {"fire-bolt": 3, "stone-bolt": 1},
+        "requires": {"fire-bolt": 2, "stone-bolt": 1},
         "levels": [
           [{"trait": "unlock", "power": 20, "mp": 28, "percent": 60, "burn": 100, "seconds": 15}],
           [{"trait": "damage", "power": 5}, {"trait": "effect", "burn": 14}],
@@ -1243,7 +1505,7 @@
         "kind": "magic",
         "path": "water",
         "at": [1, 2],
-        "requires": {"water-bolt": 2},
+        "requires": {"water-bolt": 1},
         "levels": [
           [{"trait": "unlock", "power": 5, "hits": 2, "mp": 18}],
           [{"trait": "damage", "power": 2}],
@@ -1256,7 +1518,7 @@
         "kind": "magic",
         "path": "water",
         "at": [1, 3],
-        "requires": {"water-bolt": 3, "water-mastery": 2},
+        "requires": {"water-bolt": 1, "water-mastery": 1},
         "levels": [
           [{"trait": "unlock", "power": 5, "mp": 20, "percent": 55, "seconds": 15}],
           [{"trait": "damage", "power": 2}],
@@ -1269,7 +1531,7 @@
         "kind": "magic",
         "path": "water",
         "at": [2, 2],
-        "requires": {"water-bolt": 3, "wind-bolt": 1},
+        "requires": {"water-bolt": 2, "wind-bolt": 1},
         "levels": [
           [{"trait": "unlock", "power": 20, "mp": 28, "percent": 25}],
           [{"trait": "damage", "power": 5}],
@@ -1335,7 +1597,7 @@
         "kind": "magic",
         "path": "wind",
         "at": [1, 4],
-        "requires": {"wind-bolt": 2},
+        "requires": {"wind-bolt": 1},
         "levels": [
           [{"trait": "unlock", "power": 2, "hits": 3, "mp": 20}],
           [{"trait": "damage", "power": 2}],
@@ -1348,7 +1610,7 @@
         "kind": "magic",
         "path": "wind",
         "at": [1, 5],
-        "requires": {"wind-bolt": 3, "wind-mastery": 2},
+        "requires": {"wind-bolt": 1, "wind-mastery": 1},
         "levels": [
           [{"trait": "unlock", "power": 8, "mp": 20}],
           [{"trait": "damage", "power": 2}],
@@ -1361,7 +1623,7 @@
         "kind": "magic",
         "path": "wind",
         "at": [2, 4],
-        "requires": {"wind-bolt": 3, "fire-bolt": 1},
+        "requires": {"wind-bolt": 2, "fire-bolt": 1},
         "levels": [
           [{"trait": "unlock", "power": 20, "mp": 28, "percent": 55}],
           [{"trait": "damage", "power": 5}],
@@ -1427,7 +1689,7 @@
         "kind": "magic",
         "path": "earth",
         "at": [1, 6],
-        "requires": {"stone-bolt": 2},
+        "requires": {"stone-bolt": 1},
         "levels": [
           [{"trait": "unlock", "power": 5, "hits": 2, "mp": 18}],
           [{"trait": "damage", "power": 2}],
@@ -1440,7 +1702,7 @@
         "kind": "magic",
         "path": "earth",
         "at": [1, 7],
-        "requires": {"stone-bolt": 3, "earth-mastery": 2},
+        "requires": {"stone-bolt": 1, "earth-mastery": 1},
         "levels": [
           [{"trait": "unlock", "power": 5, "mp": 20, "percent": 60}],
           [{"trait": "damage", "power": 2}],
@@ -1453,7 +1715,7 @@
         "kind": "magic",
         "path": "earth",
         "at": [2, 6],
-        "requires": {"stone-bolt": 3, "water-bolt": 1},
+        "requires": {"stone-bolt": 2, "water-bolt": 1},
         "levels": [
           [{"trait": "unlock", "power": 20, "mp": 28, "percent": 60, "share": 50}],
           [{"trait": "damage", "power": 5}, {"trait": "effect", "share": 10}],
@@ -1520,7 +1782,7 @@
         "kind": "magic",
         "path": "arcane",
         "at": [2, 8],
-        "requires": {"mana-drain": 2, "vast-mind": 3},
+        "requires": {"mana-drain": 2, "vast-mind": 2},
         "levels": [
           [{"trait": "unlock", "mp": 50, "drain": 15, "percent": 50, "seconds": 120}],
           [{"trait": "effect", "drain": 2}],
@@ -1533,7 +1795,7 @@
         "kind": "magic",
         "path": "arcane",
         "at": [3, 8],
-        "requires": {"mana-drain": 3},
+        "requires": {"mana-drain": 2},
         "levels": [
           [{"trait": "unlock", "mp": 40, "amount": 30}],
           [{"trait": "effect", "amount": 10}],
@@ -1546,7 +1808,7 @@
         "kind": "magic",
         "path": "arcane",
         "at": [1, 9],
-        "requires": {"vast-mind": 2},
+        "requires": {"vast-mind": 1},
         "levels": [
           [{"trait": "unlock", "mp": 25, "percent": 20, "seconds": 60}],
           [{"trait": "effect", "percent": 5}],
@@ -1572,7 +1834,7 @@
         "kind": "passive",
         "path": "arcane",
         "at": [3, 9],
-        "requires": {"arcane-focus": 3},
+        "requires": {"arcane-focus": 2},
         "passive": {"type": "echo_chance"},
         "levels": [
           [{"trait": "effect", "percent": 2}],
@@ -1594,6 +1856,124 @@
           [{"trait": "hit", "hits": 1, "mp": 15}, {"trait": "less_mp", "mp": 18}],
           [{"trait": "more_damage", "power": 24}],
           [{"trait": "more_hits", "hits": 2, "mp": 30}, {"trait": "much_less_mp", "mp": 36}, {"trait": "most_damage", "power": 36}]
+        ]
+      },
+      "ember-aura": {
+        "kind": "magic",
+        "path": "fire",
+        "at": [3, 1],
+        "requires": {"fire-mastery": 2},
+        "levels": [
+          [{"trait": "unlock", "mp": 20, "percent": 15, "seconds": 60}],
+          [{"trait": "effect", "percent": 5}],
+          [{"trait": "duration", "seconds": 30}, {"trait": "less_mp", "mp": 4}],
+          [{"trait": "more_effect", "percent": 10}],
+          [{"trait": "more_duration", "seconds": 60}, {"trait": "much_less_mp", "mp": 8}]
+        ]
+      },
+      "tide-aura": {
+        "kind": "magic",
+        "path": "water",
+        "at": [3, 3],
+        "requires": {"water-mastery": 2},
+        "levels": [
+          [{"trait": "unlock", "mp": 20, "percent": 15, "seconds": 60}],
+          [{"trait": "effect", "percent": 5}],
+          [{"trait": "duration", "seconds": 30}, {"trait": "less_mp", "mp": 4}],
+          [{"trait": "more_effect", "percent": 10}],
+          [{"trait": "more_duration", "seconds": 60}, {"trait": "much_less_mp", "mp": 8}]
+        ]
+      },
+      "gale-aura": {
+        "kind": "magic",
+        "path": "wind",
+        "at": [3, 5],
+        "requires": {"wind-mastery": 2},
+        "levels": [
+          [{"trait": "unlock", "mp": 20, "percent": 15, "seconds": 60}],
+          [{"trait": "effect", "percent": 5}],
+          [{"trait": "duration", "seconds": 30}, {"trait": "less_mp", "mp": 4}],
+          [{"trait": "more_effect", "percent": 10}],
+          [{"trait": "more_duration", "seconds": 60}, {"trait": "much_less_mp", "mp": 8}]
+        ]
+      },
+      "stone-aura": {
+        "kind": "magic",
+        "path": "earth",
+        "at": [3, 7],
+        "requires": {"earth-mastery": 2},
+        "levels": [
+          [{"trait": "unlock", "mp": 20, "percent": 15, "seconds": 60}],
+          [{"trait": "effect", "percent": 5}],
+          [{"trait": "duration", "seconds": 30}, {"trait": "less_mp", "mp": 4}],
+          [{"trait": "more_effect", "percent": 10}],
+          [{"trait": "more_duration", "seconds": 60}, {"trait": "much_less_mp", "mp": 8}]
+        ]
+      },
+      "ignite": {
+        "kind": "magic",
+        "path": "fire",
+        "at": [4, 0],
+        "requires": {"eruption": 1},
+        "levels": [
+          [{"trait": "unlock", "power": 12, "mp": 22, "percent": 100}],
+          [{"trait": "damage", "power": 4}, {"trait": "effect", "percent": 10}],
+          [{"trait": "echo", "percent": 10}, {"trait": "less_mp", "mp": 4}],
+          [{"trait": "more_damage", "power": 8}, {"trait": "more_effect", "percent": 20}],
+          [{"trait": "more_echo", "percent": 20}, {"trait": "much_less_mp", "mp": 8}, {"trait": "most_damage", "power": 12}]
+        ]
+      },
+      "healing-mist": {
+        "kind": "magic",
+        "path": "water",
+        "at": [4, 2],
+        "requires": {"tidal-pulse": 1},
+        "levels": [
+          [{"trait": "unlock", "power": 2, "mp": 16}],
+          [{"trait": "damage", "power": 1}],
+          [{"trait": "target", "mp": 8}, {"trait": "less_mp", "mp": 3}],
+          [{"trait": "more_damage", "power": 2}],
+          [{"trait": "target", "mp": 8}, {"trait": "much_less_mp", "mp": 6}, {"trait": "most_damage", "power": 3}]
+        ]
+      },
+      "updraft": {
+        "kind": "magic",
+        "path": "wind",
+        "at": [4, 4],
+        "requires": {"cyclone": 1},
+        "levels": [
+          [{"trait": "unlock", "mp": 14, "charges": 1}],
+          [{"trait": "less_mp", "mp": 2}],
+          [{"trait": "effect", "charges": 1}, {"trait": "target", "mp": 7}],
+          [{"trait": "much_less_mp", "mp": 4}],
+          [{"trait": "more_effect", "charges": 2}, {"trait": "more_target", "mp": 14}]
+        ]
+      },
+      "stoneskin": {
+        "kind": "magic",
+        "path": "earth",
+        "at": [4, 6],
+        "requires": {"stone-spikes": 1},
+        "levels": [
+          [{"trait": "unlock", "mp": 12, "seconds": 30}],
+          [{"trait": "effect", "seconds": 10}],
+          [{"trait": "target", "mp": 6}, {"trait": "duration", "seconds": 15}, {"trait": "less_mp", "mp": 2}],
+          [{"trait": "more_effect", "seconds": 20}],
+          [{"trait": "target", "mp": 6}, {"trait": "more_duration", "seconds": 30}, {"trait": "much_less_mp", "mp": 4}]
+        ]
+      },
+      "channeling": {
+        "kind": "passive",
+        "path": "arcane",
+        "at": [4, 8],
+        "requires": {"mana-transfer": 1},
+        "passive": {"type": "channel"},
+        "levels": [
+          [{"trait": "effect", "percent": 4}],
+          [{"trait": "effect", "percent": 8}],
+          [{"trait": "effect", "percent": 12}],
+          [{"trait": "effect", "percent": 16}],
+          [{"trait": "effect", "percent": 20}]
         ]
       }
     }

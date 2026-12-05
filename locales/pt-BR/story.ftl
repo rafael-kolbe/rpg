@@ -256,8 +256,8 @@ dialogue-lich-final-13 = Lyra? Cabo Merrick? O que aconteceu aqui?
 dialogue-lich-final-14 = Um Lich ferido, senhor. Derrotado, com a ajuda da Guilda.
 dialogue-lich-final-15 = ...Entendido. Daqui em diante o exército assume. Todos para fora; este lugar está interditado.
 dialogue-lich-final-16 = A equipe volta à superfície. Na praça, cada um segue seu caminho.
-dialogue-lich-final-17 = Nos vemos por aí, Tauryen. E cuidado com essas promessas: você é do tipo que cumpre.
-dialogue-lich-final-18 = Sou mesmo. Até mais, Lyra.
+dialogue-lich-final-17 = Nos vemos por aí, Tauryen. E vou lembrar dessa promessa: da próxima vez, quero ver você mais forte.
+dialogue-lich-final-18 = Pode cobrar. Até mais, Lyra.
 dialogue-lich-final-19 = Antes de qualquer coisa, Tauryen quer agradecer a Delia.
 
 dialogue-delia-later-1 = As missões ficam no mural, aqui mesmo. Lembra: do seu rank ou abaixo!

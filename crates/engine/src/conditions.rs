@@ -53,6 +53,12 @@ impl Placement {
     }
 }
 
+/// Most charges a Sacred Veil holds.
+pub(crate) const MAX_VEIL_CHARGES: u16 = 4;
+
+/// Most charges an Impetus holds (each one hasted gauge fill).
+pub(crate) const MAX_IMPETUS_CHARGES: u16 = 4;
+
 /// Statuses whose end makes a sturdy boss shrug them off for a while: the
 /// ones an action brings, not the battle's own (Distracted, Death…).
 fn firmness_counts(status: StatusKind) -> bool {
@@ -93,6 +99,11 @@ impl Battle {
             events.push(BattleEvent::StatusImmune { target, status });
             return;
         }
+        if defender.has_status(StatusKind::SacredVeil) {
+            self.spend_veil_charge(target, events);
+            events.push(BattleEvent::StatusImmune { target, status });
+            return;
+        }
         let diseased = defender.has_status(StatusKind::Disease);
         let immune = defender.status_immunities.contains(&status);
         if immune && !(diseased && status != StatusKind::Disease) {
@@ -112,7 +123,7 @@ impl Battle {
         let less = defender.passive_sum(|p| match p {
             Passive::StatusResist { percent } => Some(*percent),
             _ => None,
-        });
+        }) + defender.potency(StatusKind::Steadfast);
         let accuracy = u8::try_from((u16::from(accuracy) + more).saturating_sub(less).min(255))
             .unwrap_or(u8::MAX);
         let luck = if diseased {
@@ -125,6 +136,41 @@ impl Battle {
             return;
         }
         self.place_status(target, placement, immune, events);
+    }
+
+    /// A Sacred Veil stopped a status: one charge fewer, and the veil ends
+    /// with the last.
+    fn spend_veil_charge(&mut self, target: CombatantId, events: &mut Vec<BattleEvent>) {
+        let left = self
+            .combatant_mut(target)
+            .statuses
+            .iter_mut()
+            .find(|s| s.kind == StatusKind::SacredVeil)
+            .map_or(0, |veil| {
+                veil.potency = veil.potency.saturating_sub(1);
+                veil.potency
+            });
+        if left == 0 {
+            self.end_status(target, StatusKind::SacredVeil, StatusEndReason::Hit, events);
+        }
+    }
+
+    /// A gauge filled on an Impetus charge: the charge is spent, and the
+    /// Impetus ends with the last.
+    pub(crate) fn spend_impetus_charge(&mut self, id: CombatantId, events: &mut Vec<BattleEvent>) {
+        let Some(impetus) = self
+            .combatant_mut(id)
+            .statuses
+            .iter_mut()
+            .find(|s| s.kind == StatusKind::Impetus && s.counting)
+        else {
+            return;
+        };
+        impetus.counting = false;
+        impetus.potency = impetus.potency.saturating_sub(1);
+        if impetus.potency == 0 {
+            self.end_status(id, StatusKind::Impetus, StatusEndReason::Spent, events);
+        }
     }
 
     /// Places a status no roll stands in the way of (a knockout's, an
@@ -185,8 +231,10 @@ impl Battle {
         }
 
         // Re-applying refreshes: what the old one gave is taken back first.
+        let mut was_counting = false;
         if let Some(old) = self.take_status(target, status) {
             self.unapply(target, &old);
+            was_counting = old.counting;
         }
         let potency = match status {
             // A poison's pulse grows with the level and the Magic of whoever
@@ -198,37 +246,9 @@ impl Battle {
                         poison_pulse(&self.combatants[usize::from(by.0)].stats)
                     }))
             }
-            // A burn's damage grows with the level and the Magic of whoever
-            // lit it, at its action's strength (100 = all of it), and with
-            // its Combustion and its Fire boosts.
-            StatusKind::Burn => {
-                let strength = if placement.potency == 0 {
-                    100
-                } else {
-                    u32::from(placement.potency)
-                };
-                let pulse = placement.by.map_or(BURN_BASE * strength / 100, |by| {
-                    let caster = &self.combatants[usize::from(by.0)];
-                    let combustion = caster.passive_sum(|p| match p {
-                        Passive::StatusBoost {
-                            status: StatusKind::Burn,
-                            percent,
-                        } => Some(*percent),
-                        _ => None,
-                    });
-                    let fire_boost = caster
-                        .element_boost
-                        .get(&Element::Fire)
-                        .copied()
-                        .unwrap_or(0);
-                    let boost = u32::from(combustion) + u32::from(fire_boost);
-                    let base = BURN_BASE
-                        + 2 * u32::from(caster.stats.level)
-                        + 3 * u32::from(caster.stats.attributes.magic);
-                    base * strength / 100 * (100 + boost) / 100
-                });
-                u16::try_from(pulse).unwrap_or(u16::MAX)
-            }
+            StatusKind::Burn => self.burn_pulse(&placement),
+            StatusKind::SacredVeil => placement.potency.clamp(1, MAX_VEIL_CHARGES),
+            StatusKind::Impetus => placement.potency.clamp(1, MAX_IMPETUS_CHARGES),
             _ => placement.potency,
         };
         let mut active = ActiveStatus::new(status, placement.duration_ticks);
@@ -239,6 +259,15 @@ impl Battle {
         if matches!(status, StatusKind::Aegis | StatusKind::ArcaneBarrier) {
             // Their potency is the MP they drain.
             active.drain = potency;
+        }
+        if status == StatusKind::Impetus {
+            // A gauge already empty (the caster's own, just spent) starts
+            // its hasted fill now; any other waits for its next one.
+            let bearer = self.combatant(target);
+            active.counting = was_counting
+                || bearer.is_some_and(|c| {
+                    c.atb == 0 && c.state == crate::combatant::TurnState::Charging
+                });
         }
         self.apply_boosts(target, &mut active);
         self.combatant_mut(target).statuses.push(active);
@@ -257,6 +286,38 @@ impl Battle {
             }
             _ => {}
         }
+    }
+
+    /// A burn's damage: it grows with the level and the Magic of whoever
+    /// lit it, at its action's strength (100 = all of it), and with its
+    /// Combustion and its Fire boosts.
+    fn burn_pulse(&self, placement: &Placement) -> u16 {
+        let strength = if placement.potency == 0 {
+            100
+        } else {
+            u32::from(placement.potency)
+        };
+        let pulse = placement.by.map_or(BURN_BASE * strength / 100, |by| {
+            let caster = &self.combatants[usize::from(by.0)];
+            let combustion = caster.passive_sum(|p| match p {
+                Passive::StatusBoost {
+                    status: StatusKind::Burn,
+                    percent,
+                } => Some(*percent),
+                _ => None,
+            });
+            let fire_boost = caster
+                .element_boost
+                .get(&Element::Fire)
+                .copied()
+                .unwrap_or(0);
+            let boost = u32::from(combustion) + u32::from(fire_boost);
+            let base = BURN_BASE
+                + 2 * u32::from(caster.stats.level)
+                + 3 * u32::from(caster.stats.attributes.magic);
+            base * strength / 100 * (100 + boost) / 100
+        });
+        u16::try_from(pulse).unwrap_or(u16::MAX)
     }
 
     /// Removes `kind` from `target`, takes back what it gave, reports it, and
@@ -439,7 +500,7 @@ impl Battle {
 
     /// One pulse: Poison takes what it carries (no element, no defense),
     /// Bleeding a share of max HP, Burn strikes with Fire what it carries,
-    /// Regen gives HP.
+    /// Regen gives HP, Serenity MP.
     fn pulse(
         &mut self,
         id: CombatantId,
@@ -458,6 +519,15 @@ impl Battle {
             StatusKind::Bleeding => (max * BLEED_PERCENT / 100).clamp(1, MAX_BLEED),
             StatusKind::Burn => {
                 self.burn(id, potency, events);
+                return;
+            }
+            StatusKind::Serenity => {
+                let max_mp = u32::from(combatant.stats.max_mp);
+                let amount = u16::try_from((max_mp * u32::from(potency) / 100).max(1))
+                    .unwrap_or(u16::MAX)
+                    .min(combatant.stats.max_mp - combatant.mp);
+                combatant.mp += amount;
+                events.push(BattleEvent::MpRestored { target: id, amount });
                 return;
             }
             _ => {
@@ -495,7 +565,11 @@ pub(crate) fn poison_pulse(poisoner: &crate::stats::Stats) -> u16 {
 fn pulses_now(kind: StatusKind) -> bool {
     matches!(
         kind,
-        StatusKind::Poison | StatusKind::Regen | StatusKind::Bleeding | StatusKind::Burn
+        StatusKind::Poison
+            | StatusKind::Regen
+            | StatusKind::Serenity
+            | StatusKind::Bleeding
+            | StatusKind::Burn
     )
 }
 
@@ -760,5 +834,102 @@ mod tests {
             &mut events,
         );
         assert_eq!(battle.combatant(HERO).unwrap().stats.max_hp, before);
+    }
+
+    #[test]
+    fn a_sacred_veil_stops_one_hostile_status_a_charge_and_holds_four_at_most() {
+        let mut battle = battle();
+        let mut events = Vec::new();
+        battle.place_status(
+            HERO,
+            Placement {
+                potency: 9,
+                ..Placement::plain(StatusKind::SacredVeil, None)
+            },
+            false,
+            &mut events,
+        );
+        assert_eq!(
+            battle
+                .combatant(HERO)
+                .unwrap()
+                .potency(StatusKind::SacredVeil),
+            4
+        );
+        battle
+            .combatant_mut(HERO)
+            .statuses
+            .retain(|s| s.kind != StatusKind::SacredVeil);
+        battle.place_status(
+            HERO,
+            Placement {
+                potency: 2,
+                ..Placement::plain(StatusKind::SacredVeil, None)
+            },
+            false,
+            &mut events,
+        );
+        for _ in 0..2 {
+            battle.inflict(WOLF, HERO, sure(StatusKind::Poison, 100), 100, &mut events);
+        }
+        let hero = battle.combatant(HERO).unwrap();
+        assert!(!hero.has_status(StatusKind::Poison));
+        assert!(!hero.has_status(StatusKind::SacredVeil));
+        battle.combatant_mut(HERO).stats.attributes.luck = 0;
+        battle.inflict(WOLF, HERO, sure(StatusKind::Poison, 100), 100, &mut events);
+        assert!(
+            battle
+                .combatant(HERO)
+                .unwrap()
+                .has_status(StatusKind::Poison)
+        );
+    }
+
+    #[test]
+    fn serenity_gives_back_a_share_of_max_mp_every_pulse() {
+        let mut battle = battle();
+        battle.combatant_mut(HERO).mp = 0;
+        let mut events = Vec::new();
+        battle.place_status(
+            HERO,
+            Placement {
+                potency: 10,
+                ..sure(StatusKind::Serenity, 600)
+            },
+            false,
+            &mut events,
+        );
+        for _ in 0..crate::status::PULSE_INTERVAL_TICKS {
+            battle.tick_statuses(&mut events);
+        }
+        // 10% of the fixture's 50 MP.
+        assert_eq!(battle.combatant(HERO).unwrap().mp(), 5);
+    }
+
+    #[test]
+    fn steadfast_raises_defense_and_wards_off_statuses() {
+        let mut battle = battle();
+        let before = battle.defense_of(HERO, true, 0);
+        let mut events = Vec::new();
+        battle.place_status(
+            HERO,
+            Placement {
+                potency: 100,
+                ..sure(StatusKind::Steadfast, 600)
+            },
+            false,
+            &mut events,
+        );
+        assert!(battle.defense_of(HERO, true, 0) > before);
+        battle.combatant_mut(HERO).stats.attributes.luck = 0;
+        for _ in 0..10 {
+            battle.inflict(WOLF, HERO, sure(StatusKind::Poison, 100), 100, &mut events);
+        }
+        assert!(
+            !battle
+                .combatant(HERO)
+                .unwrap()
+                .has_status(StatusKind::Poison)
+        );
     }
 }

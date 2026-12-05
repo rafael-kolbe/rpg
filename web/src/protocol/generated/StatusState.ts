@@ -17,4 +17,8 @@ harmful: boolean,
 /**
  * Time left; `None` for statuses that end on an event.
  */
-timer: StatusTimer | null, };
+timer: StatusTimer | null, 
+/**
+ * Charges left, on the statuses that count them (Sacred Veil, Impetus).
+ */
+charges?: number, };

@@ -135,6 +135,14 @@ pub enum PassiveEffect {
         /// The status.
         status: StatusKind,
     },
+    /// Knocking out a foe restores HP (`percent` of max HP).
+    Triumph,
+    /// Physical damage dealt comes back as HP (`percent`).
+    Drain,
+    /// More critical chance with any weapon (`percent`).
+    Critical,
+    /// A chance for an action to cost half its MP (`percent`).
+    Channel,
     /// A chance to halve a physical hit (`percent`).
     Guard {
         /// Only with a shield.
@@ -322,8 +330,13 @@ fn apply_option(def: &mut ActionDef, option: &LevelOption) {
     let as_u8 = |v: u32| u8::try_from(v).unwrap_or(u8::MAX);
     match option.pick {
         Trait::Damage | Trait::MoreDamage | Trait::MostDamage => add_power(def, as_u16(n("power"))),
-        Trait::Target => {
-            def.shape.extra_targets = def.shape.extra_targets.saturating_add(1);
+        Trait::Target | Trait::MoreTarget => {
+            let more = if option.pick == Trait::MoreTarget {
+                2
+            } else {
+                1
+            };
+            def.shape.extra_targets = def.shape.extra_targets.saturating_add(more);
             def.mp_cost = def.mp_cost.saturating_add(as_u16(n("mp")));
         }
         Trait::Hit | Trait::MoreHits => {
@@ -345,7 +358,8 @@ fn apply_option(def: &mut ActionDef, option: &LevelOption) {
                     *potency = potency.saturating_add(as_u16(n("percent")));
                 }
                 Effect::ApplyStatus { accuracy, .. }
-                | Effect::ApplyRandomStatuses { accuracy, .. } => {
+                | Effect::ApplyRandomStatuses { accuracy, .. }
+                | Effect::Dispel { accuracy, .. } => {
                     *accuracy = accuracy.saturating_add(as_u8(n("percent"))).min(100);
                 }
                 _ => {}
@@ -391,6 +405,21 @@ fn apply_effect_number(def: &mut ActionDef, name: &str, value: u32) {
                 *potency = potency.saturating_sub(value16);
             }
         }),
+        // More of the target's Defense ignored.
+        "percent" if def.shape.ignore_defense > 0 => {
+            def.shape.ignore_defense = def
+                .shape
+                .ignore_defense
+                .saturating_add(u8::try_from(value).unwrap_or(0))
+                .min(100);
+        }
+        // More of the Burn left taken in at once.
+        "percent" if def.shape.consumes_burn > 0 => {
+            def.shape.consumes_burn = def
+                .shape
+                .consumes_burn
+                .saturating_add(u8::try_from(value).unwrap_or(0));
+        }
         // More on a weakness.
         "percent" if def.shape.weakness_bonus > 0 => {
             def.shape.weakness_bonus = def
@@ -437,13 +466,13 @@ fn add_seconds(def: &mut ActionDef, seconds: u32) {
     });
 }
 
-/// Runs `change` on the status the action brings: its effect, or its
-/// second effect.
+/// Runs `change` on the status the action brings (or takes off, a
+/// Dispel): its effect, or its second effect.
 fn with_status(def: &mut ActionDef, change: impl Fn(&mut Effect)) {
     let brings = |e: &Effect| {
         matches!(
             e,
-            Effect::ApplyStatus { .. } | Effect::ApplyRandomStatuses { .. }
+            Effect::ApplyStatus { .. } | Effect::ApplyRandomStatuses { .. } | Effect::Dispel { .. }
         )
     };
     if brings(&def.effect) {
@@ -516,8 +545,12 @@ pub enum Trait {
     Duration,
     /// Level 5: twice the level 3 step (`seconds` added).
     MoreDuration,
-    /// One more target, for more MP (`mp`).
+    /// One more target, for more MP (`mp`); on a charge buff, level 3's
+    /// other choice beside the +effect, so the charges go to more allies.
     Target,
+    /// A charge buff's level 5 choice beside the ++effect: two more targets,
+    /// for twice the level 3 MP (`mp`).
+    MoreTarget,
     /// Level 3: one more blow in the same action, for more MP (`hits`,
     /// `mp`).
     Hit,
@@ -616,6 +649,29 @@ pub fn budget(tree: &TreeDef) -> Budget {
     }
 }
 
+/// Whether `skill` gives charges (`charges` at level 1: a Sacred Veil, an
+/// Impetus): its levels follow the charge pattern ([`allowed_charged`]).
+fn gives_charges(skill: &SkillDef) -> bool {
+    skill.levels.first().is_some_and(|options| {
+        options
+            .iter()
+            .any(|o| o.pick == Trait::Unlock && o.number("charges") > 0)
+    })
+}
+
+/// The kinds of choice each level of a charge buff may offer: −MP at
+/// levels 2 and 4; at 3 and 5, more charges or the same ones on more
+/// allies.
+fn allowed_charged(level: usize) -> &'static [Trait] {
+    match level {
+        0 => &[Trait::Unlock],
+        1 => &[Trait::LessMp],
+        2 => &[Trait::Effect, Trait::Target],
+        3 => &[Trait::MuchLessMp],
+        _ => &[Trait::MoreEffect, Trait::MoreTarget],
+    }
+}
+
 /// The kinds of choice each level may offer a technic or spell, by level.
 fn allowed(level: usize) -> &'static [Trait] {
     match level {
@@ -693,14 +749,9 @@ pub fn problems(class: &ClassId, tree: &TreeDef) -> Vec<String> {
     problems
 }
 
-/// The five-level pattern: what each level offers, and MP savings that
-/// never bring a skill below 40% of its cost.
-fn level_problems(at: &str, skill: &SkillDef) -> Vec<String> {
+/// The options `skill` offers that its levels' pattern does not allow.
+fn pattern_problems(at: &str, skill: &SkillDef, charged: bool) -> Vec<String> {
     let mut problems = Vec::new();
-    if skill.levels.len() != SKILL_LEVELS {
-        problems.push(format!("{at}: has {} levels, not 5", skill.levels.len()));
-        return problems;
-    }
     for (index, options) in skill.levels.iter().enumerate() {
         let level = index + 1;
         if options.is_empty() {
@@ -711,7 +762,12 @@ fn level_problems(at: &str, skill: &SkillDef) -> Vec<String> {
                 option.pick == Trait::Effect || (level == 1 && option.pick == Trait::Unlock)
             }
             kind => {
-                allowed(index).contains(&option.pick)
+                (if charged {
+                    allowed_charged(index)
+                } else {
+                    allowed(index)
+                })
+                .contains(&option.pick)
                     && !(matches!(option.pick, Trait::Critical | Trait::MoreCritical)
                         && kind != SkillKind::Technic)
                     && !(matches!(option.pick, Trait::Echo | Trait::MoreEcho)
@@ -725,6 +781,19 @@ fn level_problems(at: &str, skill: &SkillDef) -> Vec<String> {
             ));
         }
     }
+    problems
+}
+
+/// The five-level pattern: what each level offers, and MP savings that
+/// never bring a skill below 40% of its cost.
+fn level_problems(at: &str, skill: &SkillDef) -> Vec<String> {
+    let mut problems = Vec::new();
+    if skill.levels.len() != SKILL_LEVELS {
+        problems.push(format!("{at}: has {} levels, not 5", skill.levels.len()));
+        return problems;
+    }
+    let charged = gives_charges(skill);
+    problems.extend(pattern_problems(at, skill, charged));
     if skill.kind == SkillKind::Passive {
         return problems;
     }
@@ -738,7 +807,9 @@ fn level_problems(at: &str, skill: &SkillDef) -> Vec<String> {
     if mp == 0 {
         problems.push(format!("{at}: costs no MP"));
     }
-    if let Some(less) = pick(3, Trait::LessMp, "mp")
+    // A charge buff saves its MP at levels 2 and 4 and grows at 3 and 5.
+    let (saving, growth) = if charged { (2, 3) } else { (3, 2) };
+    if let Some(less) = pick(saving, Trait::LessMp, "mp")
         && less != mp / 5
     {
         problems.push(format!("{at}: −MP takes off {less}, not a fifth of {mp}"));
@@ -748,13 +819,21 @@ fn level_problems(at: &str, skill: &SkillDef) -> Vec<String> {
     let steps = [
         (2, Trait::Damage, 4, Trait::MoreDamage, "power", 2),
         (2, Trait::Damage, 5, Trait::MostDamage, "power", 3),
-        (3, Trait::LessMp, 5, Trait::MuchLessMp, "mp", 2),
+        (
+            saving,
+            Trait::LessMp,
+            saving + 2,
+            Trait::MuchLessMp,
+            "mp",
+            2,
+        ),
         (3, Trait::Status, 5, Trait::MoreStatus, "percent", 2),
         (3, Trait::Duration, 5, Trait::MoreDuration, "seconds", 2),
         (3, Trait::Critical, 5, Trait::MoreCritical, "percent", 2),
         (3, Trait::Echo, 5, Trait::MoreEcho, "percent", 2),
         (3, Trait::Hit, 5, Trait::MoreHits, "hits", 2),
         (3, Trait::Hit, 5, Trait::MoreHits, "mp", 2),
+        (3, Trait::Target, 5, Trait::MoreTarget, "mp", 2),
     ];
     for (level, single, at_level, multiple, number, times) in steps {
         if let (Some(step), Some(got)) = (
@@ -769,14 +848,20 @@ fn level_problems(at: &str, skill: &SkillDef) -> Vec<String> {
     }
     let effect =
         |level: usize, wanted: Trait| skill.levels[level - 1].iter().find(|o| o.pick == wanted);
-    if let (Some(single), Some(double)) = (effect(2, Trait::Effect), effect(4, Trait::MoreEffect)) {
+    if let (Some(single), Some(double)) = (
+        effect(growth, Trait::Effect),
+        effect(growth + 2, Trait::MoreEffect),
+    ) {
         let doubled = double.numbers.len() == single.numbers.len()
             && single
                 .numbers
                 .iter()
                 .all(|(name, &value)| double.number(name) == 2 * value);
         if !doubled {
-            problems.push(format!("{at}: level 4 ++effect is not twice level 2's"));
+            problems.push(format!(
+                "{at}: level {} ++effect is not twice level {growth}'s",
+                growth + 2
+            ));
         }
     }
     // Taking both status steps never goes past certain.
@@ -895,7 +980,7 @@ mod tests {
     #[test]
     fn reports_a_pattern_break_a_loop_and_mp_savings_off_the_rule() {
         let mut odd = technic(10, &[("loop", 1)], [0, 0], false);
-        odd.levels[1] = vec![option(Trait::Target, &[("mp", 5)])];
+        odd.levels[1] = vec![option(Trait::Hit, &[("hits", 1), ("mp", 5)])];
         odd.levels[2] = vec![option(Trait::LessMp, &[("mp", 4)])];
         let tree = tree(vec![
             ("odd", odd),
@@ -904,11 +989,7 @@ mod tests {
 
         let found = problems(&ClassId::new("warrior"), &tree);
 
-        assert!(
-            found
-                .iter()
-                .any(|p| p.contains("level 2 cannot offer Target"))
-        );
+        assert!(found.iter().any(|p| p.contains("level 2 cannot offer Hit")));
         assert!(found.iter().any(|p| p.contains("not a fifth of 10")));
         assert!(found.iter().any(|p| p.contains("needs itself")));
     }
@@ -1036,5 +1117,46 @@ mod tests {
             panic!("still a blow");
         };
         assert_eq!(power, 20 + 10 + 20 + 30);
+    }
+
+    #[test]
+    fn a_charge_buff_saves_mp_at_levels_2_and_4_and_grows_at_3_and_5() {
+        let mut skill = technic(10, &[], [0, 0], true);
+        skill.levels = vec![
+            vec![option(Trait::Unlock, &[("mp", 10), ("charges", 1)])],
+            vec![option(Trait::LessMp, &[("mp", 2)])],
+            vec![
+                option(Trait::Effect, &[("charges", 1)]),
+                option(Trait::Target, &[("mp", 4)]),
+            ],
+            vec![option(Trait::MuchLessMp, &[("mp", 4)])],
+            vec![
+                option(Trait::MoreEffect, &[("charges", 2)]),
+                option(Trait::MoreTarget, &[("mp", 8)]),
+            ],
+        ];
+        let template = engine::ActionDef {
+            category: engine::ActionCategory::Magic,
+            target: engine::TargetRule::SingleAlly,
+            mp_cost: 10,
+            mp_per_target: false,
+            duration_ticks: 12,
+            effect: engine::Effect::PhysicalDamage {
+                power: 20,
+                element: None,
+            },
+            also: None,
+            melee: false,
+            hits: 1,
+            secondary: None,
+            shape: engine::Shape::default(),
+        };
+
+        let third = skill_action(&template, &skill, &[0, 0, 1]);
+        let fifth = skill_action(&template, &skill, &[0, 0, 1, 0, 1]);
+
+        assert_eq!((third.shape.extra_targets, third.mp_cost), (1, 12));
+        assert_eq!((fifth.shape.extra_targets, fifth.mp_cost), (3, 16));
+        assert_eq!(level_problems("t", &skill), Vec::<String>::new());
     }
 }

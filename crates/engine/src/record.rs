@@ -53,6 +53,9 @@ pub enum PlayerInput {
     Escape,
     /// The player read a line said in battle ([`Battle::continue_after_line`]).
     ContinueAfterLine,
+    /// A tick of an escape's own clock while Wait held the battle
+    /// ([`Battle::wait_tick`]).
+    WaitTick,
 }
 
 /// Why a record could not be replayed.
@@ -93,6 +96,7 @@ impl Battle {
                 PlayerInput::Withdraw { actor } => battle.withdraw(*actor)?,
                 PlayerInput::Escape => battle.escape()?,
                 PlayerInput::ContinueAfterLine => battle.continue_after_line()?,
+                PlayerInput::WaitTick => battle.wait_tick(),
             };
         }
         battle.advance_to(record.ticks)?;

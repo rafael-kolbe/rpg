@@ -21,6 +21,9 @@ export function soundsOf(events: BattleEvent[], catalog: Catalog): SoundName[] {
         if (info?.category === 'item') sounds.add('item')
         break
       }
+      case 'set_off':
+        element = catalog.actions[event.action]?.element ?? null
+        break
       case 'damaged':
         // Nothing got through: only the shrug, no blow.
         if (event.affinity === 'immune') {

@@ -1,4 +1,4 @@
-import type { DamageCurve } from '../protocol/generated/DamageCurve.ts'
+import type { DamageReport } from '../protocol/generated/DamageReport.ts'
 import type { DamageQuery } from '../protocol/generated/DamageQuery.ts'
 import { fetchJson } from '../utils/fetch-json.ts'
 
@@ -9,8 +9,8 @@ import { fetchJson } from '../utils/fetch-json.ts'
 export async function fetchDamage(
   query: DamageQuery,
   signal?: AbortSignal,
-): Promise<DamageCurve | null> {
-  const response = await fetchJson<DamageCurve>('/api/wiki/damage', {
+): Promise<DamageReport | null> {
+  const response = await fetchJson<DamageReport>('/api/wiki/damage', {
     method: 'POST',
     body: query,
     signal,

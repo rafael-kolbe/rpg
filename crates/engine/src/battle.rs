@@ -188,11 +188,36 @@ pub struct SpokenLine {
 pub struct EscapeWindow {
     /// Fluent message id of what is said.
     pub message: String,
-    /// The tick it closes at.
-    pub until_tick: u32,
+    /// Ticks left before it closes: its own clock, which runs with the
+    /// battle and also while Wait holds the battle for a command
+    /// ([`Battle::wait_tick`]).
+    pub ticks_left: u32,
 }
 
 impl Battle {
+    /// A battle of `combatants` alone, never run: to weigh a blow between
+    /// them ([`crate::explain_against`]).
+    pub(crate) fn bare(combatants: Vec<Combatant>) -> Self {
+        Self {
+            tick: 0,
+            combatants,
+            actions: BTreeMap::new(),
+            items: BTreeMap::new(),
+            inventory: BTreeMap::new(),
+            queue: VecDeque::new(),
+            busy_ticks: 0,
+            rng: Rng::new(0),
+            outcome: None,
+            opening: Opening::Normal,
+            inputs: Vec::new(),
+            forms: BTreeMap::new(),
+            escape: None,
+            line: None,
+            blow_index: 0,
+            spared: Vec::new(),
+        }
+    }
+
     /// Builds a battle at tick 0.
     ///
     /// # Errors
@@ -505,6 +530,35 @@ impl Battle {
         }
     }
 
+    /// One tick of an escape's own clock while the battle itself stands
+    /// still (Wait holding it for a command): the offer's seconds run
+    /// whatever the party does. Recorded, so a replay closes it at the same
+    /// moment. Nothing happens without an offer.
+    pub fn wait_tick(&mut self) -> Vec<BattleEvent> {
+        let mut events = Vec::new();
+        if self.outcome.is_some() || self.escape.is_none() {
+            return events;
+        }
+        self.inputs.push(RecordedInput {
+            tick: self.tick,
+            input: PlayerInput::WaitTick,
+        });
+        self.run_escape_clock(&mut events);
+        events
+    }
+
+    /// Counts a tick down on the escape's clock; at zero the offer closes.
+    fn run_escape_clock(&mut self, events: &mut Vec<BattleEvent>) {
+        let Some(window) = self.escape.as_mut() else {
+            return;
+        };
+        window.ticks_left = window.ticks_left.saturating_sub(1);
+        if window.ticks_left == 0 {
+            self.escape = None;
+            events.push(BattleEvent::EscapeClosed);
+        }
+    }
+
     /// The escape on offer, if any.
     #[must_use]
     pub fn escape_window(&self) -> Option<&EscapeWindow> {
@@ -526,7 +580,7 @@ impl Battle {
         };
         self.escape = Some(EscapeWindow {
             message: offer.message.clone(),
-            until_tick: self.tick + u32::from(offer.seconds) * 1000 / crate::atb::TICK_MS,
+            ticks_left: u32::from(offer.seconds) * 1000 / crate::atb::TICK_MS,
         });
         events.push(BattleEvent::EscapeOffered {
             message: offer.message,
@@ -636,14 +690,7 @@ impl Battle {
             return events;
         }
         self.tick += 1;
-        if self
-            .escape
-            .as_ref()
-            .is_some_and(|window| self.tick >= window.until_tick)
-        {
-            self.escape = None;
-            events.push(BattleEvent::EscapeClosed);
-        }
+        self.run_escape_clock(&mut events);
 
         self.tick_statuses(&mut events);
         if self.settle(&mut events) {
@@ -795,7 +842,7 @@ impl Battle {
     /// reach.
     pub(crate) fn mp_cost_of(&self, actor: CombatantId, def: &ActionDef) -> u16 {
         if !def.mp_per_target {
-            return def.mp_cost;
+            return self.thrifty(actor, def.mp_cost);
         }
         let reached = self
             .combatants
@@ -806,8 +853,47 @@ impl Battle {
             TargetRule::AllEnemies | TargetRule::AllAllies => reached,
             _ => reached.min(1),
         };
-        def.mp_cost
-            .saturating_mul(u16::try_from(reached).unwrap_or(u16::MAX))
+        self.thrifty(
+            actor,
+            def.mp_cost
+                .saturating_mul(u16::try_from(reached).unwrap_or(u16::MAX)),
+        )
+    }
+
+    /// `cost` after the actor's Thrift (gear that saves MP), at least 1 when
+    /// it was more than 0.
+    fn thrifty(&self, actor: CombatantId, cost: u16) -> u16 {
+        let off = self.combatant(actor).map_or(0, |c| {
+            c.passive_sum(|p| match p {
+                crate::status::Passive::Thrift { percent } => Some(*percent),
+                _ => None,
+            })
+        });
+        if cost == 0 || off == 0 {
+            return cost;
+        }
+        let kept = u32::from(cost) * u32::from(100 - off.min(90)) / 100;
+        u16::try_from(kept.max(1)).unwrap_or(cost)
+    }
+
+    /// `cost` after the actor's Channel: a chance to pay half (rounded
+    /// up). It halves what is paid, never what is needed to start.
+    fn channeled(&mut self, actor: CombatantId, cost: u16) -> u16 {
+        let chance = self.combatant(actor).map_or(0, |c| {
+            c.passive_sum(|p| match p {
+                crate::status::Passive::Channel { percent } => Some(*percent),
+                _ => None,
+            })
+        });
+        if chance > 0
+            && self
+                .rng
+                .chance_percent(u8::try_from(chance.min(100)).unwrap_or(100))
+        {
+            cost.div_ceil(2)
+        } else {
+            cost
+        }
     }
 
     /// Whether `target` can receive `def` from `actor` right now.
@@ -939,7 +1025,10 @@ impl Battle {
             }
             let combatant = &mut self.combatants[index];
 
-            let speed = speed_percent(|status| combatant.has_status(status));
+            let speed = speed_percent(|status| match status {
+                StatusKind::Haste => combatant.hasted(),
+                _ => combatant.has_status(status),
+            });
             let reload = u32::from(combatant.potency(StatusKind::QuickReload));
             let gain =
                 gain_per_tick(combatant.stats.attributes.agility, speed) * (100 + reload) / 100;
@@ -949,6 +1038,8 @@ impl Battle {
             }
 
             let id = combatant.id;
+            self.spend_impetus_charge(id, events);
+            let combatant = &mut self.combatants[index];
             if combatant.remove_status(StatusKind::Distracted) {
                 events.push(BattleEvent::StatusRemoved {
                     target: id,
@@ -1078,12 +1169,16 @@ impl Battle {
             return;
         }
 
-        let mp_spent = if def.mp_per_target {
-            def.mp_cost
-                .saturating_mul(u16::try_from(targets.len()).unwrap_or(u16::MAX))
-        } else {
-            def.mp_cost
-        };
+        let mp_spent = self.thrifty(
+            actor,
+            if def.mp_per_target {
+                def.mp_cost
+                    .saturating_mul(u16::try_from(targets.len()).unwrap_or(u16::MAX))
+            } else {
+                def.mp_cost
+            },
+        );
+        let mp_spent = self.channeled(actor, mp_spent);
         let combatant = self.combatant_mut(actor);
         combatant.mp = combatant.mp.saturating_sub(mp_spent);
         self.count_action(actor, &action);
@@ -1350,6 +1445,28 @@ mod tests {
 
     const HERO: CombatantId = CombatantId(0);
     const WOLF: CombatantId = CombatantId(1);
+
+    #[test]
+    fn thrift_cuts_the_mp_cost_down_to_a_tenth_and_never_to_nothing() {
+        let setup = catalog_setup(vec![fighter("hero")], vec![fighter("wolf")]);
+        let mut battle = Battle::new(setup, 1, PartyControl::Player).unwrap();
+        battle.combatant_mut(HERO).passives = vec![crate::status::Passive::Thrift { percent: 50 }];
+        assert_eq!(battle.thrifty(HERO, 10), 5);
+        battle.combatant_mut(HERO).passives = vec![crate::status::Passive::Thrift { percent: 99 }];
+        assert_eq!(battle.thrifty(HERO, 100), 10);
+        assert_eq!(battle.thrifty(HERO, 1), 1);
+        assert_eq!(battle.thrifty(WOLF, 7), 7);
+    }
+
+    #[test]
+    fn channel_pays_half_the_mp_rounded_up_at_its_chance() {
+        let mut battle = player_battle(1);
+        assert_eq!(battle.channeled(HERO, 15), 15);
+        battle.combatant_mut(HERO).passives =
+            vec![crate::status::Passive::Channel { percent: 100 }];
+        assert_eq!(battle.channeled(HERO, 15), 8);
+        assert_eq!(battle.channeled(HERO, 10), 5);
+    }
 
     /// Keeps an enemy from acting during a test.
     fn put_to_sleep(battle: &mut Battle, id: CombatantId) {
@@ -1847,6 +1964,72 @@ mod tests {
         );
     }
 
+    fn impetus_with(battle: &mut Battle, charges: u16) {
+        let mut events = Vec::new();
+        let placement = crate::conditions::Placement {
+            potency: charges,
+            ..crate::conditions::Placement::plain(StatusKind::Impetus, None)
+        };
+        battle.place_status(HERO, placement, false, &mut events);
+    }
+
+    /// How much the hero's gauge gains in one step.
+    fn gain(battle: &mut Battle) -> u32 {
+        let before = battle.combatant(HERO).unwrap().atb();
+        battle.step();
+        battle.combatant(HERO).unwrap().atb() - before
+    }
+
+    #[test]
+    fn an_impetus_charge_waits_for_an_empty_gauge_and_is_spent_when_it_fills() {
+        let mut battle = player_battle(1);
+        put_to_sleep(&mut battle, WOLF);
+        battle.combatant_mut(HERO).atb = 100;
+        let normal = gain(&mut battle);
+        impetus_with(&mut battle, 2);
+
+        assert_eq!(gain(&mut battle), normal, "a half-full gauge runs on");
+        until_queued(&mut battle, HERO);
+        assert_eq!(
+            battle.combatant(HERO).unwrap().charges(StatusKind::Impetus),
+            Some(2)
+        );
+
+        battle.combatant_mut(HERO).reset_turn();
+        assert_eq!(gain(&mut battle), 2 * normal, "the next fill is hasted");
+        until_queued(&mut battle, HERO);
+        assert_eq!(
+            battle.combatant(HERO).unwrap().charges(StatusKind::Impetus),
+            Some(1)
+        );
+
+        battle.combatant_mut(HERO).reset_turn();
+        let events = until_queued(&mut battle, HERO);
+        assert!(events.contains(&BattleEvent::StatusRemoved {
+            target: HERO,
+            status: StatusKind::Impetus,
+            reason: StatusEndReason::Spent,
+        }));
+        battle.combatant_mut(HERO).reset_turn();
+        assert_eq!(gain(&mut battle), normal);
+    }
+
+    #[test]
+    fn an_impetus_on_an_empty_gauge_counts_at_once() {
+        let normal = {
+            let mut plain = player_battle(1);
+            put_to_sleep(&mut plain, WOLF);
+            plain.combatant_mut(HERO).atb = 0;
+            gain(&mut plain)
+        };
+        let mut battle = player_battle(1);
+        put_to_sleep(&mut battle, WOLF);
+        battle.combatant_mut(HERO).atb = 0;
+        impetus_with(&mut battle, 1);
+
+        assert_eq!(gain(&mut battle), 2 * normal);
+    }
+
     #[test]
     fn sleep_stops_the_gauge() {
         let mut battle = player_battle(1);
@@ -2096,7 +2279,7 @@ mod tests {
         let mut setup = catalog_setup(vec![fighter("hero")], vec![chief]);
         if let Some(call) = setup.actions.get_mut(&ActionId::new("call")) {
             call.effect = Effect::Summon {
-                form: "skeleton".to_owned(),
+                forms: vec!["skeleton".to_owned()],
                 up_to: 3,
                 count: 3,
             };
@@ -2112,6 +2295,36 @@ mod tests {
             .count();
         assert_eq!(called, 2, "up to 3 standing: the chief and two more");
         assert_eq!(battle.decide(chief).0, CommandKind::Attack);
+    }
+
+    #[test]
+    fn a_call_draws_each_creature_from_its_forms() {
+        let chief = with_rule("chief", Condition::Always, "call", TargetPick::User);
+        let mut setup = catalog_setup(vec![fighter("hero")], vec![chief]);
+        setup
+            .encounter
+            .forms
+            .insert("zombie".to_owned(), fighter("zombie"));
+        if let Some(call) = setup.actions.get_mut(&ActionId::new("call")) {
+            call.effect = Effect::Summon {
+                forms: vec!["skeleton".to_owned(), "zombie".to_owned()],
+                up_to: 2,
+                count: 1,
+            };
+        }
+        let mut names = std::collections::BTreeSet::new();
+        for seed in 0..20 {
+            let mut battle = Battle::new(setup.clone(), seed, PartyControl::Player).unwrap();
+            run_until(&mut battle, |e| matches!(e, BattleEvent::Summoned { .. }));
+            names.insert(battle.combatant(CombatantId(2)).unwrap().name().to_owned());
+        }
+        assert_eq!(
+            names,
+            ["skeleton", "zombie"]
+                .map(str::to_owned)
+                .into_iter()
+                .collect()
+        );
     }
 
     #[test]
@@ -2294,6 +2507,40 @@ mod tests {
 
         run_until(&mut battle, |e| *e == BattleEvent::EscapeClosed);
         assert_eq!(battle.escape(), Err(CommandError::NoEscape));
+    }
+
+    #[test]
+    fn an_escape_s_clock_runs_while_the_battle_stands_still_and_is_recorded() {
+        let mut elemental = fighter("elemental");
+        elemental.escape_offer = Some(crate::setup::EscapeOffer {
+            at_hp_percent: 70,
+            seconds: 2,
+            message: "battle-run".to_owned(),
+        });
+        let setup = catalog_setup(vec![fighter("hero")], vec![elemental]);
+        let mut battle = Battle::new(setup.clone(), 3, PartyControl::Player).unwrap();
+        battle.combatant_mut(CombatantId(1)).hp = 200;
+        battle.offer_escape(CombatantId(1), &mut Vec::new());
+        let tick = battle.tick();
+
+        // 2 s are 20 ticks of its own clock; the battle does not move.
+        let mut closed = false;
+        for _ in 0..20 {
+            closed |= battle.wait_tick().contains(&BattleEvent::EscapeClosed);
+        }
+        assert!(closed);
+        assert_eq!(battle.tick(), tick);
+        assert_eq!(battle.escape(), Err(CommandError::NoEscape));
+        assert!(battle.wait_tick().is_empty(), "nothing without an offer");
+
+        // Recorded, so a replay runs the same clock.
+        let waited = battle
+            .record()
+            .inputs
+            .iter()
+            .filter(|i| i.input == PlayerInput::WaitTick)
+            .count();
+        assert_eq!(waited, 20);
     }
 
     #[test]

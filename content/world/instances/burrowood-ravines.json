@@ -116,7 +116,7 @@
       "x": 910,
       "y": 450,
       "label": "label-bone-shelf",
-      "kind": {"type": "chest", "flag": "ravine-bones-chest", "items": {"strong-health-potion": 3}, "equipment": ["studded-jerkin"], "kalds": 600},
+      "kind": {"type": "chest", "flag": "ravine-bones-chest", "items": {"strong-health-potion": 3}, "equipment": ["scout-coat"], "kalds": 600},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "crumbling-ledge": {

@@ -1,10 +1,11 @@
 import type { PieceView } from '../../protocol/generated/PieceView.ts'
 import { useTranslation } from '../../i18n/use-translation.ts'
+import { GearEffects } from './GearEffects.tsx'
 import { PIECE_STATS, SIZES } from './slots.ts'
 
 /**
  * What a piece of equipment is: its slot and level, its numbers and, for a
- * weapon, its damage against each size.
+ * weapon, its damage against each size; its effects and set.
  */
 export function PieceInfo({ piece }: { piece: PieceView }) {
   const { t } = useTranslation()
@@ -35,6 +36,7 @@ export function PieceInfo({ piece }: { piece: PieceView }) {
           </dl>
         </>
       )}
+      <GearEffects passives={piece.passives} set={piece.set} />
     </div>
   )
 }

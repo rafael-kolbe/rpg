@@ -171,10 +171,13 @@ impl Session {
     /// command; a party ambush stops it, in any mode, until the first
     /// commands are given.
     pub(crate) fn running(&self) -> bool {
-        let waiting_for_player = self.battle.holds_for_ambush()
-            || (self.time_mode == TimeMode::Wait
-                && self.battle.awaiting_command().next().is_some());
+        let waiting_for_player = self.battle.holds_for_ambush() || self.waits_for_commands();
         self.battle.outcome().is_none() && !self.paused && !waiting_for_player
+    }
+
+    /// Whether Wait holds time for a hero's command.
+    fn waits_for_commands(&self) -> bool {
+        self.time_mode == TimeMode::Wait && self.battle.awaiting_command().next().is_some()
     }
 
     pub(crate) fn state(&self) -> BattleState {
@@ -294,9 +297,23 @@ impl Connection {
         if let Some(closed) = self.close_if_opened_elsewhere() {
             return vec![closed];
         }
-        let Some(session) = self.session.as_mut().filter(|session| session.running()) else {
+        let Some(session) = self.session.as_mut() else {
             return Vec::new();
         };
+        if !session.running() {
+            // Wait holds the battle for a command, but an escape's seconds
+            // run on their own clock.
+            if session.battle.outcome().is_none()
+                && !session.paused
+                && session.waits_for_commands()
+                && session.battle.escape_window().is_some()
+            {
+                let events = session.battle.wait_tick();
+                self.battle_moved |= session.of_game;
+                return vec![session.update(events)];
+            }
+            return Vec::new();
+        }
         let events = session.battle.step();
         self.battle_moved |= session.of_game;
         let mut replies = vec![session.update(events)];

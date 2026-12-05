@@ -73,6 +73,13 @@ export function EquipmentList({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
             render: (e) => stat(e, 'attack') || '—',
           },
           {
+            key: 'magicAttack',
+            label: t('ui-wiki-stat-magicAttack'),
+            sortBy: (e) => stat(e, 'magicAttack'),
+            numeric: true,
+            render: (e) => stat(e, 'magicAttack') || '—',
+          },
+          {
             key: 'defense',
             label: t('ui-wiki-stat-defense'),
             sortBy: (e) => stat(e, 'defense'),
