@@ -255,11 +255,11 @@
     "items": [
       {
         "id": "light-health-potion",
-        "price": 25
+        "price": 30
       },
       {
         "id": "health-potion",
-        "price": 60
+        "price": 90
       },
       {
         "id": "light-mana-potion",
@@ -276,6 +276,42 @@
       {
         "id": "revival-stone",
         "price": 500
+      },
+      {
+        "id": "twin-tonic",
+        "price": 150
+      },
+      {
+        "id": "mending-incense",
+        "price": 260
+      },
+      {
+        "id": "waking-salts",
+        "price": 40
+      },
+      {
+        "id": "honey-lozenge",
+        "price": 40
+      },
+      {
+        "id": "clear-eye-drops",
+        "price": 30
+      },
+      {
+        "id": "cleansing-draught",
+        "price": 220
+      },
+      {
+        "id": "soothing-salve",
+        "price": 70
+      },
+      {
+        "id": "ironbark-salve",
+        "price": 150
+      },
+      {
+        "id": "quicksilver-draught",
+        "price": 180
       }
     ]
   },
@@ -283,7 +319,7 @@
     "items": [
       {
         "id": "light-health-potion",
-        "price": 28
+        "price": 30
       },
       {
         "id": "antidote",

@@ -121,8 +121,9 @@ pub struct StatBonus {
     pub hp_percent: u32,
     /// Max MP, percent.
     pub mp_percent: u32,
-    /// Attributes the gear adds, Strength to Luck (a dagger's Agility).
-    pub attributes: [u16; 7],
+    /// Attributes the gear adds (or takes away), Strength to Luck (a
+    /// dagger's Agility).
+    pub attributes: [i16; 7],
 }
 
 /// Battle stats of a story hero of `class` at `level` wearing `equipment`:
@@ -133,9 +134,8 @@ pub fn hero_stats(class: &ClassDef, level: u8, bonus: StatBonus, equipment: Equi
     let auto = auto_attributes(class, level);
     let placed = story_points(class, level);
     let values: [u16; 7] = std::array::from_fn(|i| {
-        (auto[i] + placed[i])
-            .saturating_add(bonus.attributes[i])
-            .clamp(1, 255)
+        let total = i32::from(auto[i] + placed[i]) + i32::from(bonus.attributes[i]);
+        u16::try_from(total.clamp(1, 255)).unwrap_or(1)
     });
     let attributes = Attributes::from_values(values);
     let raised = |max: u32, percent: u32| {

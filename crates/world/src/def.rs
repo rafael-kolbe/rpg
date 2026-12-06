@@ -844,6 +844,18 @@ pub struct MonsterDef {
     pub wiki_tag: Option<String>,
 }
 
+/// An item a piece lets a foe of `race` leave, besides its own drops.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Bounty {
+    /// Whose race.
+    pub race: engine::Race,
+    /// The item.
+    pub item: ItemId,
+    /// Its chance, for each such foe beaten.
+    pub chance: Chance,
+}
+
 /// Loot a monster may leave (rolled like a [`Drop`]).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -1090,24 +1102,25 @@ pub enum ShieldKind {
 }
 
 /// What a piece (or a whole set) gives on top of its own numbers
-/// (`PLAN.md`, Efeitos de equipamento).
+/// (`PLAN.md`, Efeitos de equipamento). An attribute may be negative: the
+/// price of a piece that gives much.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields, default)]
 pub struct GearBonus {
     /// Strength.
-    pub strength: u16,
+    pub strength: i16,
     /// Dexterity.
-    pub dexterity: u16,
+    pub dexterity: i16,
     /// Agility (a dagger's lightness).
-    pub agility: u16,
+    pub agility: i16,
     /// Vitality.
-    pub vitality: u16,
+    pub vitality: i16,
     /// Magic.
-    pub magic: u16,
+    pub magic: i16,
     /// Spirit.
-    pub spirit: u16,
+    pub spirit: i16,
     /// Luck.
-    pub luck: u16,
+    pub luck: i16,
     /// Max HP, percent.
     pub hp_percent: u8,
     /// Max MP, percent.
@@ -1119,6 +1132,9 @@ pub struct GearBonus {
     /// What it does in battle (damage against a race, an action set off on
     /// a hit…), as the engine reads it.
     pub passives: Vec<engine::Passive>,
+    /// Items a foe of a race may leave besides its own drops (a butcher's
+    /// cleaver that carves meat from beasts).
+    pub bounties: Vec<Bounty>,
 }
 
 impl GearBonus {
@@ -1129,30 +1145,31 @@ impl GearBonus {
     }
 
     /// Its numbers by name (`strength`… `luck`, `hpPercent`, `mpPercent`,
-    /// `criticalDamage`, `precision`), the non-zero ones.
+    /// `criticalDamage`, `precision`), the non-zero ones; an attribute the
+    /// piece takes away is negative.
     #[must_use]
-    pub fn stats(&self) -> Vec<(&'static str, u16)> {
+    pub fn stats(&self) -> Vec<(&'static str, i32)> {
         [
-            ("strength", self.strength),
-            ("dexterity", self.dexterity),
-            ("agility", self.agility),
-            ("vitality", self.vitality),
-            ("magic", self.magic),
-            ("spirit", self.spirit),
-            ("luck", self.luck),
-            ("hpPercent", u16::from(self.hp_percent)),
-            ("mpPercent", u16::from(self.mp_percent)),
-            ("criticalDamage", u16::from(self.critical_damage)),
-            ("precision", u16::from(self.precision)),
+            ("strength", i32::from(self.strength)),
+            ("dexterity", i32::from(self.dexterity)),
+            ("agility", i32::from(self.agility)),
+            ("vitality", i32::from(self.vitality)),
+            ("magic", i32::from(self.magic)),
+            ("spirit", i32::from(self.spirit)),
+            ("luck", i32::from(self.luck)),
+            ("hpPercent", i32::from(self.hp_percent)),
+            ("mpPercent", i32::from(self.mp_percent)),
+            ("criticalDamage", i32::from(self.critical_damage)),
+            ("precision", i32::from(self.precision)),
         ]
         .into_iter()
-        .filter(|&(_, value)| value > 0)
+        .filter(|&(_, value)| value != 0)
         .collect()
     }
 
     /// Its attributes, in the game's order (Strength to Luck).
     #[must_use]
-    pub fn attributes(&self) -> [u16; 7] {
+    pub fn attributes(&self) -> [i16; 7] {
         [
             self.strength,
             self.dexterity,
@@ -1240,20 +1257,20 @@ pub struct EquipmentDef {
 impl EquipmentDef {
     /// Its numbers by name (`attack`, `magicAttack`, `defense`,
     /// `magicDefense`, `evasion`, `criticalChance`, `accuracy` and its
-    /// bonus's), the non-zero ones. A weapon always has an `accuracy`: the
+    /// bonus's, negative when it takes away), the non-zero ones. A weapon always has an `accuracy`: the
     /// default one when the content gives none.
     #[must_use]
-    pub fn stats(&self) -> BTreeMap<String, u16> {
+    pub fn stats(&self) -> BTreeMap<String, i32> {
         [
-            ("attack", self.attack),
-            ("magicAttack", self.magic_attack),
-            ("defense", self.defense),
-            ("magicDefense", self.magic_defense),
-            ("evasion", u16::from(self.evasion)),
-            ("criticalChance", u16::from(self.critical_chance)),
+            ("attack", i32::from(self.attack)),
+            ("magicAttack", i32::from(self.magic_attack)),
+            ("defense", i32::from(self.defense)),
+            ("magicDefense", i32::from(self.magic_defense)),
+            ("evasion", i32::from(self.evasion)),
+            ("criticalChance", i32::from(self.critical_chance)),
             (
                 "accuracy",
-                u16::from(self.accuracy.unwrap_or(if self.weapon.is_some() {
+                i32::from(self.accuracy.unwrap_or(if self.weapon.is_some() {
                     engine::DEFAULT_WEAPON_ACCURACY
                 } else {
                     0
@@ -1261,7 +1278,7 @@ impl EquipmentDef {
             ),
         ]
         .into_iter()
-        .filter(|&(_, value)| value > 0)
+        .filter(|&(_, value)| value != 0)
         .chain(self.bonus.stats())
         .map(|(name, value)| (name.to_owned(), value))
         .collect()
@@ -1280,7 +1297,7 @@ mod tests {
         assert_eq!(sword.accuracy, None);
         assert_eq!(
             sword.stats().get("accuracy"),
-            Some(&u16::from(engine::DEFAULT_WEAPON_ACCURACY))
+            Some(&i32::from(engine::DEFAULT_WEAPON_ACCURACY))
         );
         let armor = super::EquipmentDef {
             slot: Slot::Chest,

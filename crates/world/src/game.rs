@@ -1609,6 +1609,23 @@ impl Game {
                 *rewards.loot.entry(drop.id.clone()).or_insert(0) += count;
             }
         }
+        // What the party's gear carves from a foe of its race.
+        if let Some(race) = monster.battle.race {
+            let bounties: Vec<(ItemId, crate::def::Chance)> = self
+                .save
+                .party
+                .iter()
+                .flat_map(|hero| world.gear_bonuses(hero))
+                .flat_map(|bonus| &bonus.bounties)
+                .filter(|bounty| bounty.race == race)
+                .map(|bounty| (bounty.item.clone(), bounty.chance))
+                .collect();
+            for (item, chance) in bounties {
+                if self.rng.chance_basis_points(chance.basis_points()) {
+                    *rewards.items.entry(item).or_insert(0) += 1;
+                }
+            }
+        }
         if let Some(drop) = &monster.quest_drop
             && self.collecting(world, &drop.item).is_some()
             && self.rng.chance_basis_points(drop.chance.basis_points())
@@ -1905,13 +1922,16 @@ impl Game {
         if self.save.inventory.get(item).copied().unwrap_or(0) == 0 {
             return Err(GameError::NotOwned);
         }
-        let effect = self
+        let action = self
             .world
             .items
             .get(item)
             .and_then(|def| self.world.actions.get(&def.action))
-            .map(|action| action.effect.clone())
             .ok_or(GameError::NotUsableHere)?;
+        // A tonic's second effect (MP after HP) works here too.
+        let effects: Vec<Effect> = std::iter::once(action.effect.clone())
+            .chain(action.also.as_deref().cloned())
+            .collect();
         let world = Arc::clone(&self.world);
         let state = self
             .save
@@ -1924,22 +1944,30 @@ impl Game {
             let (least, most) = engine::restore_range(amount, up_to);
             u64::from(least) + self.rng.below(u64::from(most - least) + 1)
         };
-        match effect {
-            Effect::RestoreHp { amount, up_to } if state.hp < full.max_hp => {
-                let restored = engine::from_item(roll(amount, up_to), full.attributes.vitality);
-                state.hp = state
-                    .hp
-                    .saturating_add(u32::try_from(restored).unwrap_or(u32::MAX))
-                    .min(full.max_hp);
+        let mut used = false;
+        for effect in effects {
+            match effect {
+                Effect::RestoreHp { amount, up_to } if state.hp < full.max_hp => {
+                    let restored = engine::from_item(roll(amount, up_to), full.attributes.vitality);
+                    state.hp = state
+                        .hp
+                        .saturating_add(u32::try_from(restored).unwrap_or(u32::MAX))
+                        .min(full.max_hp);
+                    used = true;
+                }
+                Effect::RestoreMp { amount, up_to } if state.mp < full.max_mp => {
+                    let restored = engine::from_item(roll(amount, up_to), full.attributes.spirit);
+                    state.mp = state
+                        .mp
+                        .saturating_add(u16::try_from(restored).unwrap_or(u16::MAX))
+                        .min(full.max_mp);
+                    used = true;
+                }
+                _ => {}
             }
-            Effect::RestoreMp { amount, up_to } if state.mp < full.max_mp => {
-                let restored = engine::from_item(roll(amount, up_to), full.attributes.spirit);
-                state.mp = state
-                    .mp
-                    .saturating_add(u16::try_from(restored).unwrap_or(u16::MAX))
-                    .min(full.max_mp);
-            }
-            _ => return Err(GameError::NotUsableHere),
+        }
+        if !used {
+            return Err(GameError::NotUsableHere);
         }
         if let Some(held) = self.save.inventory.get_mut(item) {
             *held -= 1;
@@ -3341,6 +3369,35 @@ mod tests {
             .get(&ItemId::new("potion"))
             .copied()
             .unwrap_or(0)
+    }
+
+    #[test]
+    fn a_bounty_carves_its_item_from_each_foe_of_its_race() {
+        let mut world = (*world()).clone();
+        if let Some(slime) = world.map.monsters.get_mut(&MonsterId::new("slime")) {
+            slime.drops.clear();
+        }
+        let piece = world.map.equipment.keys().next().cloned().unwrap();
+        if let Some(def) = world.map.equipment.get_mut(&piece) {
+            def.bonus.bounties = vec![crate::def::Bounty {
+                race: engine::Race::Amorphous,
+                item: ItemId::new("potion"),
+                chance: crate::def::Chance::try_from("100%".to_owned()).unwrap(),
+            }];
+        }
+        let world = Arc::new(world);
+        let mut save = Save::new(&world, 1);
+        let slot = world.map.equipment[&piece].slot;
+        save.party[0].gear.insert(slot, piece);
+        let mut game = Game::new(world, GameMode::Campaign, Progress::default(), save);
+        walk(&mut game, "road").unwrap();
+        let battle = game.save.battle.clone().unwrap();
+        let before = potions(&game);
+        let slimes = u16::try_from(battle.monsters.len()).unwrap();
+
+        game.victory(battle, &[(100, 10)]);
+
+        assert_eq!(potions(&game), before + slimes);
     }
 
     #[test]

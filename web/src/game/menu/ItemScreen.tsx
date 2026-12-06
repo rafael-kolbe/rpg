@@ -25,6 +25,7 @@ const FIELD_ITEMS: readonly ItemId[] = [
   'light-mana-potion',
   'mana-potion',
   'strong-mana-potion',
+  'twin-tonic',
 ]
 
 type Tab = 'items' | 'equipment' | 'loot' | 'key'

@@ -174,7 +174,7 @@ impl World {
 
     /// What the hero's gear gives on top of its numbers: each worn piece's
     /// bonus, and the bonus of every set it wears whole.
-    fn gear_bonuses<'a>(&'a self, hero: &'a HeroState) -> Vec<&'a def::GearBonus> {
+    pub(crate) fn gear_bonuses<'a>(&'a self, hero: &'a HeroState) -> Vec<&'a def::GearBonus> {
         let worn: Vec<&EquipmentId> = hero.gear.values().collect();
         self.worn(hero)
             .map(|piece| &piece.bonus)

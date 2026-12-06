@@ -600,7 +600,7 @@ pub(crate) fn world() -> Arc<World> {
 }
 
 /// A level 1 weapon of `kind`, with its Attack and the Agility it adds.
-fn weapon(kind: engine::WeaponKind, attack: u16, agility: u16) -> EquipmentDef {
+fn weapon(kind: engine::WeaponKind, attack: u16, agility: i16) -> EquipmentDef {
     EquipmentDef {
         slot: Slot::RightHand,
         level: 1,

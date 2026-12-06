@@ -27,7 +27,11 @@ export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; who
   // An accessory's numbers are what it does (Agility +2), not what it is:
   // they go with its effects.
   const accessory = piece.slot === 'accessory'
-  const effects = { stats: accessory ? piece.stats : {}, passives: piece.passives }
+  const effects = {
+    stats: accessory ? piece.stats : {},
+    passives: piece.passives,
+    bounties: piece.bounties,
+  }
   const sizes = piece.vsSize
   // A weapon's numbers close the grid in a square: Attack and Magic Attack,
   // then Base hit % beside its damage by size; the rest after.
@@ -74,7 +78,8 @@ export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; who
         {name} <small>({id})</small>
       </h1>
       <InfoTable fields={fields} perRow={2} />
-      {Object.keys(effects.stats).length + effects.passives.length > 0 && (
+      {Object.keys(effects.stats).length + effects.passives.length + effects.bounties.length >
+        0 && (
         <>
           <h2>{t('ui-gear-effects')}</h2>
           <BonusList bonus={effects} />

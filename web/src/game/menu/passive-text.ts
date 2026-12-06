@@ -1,4 +1,6 @@
+import type { BountyView } from '../../protocol/generated/BountyView.ts'
 import type { Passive } from '../../protocol/generated/Passive.ts'
+import { basisPointsAsPercent } from '../../utils/percent.ts'
 import type { TranslationArgs } from '../../i18n/locales.ts'
 
 type Translate = (id: string, args?: TranslationArgs) => string
@@ -19,4 +21,16 @@ export function passiveText(passive: Passive, t: Translate): string {
   if ('status' in passive) args.status = t(`ui-status-${passive.status}`)
   if ('action' in passive) args.action = t(`action-${passive.action}`)
   return t(`ui-passive-${type}`, args)
+}
+
+/**
+ * What a bounty carves, in words: the race, the item and its chance
+ * (`Beasts may leave Light Health Potion (5%)`).
+ */
+export function bountyText(bounty: BountyView, t: Translate): string {
+  return t('ui-bounty', {
+    race: t(`race-${bounty.race}`),
+    item: t(`item-${bounty.item}`),
+    chance: basisPointsAsPercent(bounty.chance),
+  })
 }

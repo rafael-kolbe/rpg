@@ -173,7 +173,7 @@ export function EquipScreen({ party, hero, bag, pieces, onSwitch, onEquip, onBac
               </dl>
             )}
             {aimed !== NOTHING && pieces[aimed] !== undefined && (
-              <GearEffects passives={pieces[aimed].passives} set={pieces[aimed].set} />
+              <GearEffects piece={pieces[aimed]} />
             )}
           </>
         )}

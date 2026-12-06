@@ -352,7 +352,7 @@ pub struct PieceView {
     pub rarity: engine::Rarity,
     /// Its numbers by name (`attack`, `defense`, `magicDefense`, `evasion`,
     /// `criticalChance`, `accuracy`), the non-zero ones.
-    pub stats: BTreeMap<String, u16>,
+    pub stats: BTreeMap<String, i32>,
     /// A weapon's damage against small, medium and large foes, in percent
     /// ([`engine::WeaponKind::sizes`]); none for the rest.
     pub vs_size: Option<[u8; 3]>,
@@ -365,8 +365,39 @@ pub struct PieceView {
     /// What it does in battle (damage against a race, an action set off on
     /// a hit…).
     pub passives: Vec<engine::Passive>,
+    /// What it carves from foes of a race.
+    pub bounties: Vec<BountyView>,
     /// The set it belongs to, if any.
     pub set: Option<SetView>,
+}
+
+/// An item a piece lets foes of a race leave.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BountyView {
+    /// Whose race.
+    pub race: engine::Race,
+    /// The item (name: `item-<id>`).
+    pub item: ItemId,
+    /// Its chance, in hundredths of a percent.
+    pub chance: u16,
+}
+
+impl BountyView {
+    /// The bounties of a bonus, as the client sees them.
+    #[must_use]
+    pub fn of(bonus: &crate::def::GearBonus) -> Vec<Self> {
+        bonus
+            .bounties
+            .iter()
+            .map(|bounty| Self {
+                race: bounty.race,
+                item: bounty.item.clone(),
+                chance: bounty.chance.basis_points(),
+            })
+            .collect()
+    }
 }
 
 /// A set of pieces and what it gives worn whole.
@@ -379,9 +410,11 @@ pub struct SetView {
     /// Its pieces (names: `equipment-<id>`).
     pub pieces: Vec<EquipmentId>,
     /// What the whole set adds, by name (as a piece's bonus).
-    pub stats: BTreeMap<String, u16>,
+    pub stats: BTreeMap<String, i32>,
     /// What the whole set does in battle.
     pub passives: Vec<engine::Passive>,
+    /// What the whole set carves from foes of a race.
+    pub bounties: Vec<BountyView>,
 }
 
 impl SetView {
@@ -403,6 +436,7 @@ impl SetView {
                 .map(|(name, value)| (name.to_owned(), value))
                 .collect(),
             passives: set.bonus.passives.clone(),
+            bounties: BountyView::of(&set.bonus),
         })
     }
 }
@@ -422,6 +456,7 @@ impl PieceView {
             armor: def.armor,
             shield: def.shield,
             passives: def.bonus.passives.clone(),
+            bounties: BountyView::of(&def.bonus),
             set: SetView::of_piece(world, id),
         }
     }

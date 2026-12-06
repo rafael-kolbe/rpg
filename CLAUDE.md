@@ -22,7 +22,7 @@ change.
 | Damage and healing formulas (pure math; the monsters' reduced Attack) | `crates/engine/src/damage.rs` |
 | The elemental table: elements, tiers, relations and minor weaknesses, the defender's level, what a blow does (pure math) | `crates/engine/src/element.rs` |
 | ATB gauge speed | `crates/engine/src/atb.rs` |
-| Status kinds and timers, passives (Guard, Counterattack, the Mastery Tree's and the gear's: damage against a race, a size or a boss, wards, a spell set off on a hit, drain, thorns, thrift, channel, triumph) | `crates/engine/src/status.rs` |
+| Status kinds and timers, passives (Guard, Counterattack, the Mastery Tree's and the gear's: damage against a race, a size or a boss, wards, a spell set off on a hit, drain, thorns, thrift, channel, triumph, frailty, misfortune, full revival) | `crates/engine/src/status.rs` |
 | Placing and ending statuses (potency, Break stacks, a sturdy boss's firmness, Disease, a Sacred Veil's and an Impetus's charges), pulses (Poison, Bleeding, Burn, Regen, Serenity) and MP drains | `crates/engine/src/conditions.rs` |
 | Body size and weapon kinds (the size × weapon table) | `crates/engine/src/size.rs` |
 | Races (every monster has one; heroes are Humanoid) | `crates/engine/src/race.rs` |
@@ -42,7 +42,7 @@ change.
 | Battle simulator CLI | `crates/sim/src/main.rs` |
 | Campaign bot (plays chapter 1, trains before bosses, raises its class build; balancing and the arc test) | `crates/sim/src/campaign.rs` |
 | The bot's gambit sets by fight (Common, Boss, Survival; `sim --gambits`) | `crates/sim/src/gambit_sets.rs` |
-| Campaign content types (regions, instances, nodes, trails, heroes (the skills a guest brings, gambits of their own), monsters, dialogues, shops, equipment and its slots and kinds, what a piece or set gives (`GearBonus`, `SetDef`), a class's gear, loot, tools, quest items, missions, Guild ranks, story effects) | `crates/world/src/def.rs` |
+| Campaign content types (regions, instances, nodes, trails, heroes (the skills a guest brings, gambits of their own), monsters, dialogues, shops, equipment and its slots and kinds, what a piece or set gives (`GearBonus`, its bounties, `SetDef`), a class's gear, loot, tools, quest items, missions, Guild ranks, story effects) | `crates/world/src/def.rs` |
 | A game in progress: commands, scenes, story effects, battles ordered (and escaped), rewards and drops (items, gear, loot, quest drops), equipping, buying and selling, missions (kill, gather, collect), the party's conversations on arrival and looking around (thoughts), the sky, auto saves and Game Over | `crates/world/src/game.rs` |
 | Levels, experience, hero stats and gear | `crates/world/src/progression.rs` |
 | Mastery Trees: skills, the five-level pattern, prerequisites, point costs and budget rules, a hero's Mastery (level, EXP, raises), a skill's own action from its chosen options | `crates/world/src/mastery.rs`; data in `content/world/trees.json`, texts in `locales/<locale>/skills.ftl`; what a hero fights with (own skills, passives) in `crates/world/src/lib.rs` |

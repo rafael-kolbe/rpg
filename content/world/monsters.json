@@ -299,6 +299,10 @@
       {
         "item": "antidote",
         "chance": "10%"
+      },
+      {
+        "item": "honey-lozenge",
+        "chance": "6%"
       }
     ],
     "equipmentDrops": [
@@ -841,6 +845,10 @@
           1,
           3
         ]
+      },
+      {
+        "item": "dawnstone",
+        "chance": "10%"
       }
     ],
     "equipmentDrops": [
@@ -1818,6 +1826,10 @@
           1,
           3
         ]
+      },
+      {
+        "item": "dawnstone",
+        "chance": "10%"
       }
     ],
     "equipmentDrops": [
@@ -1970,6 +1982,10 @@
       {
         "id": "steel-cuirass",
         "chance": "3%"
+      },
+      {
+        "id": "sunrise-charm",
+        "chance": "0.5%"
       }
     ]
   },
@@ -2262,6 +2278,10 @@
       {
         "item": "health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "waking-salts",
+        "chance": "5%"
       }
     ],
     "equipmentDrops": [
@@ -3112,6 +3132,10 @@
       {
         "item": "antidote",
         "chance": "10%"
+      },
+      {
+        "item": "twin-tonic",
+        "chance": "4%"
       }
     ],
     "equipmentDrops": [
@@ -3507,6 +3531,10 @@
       {
         "item": "antidote",
         "chance": "10%"
+      },
+      {
+        "item": "cleansing-draught",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -4193,6 +4221,10 @@
       {
         "id": "runed-silk-trousers",
         "chance": "3%"
+      },
+      {
+        "id": "bloodoath-band",
+        "chance": "0.3%"
       }
     ],
     "loot": [
@@ -4498,6 +4530,10 @@
       {
         "id": "runed-silk-hood",
         "chance": "3%"
+      },
+      {
+        "id": "lullaby-mask",
+        "chance": "0.3%"
       }
     ],
     "loot": [
@@ -4886,6 +4922,10 @@
           1,
           3
         ]
+      },
+      {
+        "item": "dawnstone",
+        "chance": "10%"
       }
     ],
     "equipmentDrops": [
@@ -5084,6 +5124,10 @@
           1,
           3
         ]
+      },
+      {
+        "item": "dawnstone",
+        "chance": "10%"
       }
     ],
     "loot": [
@@ -5241,6 +5285,10 @@
           1,
           3
         ]
+      },
+      {
+        "item": "dawnstone",
+        "chance": "10%"
       }
     ],
     "loot": [

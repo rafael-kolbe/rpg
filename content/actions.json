@@ -68,17 +68,17 @@
   "light-health-potion": {
     "category": "item",
     "target": "single_ally",
-    "effect": {"type": "restore_hp", "amount": 80, "upTo": 130}
+    "effect": {"type": "restore_hp", "amount": 200, "upTo": 300}
   },
   "health-potion": {
     "category": "item",
     "target": "single_ally",
-    "effect": {"type": "restore_hp", "amount": 150, "upTo": 250}
+    "effect": {"type": "restore_hp", "amount": 500, "upTo": 700}
   },
   "strong-health-potion": {
     "category": "item",
     "target": "single_ally",
-    "effect": {"type": "restore_hp", "amount": 800, "upTo": 1200}
+    "effect": {"type": "restore_hp", "amount": 1500, "upTo": 2000}
   },
   "light-mana-potion": {
     "category": "item",
@@ -1205,5 +1205,68 @@
     "target": "single_ally",
     "mpCost": 12,
     "effect": {"type": "apply_status", "status": "barrier", "durationTicks": 300}
+  },
+  "twin-tonic": {
+    "category": "item",
+    "target": "single_ally",
+    "effect": {"type": "restore_hp", "amount": 300, "upTo": 400},
+    "also": {"type": "restore_mp", "amount": 30, "upTo": 45}
+  },
+  "waking-salts": {
+    "category": "item",
+    "target": "single_ally",
+    "effect": {"type": "remove_status", "statuses": ["sleep", "paralyze", "stun"]}
+  },
+  "honey-lozenge": {
+    "category": "item",
+    "target": "single_ally",
+    "effect": {"type": "remove_status", "statuses": ["silence", "exhaust"]}
+  },
+  "clear-eye-drops": {
+    "category": "item",
+    "target": "single_ally",
+    "effect": {"type": "remove_status", "statuses": ["blind"]}
+  },
+  "cleansing-draught": {
+    "category": "item",
+    "target": "single_ally",
+    "effect": {"type": "remove_status", "statuses": ["poison", "sleep", "silence", "exhaust", "slow", "paralyze", "blind", "burn", "bleeding", "disease"]}
+  },
+  "quicksilver-draught": {
+    "category": "item",
+    "target": "single_ally",
+    "effect": {"type": "apply_status", "status": "haste", "durationTicks": 300}
+  },
+  "ironbark-salve": {
+    "category": "item",
+    "target": "single_ally",
+    "effect": {"type": "apply_status", "status": "barrier", "durationTicks": 300}
+  },
+  "soothing-salve": {
+    "category": "item",
+    "target": "single_ally",
+    "effect": {"type": "apply_status", "status": "regen", "durationTicks": 450}
+  },
+  "mending-incense": {
+    "category": "item",
+    "target": "all_allies",
+    "effect": {"type": "restore_hp", "amount": 250, "upTo": 350}
+  },
+  "dawnstone": {
+    "category": "item",
+    "target": "single_ally",
+    "effect": {"type": "revive", "hpPercent": 60}
+  },
+  "jolt": {
+    "category": "technic",
+    "target": "single_enemy",
+    "mpCost": 10,
+    "effect": {"type": "apply_status", "status": "stun", "durationTicks": 30, "accuracy": 100}
+  },
+  "rend": {
+    "category": "technic",
+    "target": "single_enemy",
+    "mpCost": 8,
+    "effect": {"type": "apply_status", "status": "bleeding", "durationTicks": 300, "accuracy": 100}
   }
 }

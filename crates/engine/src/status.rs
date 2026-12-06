@@ -439,6 +439,24 @@ pub enum Passive {
         /// Percent off.
         percent: u8,
     },
+    /// Damage taken from anyone is higher: the price of a piece that gives
+    /// much.
+    Frailty {
+        /// Percent.
+        percent: u8,
+    },
+    /// After each of its own actions, a chance to fall into a status itself
+    /// (a cursed piece: a mask that lulls its wearer to sleep).
+    Misfortune {
+        /// The status.
+        status: StatusKind,
+        /// Chance.
+        percent: u8,
+        /// How long it lasts.
+        duration_ticks: u16,
+    },
+    /// Revived, it comes back with full HP and MP.
+    FullRevival,
     /// Knocking out a foe restores some of its HP and MP.
     Triumph {
         /// HP, percent of its max HP.

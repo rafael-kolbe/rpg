@@ -499,6 +499,43 @@ item-strong-mana-potion = Strong Mana Potion
 action-revival-stone = Revival Stone
     .description = Brings back a knocked-out ally with { $percent }% of its HP.
 item-revival-stone = Revival Stone
+action-twin-tonic = Twin Tonic
+    .description = Restores { $amount }~{ $upTo } HP and { $alsoAmount }~{ $alsoUpTo } MP to one ally.
+item-twin-tonic = Twin Tonic
+action-mending-incense = Mending Incense
+    .description = Restores { $amount }~{ $upTo } HP to every ally.
+item-mending-incense = Mending Incense
+action-waking-salts = Waking Salts
+    .description = Rouses one ally from sleep, paralysis or a stun.
+item-waking-salts = Waking Salts
+action-honey-lozenge = Honey Lozenge
+    .description = Cures one ally of silence and exhaustion.
+item-honey-lozenge = Honey Lozenge
+action-clear-eye-drops = Clear-Eye Drops
+    .description = Cures one ally of blindness.
+item-clear-eye-drops = Clear-Eye Drops
+action-cleansing-draught = Cleansing Draught
+    .description = Cures one ally of every lingering ailment.
+item-cleansing-draught = Cleansing Draught
+action-soothing-salve = Soothing Salve
+    .description = One ally recovers HP little by little for { $seconds } s.
+item-soothing-salve = Soothing Salve
+action-ironbark-salve = Ironbark Salve
+    .description = One ally takes half the physical damage for { $seconds } s.
+item-ironbark-salve = Ironbark Salve
+action-quicksilver-draught = Quicksilver Draught
+    .description = One ally's ATB fills twice as fast for { $seconds } s.
+item-quicksilver-draught = Quicksilver Draught
+action-dawnstone = Dawnstone
+    .description = Brings back a knocked-out ally with { $percent }% of its HP.
+item-dawnstone = Dawnstone
+
+## Effects set off by gear
+
+action-jolt = Jolt
+    .description = Stuns one foe for a moment.
+action-rend = Rend
+    .description = Makes one foe bleed for { $seconds } s.
 
 ## Equipment
 
@@ -774,6 +811,9 @@ equipment-lucky-charm = Lucky Charm
 equipment-guard-ring = Guard Ring
 equipment-ward-amulet = Ward Amulet
 equipment-water-amulet = Water Amulet
+equipment-lullaby-mask = Lullaby Mask
+equipment-bloodoath-band = Bloodoath Band
+equipment-sunrise-charm = Sunrise Charm
 equipment-flame-ring = Flame Ring
 equipment-ember-blade = Ember Blade
 equipment-galeheart-bow = Galeheart Bow

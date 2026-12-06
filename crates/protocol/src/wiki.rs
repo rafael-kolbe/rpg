@@ -401,7 +401,7 @@ pub struct WikiEquipment {
     /// Classes that can use it.
     pub classes: Vec<String>,
     /// Its numbers by name (attack, defense, accuracy…), the non-zero ones.
-    pub stats: BTreeMap<String, u16>,
+    pub stats: BTreeMap<String, i32>,
     /// A weapon's damage against small, medium and large foes, in percent
     /// ([`engine::WeaponKind::sizes`]); none for the rest.
     pub vs_size: Option<[u8; 3]>,
@@ -410,6 +410,8 @@ pub struct WikiEquipment {
     /// What it does in battle (damage against a race, an action set off on
     /// a hit…).
     pub passives: Vec<engine::Passive>,
+    /// What it carves from foes of a race.
+    pub bounties: Vec<world::view::BountyView>,
     /// The set it belongs to, if any.
     pub set: Option<world::view::SetView>,
 }
@@ -560,6 +562,7 @@ impl Wiki {
                 stats: def.stats(),
                 vs_size: def.weapon.map(engine::WeaponKind::sizes),
                 passives: def.bonus.passives.clone(),
+                bounties: world::view::BountyView::of(&def.bonus),
                 set: world::view::SetView::of_piece(world, id),
             })
             .collect();

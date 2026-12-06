@@ -517,14 +517,27 @@ faixa, mais o bônus de Vitality ou Spirit de quem recebe):
 
 | Item | Efeito | Onde |
 | --- | --- | --- |
-| Light Health Potion | +80~130 HP | Monstros fracos (frequente), lojas; o Tauryen começa com 8 |
-| Health Potion | +150~250 HP | Monstros (pouco frequente), lojas |
-| Strong Health Potion | +800~1200 HP | Chefes (frequente), alguns monstros fortes (raro) |
+| Light Health Potion | +200~300 HP | Monstros fracos (frequente), lojas; o Tauryen começa com 8 |
+| Health Potion | +500~700 HP | Monstros (pouco frequente), lojas |
+| Strong Health Potion | +1500~2000 HP | Chefes (frequente), alguns monstros fortes (raro) |
 | Light Mana Potion | +20~30 MP | Monstros fracos, lojas; o Tauryen começa com 4 |
 | Mana Potion | +40~70 MP | Monstros (raro), lojas |
 | Strong Mana Potion | +120~190 MP | Chefes |
 | Antidote | Cura Veneno | Monstros venenosos, lojas |
 | Revival Stone | Revive com 15% do HP | Chefes, lojas |
+| Twin Tonic | +300~400 HP e +30~45 MP | Lojas, sapos gigantes |
+| Mending Incense | +250~350 HP em toda a party | Lojas |
+| Waking Salts | Cura Sono, Paralisia e Atordoamento | Lojas, morcegos |
+| Honey Lozenge | Cura Silêncio e Exaustão | Lojas, xamãs goblins |
+| Clear-Eye Drops | Cura Cegueira | Lojas |
+| Cleansing Draught | Cura todos os males persistentes | Lojas, víboras (raro) |
+| Soothing Salve | Regen por 45 s | Lojas |
+| Ironbark Salve | Barreira por 30 s | Lojas |
+| Quicksilver Draught | Pressa por 30 s | Lojas |
+| Dawnstone | Revive com 60% do HP | Chefes (10%) |
+
+As poções de HP curam na escala do HP dos heróis: a leve dá ~40% de um
+guerreiro no nível 1 e ~20% no 10; a média, ~45% no 10; a forte, ~75% no 17.
 
 As **Healing Pills** continuam: são item de missão (o Grosk as usa e a
 história as entrega). A **Revival Stone** traz o aliado de volta com o MP que
@@ -1698,7 +1711,23 @@ pés** (armadura), **capa** e **acessório**.
     parte do dano corpo a corpo); **economia** de MP; **triunfo** (derrubar
     um inimigo devolve parte do HP/MP);
   - as passivas da Mastery Tree também servem (chance de status, proteção
-    de elemento…).
+    de elemento, status mais forte, cura recebida, eco, contra-ataque…);
+  - **buff ao bater:** o lançar-ao-atacar com uma ação amiga cai em quem
+    bate (Grito de Batalha, Pressa, Passo Leve, Mira Firme, 4–6%);
+  - **revide de status:** o lançar-ao-ser-atingido com uma ação hostil cai
+    em quem bateu (Sangramento, Lentidão, Cegueira, 6–8%). Duas ações só de
+    status existem para isso: **Solavanco** (atordoa) e **Dilacerar**
+    (sangramento); disparadas pelo equipamento, não gastam MP;
+  - **peça com custo:** um atributo negativo (−3 de Agility), **Fragilidade**
+    (recebe +10% de dano de qualquer um) ou **Infortúnio** (chance de cair
+    num status depois de cada ação: a Máscara de Ninar faz dormir);
+  - **Volta Inteiro:** revivido, volta com HP e MP cheios (Amuleto do
+    Alvorecer);
+  - **saque por raça** (`bounties`): cada inimigo da raça derrotado tem a
+    chance de deixar um item a mais (a Lança de Javali tira Poções Leves de
+    Feras; o Malho-Lanterna, Pedras da Revivência de mortos-vivos). Conta o
+    equipamento de toda a party.
+  - Toda peça Rare ou Epic tem pelo menos um efeito além de números.
 - **Sets** (`content/world/sets.json`), a partir da faixa 15: peças
   semi-raras (cada uma com +2 num atributo) que, **todas vestidas**, dão o
   bônus do set. Faixa 15: **Guarda-Carneiro** (metal: Vitality +8, HP +10%,

@@ -344,13 +344,25 @@ impl BattleState {
 
 /// The numbers an action's description shows: its effect's, then its second
 /// effect's for what the first lacks (a strike that also paralyzes shows how
-/// long the paralysis lasts).
+/// long the paralysis lasts); what both have, the second shows as
+/// `also<Name>` (a tonic's MP beside its HP: `alsoAmount`, `alsoUpTo`).
 pub(crate) fn numbers_of_action(def: &engine::ActionDef) -> BTreeMap<String, u32> {
     let own_side = def.target.on_own_side();
     let mut numbers = numbers_of(&def.effect, own_side);
     if let Some(also) = def.also.as_deref() {
+        let own: Vec<String> = numbers.keys().cloned().collect();
         for (name, value) in numbers_of(also, own_side) {
-            numbers.entry(name).or_insert(value);
+            numbers.entry(name.clone()).or_insert(value);
+            if own.contains(&name) {
+                let mut chars = name.chars();
+                let capital: String = chars
+                    .next()
+                    .map(|c| c.to_ascii_uppercase())
+                    .into_iter()
+                    .chain(chars)
+                    .collect();
+                numbers.insert(format!("also{capital}"), value);
+            }
         }
     }
     let mut put = |name: &str, value: u32| {
@@ -524,6 +536,23 @@ mod tests {
                 ("targets".to_owned(), 1),
             ])
         );
+    }
+
+    #[test]
+    fn a_second_effect_shows_what_both_have_as_also() {
+        let tonic: engine::ActionDef = serde_json::from_str(
+            r#"{"category": "item", "target": "single_ally",
+                "effect": {"type": "restore_hp", "amount": 300, "upTo": 400},
+                "also": {"type": "restore_mp", "amount": 30, "upTo": 45}}"#,
+        )
+        .unwrap();
+
+        let numbers = numbers_of_action(&tonic);
+
+        assert_eq!(numbers["amount"], 300);
+        assert_eq!(numbers["upTo"], 400);
+        assert_eq!(numbers["alsoAmount"], 30);
+        assert_eq!(numbers["alsoUpTo"], 45);
     }
 
     #[test]

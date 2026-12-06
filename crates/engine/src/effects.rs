@@ -372,17 +372,7 @@ impl Battle {
                 // A spent spirit does not come back in this battle.
                 events.push(BattleEvent::Missed { target });
             }
-            Effect::Revive { hp_percent } => {
-                let combatant = self.combatant_mut(target);
-                let hp = u64::from(combatant.stats.max_hp) * u64::from(*hp_percent) / 100;
-                combatant.hp = saturating_u32(hp).max(1);
-                combatant.devoured = false;
-                combatant.reset_turn();
-                events.push(BattleEvent::Revived {
-                    target,
-                    hp: combatant.hp,
-                });
-            }
+            Effect::Revive { hp_percent } => self.revive(target, *hp_percent, events),
             Effect::ApplyStatus { .. } | Effect::ApplyRandomStatuses { .. } => {
                 self.bring_status(actor, target, effect, delivery, events);
             }
@@ -1163,6 +1153,10 @@ impl Battle {
         }
         bonus += i64::from(user.potency(StatusKind::SteadyAim));
         bonus += i64::from(defender.potency(StatusKind::Studied));
+        bonus += i64::from(defender.passive_sum(|p| match p {
+            Passive::Frailty { percent } => Some(*percent),
+            _ => None,
+        }));
         if let Some(aura) = user.status(StatusKind::ElementAura)
             && let (Some(e), Some(of)) = (element, aura.element)
             && (e == of || e.kin() == Some(of))
@@ -1549,6 +1543,28 @@ impl Battle {
         }
     }
 
+    /// Brings `target` back with `hp_percent` of its max HP; one with a Full
+    /// Revival comes back whole, MP too.
+    fn revive(&mut self, target: CombatantId, hp_percent: u8, events: &mut Vec<BattleEvent>) {
+        let combatant = self.combatant_mut(target);
+        let whole = combatant
+            .passives
+            .iter()
+            .any(|p| matches!(p, Passive::FullRevival));
+        let hp_percent = if whole { 100 } else { hp_percent };
+        let hp = u64::from(combatant.stats.max_hp) * u64::from(hp_percent) / 100;
+        combatant.hp = saturating_u32(hp).max(1);
+        if whole {
+            combatant.mp = combatant.stats.max_mp;
+        }
+        combatant.devoured = false;
+        combatant.reset_turn();
+        events.push(BattleEvent::Revived {
+            target,
+            hp: combatant.hp,
+        });
+    }
+
     /// A Drain gives back a share of the physical damage `actor` dealt as
     /// HP and MP.
     fn drain(&mut self, actor: CombatantId, dealt: u32, events: &mut Vec<BattleEvent>) {
@@ -1923,6 +1939,37 @@ mod tests {
             dealt.map(|d| (u64::from(d) / 2).max(1))
         );
         assert!(battle.combatant(HERO).unwrap().hp < before);
+    }
+
+    #[test]
+    fn a_frail_target_takes_more_from_anyone() {
+        let mut battle = battle();
+        let plain = battle.damage_bonus(HERO, WOLF, true, None);
+        battle.combatant_mut(WOLF).passives = vec![Passive::Frailty { percent: 15 }];
+
+        assert_eq!(battle.damage_bonus(HERO, WOLF, true, None), plain + 15);
+        assert_eq!(battle.damage_bonus(HERO, WOLF, false, None), plain + 15);
+    }
+
+    #[test]
+    fn a_full_revival_brings_back_all_hp_and_mp() {
+        let mut battle = battle();
+        let mut events = Vec::new();
+        battle.knock_out(WOLF, &mut events);
+        battle.combatant_mut(WOLF).mp = 0;
+        battle.combatant_mut(WOLF).passives = vec![Passive::FullRevival];
+
+        battle.apply_effect(
+            HERO,
+            WOLF,
+            &Effect::Revive { hp_percent: 25 },
+            Delivery::default(),
+            &mut events,
+        );
+
+        let wolf = battle.combatant(WOLF).unwrap();
+        assert_eq!(wolf.hp, wolf.stats.max_hp);
+        assert_eq!(wolf.mp, wolf.stats.max_mp);
     }
 
     #[test]

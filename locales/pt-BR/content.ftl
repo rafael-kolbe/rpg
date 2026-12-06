@@ -499,6 +499,43 @@ item-strong-mana-potion = Poção de Mana Forte
 action-revival-stone = Pedra da Revivência
     .description = Traz de volta um aliado nocauteado com { $percent }% do HP.
 item-revival-stone = Pedra da Revivência
+action-twin-tonic = Tônico Duplo
+    .description = Recupera { $amount }~{ $upTo } de HP e { $alsoAmount }~{ $alsoUpTo } de MP de um aliado.
+item-twin-tonic = Tônico Duplo
+action-mending-incense = Incenso Restaurador
+    .description = Recupera { $amount }~{ $upTo } de HP de todos os aliados.
+item-mending-incense = Incenso Restaurador
+action-waking-salts = Sais Despertadores
+    .description = Tira um aliado do sono, da paralisia ou do atordoamento.
+item-waking-salts = Sais Despertadores
+action-honey-lozenge = Pastilha de Mel
+    .description = Cura um aliado do silêncio e da exaustão.
+item-honey-lozenge = Pastilha de Mel
+action-clear-eye-drops = Colírio Límpido
+    .description = Cura um aliado da cegueira.
+item-clear-eye-drops = Colírio Límpido
+action-cleansing-draught = Tônico Purificador
+    .description = Cura um aliado de todos os males persistentes.
+item-cleansing-draught = Tônico Purificador
+action-soothing-salve = Unguento Calmante
+    .description = Um aliado recupera HP aos poucos por { $seconds } s.
+item-soothing-salve = Unguento Calmante
+action-ironbark-salve = Unguento Casca-de-Ferro
+    .description = Um aliado sofre metade do dano físico por { $seconds } s.
+item-ironbark-salve = Unguento Casca-de-Ferro
+action-quicksilver-draught = Tônico Ligeiro
+    .description = O ATB de um aliado enche duas vezes mais rápido por { $seconds } s.
+item-quicksilver-draught = Tônico Ligeiro
+action-dawnstone = Pedra da Aurora
+    .description = Traz de volta um aliado nocauteado com { $percent }% do HP.
+item-dawnstone = Pedra da Aurora
+
+## Effects set off by gear
+
+action-jolt = Solavanco
+    .description = Atordoa um inimigo por um instante.
+action-rend = Dilacerar
+    .description = Faz um inimigo sangrar por { $seconds } s.
 
 ## Equipment
 
@@ -774,6 +811,9 @@ equipment-lucky-charm = Amuleto da Sorte
 equipment-guard-ring = Anel da Guarda
 equipment-ward-amulet = Amuleto Protetor
 equipment-water-amulet = Amuleto da Água
+equipment-lullaby-mask = Máscara de Ninar
+equipment-bloodoath-band = Bracelete do Pacto de Sangue
+equipment-sunrise-charm = Amuleto do Alvorecer
 equipment-flame-ring = Anel da Chama
 equipment-ember-blade = Lâmina Ardente
 equipment-galeheart-bow = Arco Coração-do-Vento

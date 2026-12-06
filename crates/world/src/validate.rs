@@ -734,7 +734,8 @@ impl Checker<'_> {
         }
     }
 
-    /// Each set has two pieces or more, all known, none in another set.
+    /// Each set has two pieces or more, all known, none in another set; what
+    /// it sets off and carves from foes exists.
     fn sets(&mut self) {
         let mut seen: BTreeMap<&EquipmentId, &SetId> = BTreeMap::new();
         for (id, set) in &self.world.map.sets {
@@ -751,6 +752,14 @@ impl Checker<'_> {
                 }
             }
             self.passive_actions(&owner, &set.bonus.passives);
+            self.bounties(&owner, &set.bonus.bounties);
+        }
+    }
+
+    /// The items a piece carves from foes exist.
+    fn bounties(&mut self, owner: &str, bounties: &[crate::def::Bounty]) {
+        for bounty in bounties {
+            self.item(owner, &bounty.item);
         }
     }
 
@@ -768,7 +777,8 @@ impl Checker<'_> {
 
     /// Each piece is of the kind its slot takes, at a level a hero reaches,
     /// and some monster drops it; a weapon has some Atk and some M.Atk
-    /// (every weapon serves both builds, if only a little).
+    /// (every weapon serves both builds, if only a little); what it sets off
+    /// and carves from foes exists.
     fn equipment(&mut self) {
         let dropped: std::collections::BTreeSet<&EquipmentId> = self
             .world
@@ -793,6 +803,7 @@ impl Checker<'_> {
                 self.report(format!("equipment `{id}`: not of the kind its slot takes"));
             }
             self.passive_actions(&format!("equipment `{id}`"), &piece.bonus.passives);
+            self.bounties(&format!("equipment `{id}`"), &piece.bonus.bounties);
             if piece.weapon.is_some() && (piece.attack == 0 || piece.magic_attack == 0) {
                 self.report(format!(
                     "equipment `{id}`: a weapon needs both attack and magicAttack"

@@ -14,7 +14,7 @@ use crate::ids::{ActionId, CombatantId, ItemId, Side};
 use crate::record::{PlayerInput, RecordedInput};
 use crate::rng::Rng;
 use crate::setup::{BattleSetup, CombatantSetup, Opening, SetupError};
-use crate::status::{ActiveStatus, COVER_PERCENT, StatusKind};
+use crate::status::{ActiveStatus, COVER_PERCENT, Passive, StatusKind};
 
 /// Who chooses the party's commands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -862,7 +862,7 @@ impl Battle {
     fn thrifty(&self, actor: CombatantId, cost: u16) -> u16 {
         let off = self.combatant(actor).map_or(0, |c| {
             c.passive_sum(|p| match p {
-                crate::status::Passive::Thrift { percent } => Some(*percent),
+                Passive::Thrift { percent } => Some(*percent),
                 _ => None,
             })
         });
@@ -878,7 +878,7 @@ impl Battle {
     fn channeled(&mut self, actor: CombatantId, cost: u16) -> u16 {
         let chance = self.combatant(actor).map_or(0, |c| {
             c.passive_sum(|p| match p {
-                crate::status::Passive::Channel { percent } => Some(*percent),
+                Passive::Channel { percent } => Some(*percent),
                 _ => None,
             })
         });
@@ -1184,6 +1184,30 @@ impl Battle {
             mp_spent,
         });
         self.deliver(actor, &def, targets, events);
+        self.misfortune(actor, events);
+    }
+
+    /// After `actor`'s action, each Misfortune it wears rolls to put its
+    /// status on it.
+    fn misfortune(&mut self, actor: CombatantId, events: &mut Vec<BattleEvent>) {
+        let rolls: Vec<(StatusKind, u8, u16)> = self.combatants[usize::from(actor.0)]
+            .passives
+            .iter()
+            .filter_map(|p| match p {
+                Passive::Misfortune {
+                    status,
+                    percent,
+                    duration_ticks,
+                } => Some((*status, *percent, *duration_ticks)),
+                _ => None,
+            })
+            .collect();
+        for (status, percent, ticks) in rolls {
+            let standing = self.combatant(actor).is_some_and(|c| !c.is_out());
+            if standing && self.rng.chance_percent(percent) {
+                self.apply_status(actor, status, Some(ticks), events);
+            }
+        }
     }
 
     /// An action reaching its targets: every blow on each, then a spell's
@@ -1443,9 +1467,9 @@ mod tests {
     fn thrift_cuts_the_mp_cost_down_to_a_tenth_and_never_to_nothing() {
         let setup = catalog_setup(vec![fighter("hero")], vec![fighter("wolf")]);
         let mut battle = Battle::new(setup, 1, PartyControl::Player).unwrap();
-        battle.combatant_mut(HERO).passives = vec![crate::status::Passive::Thrift { percent: 50 }];
+        battle.combatant_mut(HERO).passives = vec![Passive::Thrift { percent: 50 }];
         assert_eq!(battle.thrifty(HERO, 10), 5);
-        battle.combatant_mut(HERO).passives = vec![crate::status::Passive::Thrift { percent: 99 }];
+        battle.combatant_mut(HERO).passives = vec![Passive::Thrift { percent: 99 }];
         assert_eq!(battle.thrifty(HERO, 100), 10);
         assert_eq!(battle.thrifty(HERO, 1), 1);
         assert_eq!(battle.thrifty(WOLF, 7), 7);
@@ -1455,8 +1479,7 @@ mod tests {
     fn channel_pays_half_the_mp_rounded_up_at_its_chance() {
         let mut battle = player_battle(1);
         assert_eq!(battle.channeled(HERO, 15), 15);
-        battle.combatant_mut(HERO).passives =
-            vec![crate::status::Passive::Channel { percent: 100 }];
+        battle.combatant_mut(HERO).passives = vec![Passive::Channel { percent: 100 }];
         assert_eq!(battle.channeled(HERO, 15), 8);
         assert_eq!(battle.channeled(HERO, 10), 5);
     }
@@ -1747,6 +1770,34 @@ mod tests {
     }
 
     #[test]
+    fn a_misfortune_puts_its_status_on_the_wearer_after_its_action() {
+        let mut battle = player_battle(1);
+        battle.combatant_mut(HERO).passives = vec![Passive::Misfortune {
+            status: StatusKind::Sleep,
+            percent: 100,
+            duration_ticks: 30,
+        }];
+        let mut events = Vec::new();
+        battle
+            .perform(HERO, &CommandKind::Attack, Some(WOLF), &mut events)
+            .unwrap();
+        battle.run_queue(&mut events);
+
+        assert!(
+            battle
+                .combatant(HERO)
+                .unwrap()
+                .has_status(StatusKind::Sleep)
+        );
+        assert!(
+            !battle
+                .combatant(WOLF)
+                .unwrap()
+                .has_status(StatusKind::Sleep)
+        );
+    }
+
+    #[test]
     fn a_knockout_cancels_queued_actions_and_returns_items() {
         let mut battle = player_battle(1);
         let potion = ItemId::new("potion");
@@ -1849,7 +1900,7 @@ mod tests {
     #[test]
     fn guard_halves_some_physical_hits() {
         let mut hero = fighter("hero");
-        hero.passives = vec![crate::Passive::Guard { percent: 15 }];
+        hero.passives = vec![Passive::Guard { percent: 15 }];
         hero.stats.max_hp = 9999;
         let setup = catalog_setup(vec![hero], vec![fighter("wolf")]);
         let mut battle = Battle::new(setup, 9, PartyControl::Player).unwrap();

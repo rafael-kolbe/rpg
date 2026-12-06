@@ -15,6 +15,7 @@ const piece = (slot: Slot): PieceView => ({
   armor: null,
   shield: null,
   passives: [],
+  bounties: [],
   set: null,
 })
 

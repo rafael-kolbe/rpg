@@ -151,7 +151,23 @@ percent: number, } | { "type": "thrift",
 /**
  * Percent off.
  */
-percent: number, } | { "type": "triumph", 
+percent: number, } | { "type": "frailty", 
+/**
+ * Percent.
+ */
+percent: number, } | { "type": "misfortune", 
+/**
+ * The status.
+ */
+status: StatusKind, 
+/**
+ * Chance.
+ */
+percent: number, 
+/**
+ * How long it lasts.
+ */
+durationTicks: number, } | { "type": "full_revival" } | { "type": "triumph", 
 /**
  * HP, percent of its max HP.
  */

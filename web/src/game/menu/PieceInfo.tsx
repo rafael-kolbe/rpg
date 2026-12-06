@@ -10,7 +10,7 @@ import { statValue } from './stat-text.ts'
  */
 export function PieceInfo({ piece }: { piece: PieceView }) {
   const { t } = useTranslation()
-  const shown = PIECE_STATS.filter((name) => (piece.stats[name] ?? 0) > 0)
+  const shown = PIECE_STATS.filter((name) => (piece.stats[name] ?? 0) !== 0)
   return (
     <div className="piece-info" data-testid="piece-info">
       <p className="menu-screen__hint">
@@ -37,7 +37,7 @@ export function PieceInfo({ piece }: { piece: PieceView }) {
           </dl>
         </>
       )}
-      <GearEffects passives={piece.passives} set={piece.set} />
+      <GearEffects piece={piece} />
     </div>
   )
 }
