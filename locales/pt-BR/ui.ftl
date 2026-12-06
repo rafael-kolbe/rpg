@@ -973,36 +973,51 @@ ui-calc-problem-skill_does_not_fit = A habilidade não está na build, ou não s
 ui-calc-problem-no_damage = Essa habilidade não causa dano.
 
 # Gear effects (engine passives) and races
-ui-passive-guard = { $percent }% de chance de reduzir à metade um golpe físico
-ui-passive-size_reading = Penalidade de tamanho { $points } pontos menor
-ui-passive-counterattack = { $percent }% de chance de contra-atacar
+ui-passive-guard = Chance de Guarda +{ $percent }%
+ui-passive-size_reading = Penalidade de Tamanho −{ $points }
+ui-passive-counterattack = Chance de Contra-ataque +{ $percent }%
 ui-passive-toughness = Defesa +{ $defense }%, Defesa Mágica +{ $magicDefense }%
-ui-passive-element_ward = Dano de { $element } recebido −{ $percent }%
-ui-passive-status_chance = Status pegam +{ $percent }%
-ui-passive-status_resist = Status hostis pegam −{ $percent }%
-ui-passive-damage_vs_afflicted = +{ $percent }% de dano em inimigo afetado
-ui-passive-damage_vs_element = +{ $percent }% de dano em inimigos de { $element }
-ui-passive-heal_received = +{ $percent }% de cura recebida
-ui-passive-protective_aura = Aliados recebem −{ $percent }% de dano
-ui-passive-martyrdom = Abaixo de metade do HP, defesas +{ $percent }%
-ui-passive-echo_chance = Magias ecoam +{ $percent }%
-ui-passive-status_boost = { $status } age { $percent }% mais forte
-ui-passive-damage_vs_race = +{ $percent }% de dano em { $race }
-ui-passive-damage_vs_size = +{ $percent }% de dano em inimigos de tamanho { $size }
-ui-passive-damage_vs_boss = +{ $percent }% de dano em chefes
-ui-passive-race_ward = Dano de { $race } −{ $percent }%
-ui-passive-ranged_ward = Dano à distância −{ $percent }%
-ui-passive-auto_cast = { $percent }% de chance de lançar { $action } ao atacar
-ui-passive-cast_when_hit = { $percent }% de chance de lançar { $action } ao ser atingido
-ui-passive-drain = Drena { $hp }% do dano físico em HP, { $mp }% em MP
-ui-passive-thorns = Devolve { $percent }% do dano corpo a corpo
+ui-passive-element_ward = Dano de { $element } Recebido −{ $percent }%
+ui-passive-status_chance = Chance de Status +{ $percent }%
+ui-passive-status_resist = Resistência a Status +{ $percent }%
+ui-passive-damage_vs_afflicted = Dano em Inimigos Afetados +{ $percent }%
+ui-passive-damage_vs_element = Dano em Inimigos de { $element } +{ $percent }%
+ui-passive-heal_received = Cura Recebida +{ $percent }%
+ui-passive-protective_aura = Dano Recebido pelos Aliados −{ $percent }%
+ui-passive-martyrdom = Defesas Abaixo de Metade do HP +{ $percent }%
+ui-passive-echo_chance = Chance de Eco +{ $percent }%
+ui-passive-status_boost = { $kind ->
+        [burn] Dano de { $status } +{ $percent }%
+       *[other] Dano em Inimigos com { $status } +{ $percent }%
+    }
+ui-passive-damage_vs_race = Dano em { $race } +{ $percent }%
+ui-passive-damage_vs_size = Dano em Inimigos de Tamanho { $size } +{ $percent }%
+ui-passive-damage_vs_boss = Dano em Chefes +{ $percent }%
+ui-passive-race_ward = Dano Recebido de { $race } −{ $percent }%
+ui-passive-ranged_ward = Dano à Distância Recebido −{ $percent }%
+ui-passive-auto_cast = Lança { $action } ao Atacar ({ $percent }%)
+ui-passive-cast_when_hit = Lança { $action } ao Ser Atingido ({ $percent }%)
+ui-passive-drain = { $mp ->
+        [0] Dreno de HP { $hp }%
+       *[other] { $hp ->
+            [0] Dreno de MP { $mp }%
+           *[other] Dreno de HP { $hp }%, de MP { $mp }%
+        }
+    }
+ui-passive-thorns = Dano Corpo a Corpo Devolvido { $percent }%
 ui-passive-thrift = Custo de MP −{ $percent }%
-ui-passive-channel = { $percent }% de chance de pagar metade do MP
-ui-passive-triumph = Derrubar um inimigo recupera { $hp }% de HP, { $mp }% de MP
-ui-passive-frailty = Dano recebido +{ $percent }%
-ui-passive-misfortune = { $percent }% de chance de cair em { $status } após cada ação
-ui-passive-full_revival = Revive com HP e MP cheios
-ui-bounty = { $race } podem deixar { $item } ({ $chance })
+ui-passive-channel = Chance de Metade do MP { $percent }%
+ui-passive-triumph = { $mp ->
+        [0] HP por Derrubada { $hp }%
+       *[other] { $hp ->
+            [0] MP por Derrubada { $mp }%
+           *[other] HP por Derrubada { $hp }%, MP { $mp }%
+        }
+    }
+ui-passive-frailty = Dano Recebido +{ $percent }%
+ui-passive-misfortune = Cai em { $status } ao Agir ({ $percent }%)
+ui-passive-full_revival = Revive com HP e MP Cheios
+ui-bounty = { $item } de { $race } ({ $chance })
 race-humanoid = Humanoides
 race-beast = Feras
 race-winged_beast = Feras Aladas

@@ -970,36 +970,51 @@ ui-calc-problem-skill_does_not_fit = The skill is not in the build, or does not 
 ui-calc-problem-no_damage = This skill deals no damage.
 
 # Gear effects (engine passives) and races
-ui-passive-guard = { $percent }% chance to halve a physical hit
-ui-passive-size_reading = Size penalty { $points } points smaller
-ui-passive-counterattack = { $percent }% chance to strike back
+ui-passive-guard = Guard Chance +{ $percent }%
+ui-passive-size_reading = Size Penalty −{ $points }
+ui-passive-counterattack = Counterattack Chance +{ $percent }%
 ui-passive-toughness = Defense +{ $defense }%, Magic Defense +{ $magicDefense }%
-ui-passive-element_ward = { $element } damage taken −{ $percent }%
-ui-passive-status_chance = Statuses take hold +{ $percent }%
-ui-passive-status_resist = Hostile statuses take hold −{ $percent }%
-ui-passive-damage_vs_afflicted = +{ $percent }% damage on an afflicted foe
-ui-passive-damage_vs_element = +{ $percent }% damage on { $element } foes
-ui-passive-heal_received = +{ $percent }% healing received
-ui-passive-protective_aura = Allies take −{ $percent }% damage
-ui-passive-martyrdom = Below half HP, defenses +{ $percent }%
-ui-passive-echo_chance = Spells echo +{ $percent }%
-ui-passive-status_boost = { $status } works { $percent }% harder
-ui-passive-damage_vs_race = +{ $percent }% damage on { $race }
-ui-passive-damage_vs_size = +{ $percent }% damage on { $size } foes
-ui-passive-damage_vs_boss = +{ $percent }% damage on bosses
-ui-passive-race_ward = Damage from { $race } −{ $percent }%
-ui-passive-ranged_ward = Damage from afar −{ $percent }%
-ui-passive-auto_cast = { $percent }% chance to cast { $action } when attacking
-ui-passive-cast_when_hit = { $percent }% chance to cast { $action } when hit
-ui-passive-drain = Drains { $hp }% of physical damage as HP, { $mp }% as MP
-ui-passive-thorns = Returns { $percent }% of close-range damage
-ui-passive-thrift = MP costs −{ $percent }%
-ui-passive-channel = { $percent }% chance to pay half the MP
-ui-passive-triumph = A foe knocked out restores { $hp }% HP, { $mp }% MP
-ui-passive-frailty = Damage taken +{ $percent }%
-ui-passive-misfortune = { $percent }% chance to fall into { $status } after each action
-ui-passive-full_revival = Revived with full HP and MP
-ui-bounty = { $race } may leave { $item } ({ $chance })
+ui-passive-element_ward = { $element } Damage Taken −{ $percent }%
+ui-passive-status_chance = Status Chance +{ $percent }%
+ui-passive-status_resist = Status Resistance +{ $percent }%
+ui-passive-damage_vs_afflicted = Damage on Afflicted Foes +{ $percent }%
+ui-passive-damage_vs_element = Damage on { $element } Foes +{ $percent }%
+ui-passive-heal_received = Healing Received +{ $percent }%
+ui-passive-protective_aura = Allies' Damage Taken −{ $percent }%
+ui-passive-martyrdom = Defenses Below Half HP +{ $percent }%
+ui-passive-echo_chance = Echo Chance +{ $percent }%
+ui-passive-status_boost = { $kind ->
+        [burn] { $status } Damage +{ $percent }%
+       *[other] Damage on Foes with { $status } +{ $percent }%
+    }
+ui-passive-damage_vs_race = Damage on { $race } +{ $percent }%
+ui-passive-damage_vs_size = Damage on { $size } Foes +{ $percent }%
+ui-passive-damage_vs_boss = Damage on Bosses +{ $percent }%
+ui-passive-race_ward = Damage Taken from { $race } −{ $percent }%
+ui-passive-ranged_ward = Ranged Damage Taken −{ $percent }%
+ui-passive-auto_cast = Casts { $action } When Attacking ({ $percent }%)
+ui-passive-cast_when_hit = Casts { $action } When Hit ({ $percent }%)
+ui-passive-drain = { $mp ->
+        [0] HP Drain { $hp }%
+       *[other] { $hp ->
+            [0] MP Drain { $mp }%
+           *[other] HP Drain { $hp }%, MP Drain { $mp }%
+        }
+    }
+ui-passive-thorns = Melee Damage Returned { $percent }%
+ui-passive-thrift = MP Cost −{ $percent }%
+ui-passive-channel = Half MP Cost Chance { $percent }%
+ui-passive-triumph = { $mp ->
+        [0] HP per Knockout { $hp }%
+       *[other] { $hp ->
+            [0] MP per Knockout { $mp }%
+           *[other] HP per Knockout { $hp }%, MP { $mp }%
+        }
+    }
+ui-passive-frailty = Damage Taken +{ $percent }%
+ui-passive-misfortune = Falls into { $status } After Acting ({ $percent }%)
+ui-passive-full_revival = Revived with Full HP and MP
+ui-bounty = { $item } from { $race } ({ $chance })
 race-humanoid = Humanoids
 race-beast = Beasts
 race-winged_beast = Winged Beasts

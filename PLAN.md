@@ -1711,7 +1711,12 @@ pés** (armadura), **capa** e **acessório**.
     parte do dano corpo a corpo); **economia** de MP; **triunfo** (derrubar
     um inimigo devolve parte do HP/MP);
   - as passivas da Mastery Tree também servem (chance de status, proteção
-    de elemento, status mais forte, cura recebida, eco, contra-ataque…);
+    de elemento, reforço de status, cura recebida, eco, contra-ataque…). O
+    reforço de Queimadura faz a queimadura doer mais; o dos outros status dá
+    mais dano em quem está com aquele status (Veneno, Congelado…);
+  - **textos:** todo efeito se lê como "Nome +X%" ("Burn Damage +15%",
+    "Damage on Beasts +20%"); o que dispara diz o quê e a chance ("Casts Rend
+    When Hit (6%)");
   - **buff ao bater:** o lançar-ao-atacar com uma ação amiga cai em quem
     bate (Grito de Batalha, Pressa, Passo Leve, Mira Firme, 4–6%);
   - **revide de status:** o lançar-ao-ser-atingido com uma ação hostil cai
