@@ -50,7 +50,7 @@
       "x": 560,
       "y": 920,
       "label": "label-river-mouth",
-      "kind": {"type": "path"},
+      "kind": {"type": "chest", "flag": "river-mouth-chest", "items": {"light-health-potion": 3, "light-mana-potion": 2}, "kalds": 100},
       "thoughts": [{"key": "default", "count": 2}]
     },
     "fields": {
@@ -64,7 +64,7 @@
       "x": 130,
       "y": 330,
       "label": "label-old-oak",
-      "kind": {"type": "path"},
+      "kind": {"type": "chest", "flag": "old-oak-chest", "equipment": ["hare-foot-charm"], "kalds": 50},
       "thoughts": [{"key": "first-trip", "count": 2, "when": {"forbids": ["lyra-met"]}}, {"key": "default", "count": 1}]
     },
     "cemetery": {
