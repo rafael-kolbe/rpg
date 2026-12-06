@@ -12,6 +12,7 @@ import { Window } from '../../ui/Window.tsx'
 import { HeroSwitch } from './HeroSwitch.tsx'
 import { GearEffects } from './GearEffects.tsx'
 import { PIECE_STATS, SIZES, SLOTS } from './slots.ts'
+import { statValue } from './stat-text.ts'
 
 /** What taking it off means: no piece, so nothing to compare. */
 const NOTHING = ''
@@ -139,7 +140,10 @@ export function EquipScreen({ party, hero, bag, pieces, onSwitch, onEquip, onBac
                   <div key={name}>
                     <dt>{t(`ui-wiki-stat-${name}`)}</dt>
                     <dd>
-                      {now} → <b className={change > 0 ? 'up' : change < 0 ? 'down' : ''}>{then}</b>
+                      {statValue(name, now)} →{' '}
+                      <b className={change > 0 ? 'up' : change < 0 ? 'down' : ''}>
+                        {statValue(name, then)}
+                      </b>
                     </dd>
                   </div>
                 )

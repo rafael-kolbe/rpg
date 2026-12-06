@@ -10,6 +10,7 @@ import { matchesQuery } from './match-query.ts'
 import { RarityName } from './RarityName.tsx'
 import { SortableTable } from './SortableTable.tsx'
 import { wikiHref } from './wiki-route.ts'
+import { statValue } from '../game/menu/stat-text.ts'
 
 /** One of a piece's numbers (attack, defense…), 0 when it has none. */
 function stat(e: WikiEquipment, name: string): number {
@@ -28,7 +29,7 @@ function statColumn(t: (id: string) => string, name: string) {
     label: t(`ui-wiki-stat-${name}`),
     sortBy: (e: WikiEquipment) => stat(e, name),
     numeric: true,
-    render: (e: WikiEquipment) => stat(e, name) || '—',
+    render: (e: WikiEquipment) => (stat(e, name) ? statValue(name, stat(e, name)) : '—'),
   }
 }
 

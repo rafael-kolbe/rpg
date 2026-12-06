@@ -9,6 +9,7 @@ import { InfoTable } from './InfoTable.tsx'
 import { droppersOf } from './loot.ts'
 import { priceFields } from './price-text.ts'
 import { wikiHref } from './wiki-route.ts'
+import { statValue } from '../game/menu/stat-text.ts'
 
 /** A weapon's first numbers, in the grid's order. */
 const WEAPON_STATS = ['attack', 'magicAttack', 'accuracy']
@@ -34,7 +35,7 @@ export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; who
   const stats: [string, ReactNode][] = [
     ...first.map((stat): [string, ReactNode] => [
       t(`ui-wiki-stat-${stat}`),
-      piece.stats[stat] ?? 0,
+      statValue(stat, piece.stats[stat] ?? 0),
     ]),
     ...(sizes === null
       ? []
@@ -46,7 +47,10 @@ export function EquipmentPage({ id, wiki, whole }: { id: string; wiki: Wiki; who
         ]),
     ...Object.entries(accessory ? {} : piece.stats)
       .filter(([stat]) => !first.includes(stat))
-      .map(([stat, value]): [string, ReactNode] => [t(`ui-wiki-stat-${stat}`), value]),
+      .map(([stat, value]): [string, ReactNode] => [
+        t(`ui-wiki-stat-${stat}`),
+        statValue(stat, value),
+      ]),
   ]
   const slot = t(`ui-wiki-slot-${piece.slot}`)
   // Six fields before the numbers, so a weapon's close in a square.

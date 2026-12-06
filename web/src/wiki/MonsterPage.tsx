@@ -19,6 +19,7 @@ import { dropBandOf } from './rarity.ts'
 import { SortableTable } from './SortableTable.tsx'
 import { TakenCell } from './TakenCell.tsx'
 import { type WikiSection, wikiHref } from './wiki-route.ts'
+import { statValue } from '../game/menu/stat-text.ts'
 
 interface Props {
   monster: WikiMonster
@@ -77,7 +78,7 @@ export function MonsterPage({ monster, wiki, whole }: Props) {
     [t('ui-wiki-col-kalds'), monster.kalds],
     [t('ui-wiki-xp-per-hp'), xpPerHp],
     ...Object.entries({ ...monster.attributes, ...monster.equipment }).map(
-      ([stat, value]): [string, ReactNode] => [t(`ui-wiki-stat-${stat}`), value],
+      ([stat, value]): [string, ReactNode] => [t(`ui-wiki-stat-${stat}`), statValue(stat, value)],
     ),
     [t('ui-wiki-section-immunities'), immunities.length > 0 ? immunities.join(', ') : '—'],
   ]

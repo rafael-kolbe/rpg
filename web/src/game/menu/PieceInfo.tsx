@@ -2,6 +2,7 @@ import type { PieceView } from '../../protocol/generated/PieceView.ts'
 import { useTranslation } from '../../i18n/use-translation.ts'
 import { GearEffects } from './GearEffects.tsx'
 import { PIECE_STATS, SIZES } from './slots.ts'
+import { statValue } from './stat-text.ts'
 
 /**
  * What a piece of equipment is: its slot and level, its numbers and, for a
@@ -19,7 +20,7 @@ export function PieceInfo({ piece }: { piece: PieceView }) {
         {shown.map((name) => (
           <div key={name}>
             <dt>{t(`ui-wiki-stat-${name}`)}</dt>
-            <dd>{piece.stats[name]}</dd>
+            <dd>{statValue(name, piece.stats[name] ?? 0)}</dd>
           </div>
         ))}
       </dl>
