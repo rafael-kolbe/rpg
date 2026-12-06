@@ -31,6 +31,7 @@ const GLYPHS: Record<StatusKind, ReactNode> = {
   haste: <path className="status-icon__line" d="M6.5 7l5 5-5 5M12.5 7l5 5-5 5" />,
   slow: <path className="status-icon__line" d="M7 6h10M7 18h10M8 6l8 12M16 6l-8 12" />,
   barrier: <path d="M12 5.5l6 2v4.5c0 3.5-2.5 5.5-6 6.5-3.5-1-6-3-6-6.5V7.5z" />,
+  well_rested: <path d="M14.5 6a6 6 0 1 0 3.5 9.5A6.5 6.5 0 0 1 14.5 6z" />,
   magic_barrier: (
     <>
       <path d="M12 5.5l6 2v4.5c0 3.5-2.5 5.5-6 6.5-3.5-1-6-3-6-6.5V7.5z" />

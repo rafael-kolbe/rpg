@@ -10,7 +10,7 @@ use engine::ItemId;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use world::def::{EncounterGroup, InstanceDef, NodeDef, NodeKind, Terrain};
-use world::{DialogueId, EquipmentId, InstanceId, MonsterId, Position, QuestId, ToolId, World};
+use world::{DialogueId, EquipmentId, InstanceId, MonsterId, Position, QuestId, World};
 
 /// An instance and its nodes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -69,7 +69,8 @@ pub struct WikiNode {
     pub npc: Option<String>,
     /// How many talks that person has.
     pub talks: u16,
-    /// Missions posted here.
+    /// Missions that may be posted here (the Guild's board draws from
+    /// them).
     pub quests: Vec<QuestId>,
     /// Conversations of the party here, the seen ones only in the player's
     /// wiki.
@@ -150,8 +151,6 @@ pub struct WikiChest {
     pub equipment: Vec<EquipmentId>,
     /// Money.
     pub kalds: u32,
-    /// Tools.
-    pub tools: Vec<ToolId>,
 }
 
 /// Every instance, whole.
@@ -310,25 +309,27 @@ fn node_entry(world: &World, instance: &InstanceDef, id: &str, node: &NodeDef) -
             items,
             equipment,
             kalds,
-            tools,
             ..
         } => {
             entry.chest = Some(WikiChest {
                 items: items.clone(),
                 equipment: equipment.clone(),
                 kalds: *kalds,
-                tools: tools.clone(),
             });
             WikiNodeKind::Chest
         }
-        NodeKind::Npc {
-            name,
-            talks,
-            quests,
-        } => {
+        NodeKind::Npc { name, talks, board } => {
             entry.npc = Some(name.clone());
             entry.talks = count(talks.len());
-            entry.quests.clone_from(quests);
+            if *board {
+                entry.quests = world
+                    .map
+                    .quests
+                    .iter()
+                    .filter(|(_, def)| def.board)
+                    .map(|(id, _)| id.clone())
+                    .collect();
+            }
             WikiNodeKind::Npc
         }
         NodeKind::Shop { .. } => WikiNodeKind::Shop,

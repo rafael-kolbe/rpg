@@ -864,7 +864,7 @@ impl Battle {
             elemental: elemental.unwrap_or_default(),
             critical_bp: None,
             guarded: false,
-            barrier: !delivery.pierce && defender.has_status(barrier_kind),
+            barrier: !delivery.pierce && defender.behind(barrier_kind),
             distracted: defender.has_status(StatusKind::Distracted),
             element,
         };
@@ -1241,7 +1241,7 @@ impl Battle {
             .map_err(|share| share.of(raw).clamp(1, MAX_DAMAGE))?;
         let modifiers = Modifiers {
             elemental,
-            barrier: defender.has_status(StatusKind::MagicBarrier),
+            barrier: defender.behind(StatusKind::MagicBarrier),
             ..Modifiers::default()
         };
         let mut amount = finish(raw, modifiers);
@@ -2105,6 +2105,21 @@ mod tests {
 
         assert_eq!(finish(1000, critical), 1300);
         assert_eq!(finish(1000, critical_and_distracted), 1950);
+    }
+
+    #[test]
+    fn a_rest_enters_as_both_barriers_and_a_haste_with_its_time_left() {
+        let mut hero = fighter("hero");
+        hero.well_rested = Some(700);
+        let setup = catalog_setup(vec![hero], vec![fighter("wolf")]);
+        let battle = Battle::new(setup, 9, PartyControl::Player).unwrap();
+        let hero = battle.combatant(HERO).unwrap();
+
+        assert!(hero.behind(StatusKind::Barrier));
+        assert!(hero.behind(StatusKind::MagicBarrier));
+        assert!(hero.hasted());
+        assert_eq!(hero.well_rested(), Some(700));
+        assert_eq!(battle.combatant(WOLF).unwrap().well_rested(), None);
     }
 
     #[test]

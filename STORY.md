@@ -133,7 +133,7 @@ O que acontece no jogo, em ordem. Cada cena entra aqui quando o autor a conta.
    escolhendo acreditar nele, chama alguns membros de sua confiança que estavam
    no andar de cima. *(A cena volta para Tauryen sem mostrar quem são.)*
 7. **O esgoto, nível 1.** Corte direto do node da Guilda para o node do nível
-   1 do esgoto. No canto da tela aparece uma missão: **"Obtenha 10 rabos de rato"**.
+   1 do esgoto. No canto da tela aparece uma missão: **"Obtenha 16 rabos de rato"** (a esquadra aparece com 6).
    Parece tutorial; é a folha que Tauryen pegou do quadro. Tauryen entende que, se esses monstros subirem, a cidade
    corre grande risco. Se o relato das Lâminas estiver certo, os Carniçais
    morreram e o Lich está enfraquecido; talvez ele tenha até uma chance. Procura
@@ -305,8 +305,8 @@ O que acontece no jogo, em ordem. Cada cena entra aqui quando o autor a conta.
     | Cena | Diálogos | Onde / gatilho | Flags |
     | --- | --- | --- | --- |
     | 15 | `delia-advice` | Delia (Guilda), depois de `sewer-closed` | marca `herb-quest`; missão `herb-gathering` |
-    | 16 | `ashby-meeting` | chegada a `river-ford` ou `reed-bank` (Planícies) | marca `ashby-met`; Aldren (15) e Rain (14) entram; `crocodile-hunt` (8 escamas) começa em 2/8: os irmãos trazem 2 |
-    | coleta | `herbs-rain` (6 ervas), `herbs-done` (10), `crocodiles-done` (8 escamas) | eventos das missões | `raining`, `herb-quest-done`, `crocodile-hunt-done` |
+    | 16 | `ashby-meeting` | chegada a `river-ford` ou `reed-bank` (Planícies) | marca `ashby-met`; Aldren (15) e Rain (14) entram; `crocodile-hunt` (13 escamas) começa em 2/13: os irmãos trazem 2 |
+    | coleta | `herbs-rain` (6 ervas), `herbs-done` (10), `crocodiles-done` (13 escamas) | eventos das missões | `raining`, `herb-quest-done`, `crocodile-hunt-done` |
     | 17 | `elemental-ambush` → batalha; `elemental-won` / `elemental-escaped` | chegada a `riverside-path` ou `east-road` com as duas missões cumpridas | `elemental-met`; `elemental-beaten` se vencer |
     | 18 | `plains-gate-closing`; depois `west-gate-closed` | chegada ao portão das Planícies; o portão oeste de Valcrest manda o jogador de volta | `plains-closed` |
     | 19 | `delia-report` | Delia, depois de `plains-closed` | irmãos saem; noite e chuva; `night` |
@@ -345,7 +345,7 @@ Regras de jogo que nascem da história. **Implementadas** (as regras valem no
 - **Missões na tela:** no topo, a **missão de campanha** com o próximo passo
   da história (ex.: "Inscreva-se na Guilda de Aventureiros"); abaixo, as
   missões opcionais que o jogador pegou (ex.: os ratos).
-- **Missão no canto da tela:** objetivo e contador (ex.: "Obtenha 10 rabos de rato"). Uma
+- **Missão no canto da tela:** objetivo e contador (ex.: "Obtenha 16 rabos de rato"). Uma
   missão pode surgir por história, sem o jogador escolher, e o contador pode
   disparar um evento no meio do caminho (ex.: o 3º rabo de rato).
 - **Instâncias subterrâneas** (os níveis do esgoto, as Catacumbas) não
@@ -1053,8 +1053,9 @@ O jogo roda o **capítulo 1 até o fim do esgoto** (cenas 1 a 14): falas em
     Esgoto.
   - **Chefe:** o **Lich Ferido**, com **dois Zumbis** (invocados) e os
     **Esqueletos** (os Zumbis reerguidos, com Cover).
-- **Missões no quadro:** "Obtenha 10 insígnias goblin em Burrowood" e "Obtenha
-  6 caudas de lobo em Burrowood", além dos 10 rabos de rato.
+- **Mural da Guilda:** 5 missões sorteadas de ~20 por rank, cada uma com um
+  título de quem pede (ex.: "Ratos na padaria", "Pinças para o cozinheiro";
+  rascunho, para o autor revisar), além dos 16 rabos de rato da história.
 - **Falas de quem não tinha voz** (seguindo as fichas): mãe, Vó Hilda e Jory
   na despedida; Garrick, Delia, Hogg, Brann, Sylas, Merrick, Tobin, Roderic e
   Isolde. Vozes registradas abaixo, como rascunho.

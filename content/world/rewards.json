@@ -1,0 +1,41 @@
+{
+  "bronze": {
+    "kalds": [
+      2000,
+      3000
+    ]
+  },
+  "silver": {
+    "kalds": [
+      4000,
+      6000
+    ],
+    "equipment": [
+      "composite-bow",
+      "crystal-staff",
+      "darksteel-greatsword",
+      "darksteel-spear",
+      "ironwood-blowpipe",
+      "moonweave-shoes",
+      "runed-crocodile-leggings",
+      "runed-moonweave-robe",
+      "runed-silk-shoes",
+      "runed-starweave-hood",
+      "runed-steel-greaves",
+      "runed-wyvern-boots",
+      "silk-robe",
+      "starsteel-cuirass",
+      "starsteel-round-shield",
+      "starweave-shoes",
+      "steel-cuirass",
+      "steel-mace",
+      "studded-cap",
+      "wyvern-leggings",
+      "cliffwatch-crossbow",
+      "ramguard-helm",
+      "stonesplitter",
+      "viper-fang",
+      "windrunner-leggings"
+    ]
+  }
+}

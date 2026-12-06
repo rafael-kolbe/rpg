@@ -26,6 +26,7 @@ label-guild = Guilda de Aventureiros
 label-arsenal = Arsenal
 label-apothecary = Boticário
 label-market = Mercado
+label-tool-store = Loja de Ferramentas
 label-magic-shop = Loja de Magias
 label-technique-shop = Loja de Técnicas
 label-inn = Pousada
@@ -103,9 +104,7 @@ objective-valcrest = Leve Lyra de volta a Valcrest
 objective-guild = Inscreva-se na Guilda de Aventureiros
 objective-lich-clues = Procure pistas do Lich no esgoto
 objective-lich-trail = Siga a trilha do Lich
-quest-sewer-rats = Obtenha 10 rabos de rato
-quest-burrowood-goblins = Obtenha 10 insígnias goblin em Burrowood
-quest-burrowood-wolves = Obtenha 6 caudas de lobo em Burrowood
+quest-sewer-rats = Obtenha 16 rabos de rato
 
 ## Cenas
 
@@ -211,7 +210,7 @@ dialogue-sewer-squad-6 = Não sou civil. Sou da Guilda de Aventureiros, e membro
 dialogue-sewer-squad-7 = Tauryen mostra a insígnia de Bronze.
 dialogue-sewer-squad-8 = Missões do próprio rank ou abaixo, novato. Caçar um Lich é missão de rank Platina.
 dialogue-sewer-squad-9 = Eu não falei em caçar Lich. Eu vim caçar os ratos do esgoto.
-dialogue-sewer-squad-10 = Tauryen mostra a folha da missão que pegou no quadro da Guilda: "Obtenha 10 rabos de rato". Rank Bronze.
+dialogue-sewer-squad-10 = Tauryen mostra a folha da missão que pegou no quadro da Guilda: "Obtenha 16 rabos de rato". Rank Bronze.
 dialogue-sewer-squad-11 = ...Isso é...
 dialogue-sewer-squad-12 = Mas eu também não posso deixar as pessoas da cidade em perigo. Vou fazer o melhor pra achar pistas de onde foi o Lich ferido.
 dialogue-sewer-squad-13 = Ferido? O Lich está ferido?!
@@ -221,7 +220,7 @@ dialogue-sewer-squad-16 = ...Um Lich ferido muda tudo. Muito bem, aventureiro. F
 dialogue-sewer-squad-17 = Sim, senhor!
 
 dialogue-delia-board-1 = Enquanto isso, na Guilda...
-dialogue-delia-board-2 = Delia passa pelo quadro de missões. Falta uma folha: "Obtenha 10 rabos de rato".
+dialogue-delia-board-2 = Delia passa pelo quadro de missões. Falta uma folha: "Obtenha 16 rabos de rato".
 dialogue-delia-board-3 = ...Então foi isso que você fez, novato.
 dialogue-delia-board-4 = Ela sorri.
 
@@ -357,8 +356,50 @@ objective-back-to-guild = Entregue as missões a Delia, na Guilda
 objective-sleep = Volte à Guilda quando quiser dormir
 objective-silver-harpy = Cace a Harpia de Prata nas Ravinas de Burrowood
 quest-herb-gathering = Colha 10 Erva-Ribeira
-quest-crocodile-hunt = Obtenha 8 escamas de crocodilo do rio
+quest-crocodile-hunt = Obtenha 13 escamas de crocodilo do rio
 quest-silver-harpy-hunt = Cace a Harpia de Prata
+
+# Missions of the Guild's board
+quest-goblin-patrol = Patrulha goblin
+quest-goblin-warband = O bando goblin
+quest-wolf-pack = A alcateia de Burrowood
+quest-howling-nights = Noites de uivo
+quest-road-bandits = Bandidos na estrada
+quest-bandit-bounty = Recompensa por bandidos
+quest-bakery-rats = Ratos na padaria
+quest-sewer-cleanup = Faxina no esgoto
+quest-cave-bats = Morcegos na caverna
+quest-quiet-caves = Silêncio nas cavernas
+quest-slime-samples = Amostras para o alquimista
+quest-too-much-slime = Gosma demais
+quest-roach-infestation = Infestação de baratas
+quest-troll-trouble = Problema de troll
+quest-troll-hunt = Caça ao troll
+quest-sewer-leeches = Sanguessugas do esgoto
+quest-frog-chorus = O coro das rãs
+quest-vipers-in-the-grass = Víboras no capim
+quest-pincers-for-the-cook = Pinças para o cozinheiro
+quest-plumes-for-the-hatter = Penachos para o chapeleiro
+quest-boar-hunt = Caça ao javali
+quest-boars-in-the-fields = Javalis na lavoura
+quest-a-dangerous-bank = Margem perigosa
+quest-scales-for-the-armorer = Escamas para o armeiro
+quest-crawler-nest = Ninho de rastejadores
+quest-purge-below = Expurgo lá embaixo
+quest-the-wild-herd = O rebanho selvagem
+quest-rams-of-the-crags = Carneiros dos penhascos
+quest-lizards-on-the-cliff = Lagartos no penhasco
+quest-lizard-plague = Praga de lagartos
+quest-harpy-nests = Ninhos de harpia
+quest-raid-on-the-harpies = Ataque às harpias
+quest-circling-vultures = Abutres em círculo
+quest-the-vultures-feast = O banquete dos abutres
+quest-waking-gargoyles = Gárgulas despertas
+quest-walking-stone = Pedra que anda
+quest-bottled-wind = Vento engarrafado
+quest-calming-the-gale = Acalmar o vendaval
+quest-trolls-down-below = Trolls lá embaixo
+quest-acid-for-the-goldsmith = Ácido para o ourives
 
 dialogue-delia-advice-1 = Tauryen volta à Guilda. Atrás do balcão, Delia ergue os olhos e abre um sorriso.
 dialogue-delia-advice-2 = Delia! Vim agradecer. Seus amigos chegaram na hora certa. Sem eles, eu não estaria aqui.
@@ -394,7 +435,7 @@ dialogue-herbs-rain-2 = Melhor terminarmos logo. Chuva na beira do rio não é b
 dialogue-herbs-done-1 = Dez punhados de Erva-Ribeira, bem guardados no saco.
 dialogue-herbs-done-2 = As ervas estão completas!
 
-dialogue-crocodiles-done-1 = Oito escamas. Com essa, a nossa missão está cumprida.
+dialogue-crocodiles-done-1 = Treze escamas. Com essa, a nossa missão está cumprida.
 
 dialogue-elemental-ambush-1 = As duas missões estão cumpridas. A chuva já cai forte, e o rio corre agitado, barrento.
 dialogue-elemental-ambush-2 = Graças à sua ajuda, terminamos a tempo, Tauryen. Com o rio desse jeito, seria muito difícil continuar.

@@ -26,6 +26,7 @@ label-guild = Adventurers’ Guild
 label-arsenal = Arsenal
 label-apothecary = Apothecary
 label-market = Market
+label-tool-store = Tool Store
 label-magic-shop = Magic Shop
 label-technique-shop = Technique Shop
 label-inn = Inn
@@ -103,9 +104,7 @@ objective-valcrest = Take Lyra back to Valcrest
 objective-guild = Join the Adventurers’ Guild
 objective-lich-clues = Look for signs of the Lich in the sewer
 objective-lich-trail = Follow the Lich’s trail
-quest-sewer-rats = Obtain 10 rat tails
-quest-burrowood-goblins = Obtain 10 goblin insignias in Burrowood
-quest-burrowood-wolves = Obtain 6 wolf tails in Burrowood
+quest-sewer-rats = Obtain 16 rat tails
 
 ## Scenes
 
@@ -211,7 +210,7 @@ dialogue-sewer-squad-6 = I’m not a civilian. I’m with the Adventurers’ Gui
 dialogue-sewer-squad-7 = Tauryen shows his Bronze insignia.
 dialogue-sewer-squad-8 = Missions of your own rank or below, rookie. Hunting a Lich is a Platinum-rank mission.
 dialogue-sewer-squad-9 = I didn’t say anything about hunting a Lich. I came to hunt the sewer rats.
-dialogue-sewer-squad-10 = Tauryen shows the mission sheet he took from the Guild board: "Obtain 10 rat tails". Bronze rank.
+dialogue-sewer-squad-10 = Tauryen shows the mission sheet he took from the Guild board: "Obtain 16 rat tails". Bronze rank.
 dialogue-sewer-squad-11 = ...That’s...
 dialogue-sewer-squad-12 = But I can’t leave the people of this town in danger, either. I’ll do my best to find out where the wounded Lich went.
 dialogue-sewer-squad-13 = Wounded? The Lich is wounded?!
@@ -221,7 +220,7 @@ dialogue-sewer-squad-16 = ...A wounded Lich changes everything. Very well, adven
 dialogue-sewer-squad-17 = Yes, sir!
 
 dialogue-delia-board-1 = Meanwhile, at the Guild...
-dialogue-delia-board-2 = Delia walks past the mission board. One sheet is missing: "Obtain 10 rat tails".
+dialogue-delia-board-2 = Delia walks past the mission board. One sheet is missing: "Obtain 16 rat tails".
 dialogue-delia-board-3 = ...So that’s what you did, rookie.
 dialogue-delia-board-4 = She smiles.
 
@@ -357,8 +356,50 @@ objective-back-to-guild = Hand in the missions to Delia at the Guild
 objective-sleep = Go back to the Guild when you want to sleep
 objective-silver-harpy = Hunt the Silver Harpy in the Burrowood Ravines
 quest-herb-gathering = Gather 10 Riverleaf
-quest-crocodile-hunt = Obtain 8 river crocodile scales
+quest-crocodile-hunt = Obtain 13 river crocodile scales
 quest-silver-harpy-hunt = Hunt the Silver Harpy
+
+# Missions of the Guild's board
+quest-goblin-patrol = Goblin Patrol
+quest-goblin-warband = The Goblin Warband
+quest-wolf-pack = The Burrowood Pack
+quest-howling-nights = Nights of Howling
+quest-road-bandits = Bandits on the Road
+quest-bandit-bounty = Bounty on Bandits
+quest-bakery-rats = Rats in the Bakery
+quest-sewer-cleanup = Sewer Cleanup
+quest-cave-bats = Bats in the Cave
+quest-quiet-caves = Quiet in the Caves
+quest-slime-samples = Samples for the Alchemist
+quest-too-much-slime = Too Much Slime
+quest-roach-infestation = Roach Infestation
+quest-troll-trouble = Troll Trouble
+quest-troll-hunt = Troll Hunt
+quest-sewer-leeches = Sewer Leeches
+quest-frog-chorus = The Frog Chorus
+quest-vipers-in-the-grass = Vipers in the Grass
+quest-pincers-for-the-cook = Pincers for the Cook
+quest-plumes-for-the-hatter = Plumes for the Hatter
+quest-boar-hunt = Boar Hunt
+quest-boars-in-the-fields = Boars in the Fields
+quest-a-dangerous-bank = A Dangerous Bank
+quest-scales-for-the-armorer = Scales for the Armorer
+quest-crawler-nest = Crawler Nest
+quest-purge-below = Purge Below
+quest-the-wild-herd = The Wild Herd
+quest-rams-of-the-crags = Rams of the Crags
+quest-lizards-on-the-cliff = Lizards on the Cliff
+quest-lizard-plague = Lizard Plague
+quest-harpy-nests = Harpy Nests
+quest-raid-on-the-harpies = Raid on the Harpies
+quest-circling-vultures = Circling Vultures
+quest-the-vultures-feast = The Vultures’ Feast
+quest-waking-gargoyles = Waking Gargoyles
+quest-walking-stone = Walking Stone
+quest-bottled-wind = Bottled Wind
+quest-calming-the-gale = Calming the Gale
+quest-trolls-down-below = Trolls Down Below
+quest-acid-for-the-goldsmith = Acid for the Goldsmith
 
 dialogue-delia-advice-1 = Tauryen comes back to the Guild. Behind the counter, Delia looks up and smiles.
 dialogue-delia-advice-2 = Delia! I came to thank you. Your friends got there just in time. Without them, I wouldn’t be here.
@@ -394,7 +435,7 @@ dialogue-herbs-rain-2 = We’d better finish soon. Rain by the river is poor com
 dialogue-herbs-done-1 = Ten bunches of Riverleaf, safely packed away.
 dialogue-herbs-done-2 = That’s all the herbs!
 
-dialogue-crocodiles-done-1 = Eight scales. With that one, our mission is done.
+dialogue-crocodiles-done-1 = Thirteen scales. With that one, our mission is done.
 
 dialogue-elemental-ambush-1 = Both missions are done. The rain is heavy now, and the river runs rough and muddy.
 dialogue-elemental-ambush-2 = Thanks to your help, we finished in time, Tauryen. With the river like this, it would be very hard to go on.

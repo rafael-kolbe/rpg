@@ -9,7 +9,7 @@ use crate::element::{Attunement, Element};
 use crate::ids::{ActionId, CombatantId, ItemId, Side};
 use crate::setup::CombatantSetup;
 use crate::stats::Stats;
-use crate::status::{ActiveStatus, Passive, StatusKind, StatusTimer};
+use crate::status::{ActiveStatus, Passive, StatusKind, StatusTimer, WELL_RESTED_TICKS};
 use utils::numbers::saturating_u16;
 
 /// What an Attack is made of (`PLAN.md`, Attack): a neutral blow or a
@@ -150,7 +150,19 @@ impl Combatant {
             player_controlled,
             atb: 0,
             state: TurnState::Charging,
-            statuses: Vec::new(),
+            statuses: setup
+                .well_rested
+                .filter(|&ticks| ticks > 0)
+                .map(|ticks| {
+                    let mut rested =
+                        ActiveStatus::new(StatusKind::WellRested, Some(WELL_RESTED_TICKS));
+                    if let Some(timer) = &mut rested.timer {
+                        timer.remaining_ticks = ticks.min(WELL_RESTED_TICKS);
+                    }
+                    rested
+                })
+                .into_iter()
+                .collect(),
             intent: None,
             stolen: Vec::new(),
             devoured: false,
@@ -326,10 +338,11 @@ impl Combatant {
             .flatten()
     }
 
-    /// Whether its gauge fills at Haste speed now: under a Haste, or while an
-    /// Impetus charge runs.
+    /// Whether its gauge fills at Haste speed now: under a Haste, Well
+    /// Rested, or while an Impetus charge runs.
     pub(crate) fn hasted(&self) -> bool {
         self.has_status(StatusKind::Haste)
+            || self.has_status(StatusKind::WellRested)
             || self
                 .status(StatusKind::Impetus)
                 .is_some_and(|impetus| impetus.counting)
@@ -339,6 +352,21 @@ impl Combatant {
     #[must_use]
     pub fn has_status(&self, kind: StatusKind) -> bool {
         self.statuses.iter().any(|status| status.kind == kind)
+    }
+
+    /// Whether a barrier of `kind` ([`StatusKind::Barrier`] or
+    /// [`StatusKind::MagicBarrier`]) halves what it takes: its own, or a
+    /// night at the inn.
+    pub(crate) fn behind(&self, kind: StatusKind) -> bool {
+        self.has_status(kind) || self.has_status(StatusKind::WellRested)
+    }
+
+    /// Ticks left of a night at the inn; none once it ended.
+    #[must_use]
+    pub fn well_rested(&self) -> Option<u16> {
+        self.status(StatusKind::WellRested)
+            .and_then(|status| status.timer)
+            .map(|timer| timer.remaining_ticks)
     }
 
     /// Whether it is knocked out (0 HP).

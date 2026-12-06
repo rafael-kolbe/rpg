@@ -8,13 +8,13 @@ use std::collections::BTreeMap;
 use engine::{ActionId, ItemId};
 use serde::Serialize;
 
-use crate::def::{NodeKind, QuestDef, QuestGoal, Rank, Sky, Slot, Terrain};
+use crate::def::{NodeKind, QuestGoal, Rank, Sky, Slot, Terrain};
 use crate::game::{Game, Loot, Rewards, Scene};
 use crate::ids::{
     DialogueId, EquipmentId, HeroId, InstanceId, MonsterId, NodeId, Position, QuestId, QuestItemId,
     RegionId, ShopId, ToolId,
 };
-use crate::save::GameMode;
+use crate::save::{Board, GameMode, Posting};
 use crate::{ShopGood, World, progression};
 
 /// Everything the game screen shows.
@@ -48,13 +48,17 @@ pub struct GameView {
     pub tools: Vec<ToolId>,
     /// Quest items carried (name: `quest-item-<id>`).
     pub quest_items: Vec<QuestItemId>,
+    /// Proofs of the hunt carried, by how many (name: `quest-item-<id>`).
+    pub proofs: BTreeMap<QuestItemId, u16>,
+    /// Sealed boxes carried, by how many (name: `box-<id>`).
+    pub boxes: BTreeMap<crate::BoxId, u16>,
     /// The sky over the map.
     pub sky: Sky,
     /// Guild rank, once registered.
     pub rank: Option<Rank>,
     /// The campaign's next step (a Fluent message id).
     pub objective: Option<String>,
-    /// Missions under way.
+    /// Missions under way: the story's, then the board's.
     pub quests: Vec<QuestView>,
 }
 
@@ -71,30 +75,30 @@ pub struct QuestView {
     pub count: u16,
 }
 
-/// A mission on a board.
+/// A mission on the Guild's board.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BoardEntry {
     /// The mission.
     pub quest: QuestId,
-    /// Lowest rank allowed.
+    /// Its rank.
     pub rank: Rank,
-    /// Progress that completes it.
+    /// Proofs it asks for.
     pub count: u16,
-    /// Progress so far (0 until taken, `count` once done).
+    /// Proofs carried (up to `count`).
     pub progress: u16,
-    /// Where the player stands with it.
-    pub status: BoardStatus,
-    /// Kalds paid when it is completed.
+    /// The mission under way: the only one whose proofs drop.
+    pub active: bool,
+    /// Kalds paid when it is handed in.
     pub kalds: u32,
-    /// The quest item it asks for (name: `quest-item-<id>`).
-    pub item: Option<QuestItemId>,
-    /// The monsters it is about: those to defeat, or those that drop the
-    /// item.
+    /// The piece paid besides, from Silver on.
+    pub equipment: Option<EquipmentId>,
+    /// The proof it asks for (name: `quest-item-<id>`).
+    pub item: QuestItemId,
+    /// The monsters that drop it.
     pub targets: Vec<QuestTarget>,
-    /// Where it is done: where the targets are met, or where it is
-    /// gathered (name: `instance-<id>`).
+    /// Where they are met (name: `instance-<id>`).
     pub places: Vec<InstanceId>,
 }
 
@@ -107,24 +111,6 @@ pub struct QuestTarget {
     pub monster: MonsterId,
     /// Its level.
     pub level: u8,
-    /// Its chance to drop the mission's item, in hundredths of a percent;
-    /// `None` when defeating it is what counts.
-    pub chance: Option<u16>,
-}
-
-/// Whether a board mission can be taken.
-#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum BoardStatus {
-    /// Can be taken.
-    Open,
-    /// Needs a higher rank.
-    Locked,
-    /// Under way.
-    Taken,
-    /// Completed.
-    Done,
 }
 
 /// The current instance.
@@ -529,15 +515,27 @@ pub enum SceneView {
     Defeat,
     /// Healed at a Temple.
     Rested,
-    /// Opened a chest.
+    /// A night at an inn: healed and well rested.
+    Slept {
+        /// How many seconds of battle the rest lasts.
+        seconds: u32,
+    },
+    /// Opened a chest or a sealed box.
     Found {
         /// What it held.
         loot: Loot,
     },
-    /// A mission board.
+    /// The Guild's board.
     Board {
         /// Its missions.
         entries: Vec<BoardEntry>,
+    },
+    /// A board mission handed in.
+    Paid {
+        /// The mission.
+        quest: QuestId,
+        /// What it paid.
+        loot: Loot,
     },
     /// Beaten in the Campaign: Continue goes back to the last auto save.
     GameOver,
@@ -654,23 +652,39 @@ impl Game {
             loot: self.save.loot.clone(),
             tools: self.save.tools.iter().cloned().collect(),
             quest_items: self.save.quest_items.iter().cloned().collect(),
+            proofs: self.save.proofs.clone(),
+            boxes: self.save.boxes.clone(),
             sky: self.save.sky,
             rank: self.save.rank,
             objective: self.save.objective.clone(),
-            quests: self
-                .save
-                .quests
-                .iter()
-                .filter_map(|(quest, &progress)| {
-                    let def = world.map.quests.get(quest)?;
-                    Some(QuestView {
-                        quest: quest.clone(),
-                        progress,
-                        count: def.goal.count(),
-                    })
-                })
-                .collect(),
+            quests: self.quests_under_way(),
         }
+    }
+
+    /// The story's missions under way, then the board's.
+    fn quests_under_way(&self) -> Vec<QuestView> {
+        let world = &self.world;
+        self.save
+            .quests
+            .iter()
+            .filter_map(|(quest, &progress)| {
+                let def = world.map.quests.get(quest)?;
+                Some(QuestView {
+                    quest: quest.clone(),
+                    progress,
+                    count: def.goal.count(),
+                })
+            })
+            .chain(self.save.board.iter().filter_map(|board| {
+                let quest = board.active.as_ref()?;
+                let count = world.map.quests.get(quest)?.goal.count();
+                Some(QuestView {
+                    quest: quest.clone(),
+                    progress: self.proofs_toward(quest).min(count),
+                    count,
+                })
+            }))
+            .collect()
     }
 
     /// The party members whose class may wear `def`.
@@ -796,21 +810,28 @@ impl Game {
             }
             Scene::Shop { shop } => {
                 let def = self.world.map.shops.get(shop);
-                let items = def.into_iter().flat_map(|def| &def.items).map(|p| {
-                    let owned = self.save.inventory.get(&p.id).copied().unwrap_or(0);
-                    self.shop_entry(ShopGood::Item { id: p.id.clone() }, p.price, owned)
+                let items = def.into_iter().flat_map(|def| &def.items).map(|id| {
+                    let owned = self.save.inventory.get(id).copied().unwrap_or(0);
+                    (ShopGood::Item { id: id.clone() }, owned)
                 });
-                let equipment = def.into_iter().flat_map(|def| &def.equipment).map(|p| {
-                    let owned = self.save.bag.get(&p.id).copied().unwrap_or(0);
-                    self.shop_entry(ShopGood::Equipment { id: p.id.clone() }, p.price, owned)
+                let equipment = def.into_iter().flat_map(|def| &def.equipment).map(|id| {
+                    let owned = self.save.bag.get(id).copied().unwrap_or(0);
+                    (ShopGood::Equipment { id: id.clone() }, owned)
                 });
-                let tools = def.into_iter().flat_map(|def| &def.tools).map(|p| {
-                    let owned = u16::from(self.save.tools.contains(&p.id));
-                    self.shop_entry(ShopGood::Tool { id: p.id.clone() }, p.price, owned)
+                let tools = def.into_iter().flat_map(|def| &def.tools).map(|id| {
+                    let owned = u16::from(self.save.tools.contains(id));
+                    (ShopGood::Tool { id: id.clone() }, owned)
                 });
                 SceneView::Shop {
                     shop: shop.clone(),
-                    goods: items.chain(equipment).chain(tools).collect(),
+                    goods: items
+                        .chain(equipment)
+                        .chain(tools)
+                        .filter_map(|(good, owned)| {
+                            let price = self.world.listed_price(&good)?;
+                            Some(self.shop_entry(good, price, owned))
+                        })
+                        .collect(),
                     sales: self.sales(),
                 }
             }
@@ -820,6 +841,9 @@ impl Game {
             },
             Scene::Defeat => SceneView::Defeat,
             Scene::Rested => SceneView::Rested,
+            Scene::Slept => SceneView::Slept {
+                seconds: u32::from(engine::WELL_RESTED_TICKS) * engine::TICK_MS / 1000,
+            },
             Scene::Notice(message) => SceneView::Notice {
                 message: message.clone(),
             },
@@ -829,92 +853,75 @@ impl Game {
             },
             Scene::Found(loot) => SceneView::Found { loot: loot.clone() },
             Scene::GameOver => SceneView::GameOver,
-            Scene::Board { quests } => SceneView::Board {
-                entries: quests
+            Scene::Board => SceneView::Board {
+                entries: self
+                    .save
+                    .board
                     .iter()
-                    .filter_map(|quest| {
-                        let def = self.world.map.quests.get(quest)?;
-                        let status = if self.save.quests_done.contains(quest) {
-                            BoardStatus::Done
-                        } else if self.save.quests.contains_key(quest) {
-                            BoardStatus::Taken
-                        } else if self.save.rank.is_some_and(|rank| rank >= def.rank) {
-                            BoardStatus::Open
-                        } else {
-                            BoardStatus::Locked
-                        };
-                        Some(self.board_entry(quest, def, status))
+                    .flat_map(|board| {
+                        board
+                            .postings
+                            .iter()
+                            .filter_map(|posting| self.board_entry(board, posting))
                     })
                     .collect(),
+            },
+            Scene::Paid { quest, loot } => SceneView::Paid {
+                quest: quest.clone(),
+                loot: loot.clone(),
             },
         }
     }
 
-    /// A mission as a board shows it: whom it is about, where, and what
-    /// it pays.
-    fn board_entry(&self, quest: &QuestId, def: &QuestDef, status: BoardStatus) -> BoardEntry {
-        let world = &self.world;
-        let target = |monster: &MonsterId, chance: Option<u16>| {
-            world.map.monsters.get(monster).map(|m| QuestTarget {
-                monster: monster.clone(),
-                level: m.battle.stats.level,
-                chance,
-            })
-        };
-        let (item, targets): (Option<QuestItemId>, Vec<QuestTarget>) = match &def.goal {
-            QuestGoal::Kill { monsters, .. } => (
-                None,
-                monsters.iter().filter_map(|m| target(m, None)).collect(),
-            ),
-            QuestGoal::Collect { item, .. } => (
-                Some(item.clone()),
-                world
-                    .map
-                    .monsters
-                    .iter()
-                    .filter_map(|(id, m)| {
-                        let drop = m.quest_drop.as_ref().filter(|d| d.item == *item)?;
-                        target(id, Some(drop.chance.basis_points()))
-                    })
-                    .collect(),
-            ),
-            QuestGoal::Gather { .. } => (None, Vec::new()),
-        };
-        let mut places: Vec<InstanceId> = Vec::new();
-        if let QuestGoal::Gather { .. } = def.goal {
-            for (id, instance) in &world.map.instances {
-                let gathered = instance.nodes.values().any(
-                    |node| matches!(&node.kind, NodeKind::Gather { quest: q, .. } if q == quest),
-                );
-                if gathered {
-                    places.push(id.clone());
-                }
+    /// The proofs carried toward a collecting mission.
+    fn proofs_toward(&self, quest: &QuestId) -> u16 {
+        match self.world.map.quests.get(quest).map(|def| &def.goal) {
+            Some(QuestGoal::Collect { item, .. }) => {
+                self.save.proofs.get(item).copied().unwrap_or(0)
             }
-        } else {
-            let found = world.places_of_monsters();
-            for t in &targets {
-                for place in found.get(&t.monster).map_or(&[][..], |(p, _)| p.as_slice()) {
-                    if !places.contains(place) {
-                        places.push(place.clone());
-                    }
+            _ => 0,
+        }
+    }
+
+    /// A posting as the board shows it: whom it is about, where, and what
+    /// it pays.
+    fn board_entry(&self, board: &Board, posting: &Posting) -> Option<BoardEntry> {
+        let world = &self.world;
+        let def = world.map.quests.get(&posting.quest)?;
+        let QuestGoal::Collect { item, count } = &def.goal else {
+            return None;
+        };
+        let targets: Vec<QuestTarget> = world
+            .map
+            .monsters
+            .iter()
+            .filter(|(_, m)| m.quest_drop.as_ref() == Some(item))
+            .map(|(id, m)| QuestTarget {
+                monster: id.clone(),
+                level: m.battle.stats.level,
+            })
+            .collect();
+        let found = world.places_of_monsters();
+        let mut places: Vec<InstanceId> = Vec::new();
+        for t in &targets {
+            for place in found.get(&t.monster).map_or(&[][..], |(p, _)| p.as_slice()) {
+                if !places.contains(place) {
+                    places.push(place.clone());
                 }
             }
         }
-        let count = def.goal.count();
-        BoardEntry {
-            quest: quest.clone(),
+        Some(BoardEntry {
+            quest: posting.quest.clone(),
             rank: def.rank,
-            count,
-            progress: match status {
-                BoardStatus::Done => count,
-                _ => self.save.quests.get(quest).copied().unwrap_or(0),
-            },
-            status,
-            kalds: def.kalds,
-            item,
+            count: *count,
+            progress: self.proofs_toward(&posting.quest).min(*count),
+            active: board.active.as_ref() == Some(&posting.quest),
+            kalds: posting.kalds,
+            equipment: posting.equipment.clone(),
+            item: item.clone(),
             targets,
             places,
-        }
+        })
     }
 
     fn fog_of(&self, position: &Position, neighbors_explored: bool) -> Option<Fog> {
@@ -1005,9 +1012,9 @@ impl Game {
             NodeKind::Chest { flag, .. } => NodeKindView::Chest {
                 done: self.progress.has(flag),
             },
-            NodeKind::Npc { name, quests, .. } => NodeKindView::Npc {
+            NodeKind::Npc { name, board, .. } => NodeKindView::Npc {
                 name: name.clone(),
-                board: !quests.is_empty(),
+                board: *board,
             },
             NodeKind::Shop { .. } => NodeKindView::Shop,
             NodeKind::Trainer { .. } => NodeKindView::Trainer,

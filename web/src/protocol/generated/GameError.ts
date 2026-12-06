@@ -3,4 +3,4 @@
 /**
  * Why a command was refused; nothing changed.
  */
-export type GameError = "busy" | "no_such_node" | "no_trail" | "barrier" | "nothing_here" | "no_monsters" | "no_such_choice" | "not_for_sale" | "not_enough_kalds" | "not_owned" | "cannot_equip" | "not_usable_here" | "no_such_hero" | "bag_full" | "not_on_board" | "rank_too_low" | "quest_taken" | "sealed" | "unknown_skill" | "skill_at_max" | "prerequisites" | "no_points" | "not_trained_here" | "level_too_low" | "hands_full" | "guest";
+export type GameError = "busy" | "no_such_node" | "no_trail" | "barrier" | "nothing_here" | "no_monsters" | "no_such_choice" | "not_for_sale" | "not_enough_kalds" | "not_owned" | "cannot_equip" | "not_usable_here" | "no_such_hero" | "bag_full" | "not_on_board" | "unregistered" | "quest_taken" | "proofs_missing" | "sealed" | "unknown_skill" | "skill_at_max" | "prerequisites" | "no_points" | "not_trained_here" | "level_too_low" | "hands_full" | "guest";

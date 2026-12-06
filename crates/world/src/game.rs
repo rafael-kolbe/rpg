@@ -10,12 +10,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::World;
 use crate::def::Slot;
-use crate::def::{Condition, EncounterGroup, NodeDef, NodeKind, QuestGoal, StoryEffect, TrailDef};
-use crate::ids::{
-    DialogueId, EquipmentId, Flag, MonsterId, NodeId, Position, QuestId, QuestItemId, ShopId,
-    ToolId,
+use crate::def::{
+    Condition, EncounterGroup, NodeDef, NodeKind, QuestGoal, Rank, StoryEffect, TrailDef,
 };
-use crate::save::{Checkpoint, GameMode, HeroState, Progress, Save, SavedBattle};
+use crate::ids::{
+    BoxId, DialogueId, EquipmentId, Flag, MonsterId, NodeId, Position, QuestId, QuestItemId,
+    ShopId, ToolId,
+};
+use crate::save::{Board, Checkpoint, GameMode, HeroState, Posting, Progress, Save, SavedBattle};
 
 /// Chance that a random encounter is an enemy ambush, in percent.
 const ENEMY_AMBUSH_PERCENT: u8 = 5;
@@ -27,6 +29,8 @@ pub const MAX_PARTY: usize = 4;
 const BASE_ENEMIES: usize = 3;
 /// Most units of one item the bag holds.
 const MAX_STACK: u16 = 99;
+/// Missions on the Guild's board at a time.
+const BOARD_SIZE: usize = 5;
 /// What a closed trail with nothing more specific to say answers.
 const WAY_CLOSED: &str = "notice-way-closed";
 
@@ -97,10 +101,19 @@ pub enum GameCommand {
         /// Party index of the hero.
         hero: u8,
     },
-    /// Takes a mission from the board on screen.
+    /// Makes a mission of the board on screen the one under way; the one
+    /// before stops, its proofs kept.
     AcceptQuest {
         /// The mission.
         quest: QuestId,
+    },
+    /// Hands in the board mission under way once its proofs are all
+    /// carried: they are given up, and the posting's pay comes.
+    HandIn,
+    /// Opens a sealed box the party carries.
+    OpenBox {
+        /// The box.
+        id: BoxId,
     },
     /// Spends Mastery points: raises a hero's skill one level, with one of
     /// the options of that level.
@@ -199,15 +212,18 @@ pub enum GameError {
     /// The bag holds at most 99 of an item.
     #[error("bag full")]
     BagFull,
-    /// The mission is not on this board.
+    /// The mission is not on the board.
     #[error("not on the board")]
     NotOnBoard,
-    /// The player's Guild rank is too low for it.
-    #[error("rank too low")]
-    RankTooLow,
-    /// Already under way or completed.
+    /// The player has no Guild rank yet.
+    #[error("not registered")]
+    Unregistered,
+    /// Already the mission under way.
     #[error("mission already taken")]
     QuestTaken,
+    /// The mission's proofs are not all carried.
+    #[error("proofs missing")]
+    ProofsMissing,
     /// The place does not open yet.
     #[error("closed")]
     Sealed,
@@ -264,6 +280,29 @@ fn take<K: Ord>(stock: &mut BTreeMap<K, u16>, key: &K, count: u16) {
 /// Kalds a trainer asks to reset a hero's Mastery Tree.
 pub const RESET_PRICE: u32 = 500;
 
+/// How a party member leaves a battle: what the game keeps of it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HeroAfter {
+    /// HP left (0 when knocked out).
+    pub hp: u32,
+    /// MP left.
+    pub mp: u16,
+    /// Ticks left of a night at the inn; none once it ended.
+    pub well_rested: Option<u16>,
+}
+
+impl HeroAfter {
+    /// How `combatant` ends its battle.
+    #[must_use]
+    pub fn of(combatant: &engine::Combatant) -> Self {
+        Self {
+            hp: combatant.hp(),
+            mp: combatant.mp(),
+            well_rested: combatant.well_rested(),
+        }
+    }
+}
+
 /// A battle the server must run, then report with [`Game::finish_battle`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BattleOrder {
@@ -310,6 +349,8 @@ pub struct Rewards {
     pub loot: BTreeMap<crate::LootId, u16>,
     /// What collecting missions got: the item, and how many.
     pub collected: Vec<(QuestItemId, u16)>,
+    /// Sealed boxes the missions completed paid.
+    pub boxes: Vec<BoxId>,
 }
 
 /// A hero's new level after a battle.
@@ -325,7 +366,7 @@ pub struct LevelUp {
     pub mastery: Option<u8>,
 }
 
-/// Loot from a chest.
+/// What a chest, a sealed box or a mission handed in gives.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -336,8 +377,6 @@ pub struct Loot {
     pub equipment: Vec<EquipmentId>,
     /// Money.
     pub kalds: u32,
-    /// Tools.
-    pub tools: Vec<ToolId>,
 }
 
 /// What is on screen, and so which commands make sense.
@@ -365,15 +404,19 @@ pub(crate) enum Scene {
     GameOver,
     /// Healed at a Temple.
     Rested,
-    /// Opened a chest.
+    /// A night at an inn: healed and well rested.
+    Slept,
+    /// Opened a chest or a sealed box.
     Found(Loot),
     /// A closed trail's reminder (a Fluent message id).
     Notice(String),
     /// Tauryen's thoughts at a place (Fluent message ids), read in order;
     /// `line` is the one on screen.
     Thought { lines: Vec<String>, line: usize },
-    /// A mission board.
-    Board { quests: Vec<QuestId> },
+    /// The Guild's board ([`Save::board`]).
+    Board,
+    /// A board mission handed in, and what it paid.
+    Paid { quest: QuestId, loot: Loot },
 }
 
 /// A player's game in one mode.
@@ -403,6 +446,11 @@ impl Game {
             rng,
         };
         game.come_back_from_lost_places();
+        // Only the story's missions count up; the board's live on the board.
+        let world = Arc::clone(&game.world);
+        game.save
+            .quests
+            .retain(|quest, _| world.map.quests.get(quest).is_some_and(|def| !def.board));
         game.explore();
         game.recall_scenes();
         game.learn();
@@ -563,10 +611,8 @@ impl Game {
         if let Scene::Shop { shop } = &self.scene
             && let Some(shop) = world.map.shops.get(shop)
         {
-            known.items.extend(shop.items.iter().map(|p| p.id.clone()));
-            known
-                .equipment
-                .extend(shop.equipment.iter().map(|p| p.id.clone()));
+            known.items.extend(shop.items.iter().cloned());
+            known.equipment.extend(shop.equipment.iter().cloned());
         }
     }
 
@@ -590,6 +636,8 @@ impl Game {
             GameCommand::Equip { hero, slot, id } => self.equip(hero, slot, id).map(|()| None),
             GameCommand::UseItem { item, hero } => self.use_item(&item, hero).map(|()| None),
             GameCommand::AcceptQuest { quest } => self.accept_quest(&quest).map(|()| None),
+            GameCommand::HandIn => self.hand_in().map(|()| None),
+            GameCommand::OpenBox { id } => self.open_box(&id).map(|()| None),
             GameCommand::RaiseSkill { hero, skill, pick } => {
                 self.raise_skill(hero, &skill, pick).map(|()| None)
             }
@@ -646,14 +694,14 @@ impl Game {
         Ok(())
     }
 
-    /// Applies the end of the battle [`Game::act`] ordered: who won, each
-    /// party member's HP and MP (in party order), the inventory as it ended,
+    /// Applies the end of the battle [`Game::act`] ordered: who won, how
+    /// each party member left it (in party order), the inventory as it ended,
     /// and the enemies (by position) that fled: they give nothing. Ignored
     /// when no battle was ordered.
     pub fn finish_battle(
         &mut self,
         outcome: Outcome,
-        party: &[(u32, u16)],
+        party: &[HeroAfter],
         inventory: &BTreeMap<ItemId, u16>,
         fled: &[usize],
     ) {
@@ -664,7 +712,7 @@ impl Game {
     fn settle_battle(
         &mut self,
         outcome: Outcome,
-        party: &[(u32, u16)],
+        party: &[HeroAfter],
         inventory: &BTreeMap<ItemId, u16>,
         fled: &[usize],
     ) {
@@ -1006,8 +1054,7 @@ impl Game {
                 items,
                 equipment,
                 kalds,
-                tools,
-            } => self.open_chest(&flag, items, equipment, kalds, tools),
+            } => self.open_chest(&flag, items, equipment, kalds),
             NodeKind::Npc { talks, .. } => {
                 let talk = talks
                     .iter()
@@ -1037,15 +1084,18 @@ impl Game {
                 Ok(None)
             }
             NodeKind::Inn { price } => {
-                if self.save.kalds < price {
+                let bill =
+                    price.saturating_mul(u32::try_from(self.save.party.len()).unwrap_or(u32::MAX));
+                if self.save.kalds < bill {
                     return Err(GameError::NotEnoughKalds);
                 }
-                self.save.kalds -= price;
+                self.save.kalds -= bill;
                 for hero in &mut self.save.party {
                     hero.heal(&self.world);
+                    hero.well_rested = Some(engine::WELL_RESTED_TICKS);
                 }
                 self.autosave();
-                self.scene = Scene::Rested;
+                self.scene = Scene::Slept;
                 Ok(None)
             }
             NodeKind::Sealed => Err(GameError::Sealed),
@@ -1082,13 +1132,11 @@ impl Game {
         items: BTreeMap<ItemId, u16>,
         equipment: Vec<EquipmentId>,
         kalds: u32,
-        tools: Vec<ToolId>,
     ) -> Result<Option<BattleOrder>, GameError> {
         if self.mode != GameMode::Campaign || self.progress.has(flag) {
             return Err(GameError::NothingHere);
         }
         self.set_flag(flag);
-        self.save.tools.extend(tools.iter().cloned());
         for (item, count) in &items {
             self.add_item(item, *count);
         }
@@ -1100,7 +1148,6 @@ impl Game {
             items,
             equipment,
             kalds,
-            tools,
         });
         Ok(None)
     }
@@ -1130,40 +1177,177 @@ impl Game {
         Ok(self.start_battle(monsters, None, after, Opening::Normal))
     }
 
+    /// Opens the Guild's board, drawing it for the player's rank: the
+    /// first time, and after a promotion (the old missions go; their proofs
+    /// stay in the bag).
     fn open_board(&mut self) -> Result<(), GameError> {
         self.require_map()?;
-        let Some(NodeKind::Npc { quests, .. }) = self.here().map(|node| &node.kind) else {
+        let Some(NodeKind::Npc { board: true, .. }) = self.here().map(|node| &node.kind) else {
             return Err(GameError::NothingHere);
         };
-        if quests.is_empty() {
-            return Err(GameError::NothingHere);
+        let rank = self.save.rank.ok_or(GameError::Unregistered)?;
+        let mut board = self
+            .save
+            .board
+            .take()
+            .filter(|board| board.rank == rank)
+            .unwrap_or(Board {
+                rank,
+                postings: Vec::new(),
+                active: None,
+            });
+        while board.postings.len() < BOARD_SIZE {
+            let posted: Vec<QuestId> = board.postings.iter().map(|p| p.quest.clone()).collect();
+            let Some(posting) = self.draw_posting(rank, &posted) else {
+                break;
+            };
+            board.postings.push(posting);
         }
-        self.scene = Scene::Board {
-            quests: quests.clone(),
+        self.save.board = Some(board);
+        self.scene = Scene::Board;
+        Ok(())
+    }
+
+    /// A board mission of `rank` not among `posted`, its pay drawn.
+    fn draw_posting(&mut self, rank: Rank, posted: &[QuestId]) -> Option<Posting> {
+        let world = Arc::clone(&self.world);
+        let pool: Vec<&QuestId> = world
+            .map
+            .quests
+            .iter()
+            .filter(|(id, def)| def.board && def.rank == rank && !posted.contains(id))
+            .map(|(id, _)| id)
+            .collect();
+        let quest = (*self.pick(&pool)?).clone();
+        let (kalds, equipment) = self.roll_reward(rank);
+        Some(Posting {
+            quest,
+            kalds,
+            equipment,
+        })
+    }
+
+    /// One of `list`, drawn evenly; none from an empty list.
+    fn pick<'a, T>(&mut self, list: &'a [T]) -> Option<&'a T> {
+        let len = u64::try_from(list.len()).ok().filter(|len| *len > 0)?;
+        list.get(usize::try_from(self.rng.below(len)).ok()?)
+    }
+
+    /// Kalds evenly between the two bounds.
+    fn roll_kalds(&mut self, range: crate::def::KaldsRange) -> u32 {
+        let crate::def::KaldsRange(low, high) = range;
+        let spread = u64::from(high.saturating_sub(low)) + 1;
+        low.saturating_add(u32::try_from(self.rng.below(spread)).unwrap_or(0))
+    }
+
+    /// What a mission of `rank` pays this time: kalds, and a piece from
+    /// Silver on.
+    fn roll_reward(&mut self, rank: Rank) -> (u32, Option<EquipmentId>) {
+        let world = Arc::clone(&self.world);
+        let Some(reward) = world.map.rewards.get(&rank) else {
+            return (0, None);
+        };
+        let kalds = self.roll_kalds(reward.kalds);
+        (kalds, self.pick(&reward.equipment).cloned())
+    }
+
+    fn accept_quest(&mut self, quest: &QuestId) -> Result<(), GameError> {
+        if self.scene != Scene::Board {
+            return Err(GameError::Busy);
+        }
+        let board = self.save.board.as_mut().ok_or(GameError::NotOnBoard)?;
+        if !board.postings.iter().any(|p| &p.quest == quest) {
+            return Err(GameError::NotOnBoard);
+        }
+        if board.active.as_ref() == Some(quest) {
+            return Err(GameError::QuestTaken);
+        }
+        board.active = Some(quest.clone());
+        Ok(())
+    }
+
+    /// Hands in the board mission under way; a new one is posted in its
+    /// place.
+    fn hand_in(&mut self) -> Result<(), GameError> {
+        if self.scene != Scene::Board {
+            return Err(GameError::Busy);
+        }
+        let world = Arc::clone(&self.world);
+        let board = self.save.board.as_ref().ok_or(GameError::NothingHere)?;
+        let quest = board.active.clone().ok_or(GameError::NothingHere)?;
+        let index = board
+            .postings
+            .iter()
+            .position(|p| p.quest == quest)
+            .ok_or(GameError::NotOnBoard)?;
+        let Some(QuestGoal::Collect { item, count }) =
+            world.map.quests.get(&quest).map(|d| &d.goal)
+        else {
+            return Err(GameError::NotOnBoard);
+        };
+        let held = self.save.proofs.get(item).copied().unwrap_or(0);
+        if held < *count {
+            return Err(GameError::ProofsMissing);
+        }
+        if held == *count {
+            self.save.proofs.remove(item);
+        } else {
+            self.save.proofs.insert(item.clone(), held - count);
+        }
+        let rank = board.rank;
+        let others: Vec<QuestId> = board
+            .postings
+            .iter()
+            .filter(|p| p.quest != quest)
+            .map(|p| p.quest.clone())
+            .collect();
+        let next = self.draw_posting(rank, &others);
+        let Some(board) = self.save.board.as_mut() else {
+            return Err(GameError::NothingHere);
+        };
+        board.active = None;
+        let paid = match (next, board.postings.get_mut(index)) {
+            (Some(next), Some(slot)) => std::mem::replace(slot, next),
+            _ => board.postings.remove(index),
+        };
+        self.save.kalds = self.save.kalds.saturating_add(paid.kalds);
+        if let Some(piece) = &paid.equipment {
+            self.add_equipment(piece);
+        }
+        self.scene = Scene::Paid {
+            quest,
+            loot: Loot {
+                items: BTreeMap::new(),
+                equipment: paid.equipment.into_iter().collect(),
+                kalds: paid.kalds,
+            },
         };
         Ok(())
     }
 
-    fn accept_quest(&mut self, quest: &QuestId) -> Result<(), GameError> {
-        let Scene::Board { quests } = &self.scene else {
-            return Err(GameError::Busy);
-        };
-        if !quests.contains(quest) {
-            return Err(GameError::NotOnBoard);
-        }
-        let def = self
-            .world
+    /// Opens a sealed box: one piece from its list.
+    fn open_box(&mut self, id: &BoxId) -> Result<(), GameError> {
+        self.require_map()?;
+        let world = Arc::clone(&self.world);
+        let held = self.save.boxes.get(id).copied().unwrap_or(0);
+        let def = world
             .map
-            .quests
-            .get(quest)
-            .ok_or(GameError::NotOnBoard)?;
-        if self.save.rank.is_none_or(|rank| rank < def.rank) {
-            return Err(GameError::RankTooLow);
+            .boxes
+            .get(id)
+            .filter(|_| held > 0)
+            .ok_or(GameError::NotOwned)?;
+        let piece = self.pick(&def.pieces).cloned().ok_or(GameError::NotOwned)?;
+        if held == 1 {
+            self.save.boxes.remove(id);
+        } else {
+            self.save.boxes.insert(id.clone(), held - 1);
         }
-        if self.save.quests.contains_key(quest) || self.save.quests_done.contains(quest) {
-            return Err(GameError::QuestTaken);
-        }
-        self.save.quests.insert(quest.clone(), 0);
+        self.add_equipment(&piece);
+        self.scene = Scene::Found(Loot {
+            items: BTreeMap::new(),
+            equipment: vec![piece],
+            kalds: 0,
+        });
         Ok(())
     }
 
@@ -1208,8 +1392,18 @@ impl Game {
         if after >= count {
             self.save.quests.remove(quest);
             self.save.quests_done.insert(quest.clone());
-            self.save.kalds = self.save.kalds.saturating_add(def.kalds);
-            rewards.kalds = rewards.kalds.saturating_add(def.kalds);
+            let (kalds, piece) = self.roll_reward(def.rank);
+            self.save.kalds = self.save.kalds.saturating_add(kalds);
+            rewards.kalds = rewards.kalds.saturating_add(kalds);
+            if let Some(piece) = piece {
+                self.add_equipment(&piece);
+                rewards.equipment.push(piece);
+            }
+            for id in &def.boxes {
+                let held = self.save.boxes.entry(id.clone()).or_insert(0);
+                *held = held.saturating_add(1).min(MAX_STACK);
+                rewards.boxes.push(id.clone());
+            }
             rewards.quests_done.push(quest.clone());
         } else {
             self.save.quests.insert(quest.clone(), after);
@@ -1245,11 +1439,13 @@ impl Game {
                 self.arrive();
                 Ok(None)
             }
-            Scene::Shop { .. } | Scene::Trainer { .. } | Scene::Board { .. } | Scene::Defeat => {
+            Scene::Shop { .. } | Scene::Trainer { .. } | Scene::Board | Scene::Defeat => Ok(None),
+            Scene::Paid { .. } => {
+                self.scene = Scene::Board;
                 Ok(None)
             }
             Scene::GameOver => Ok(self.load_checkpoint()),
-            Scene::Rested | Scene::Found(_) => {
+            Scene::Rested | Scene::Slept | Scene::Found(_) => {
                 self.arrive();
                 Ok(None)
             }
@@ -1483,12 +1679,14 @@ impl Game {
     }
 
     /// The party ran while an escape was on offer: no rewards; it keeps its
-    /// wounds (a knocked-out hero gets up with 1 HP), then the battle's
+    /// wounds and what is left of its rest (a knocked-out hero gets up
+    /// with 1 HP), then the battle's
     /// escape effects play.
-    fn escaped(&mut self, battle: &SavedBattle, party: &[(u32, u16)]) {
-        for (hero, &(hp, mp)) in self.save.party.iter_mut().zip(party) {
-            hero.hp = hp.max(1);
-            hero.mp = mp;
+    fn escaped(&mut self, battle: &SavedBattle, party: &[HeroAfter]) {
+        for (hero, after) in self.save.party.iter_mut().zip(party) {
+            hero.hp = after.hp.max(1);
+            hero.mp = after.mp;
+            hero.well_rested = after.well_rested;
         }
         self.scene = Scene::Map;
         self.apply(&battle.on_escape);
@@ -1626,22 +1824,53 @@ impl Game {
                 }
             }
         }
-        if let Some(drop) = &monster.quest_drop
-            && self.collecting(world, &drop.item).is_some()
-            && self.rng.chance_basis_points(drop.chance.basis_points())
-        {
-            match rewards
+        if let Some(proof) = &monster.quest_drop {
+            let so_far = rewards
                 .collected
-                .iter_mut()
-                .find(|(item, _)| *item == drop.item)
+                .iter()
+                .find(|(item, _)| item == proof)
+                .map_or(0, |(_, count)| *count);
+            if self.collecting(world, proof).is_some() || so_far < self.proofs_wanted(world, proof)
             {
-                Some((_, count)) => *count += 1,
-                None => rewards.collected.push((drop.item.clone(), 1)),
+                match rewards.collected.iter_mut().find(|(item, _)| item == proof) {
+                    Some((_, count)) => *count += 1,
+                    None => rewards.collected.push((proof.clone(), 1)),
+                }
             }
         }
     }
 
-    /// The mission under way that collects `item`, if any.
+    /// Proofs the fallen left go to the story's mission that collects
+    /// them, or to the bag for the board's.
+    fn credit_proofs(&mut self, world: &World, rewards: &mut Rewards) {
+        for (item, count) in rewards.collected.clone() {
+            if let Some(quest) = self.collecting(world, &item) {
+                self.advance_quest(&quest, count, rewards);
+            } else {
+                let held = self.save.proofs.entry(item).or_insert(0);
+                *held = held.saturating_add(count).min(MAX_STACK);
+            }
+        }
+    }
+
+    /// How many more of `item` the board mission under way asks for
+    /// than the bag holds.
+    fn proofs_wanted(&self, world: &World, item: &QuestItemId) -> u16 {
+        let Some(quest) = self.save.board.as_ref().and_then(|b| b.active.as_ref()) else {
+            return 0;
+        };
+        match world.map.quests.get(quest).map(|def| &def.goal) {
+            Some(QuestGoal::Collect {
+                item: wanted,
+                count,
+            }) if wanted == item => {
+                count.saturating_sub(self.save.proofs.get(item).copied().unwrap_or(0))
+            }
+            _ => 0,
+        }
+    }
+
+    /// The story's mission under way that collects `item`, if any.
     fn collecting(&self, world: &World, item: &QuestItemId) -> Option<QuestId> {
         self.save.quests.keys().find_map(|quest| {
             let def = world.map.quests.get(quest)?;
@@ -1667,7 +1896,7 @@ impl Game {
                 .any(|hero| hero.gear.values().any(|worn| worn == piece))
     }
 
-    fn victory(&mut self, battle: SavedBattle, party: &[(u32, u16)]) {
+    fn victory(&mut self, battle: SavedBattle, party: &[HeroAfter]) {
         let mut rewards = Rewards::default();
         let world = Arc::clone(&self.world);
         for monster in battle
@@ -1676,7 +1905,8 @@ impl Game {
             .filter_map(|m| world.map.monsters.get(m))
         {
             rewards.xp = rewards.xp.saturating_add(monster.xp);
-            rewards.kalds = rewards.kalds.saturating_add(monster.kalds);
+            let dropped = self.roll_kalds(monster.kalds);
+            rewards.kalds = rewards.kalds.saturating_add(dropped);
             self.roll_drops(&world, monster, &mut rewards);
             rewards
                 .quest_items
@@ -1697,19 +1927,24 @@ impl Game {
         }
         self.save.kalds = self.save.kalds.saturating_add(rewards.kalds);
         self.count_kills(&battle.monsters, &mut rewards);
-        for (item, count) in rewards.collected.clone() {
-            if let Some(quest) = self.collecting(&world, &item) {
-                self.advance_quest(&quest, count, &mut rewards);
-            }
-        }
+        self.credit_proofs(&world, &mut rewards);
         if let Some((quest, amount)) = &battle.gathered {
             rewards.gathered.push((quest.clone(), *amount));
             self.advance_quest(quest, *amount, &mut rewards);
         }
 
         let world = Arc::clone(&self.world);
-        for (hero, &(hp, mp)) in self.save.party.iter_mut().zip(party) {
+        for (
+            hero,
+            &HeroAfter {
+                hp,
+                mp,
+                well_rested,
+            },
+        ) in self.save.party.iter_mut().zip(party)
+        {
             hero.mp = mp;
+            hero.well_rested = well_rested;
             if hp == 0 {
                 hero.hp = 1;
                 continue;
@@ -1771,7 +2006,8 @@ impl Game {
             .map
             .shops
             .get(shop)
-            .and_then(|def| asking(def, good))
+            .filter(|def| sells(def, good))
+            .and_then(|_| self.world.listed_price(good))
             .ok_or(GameError::NotForSale)
     }
 
@@ -1984,14 +2220,13 @@ fn has_boss(effects: &[StoryEffect]) -> bool {
         .any(|effect| matches!(effect, StoryEffect::Battle { boss: true, .. }))
 }
 
-/// What `shop` asks for `good`; none when it does not sell it (loot is
-/// never sold to the party).
-pub(crate) fn asking(shop: &crate::def::ShopDef, good: &ShopGood) -> Option<u32> {
+/// Whether `shop` sells `good` (loot is never sold to the party).
+pub(crate) fn sells(shop: &crate::def::ShopDef, good: &ShopGood) -> bool {
     match good {
-        ShopGood::Item { id } => shop.items.iter().find(|p| &p.id == id).map(|p| p.price),
-        ShopGood::Equipment { id } => shop.equipment.iter().find(|p| &p.id == id).map(|p| p.price),
-        ShopGood::Tool { id } => shop.tools.iter().find(|p| &p.id == id).map(|p| p.price),
-        ShopGood::Loot { .. } => None,
+        ShopGood::Item { id } => shop.items.contains(id),
+        ShopGood::Equipment { id } => shop.equipment.contains(id),
+        ShopGood::Tool { id } => shop.tools.contains(id),
+        ShopGood::Loot { .. } => false,
     }
 }
 
@@ -2027,7 +2262,7 @@ mod tests {
             .combatants()
             .iter()
             .filter(|c| c.side() == engine::Side::Party)
-            .map(|c| (c.hp(), c.mp()))
+            .map(HeroAfter::of)
             .collect();
         let outcome = battle.outcome().unwrap();
         game.finish_battle(outcome, &party, battle.inventory(), &[]);
@@ -2041,7 +2276,19 @@ mod tests {
 
     fn finish(game: &mut Game, outcome: Outcome, party: &[(u32, u16)]) {
         let inventory = game.save.inventory.clone();
-        game.finish_battle(outcome, party, &inventory, &[]);
+        game.finish_battle(outcome, &after(party), &inventory, &[]);
+    }
+
+    /// Party members leaving a battle with these HP and MP, not rested.
+    fn after(party: &[(u32, u16)]) -> Vec<HeroAfter> {
+        party
+            .iter()
+            .map(|&(hp, mp)| HeroAfter {
+                hp,
+                mp,
+                well_rested: None,
+            })
+            .collect()
     }
 
     #[test]
@@ -2342,56 +2589,208 @@ mod tests {
         );
     }
 
-    #[test]
-    fn a_board_gives_the_missions_the_rank_allows() {
+    /// A game at the Guild's board, once the road is won, at `rank`.
+    fn at_the_board(rank: Option<Rank>) -> Game {
         let mut game = new_game();
         walk(&mut game, "road").unwrap();
         finish(&mut game, Outcome::Victory, &[(100, 10)]);
         game.act(GameCommand::Next).unwrap();
         walk(&mut game, "board");
-        game.act(GameCommand::Board).unwrap();
-        let accept = |game: &mut Game, quest: &str| {
-            game.act(GameCommand::AcceptQuest {
-                quest: QuestId::new(quest),
-            })
-        };
+        if let Some(rank) = rank {
+            game.apply(&[StoryEffect::SetRank { rank }]);
+        }
+        game
+    }
 
-        assert_eq!(accept(&mut game, "slimes"), Err(GameError::RankTooLow));
+    fn accept(game: &mut Game, quest: &str) -> Result<Option<BattleOrder>, GameError> {
+        game.act(GameCommand::AcceptQuest {
+            quest: QuestId::new(quest),
+        })
+    }
+
+    fn board_entries(game: &Game) -> Vec<crate::view::BoardEntry> {
+        let SceneView::Board { entries } = game.view().scene else {
+            panic!("no board");
+        };
+        entries
+    }
+
+    #[test]
+    fn a_board_posts_the_players_rank_and_one_mission_is_under_way_at_a_time() {
+        let mut game = at_the_board(None);
+        assert_eq!(game.act(GameCommand::Board), Err(GameError::Unregistered));
         game.apply(&[StoryEffect::SetRank { rank: Rank::Bronze }]);
-        assert_eq!(accept(&mut game, "slimes"), Ok(None));
-        assert_eq!(accept(&mut game, "slimes"), Err(GameError::QuestTaken));
-        assert_eq!(accept(&mut game, "dragon"), Err(GameError::RankTooLow));
+        game.act(GameCommand::Board).unwrap();
+
+        let mut posted: Vec<String> = board_entries(&game)
+            .iter()
+            .map(|e| e.quest.to_string())
+            .collect();
+        posted.sort();
+        assert_eq!(
+            posted,
+            ["big-jellies", "jellies"],
+            "the story's are not posted"
+        );
+        assert_eq!(accept(&mut game, "jellies"), Ok(None));
+        assert_eq!(accept(&mut game, "jellies"), Err(GameError::QuestTaken));
+        assert_eq!(accept(&mut game, "big-jellies"), Ok(None));
         assert_eq!(accept(&mut game, "nowhere"), Err(GameError::NotOnBoard));
+        let active: Vec<String> = board_entries(&game)
+            .iter()
+            .filter(|e| e.active)
+            .map(|e| e.quest.to_string())
+            .collect();
+        assert_eq!(active, ["big-jellies"]);
         assert_eq!(game.view().quests[0].count, 4);
     }
 
     #[test]
-    fn a_board_says_whom_a_mission_is_about_where_and_what_it_pays() {
-        let mut game = new_game();
-        game.apply(&[StoryEffect::SetRank { rank: Rank::Bronze }]);
-        walk(&mut game, "road").unwrap();
-        finish(&mut game, Outcome::Victory, &[(100, 10)]);
-        game.act(GameCommand::Next).unwrap();
-        walk(&mut game, "board");
+    fn a_promotion_draws_the_board_anew_with_a_piece_in_the_pay() {
+        let mut game = at_the_board(Some(Rank::Bronze));
         game.act(GameCommand::Board).unwrap();
-        let SceneView::Board { entries } = game.view().scene else {
-            panic!("no board");
-        };
-        let slimes = entries
+        accept(&mut game, "jellies").unwrap();
+        game.act(GameCommand::Next).unwrap();
+        game.apply(&[StoryEffect::SetRank { rank: Rank::Silver }]);
+        game.act(GameCommand::Board).unwrap();
+
+        let entries = board_entries(&game);
+        assert_eq!(entries.len(), 1);
+        let silver = &entries[0];
+        assert_eq!(silver.quest.as_str(), "silver-jellies");
+        assert_eq!((silver.kalds, silver.active), (50, false));
+        assert_eq!(silver.equipment, Some(EquipmentId::new("sword")));
+    }
+
+    #[test]
+    fn a_board_says_whom_a_mission_is_about_where_and_what_it_pays() {
+        let mut game = at_the_board(Some(Rank::Bronze));
+        game.act(GameCommand::Board).unwrap();
+        let entries = board_entries(&game);
+        let jellies = entries
             .iter()
-            .find(|e| e.quest.as_str() == "slimes")
+            .find(|e| e.quest.as_str() == "jellies")
             .unwrap();
-        assert_eq!(slimes.kalds, 20);
-        assert_eq!(slimes.progress, 0);
+
+        assert_eq!((jellies.kalds, jellies.equipment.clone()), (20, None));
+        assert_eq!(jellies.item.as_str(), "slime-jelly");
+        assert_eq!(jellies.progress, 0);
         assert_eq!(
-            slimes.targets,
+            jellies.targets,
             [crate::view::QuestTarget {
                 monster: MonsterId::new("slime"),
                 level: 1,
-                chance: None,
             }]
         );
-        assert_ne!(slimes.places, []);
+        assert_ne!(jellies.places, []);
+    }
+
+    #[test]
+    fn proofs_drop_only_for_the_board_mission_under_way_and_outlast_a_switch() {
+        let mut game = at_the_board(Some(Rank::Bronze));
+        let proofs = |game: &Game| {
+            game.save
+                .proofs
+                .get(&QuestItemId::new("slime-jelly"))
+                .copied()
+                .unwrap_or(0)
+        };
+        // From the board home and back, beating the slimes on the way.
+        let win = |game: &mut Game| {
+            let mut slimes = 0;
+            for node in ["road", "home", "road", "board"] {
+                if let Some(order) = walk(game, node) {
+                    slimes += u16::try_from(slimes_met(&order)).unwrap();
+                    finish(game, Outcome::Victory, &[(100, 10)]);
+                }
+                while game.scene != Scene::Map {
+                    game.act(GameCommand::Next).unwrap();
+                }
+            }
+            slimes
+        };
+        assert!(win(&mut game) > 0);
+        assert_eq!(proofs(&game), 0, "nothing drops with no mission under way");
+
+        game.act(GameCommand::Board).unwrap();
+        accept(&mut game, "big-jellies").unwrap();
+        game.act(GameCommand::Next).unwrap();
+        let slimes = win(&mut game);
+        assert_eq!(
+            proofs(&game),
+            slimes.min(4),
+            "one from each, up to the count"
+        );
+
+        game.act(GameCommand::Board).unwrap();
+        accept(&mut game, "jellies").unwrap();
+        assert_eq!(proofs(&game), slimes.min(4), "switching keeps the proofs");
+    }
+
+    #[test]
+    fn handing_in_gives_up_the_proofs_pays_and_posts_another() {
+        let mut game = at_the_board(Some(Rank::Bronze));
+        game.act(GameCommand::Board).unwrap();
+        accept(&mut game, "big-jellies").unwrap();
+        let jelly = QuestItemId::new("slime-jelly");
+        game.save.proofs.insert(jelly.clone(), 3);
+        assert_eq!(game.act(GameCommand::HandIn), Err(GameError::ProofsMissing));
+
+        game.save.proofs.insert(jelly.clone(), 5);
+        let kalds = game.save.kalds;
+        game.act(GameCommand::HandIn).unwrap();
+
+        assert_eq!(game.save.proofs.get(&jelly), Some(&1));
+        assert_eq!(game.save.kalds, kalds + 20);
+        assert!(
+            matches!(game.view().scene, SceneView::Paid { ref quest, .. } if quest.as_str() == "big-jellies")
+        );
+        game.act(GameCommand::Next).unwrap();
+        let entries = board_entries(&game);
+        assert_eq!(entries.len(), 2, "another takes its place");
+        assert!(entries.iter().all(|e| !e.active));
+        assert_eq!(game.view().quests, []);
+    }
+
+    #[test]
+    fn a_box_opens_into_a_piece_of_its_list() {
+        let mut game = new_game();
+        game.save.boxes.insert(BoxId::new("crate"), 1);
+
+        game.act(GameCommand::OpenBox {
+            id: BoxId::new("crate"),
+        })
+        .unwrap();
+
+        assert!(game.save.boxes.is_empty());
+        assert_eq!(game.save.bag.get(&EquipmentId::new("sword")), Some(&1));
+        assert!(matches!(game.scene, Scene::Found(_)));
+        game.act(GameCommand::Next).unwrap();
+        assert_eq!(
+            game.act(GameCommand::OpenBox {
+                id: BoxId::new("crate"),
+            }),
+            Err(GameError::NotOwned)
+        );
+    }
+
+    #[test]
+    fn a_story_mission_pays_its_ranks_reward_and_its_boxes() {
+        let mut game = new_game();
+        let herbs = QuestId::new("herbs");
+        game.apply(&[StoryEffect::StartQuest {
+            quest: herbs.clone(),
+            progress: 4,
+        }]);
+        let mut rewards = Rewards::default();
+        let kalds = game.save.kalds;
+
+        game.advance_quest(&herbs, 1, &mut rewards);
+
+        assert_eq!(rewards.kalds, 20);
+        assert_eq!(game.save.kalds, kalds + 20);
+        assert_eq!(rewards.boxes, [BoxId::new("crate")]);
+        assert_eq!(game.save.boxes.get(&BoxId::new("crate")), Some(&1));
     }
 
     #[test]
@@ -2442,7 +2841,7 @@ mod tests {
         let all: Vec<usize> = (0..usize::try_from(slimes).unwrap()).collect();
         let inventory = game.save.inventory.clone();
 
-        game.finish_battle(Outcome::Victory, &[(100, 10)], &inventory, &all);
+        game.finish_battle(Outcome::Victory, &after(&[(100, 10)]), &inventory, &all);
 
         assert_eq!(game.save.kalds, 100);
         assert_eq!(game.save.party[0].xp, 0);
@@ -2673,6 +3072,68 @@ mod tests {
         assert_eq!(game.save.position, position("field", "road"), "no walking");
         game.act(GameCommand::Next).unwrap();
         assert_eq!(game.scene, Scene::Map);
+    }
+
+    /// A game whose starting point is an inn of `price` per member.
+    fn game_at_an_inn(price: u32) -> Game {
+        let mut world = (*world()).clone();
+        if let Some(home) = world
+            .map
+            .instances
+            .get_mut(&crate::InstanceId::new("field"))
+            .and_then(|field| field.nodes.get_mut(&NodeId::new("home")))
+        {
+            home.kind = NodeKind::Inn { price };
+        }
+        let world = Arc::new(world);
+        let save = Save::new(&world, 1);
+        Game::new(world, GameMode::Campaign, Progress::default(), save)
+    }
+
+    #[test]
+    fn an_inn_charges_each_member_heals_and_leaves_the_party_well_rested() {
+        let mut game = game_at_an_inn(300);
+        let members = u32::try_from(game.save.party.len()).unwrap();
+        game.save.kalds = 300 * members + 7;
+        game.save.party[0].hp = 1;
+
+        game.act(GameCommand::Interact { ambush: false }).unwrap();
+
+        assert_eq!(game.save.kalds, 7);
+        assert_eq!(game.scene, Scene::Slept);
+        let hero = &game.save.party[0];
+        assert!(hero.hp > 1);
+        assert_eq!(hero.well_rested, Some(engine::WELL_RESTED_TICKS));
+    }
+
+    #[test]
+    fn an_inn_turns_away_a_party_short_of_kalds() {
+        let mut game = game_at_an_inn(300);
+        game.save.kalds = 299;
+
+        assert_eq!(
+            game.act(GameCommand::Interact { ambush: false }),
+            Err(GameError::NotEnoughKalds)
+        );
+        assert_eq!(game.save.party[0].well_rested, None);
+    }
+
+    #[test]
+    fn a_rest_carries_into_the_battle_and_keeps_what_is_left() {
+        let mut game = new_game();
+        game.save.party[0].well_rested = Some(500);
+        let order = walk(&mut game, "road").unwrap();
+        assert_eq!(order.setup.encounter.party[0].well_rested, Some(500));
+
+        let inventory = game.save.inventory.clone();
+        let left = HeroAfter {
+            hp: 40,
+            mp: 3,
+            well_rested: Some(120),
+        };
+        game.finish_battle(Outcome::Victory, &[left], &inventory, &[]);
+
+        assert_eq!(game.save.party[0].well_rested, Some(120));
     }
 
     #[test]
@@ -3372,6 +3833,26 @@ mod tests {
     }
 
     #[test]
+    fn each_monster_drops_kalds_within_its_range() {
+        let mut world = (*world()).clone();
+        if let Some(slime) = world.map.monsters.get_mut(&MonsterId::new("slime")) {
+            slime.kalds = crate::def::KaldsRange(5, 9);
+        }
+        let world = Arc::new(world);
+        let save = Save::new(&world, 1);
+        let mut game = Game::new(world, GameMode::Campaign, Progress::default(), save);
+        walk(&mut game, "road").unwrap();
+        let battle = game.save.battle.clone().unwrap();
+        let slimes = u32::try_from(battle.monsters.len()).unwrap();
+        let before = game.save.kalds;
+
+        game.victory(battle, &after(&[(100, 10)]));
+
+        let gained = game.save.kalds - before;
+        assert!((5 * slimes..=9 * slimes).contains(&gained), "{gained}");
+    }
+
+    #[test]
     fn a_bounty_carves_its_item_from_each_foe_of_its_race() {
         let mut world = (*world()).clone();
         if let Some(slime) = world.map.monsters.get_mut(&MonsterId::new("slime")) {
@@ -3395,7 +3876,7 @@ mod tests {
         let before = potions(&game);
         let slimes = u16::try_from(battle.monsters.len()).unwrap();
 
-        game.victory(battle, &[(100, 10)]);
+        game.victory(battle, &after(&[(100, 10)]));
 
         assert_eq!(potions(&game), before + slimes);
     }
@@ -3408,7 +3889,7 @@ mod tests {
         let before = potions(&game);
         let slimes = u16::try_from(battle.monsters.len()).unwrap();
 
-        game.victory(battle, &[(100, 10)]);
+        game.victory(battle, &after(&[(100, 10)]));
 
         assert_eq!(
             potions(&game),
@@ -3424,16 +3905,16 @@ mod tests {
         let battle = game.save.battle.clone().unwrap();
 
         // The new game's bag already holds one: none drops.
-        game.victory(battle.clone(), &[(100, 10)]);
+        game.victory(battle.clone(), &after(&[(100, 10)]));
         assert_eq!(potions(&game), 1);
         assert!(game.progress.uniques.items.is_empty());
 
         game.save.inventory.clear();
-        game.victory(battle.clone(), &[(100, 10)]);
+        game.victory(battle.clone(), &after(&[(100, 10)]));
         assert_eq!(potions(&game), 1, "it drops once");
 
         game.save.inventory.clear();
-        game.victory(battle, &[(100, 10)]);
+        game.victory(battle, &after(&[(100, 10)]));
         assert_eq!(potions(&game), 0, "and never again");
     }
 

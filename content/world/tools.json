@@ -1,1 +1,11 @@
-["crowbar", "lantern", "rope"]
+{
+  "crowbar": {
+    "price": 250
+  },
+  "lantern": {
+    "price": 150
+  },
+  "rope": {
+    "price": 50
+  }
+}

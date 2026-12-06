@@ -2,6 +2,7 @@
 import type { BoardEntry } from "./BoardEntry";
 import type { DialogueId } from "./DialogueId";
 import type { Loot } from "./Loot";
+import type { QuestId } from "./QuestId";
 import type { Rewards } from "./Rewards";
 import type { ShopEntry } from "./ShopEntry";
 import type { ShopId } from "./ShopId";
@@ -50,7 +51,11 @@ resetPrice: number, } | { "type": "battle" } | { "type": "victory",
 /**
  * The rewards.
  */
-rewards: Rewards, } | { "type": "defeat" } | { "type": "rested" } | { "type": "found", 
+rewards: Rewards, } | { "type": "defeat" } | { "type": "rested" } | { "type": "slept", 
+/**
+ * How many seconds of battle the rest lasts.
+ */
+seconds: number, } | { "type": "found", 
 /**
  * What it held.
  */
@@ -58,7 +63,15 @@ loot: Loot, } | { "type": "board",
 /**
  * Its missions.
  */
-entries: Array<BoardEntry>, } | { "type": "game_over" } | { "type": "notice", 
+entries: Array<BoardEntry>, } | { "type": "paid", 
+/**
+ * The mission.
+ */
+quest: QuestId, 
+/**
+ * What it paid.
+ */
+loot: Loot, } | { "type": "game_over" } | { "type": "notice", 
 /**
  * Fluent message id.
  */

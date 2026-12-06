@@ -550,6 +550,8 @@ impl Bot {
                 SceneView::Dialogue { .. }
                 | SceneView::Victory { .. }
                 | SceneView::Rested
+                | SceneView::Slept { .. }
+                | SceneView::Paid { .. }
                 | SceneView::Found { .. }
                 | SceneView::Notice { .. }
                 | SceneView::Thought { .. }
@@ -596,13 +598,14 @@ impl Bot {
             .combatants()
             .iter()
             .filter(|c| c.side() == Side::Party)
-            .map(|c| (c.hp(), c.mp()))
+            .map(world::HeroAfter::of)
             .collect();
         self.report.battles += 1;
         self.report.battle_ticks += u64::from(battle.tick());
         self.say(&format!(
-            "  battle vs {enemies:?}: {outcome:?} in {:.0}s, party {party:?}",
-            f64::from(battle.tick()) / 10.0
+            "  battle vs {enemies:?}: {outcome:?} in {:.0}s, party {:?}",
+            f64::from(battle.tick()) / 10.0,
+            party.iter().map(|h| (h.hp, h.mp)).collect::<Vec<_>>()
         ));
         self.game
             .finish_battle(outcome, &party, battle.inventory(), &battle.fled_enemies());
@@ -927,9 +930,11 @@ impl Bot {
         Ok(())
     }
 
-    /// The price of the dearest inn of the world.
+    /// What a night at the dearest inn of the world costs the party.
     fn priciest_inn(&self) -> u32 {
-        self.world
+        let members = u32::try_from(self.game.save().party.len()).unwrap_or(u32::MAX);
+        let price = self
+            .world
             .map
             .instances
             .values()
@@ -939,7 +944,8 @@ impl Bot {
                 _ => None,
             })
             .max()
-            .unwrap_or(0)
+            .unwrap_or(0);
+        price.saturating_mul(members)
     }
 
     fn score(&self, id: &EquipmentId) -> u16 {

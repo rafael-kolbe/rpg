@@ -328,7 +328,7 @@ impl Connection {
             .combatants()
             .iter()
             .filter(|c| c.side() == Side::Party)
-            .map(|c| (c.hp(), c.mp()))
+            .map(world::HeroAfter::of)
             .collect();
         game.finish_battle(
             outcome,

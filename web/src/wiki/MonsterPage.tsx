@@ -75,7 +75,7 @@ export function MonsterPage({ monster, wiki, whole }: Props) {
     ],
     [t('ui-wiki-boss'), t(monster.boss ? 'ui-wiki-yes' : 'ui-wiki-no')],
     [t('ui-wiki-col-xp'), monster.xp],
-    [t('ui-wiki-col-kalds'), monster.kalds],
+    [t('ui-wiki-col-kalds'), `${monster.kalds.low}–${monster.kalds.high}`],
     [t('ui-wiki-xp-per-hp'), xpPerHp],
     ...Object.entries({ ...monster.attributes, ...monster.equipment }).map(
       ([stat, value]): [string, ReactNode] => [t(`ui-wiki-stat-${stat}`), statValue(stat, value)],
@@ -111,7 +111,9 @@ export function MonsterPage({ monster, wiki, whole }: Props) {
       </ul>
 
       <h2>{t('ui-wiki-section-loot')}</h2>
-      <p className="wk-muted">{t('ui-kalds', { amount: monster.kalds })}</p>
+      <p className="wk-muted">
+        {t('ui-wiki-kalds-range', { low: monster.kalds.low, high: monster.kalds.high })}
+      </p>
       <SortableTable<WikiDrop>
         rows={monster.loot}
         rowKey={(d) => `${d.kind}-${d.id}`}

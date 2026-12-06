@@ -53,7 +53,8 @@ npc: string | null,
  */
 talks: number, 
 /**
- * Missions posted here.
+ * Missions that may be posted here (the Guild's board draws from
+ * them).
  */
 quests: Array<QuestId>, 
 /**

@@ -143,6 +143,10 @@ pub struct CombatantSetup {
     /// MP it enters with, when not full. `0..=maxMp`.
     #[serde(default)]
     pub mp: Option<u16>,
+    /// Ticks left of a night at the inn ([`StatusKind::WellRested`]) it
+    /// enters with, carried from the previous battle.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub well_rested: Option<u16>,
     /// A guest in the party: acts on its own `ai` even when the player
     /// commands the party.
     #[serde(default)]

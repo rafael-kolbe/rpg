@@ -72,6 +72,7 @@ pub(crate) fn fighter(name: &str) -> CombatantSetup {
         })),
         hp: None,
         mp: None,
+        well_rested: None,
         guest: false,
         leader: false,
     }

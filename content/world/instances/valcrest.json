@@ -31,7 +31,7 @@
       "x": 500,
       "y": 420,
       "label": "label-guild",
-      "kind": {"type": "npc", "name": "npc-delia", "talks": [{"dialogue": "delia-advice", "when": {"requires": ["sewer-closed"], "forbids": ["herb-quest"]}}, {"dialogue": "delia-report", "when": {"requires": ["plains-closed"], "forbids": ["night"]}}, {"dialogue": "delia-sleep", "when": {"requires": ["night"], "forbids": ["morning"]}}, {"dialogue": "delia-later", "when": {"requires": ["registered"]}}], "quests": ["sewer-rats", "burrowood-goblins", "burrowood-wolves"]},
+      "kind": {"type": "npc", "name": "npc-delia", "talks": [{"dialogue": "delia-advice", "when": {"requires": ["sewer-closed"], "forbids": ["herb-quest"]}}, {"dialogue": "delia-report", "when": {"requires": ["plains-closed"], "forbids": ["night"]}}, {"dialogue": "delia-sleep", "when": {"requires": ["night"], "forbids": ["morning"]}}, {"dialogue": "delia-later", "when": {"requires": ["registered"]}}], "board": true},
       "events": [{"dialogue": "guild-register", "when": {"requires": ["report-done"], "forbids": ["registered"]}}],
       "thoughts": [{"key": "night", "count": 1, "when": {"requires": ["night"], "forbids": ["morning"]}}, {"key": "with-lyra", "count": 2, "when": {"party": ["lyra"], "forbids": ["report-done"]}}, {"key": "default", "count": 1}]
     },
@@ -53,28 +53,35 @@
       "x": 740,
       "y": 560,
       "label": "label-market",
-      "kind": {"type": "shop", "shop": "valcrest-market"},
+      "kind": {"type": "sealed"},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "magic-shop": {
       "x": 290,
       "y": 250,
       "label": "label-magic-shop",
-      "kind": {"type": "trainer", "classes": ["mage"]},
+      "kind": {"type": "sealed"},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "technique-shop": {
       "x": 710,
       "y": 250,
       "label": "label-technique-shop",
-      "kind": {"type": "trainer", "classes": ["warrior", "archer", "paladin"]},
+      "kind": {"type": "sealed"},
+      "thoughts": [{"key": "default", "count": 1}]
+    },
+    "tool-store": {
+      "x": 650,
+      "y": 720,
+      "label": "label-tool-store",
+      "kind": {"type": "shop", "shop": "valcrest-tool-store"},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "inn": {
       "x": 820,
       "y": 400,
       "label": "label-inn",
-      "kind": {"type": "inn", "price": 20},
+      "kind": {"type": "inn", "price": 300},
       "thoughts": [{"key": "night", "count": 1, "when": {"requires": ["night"], "forbids": ["morning"]}}, {"key": "default", "count": 1}]
     },
     "temple": {
@@ -143,6 +150,7 @@
     {"a": "plaza", "b": "arsenal", "when": {"requires": ["report-done"]}, "closedScene": "lyra-report-first"},
     {"a": "arsenal", "b": "apothecary"},
     {"a": "plaza", "b": "market", "when": {"requires": ["report-done"]}, "closedScene": "lyra-report-first"},
+    {"a": "plaza", "b": "tool-store", "when": {"requires": ["report-done"]}, "closedScene": "lyra-report-first"},
     {"a": "market", "b": "tavern"},
     {"a": "guild", "b": "magic-shop"},
     {"a": "guild", "b": "technique-shop"},

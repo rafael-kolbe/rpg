@@ -68,6 +68,7 @@
 //!     })),
 //!     hp: None,
 //!     mp: None,
+//!     well_rested: None,
 //!     guest: false,
 //!     leader: false,
 //! };
@@ -159,4 +160,4 @@ pub use setup::{
 };
 pub use size::{Size, WeaponKind, WeaponSignature, size_percent};
 pub use stats::{Attributes, DEFAULT_WEAPON_ACCURACY, Equipment, MAX_HP, MAX_MP, Stats, from_item};
-pub use status::{Passive, StatusKind, StatusTimer};
+pub use status::{Passive, StatusKind, StatusTimer, WELL_RESTED_TICKS};

@@ -74,7 +74,7 @@
       "x": 100,
       "y": 860,
       "label": "label-storage-room",
-      "kind": {"type": "chest", "flag": "storage-chest", "items": {"antidote": 2}, "tools": ["crowbar"]},
+      "kind": {"type": "chest", "flag": "storage-chest", "items": {"antidote": 2}},
       "thoughts": [{"key": "default", "count": 1}]
     },
     "overflow": {

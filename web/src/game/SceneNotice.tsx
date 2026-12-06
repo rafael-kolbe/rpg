@@ -8,7 +8,18 @@ import { Window } from '../ui/Window.tsx'
 
 type Notice = Extract<
   SceneView,
-  { type: 'victory' | 'defeat' | 'rested' | 'found' | 'game_over' | 'notice' | 'thought' }
+  {
+    type:
+      | 'victory'
+      | 'defeat'
+      | 'rested'
+      | 'slept'
+      | 'found'
+      | 'paid'
+      | 'game_over'
+      | 'notice'
+      | 'thought'
+  }
 >
 
 interface Props {
@@ -17,8 +28,8 @@ interface Props {
 }
 
 /**
- * Rewards (equipment in a color of its own), a defeat, a Game Over, a rest, a chest's loot, why a way is
- * closed or a thought of Tauryen (in italics); confirm closes it.
+ * Rewards (equipment in a color of its own), a defeat, a Game Over, a rest, a chest's loot, a
+ * mission's pay, why a way is closed or a thought of Tauryen (in italics); confirm closes it.
  */
 export function SceneNotice({ scene, onContinue }: Props) {
   const { t } = useTranslation()
@@ -62,6 +73,7 @@ export function SceneNotice({ scene, onContinue }: Props) {
             : [t('ui-mastery-up', { name: t(`hero-${up.hero}`), level: up.mastery })]),
         ]),
         ...rewards.questsDone.map((quest) => t('ui-quest-done', { name: t(`quest-${quest}`) })),
+        ...rewards.boxes.map((id) => t('ui-found-item', { name: t(`box-${id}`), count: 1 })),
       ]
       break
     }
@@ -77,6 +89,10 @@ export function SceneNotice({ scene, onContinue }: Props) {
       title = t('ui-rested-title')
       lines = [t('ui-rested-text')]
       break
+    case 'slept':
+      title = t('ui-slept-title')
+      lines = [t('ui-slept-text', { seconds: scene.seconds })]
+      break
     case 'notice':
       title = t('ui-notice-title')
       lines = [t(scene.message)]
@@ -90,15 +106,16 @@ export function SceneNotice({ scene, onContinue }: Props) {
         </em>,
       ]
       break
-    case 'found': {
+    case 'found':
+    case 'paid': {
       const { loot } = scene
-      title = t('ui-found-title')
+      title = scene.type === 'paid' ? t('ui-paid-title') : t('ui-found-title')
       lines = [
+        ...(scene.type === 'paid' ? [t('ui-quest-done', { name: t(`quest-${scene.quest}`) })] : []),
         ...Object.entries(loot.items).map(([item, count]) =>
           t('ui-found-item', { name: t(`item-${item}`), count: count ?? 0 }),
         ),
         ...loot.equipment.map((piece) => <Equipment key={piece} id={piece} />),
-        ...loot.tools.map((tool) => t(`tool-${tool}`)),
         ...(loot.kalds > 0 ? [t('ui-kalds', { amount: loot.kalds })] : []),
       ]
       break

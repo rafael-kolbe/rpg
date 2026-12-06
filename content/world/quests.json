@@ -4,33 +4,14 @@
     "goal": {
       "type": "collect",
       "item": "rat-tail",
-      "count": 10
+      "count": 16
     },
-    "kalds": 200,
     "events": [
       {
-        "at": 3,
+        "at": 6,
         "dialogue": "sewer-squad"
       }
     ]
-  },
-  "burrowood-goblins": {
-    "rank": "bronze",
-    "goal": {
-      "type": "collect",
-      "item": "goblin-insignia",
-      "count": 10
-    },
-    "kalds": 150
-  },
-  "burrowood-wolves": {
-    "rank": "bronze",
-    "goal": {
-      "type": "collect",
-      "item": "wolf-tail",
-      "count": 6
-    },
-    "kalds": 120
   },
   "herb-gathering": {
     "rank": "bronze",
@@ -38,7 +19,6 @@
       "type": "gather",
       "count": 10
     },
-    "kalds": 180,
     "events": [
       {
         "at": 6,
@@ -55,12 +35,11 @@
     "goal": {
       "type": "collect",
       "item": "crocodile-scale",
-      "count": 8
+      "count": 13
     },
-    "kalds": 220,
     "events": [
       {
-        "at": 8,
+        "at": 13,
         "dialogue": "crocodiles-done"
       }
     ]
@@ -74,6 +53,368 @@
       ],
       "count": 1
     },
-    "kalds": 600
+    "boxes": [
+      "surprise-box"
+    ]
+  },
+  "goblin-patrol": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "goblin-insignia",
+      "count": 10
+    },
+    "board": true
+  },
+  "goblin-warband": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "goblin-insignia",
+      "count": 20
+    },
+    "board": true
+  },
+  "wolf-pack": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "wolf-tail",
+      "count": 8
+    },
+    "board": true
+  },
+  "howling-nights": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "wolf-tail",
+      "count": 14
+    },
+    "board": true
+  },
+  "road-bandits": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "bandit-armband",
+      "count": 6
+    },
+    "board": true
+  },
+  "bandit-bounty": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "bandit-armband",
+      "count": 12
+    },
+    "board": true
+  },
+  "bakery-rats": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "rat-tail",
+      "count": 10
+    },
+    "board": true
+  },
+  "sewer-cleanup": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "rat-tail",
+      "count": 20
+    },
+    "board": true
+  },
+  "cave-bats": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "bat-ear",
+      "count": 10
+    },
+    "board": true
+  },
+  "quiet-caves": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "bat-ear",
+      "count": 18
+    },
+    "board": true
+  },
+  "slime-samples": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "slime-sample",
+      "count": 8
+    },
+    "board": true
+  },
+  "too-much-slime": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "slime-sample",
+      "count": 15
+    },
+    "board": true
+  },
+  "roach-infestation": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "roach-leg",
+      "count": 10
+    },
+    "board": true
+  },
+  "troll-trouble": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "troll-nail",
+      "count": 4
+    },
+    "board": true
+  },
+  "troll-hunt": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "troll-nail",
+      "count": 8
+    },
+    "board": true
+  },
+  "sewer-leeches": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "leech-sucker",
+      "count": 8
+    },
+    "board": true
+  },
+  "frog-chorus": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "bullfrog-sac",
+      "count": 8
+    },
+    "board": true
+  },
+  "vipers-in-the-grass": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "viper-tongue",
+      "count": 8
+    },
+    "board": true
+  },
+  "pincers-for-the-cook": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "crab-pincer",
+      "count": 8
+    },
+    "board": true
+  },
+  "plumes-for-the-hatter": {
+    "rank": "bronze",
+    "goal": {
+      "type": "collect",
+      "item": "hawk-plume",
+      "count": 8
+    },
+    "board": true
+  },
+  "boar-hunt": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "boar-bristle",
+      "count": 10
+    },
+    "board": true
+  },
+  "boars-in-the-fields": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "boar-bristle",
+      "count": 18
+    },
+    "board": true
+  },
+  "a-dangerous-bank": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "crocodile-scale",
+      "count": 10
+    },
+    "board": true
+  },
+  "scales-for-the-armorer": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "crocodile-scale",
+      "count": 18
+    },
+    "board": true
+  },
+  "crawler-nest": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "crawler-antenna",
+      "count": 10
+    },
+    "board": true
+  },
+  "purge-below": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "crawler-antenna",
+      "count": 18
+    },
+    "board": true
+  },
+  "the-wild-herd": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "ram-hoof",
+      "count": 10
+    },
+    "board": true
+  },
+  "rams-of-the-crags": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "ram-hoof",
+      "count": 18
+    },
+    "board": true
+  },
+  "lizards-on-the-cliff": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "lizard-claw",
+      "count": 10
+    },
+    "board": true
+  },
+  "lizard-plague": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "lizard-claw",
+      "count": 18
+    },
+    "board": true
+  },
+  "harpy-nests": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "harpy-lock",
+      "count": 8
+    },
+    "board": true
+  },
+  "raid-on-the-harpies": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "harpy-lock",
+      "count": 15
+    },
+    "board": true
+  },
+  "circling-vultures": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "vulture-talon",
+      "count": 10
+    },
+    "board": true
+  },
+  "the-vultures-feast": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "vulture-talon",
+      "count": 18
+    },
+    "board": true
+  },
+  "waking-gargoyles": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "gargoyle-horn",
+      "count": 6
+    },
+    "board": true
+  },
+  "walking-stone": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "gargoyle-horn",
+      "count": 12
+    },
+    "board": true
+  },
+  "bottled-wind": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "bottled-gale",
+      "count": 6
+    },
+    "board": true
+  },
+  "calming-the-gale": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "bottled-gale",
+      "count": 12
+    },
+    "board": true
+  },
+  "trolls-down-below": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "troll-nail",
+      "count": 10
+    },
+    "board": true
+  },
+  "acid-for-the-goldsmith": {
+    "rank": "silver",
+    "goal": {
+      "type": "collect",
+      "item": "slime-sample",
+      "count": 20
+    },
+    "board": true
   }
 }

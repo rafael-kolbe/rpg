@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react'
 
 import type { BagEntry } from '../../protocol/generated/BagEntry.ts'
+import type { BoxId } from '../../protocol/generated/BoxId.ts'
 import type { EquipmentId } from '../../protocol/generated/EquipmentId.ts'
 import type { HeroView } from '../../protocol/generated/HeroView.ts'
 import type { ItemId } from '../../protocol/generated/ItemId.ts'
@@ -39,16 +40,20 @@ interface Props {
   loot: Partial<Record<LootId, number>>
   tools: ToolId[]
   questItems: QuestItemId[]
+  proofs: Partial<Record<QuestItemId, number>>
+  boxes: Partial<Record<BoxId, number>>
   onUse: (item: ItemId, hero: number) => void
+  onOpenBox: (id: BoxId) => void
   onBack: () => void
 }
 
 /**
  * What the party carries, in four tabs (←/→): items, unworn equipment, loot
- * (only worth selling), key items (tools and quest items). The entry under
- * the cursor is described below the list. Choosing an item usable here
- * moves the cursor to the party: each hero chosen gets one, until Esc goes
- * back to the list.
+ * (only worth selling), key items (sealed boxes, opened by choosing them;
+ * tools, quest items and the board's proofs). The entry under the cursor
+ * is described below the list. Choosing an item usable here moves the
+ * cursor to the party: each hero chosen gets one, until Esc goes back to
+ * the list.
  */
 export function ItemScreen({
   party,
@@ -58,7 +63,10 @@ export function ItemScreen({
   loot,
   tools,
   questItems,
+  proofs,
+  boxes,
   onUse,
+  onOpenBox,
   onBack,
 }: Props) {
   const { t } = useTranslation()
@@ -95,9 +103,23 @@ export function ItemScreen({
         }))
       case 'key':
         return [
-          ...tools.map((id) => ({ key: `tool-${id}`, label: t(`tool-${id}`) })),
-          ...questItems.map((id) => ({ key: `quest-${id}`, label: t(`quest-item-${id}`) })),
-        ].map((entry) => ({ ...entry, disabled: true, onSelect: () => {} }))
+          ...Object.entries(boxes).map(([id, count]) => ({
+            key: `box-${id}`,
+            label: t(`box-${id}`),
+            detail: `×${count ?? 0}`,
+            disabled: false,
+            onSelect: () => onOpenBox(id),
+          })),
+          ...[
+            ...tools.map((id) => ({ key: `tool-${id}`, label: t(`tool-${id}`) })),
+            ...questItems.map((id) => ({ key: `quest-${id}`, label: t(`quest-item-${id}`) })),
+            ...Object.entries(proofs).map(([id, count]) => ({
+              key: `quest-${id}`,
+              label: t(`quest-item-${id}`),
+              detail: `×${count ?? 0}`,
+            })),
+          ].map((entry) => ({ ...entry, disabled: true, onSelect: () => {} })),
+        ]
     }
   })()
 
@@ -117,9 +139,9 @@ export function ItemScreen({
         return price === undefined ? null : t('ui-menu-loot-about', { price })
       }
       case 'key':
-        return key.startsWith('tool-')
-          ? t(`${key}.description`)
-          : t(`quest-item-${key.slice('quest-'.length)}.description`)
+        return key.startsWith('quest-')
+          ? t(`quest-item-${key.slice('quest-'.length)}.description`)
+          : t(`${key}.description`)
     }
   }
   const shown = entries.find((entry) => entry.key === aimed) ?? entries[0]

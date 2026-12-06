@@ -1,348 +1,94 @@
 {
   "valcrest-arsenal": {
     "equipment": [
-      {
-        "id": "copper-cuirass",
-        "price": 60
-      },
-      {
-        "id": "hide-jerkin",
-        "price": 60
-      },
-      {
-        "id": "linen-robe",
-        "price": 60
-      },
-      {
-        "id": "copper-boots",
-        "price": 30
-      },
-      {
-        "id": "hide-boots",
-        "price": 30
-      },
-      {
-        "id": "linen-shoes",
-        "price": 30
-      },
-      {
-        "id": "copper-helm",
-        "price": 40
-      },
-      {
-        "id": "hide-cap",
-        "price": 40
-      },
-      {
-        "id": "linen-hood",
-        "price": 40
-      },
-      {
-        "id": "copper-tower-shield",
-        "price": 50
-      },
-      {
-        "id": "wicker-buckler",
-        "price": 50
-      },
-      {
-        "id": "wooden-round-shield",
-        "price": 50
-      },
-      {
-        "id": "copper-greaves",
-        "price": 40
-      },
-      {
-        "id": "hide-leggings",
-        "price": 40
-      },
-      {
-        "id": "linen-trousers",
-        "price": 40
-      },
-      {
-        "id": "copper-axe",
-        "price": 80
-      },
-      {
-        "id": "copper-dagger",
-        "price": 80
-      },
-      {
-        "id": "copper-greatsword",
-        "price": 80
-      },
-      {
-        "id": "copper-mace",
-        "price": 80
-      },
-      {
-        "id": "copper-spear",
-        "price": 80
-      },
-      {
-        "id": "copper-sword",
-        "price": 80
-      },
-      {
-        "id": "light-crossbow",
-        "price": 80
-      },
-      {
-        "id": "oak-staff",
-        "price": 80
-      },
-      {
-        "id": "reed-blowpipe",
-        "price": 80
-      },
-      {
-        "id": "willow-bow",
-        "price": 80
-      },
-      {
-        "id": "runed-silk-robe",
-        "price": 3090
-      },
-      {
-        "id": "runed-steel-cuirass",
-        "price": 3090
-      },
-      {
-        "id": "runed-studded-jerkin",
-        "price": 3090
-      },
-      {
-        "id": "silk-robe",
-        "price": 2810
-      },
-      {
-        "id": "steel-cuirass",
-        "price": 2810
-      },
-      {
-        "id": "studded-jerkin",
-        "price": 2810
-      },
-      {
-        "id": "runed-silk-shoes",
-        "price": 1760
-      },
-      {
-        "id": "runed-steel-boots",
-        "price": 1760
-      },
-      {
-        "id": "runed-studded-boots",
-        "price": 1760
-      },
-      {
-        "id": "silk-shoes",
-        "price": 1600
-      },
-      {
-        "id": "steel-boots",
-        "price": 1600
-      },
-      {
-        "id": "studded-boots",
-        "price": 1600
-      },
-      {
-        "id": "runed-silk-hood",
-        "price": 1980
-      },
-      {
-        "id": "runed-steel-helm",
-        "price": 1980
-      },
-      {
-        "id": "runed-studded-cap",
-        "price": 1980
-      },
-      {
-        "id": "silk-hood",
-        "price": 1800
-      },
-      {
-        "id": "steel-helm",
-        "price": 1800
-      },
-      {
-        "id": "studded-cap",
-        "price": 1800
-      },
-      {
-        "id": "steel-buckler",
-        "price": 2410
-      },
-      {
-        "id": "steel-round-shield",
-        "price": 2410
-      },
-      {
-        "id": "steel-tower-shield",
-        "price": 2410
-      },
-      {
-        "id": "runed-silk-trousers",
-        "price": 2210
-      },
-      {
-        "id": "runed-steel-greaves",
-        "price": 2210
-      },
-      {
-        "id": "runed-studded-leggings",
-        "price": 2210
-      },
-      {
-        "id": "silk-trousers",
-        "price": 2000
-      },
-      {
-        "id": "steel-greaves",
-        "price": 2000
-      },
-      {
-        "id": "studded-leggings",
-        "price": 2000
-      },
-      {
-        "id": "composite-bow",
-        "price": 4010
-      },
-      {
-        "id": "composite-crossbow",
-        "price": 4010
-      },
-      {
-        "id": "crystal-staff",
-        "price": 4010
-      },
-      {
-        "id": "lacquered-blowpipe",
-        "price": 4010
-      },
-      {
-        "id": "steel-axe",
-        "price": 4010
-      },
-      {
-        "id": "steel-dagger",
-        "price": 4010
-      },
-      {
-        "id": "steel-greatsword",
-        "price": 4010
-      },
-      {
-        "id": "steel-mace",
-        "price": 4010
-      },
-      {
-        "id": "steel-spear",
-        "price": 4010
-      },
-      {
-        "id": "steel-sword",
-        "price": 4010
-      }
+      "copper-cuirass",
+      "hide-jerkin",
+      "linen-robe",
+      "copper-boots",
+      "hide-boots",
+      "linen-shoes",
+      "copper-helm",
+      "hide-cap",
+      "linen-hood",
+      "copper-tower-shield",
+      "wicker-buckler",
+      "wooden-round-shield",
+      "copper-greaves",
+      "hide-leggings",
+      "linen-trousers",
+      "copper-axe",
+      "copper-dagger",
+      "copper-greatsword",
+      "copper-mace",
+      "copper-spear",
+      "copper-sword",
+      "light-crossbow",
+      "oak-staff",
+      "reed-blowpipe",
+      "willow-bow",
+      "runed-silk-robe",
+      "runed-steel-cuirass",
+      "runed-studded-jerkin",
+      "silk-robe",
+      "steel-cuirass",
+      "studded-jerkin",
+      "runed-silk-shoes",
+      "runed-steel-boots",
+      "runed-studded-boots",
+      "silk-shoes",
+      "steel-boots",
+      "studded-boots",
+      "runed-silk-hood",
+      "runed-steel-helm",
+      "runed-studded-cap",
+      "silk-hood",
+      "steel-helm",
+      "studded-cap",
+      "steel-buckler",
+      "steel-round-shield",
+      "steel-tower-shield",
+      "runed-silk-trousers",
+      "runed-steel-greaves",
+      "runed-studded-leggings",
+      "silk-trousers",
+      "steel-greaves",
+      "studded-leggings",
+      "composite-bow",
+      "composite-crossbow",
+      "crystal-staff",
+      "lacquered-blowpipe",
+      "steel-axe",
+      "steel-dagger",
+      "steel-greatsword",
+      "steel-mace",
+      "steel-spear",
+      "steel-sword"
     ]
   },
   "valcrest-apothecary": {
     "items": [
-      {
-        "id": "light-health-potion",
-        "price": 30
-      },
-      {
-        "id": "health-potion",
-        "price": 90
-      },
-      {
-        "id": "light-mana-potion",
-        "price": 40
-      },
-      {
-        "id": "mana-potion",
-        "price": 110
-      },
-      {
-        "id": "antidote",
-        "price": 30
-      },
-      {
-        "id": "revival-stone",
-        "price": 500
-      },
-      {
-        "id": "twin-tonic",
-        "price": 150
-      },
-      {
-        "id": "mending-incense",
-        "price": 260
-      },
-      {
-        "id": "waking-salts",
-        "price": 40
-      },
-      {
-        "id": "honey-lozenge",
-        "price": 40
-      },
-      {
-        "id": "clear-eye-drops",
-        "price": 30
-      },
-      {
-        "id": "cleansing-draught",
-        "price": 220
-      },
-      {
-        "id": "soothing-salve",
-        "price": 70
-      },
-      {
-        "id": "ironbark-salve",
-        "price": 150
-      },
-      {
-        "id": "quicksilver-draught",
-        "price": 180
-      }
+      "light-health-potion",
+      "health-potion",
+      "light-mana-potion",
+      "mana-potion",
+      "antidote",
+      "revival-stone",
+      "twin-tonic",
+      "mending-incense",
+      "waking-salts",
+      "honey-lozenge",
+      "clear-eye-drops",
+      "cleansing-draught",
+      "soothing-salve",
+      "ironbark-salve",
+      "quicksilver-draught"
     ]
   },
-  "valcrest-market": {
-    "items": [
-      {
-        "id": "light-health-potion",
-        "price": 30
-      },
-      {
-        "id": "antidote",
-        "price": 32
-      },
-      {
-        "id": "light-mana-potion",
-        "price": 44
-      }
-    ],
+  "valcrest-tool-store": {
     "tools": [
-      {
-        "id": "rope",
-        "price": 50
-      },
-      {
-        "id": "lantern",
-        "price": 150
-      },
-      {
-        "id": "crowbar",
-        "price": 250
-      }
+      "rope",
+      "lantern",
+      "crowbar"
     ]
   }
 }

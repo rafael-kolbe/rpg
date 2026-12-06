@@ -206,10 +206,11 @@ emboscar a viagem (ex.: um dragão surgindo do nada no meio do caminho).
 - **Safe zones:** zonas de instância com 0% por padrão (ex.: a parede quebrada
   do Esgoto 2: a trilha até ela não tem monstros, e Emboscar ali não acha nada).
 - **Ferramentas e áreas secretas:** Corda, Lanterna e Pé de Cabra ficam com a
-  party para sempre (uma de cada; não se vendem). Vêm de baús no caminho ou do
-  **Mercado** de Valcrest (Corda 50, Lanterna 150, Pé de Cabra 250) e abrem
-  trilhas secretas (`"when": {"tools": [...]}`) para tocas, ravinas, canos e
-  cisternas com tesouro.
+  party para sempre (uma de cada; não se vendem). Só se compram na **Loja de
+  Ferramentas** de Valcrest (Corda 50, Lanterna 150, Pé de Cabra 250; o preço
+  fica em `tools.json`), nunca em baú, e abrem trilhas secretas
+  (`"when": {"tools": [...]}`) para tocas, ravinas, canos e cisternas com
+  tesouro.
 - **Nada some do mapa:** um node ou trilha que a história (ou a falta de uma
   ferramenta) mantém fechado aparece assim mesmo, com a passagem **em
   vermelho** (e o node com um anel vermelho); a névoa de guerra continua
@@ -520,9 +521,9 @@ faixa, mais o bônus de Vitality ou Spirit de quem recebe):
 | Light Health Potion | +200~300 HP | Monstros fracos (frequente), lojas; o Tauryen começa com 8 |
 | Health Potion | +500~700 HP | Monstros (pouco frequente), lojas |
 | Strong Health Potion | +1500~2000 HP | Chefes (frequente), alguns monstros fortes (raro) |
-| Light Mana Potion | +20~30 MP | Monstros fracos, lojas; o Tauryen começa com 4 |
-| Mana Potion | +40~70 MP | Monstros (raro), lojas |
-| Strong Mana Potion | +120~190 MP | Chefes |
+| Light Mana Potion | +35~50 MP (50 Kalds) | Monstros fracos, lojas; o Tauryen começa com 4 |
+| Mana Potion | +80~120 MP (150 Kalds) | Monstros (raro), lojas |
+| Strong Mana Potion | +200~280 MP (650 Kalds) | Chefes |
 | Antidote | Cura Veneno | Monstros venenosos, lojas |
 | Revival Stone | Revive com 15% do HP | Chefes, lojas |
 | Twin Tonic | +300~400 HP e +30~45 MP | Lojas, sapos gigantes |
@@ -797,6 +798,11 @@ Veneno e a Queimadura não usam o Attack.
   raid e monstros muito fortes **podem** causar 9999.
 - **Barrier / Magic Barrier:** reduzem à metade o dano físico / mágico recebido;
   a defesa contra golpes que matariam de uma vez.
+- **Bem Descansado** (Well Rested): uma noite na Pousada (300 Kalds por membro
+  da party, cura HP e MP). Vale por Barrier, Magic Barrier e Haste juntos,
+  por **300 s de batalha**: o tempo só corre em batalha e o que sobra passa
+  de uma luta para a outra (`HeroState.well_rested`). Forte de propósito: só
+  se pega na cidade e custa caro.
 - **PvP (futuro):** redução de dano em % entre jogadores, para que 9999 de HP
   faça sentido.
 - Mínimo de 1 de dano. **Tudo em inteiros** (porcentagens em pontos-base, ex.:
@@ -900,7 +906,7 @@ Veneno (dano fixo a cada 2 s, ver acima), Sono (barra para até levar dano), Sil
 Magia), **Exausto** (sem Técnica; mesmo funcionamento do Silêncio, com cura
 própria), **Berserk** (só ataques comuns em alvos aleatórios, ATB 25% mais
 rápida; ver Monk), Haste, Slow, Barrier (dano físico −50%), Magic Barrier (dano mágico
-−50%), Regen, **Guarda** (chance de reduzir à metade cada golpe físico; ver Comandos),
+−50%), **Bem Descansado** (Barrier + Magic Barrier + Haste; ver acima), Regen, **Guarda** (chance de reduzir à metade cada golpe físico; ver Comandos),
 **Distraído** (próximo golpe recebido causa 150% de dano; acaba ao ser
 atingido ou com a ATB em 100%; aplicado pela emboscada e, no futuro, por
 habilidades — ex.: inimigo psíquico), **Analisado** (ícone de lupa,
@@ -1049,7 +1055,14 @@ a próxima: o monstro nunca gasta a vez renovando o que já tem.
 Um monstro pode **chamar reforços**: uma técnica traz uma criatura nova para o
 lado dele, sorteada da lista de criaturas da técnica, com HP cheio, enquanto houver menos de N de pé (o próprio
 incluído). Ela ocupa o lugar de um aliado caído (a formação não muda) ou um
-lugar novo. Criaturas chamadas **não dão XP, Kalds nem drops**: a recompensa
+lugar novo. Cada monstro deixa **Kalds numa faixa sorteada** pelo nível (cerca
+de 3,3× a 6,3× o nível; o Carneiro dos Penhascos, nível 23, deixa 76–145;
+chefes, 10×). O **MP máximo** dos monstros acompanha o HP: 5% nos brutos, 8%
+nos híbridos (Grosk, Harpia de Prata, gosmas), 15% nos conjuradores (Goblin
+Xamã, Espírito do Vendaval, Elementais, Lich); o custo das ações só de
+monstro subiu na mesma proporção, para o número de usos ficar o mesmo. Assim
+a Morte (1 de MP máximo a cada 30–60 de dano) nunca derruba um monstro antes
+do HP. Criaturas chamadas **não dão XP, Kalds nem drops**: a recompensa
 é a do grupo que começou a luta. Um monstro também pode carregar **itens
 próprios** (não os da party), usados pelo script.
 
@@ -1345,9 +1358,10 @@ servir (arco, besta, zarabatana, escudo, arma com elemento).
   os pontos livres; por habilidade, o nível atual e as escolhas do próximo
   nível, cada uma um botão que gasta os pontos. O que falta (um
   pré-requisito, pontos) aparece no lugar.
-- **Instrutores:** a Loja de Técnicas de Valcrest treina Warrior, Archer e
-  Paladin; a Loja de Magias, o Mage. Eles **resetam** a árvore de um herói
-  dessas classes (500 kalds; todos os pontos voltam).
+- **Instrutores:** um node instrutor **reseta** a árvore de um herói das
+  classes dele (500 kalds; todos os pontos voltam). As Lojas de Técnicas e de
+  Magias de Valcrest, que eram os instrutores, estão fechadas até serem
+  reformuladas: por ora nenhum instrutor está aberto.
 - Os heróis que entram com a história já trazem o Mastery deles (Aldren e
   Rain no nível 8 de Mastery, com as habilidades que usam na cena).
 
@@ -1633,8 +1647,8 @@ A história, a linha do tempo, as fichas e o enredo cena a cena estão em
 | Região | Instâncias | Inimigos |
 | --- | --- | --- |
 | **Brookhollow** (início) | O vilarejo: casa de Tauryen, praça, trigais, moinho, cemitério da colina | Nenhum: a primeira luta é na floresta |
-| **Floresta de Burrowood** | A estrada (mais segura), a toca escondida, a nascente, a margem do riacho, o toco velho, o carvalho caído, o mirante, a mata fechada e o **acampamento goblin** de **Grosk Dente-Quebrado** (o chefe hobgoblin; abre quando Lyra entra); a **Ravina**, entrada das Ravinas de Burrowood (precisa da Corda, vendida no mercado de Valcrest); secreto: o **Covil Escuro** (Lanterna), uma instância própria com Hobgoblins comuns, Morcegos e Trolls da Caverna (mais fortes que o resto da floresta), salão e covil com lutas fixas, poço de descanso no meio e tesouro no fim | Goblin, Goblin Arqueiro, Goblin Xamã (níveis 2–5), Lobo da Floresta, Saqueador; chefe **Hobgoblin** (nível 10, com 2 goblins) |
-| **Valcrest** (cidade de fronteira) | A cidade (Guilda, quadro de missões, Arsenal, Boticário, Mercado, Pousada, Templo; lojas de Magias e Técnicas, Taverna e Castelo fechados por ora; na chegada com Lyra, só o posto do exército até o relatório: ela avisa ao tentar outro caminho) e o **Esgoto de Valcrest**, 2 instâncias subterrâneas (guardas barram a entrada até a caçada aos ratos começar) | Nível 1 (Bronze, 6–9): ratos, gosma, barata; nível 2 (Prata iniciante, 14–18): rato mutante, sanguessuga, rastejador; chefe **Lich Ferido** (nível 56, atributos −65%, 5880/41165 HP), com dois Zumbis. Esgoto 1: depósito (Pé de Cabra), tanque de transbordo, sala das goteiras e o **cano antigo** secreto (Pé de Cabra). Esgoto 2: casa de bombas, galeria alagada, a **parede quebrada** (zona segura, sem monstros), descanso no meio do nível, a secreta **cisterna escura** (Lanterna) e a **grade enferrujada** (Pé de Cabra, só depois do Lich; antes, um lembrete do objetivo) que leva às **Galerias Gradeadas** (Morcegos do Esgoto, Gosmas Ácidas, Troll do Esgoto; altar de descanso no meio, tesouro no fim). Um **Rio Subterrâneo** secreto liga as Galerias ao Covil Escuro da floresta, nos dois sentidos; como o esgoto fecha depois do Lich, o rio é a entrada das Galerias, e só abre **depois do Lich e de uma quest futura** (investigar a passagem secreta do Covil, flag `den-passage-quest`), que ainda não existe. Encontros no esgoto: média de ~2 monstros, grupos de 4 raros; ratos deixam Poções |
+| **Floresta de Burrowood** | A estrada (mais segura), a toca escondida, a nascente, a margem do riacho, o toco velho, o carvalho caído, o mirante, a mata fechada e o **acampamento goblin** de **Grosk Dente-Quebrado** (o chefe hobgoblin; abre quando Lyra entra); a **Ravina**, entrada das Ravinas de Burrowood (precisa da Corda, vendida na Loja de Ferramentas de Valcrest); secreto: o **Covil Escuro** (Lanterna), uma instância própria com Hobgoblins comuns, Morcegos e Trolls da Caverna (mais fortes que o resto da floresta), salão e covil com lutas fixas, poço de descanso no meio e tesouro no fim | Goblin, Goblin Arqueiro, Goblin Xamã (níveis 2–5), Lobo da Floresta, Saqueador; chefe **Hobgoblin** (nível 10, com 2 goblins) |
+| **Valcrest** (cidade de fronteira) | A cidade (Guilda, quadro de missões, Arsenal, Boticário, Loja de Ferramentas, Pousada, Templo; Mercado e lojas de Magias e Técnicas fechados até serem reformulados, Taverna e Castelo fechados por ora; na chegada com Lyra, só o posto do exército até o relatório: ela avisa ao tentar outro caminho) e o **Esgoto de Valcrest**, 2 instâncias subterrâneas (guardas barram a entrada até a caçada aos ratos começar) | Nível 1 (Bronze, 6–9): ratos, gosma, barata; nível 2 (Prata iniciante, 14–18): rato mutante, sanguessuga, rastejador; chefe **Lich Ferido** (nível 56, atributos −65%, 5880/41165 HP), com dois Zumbis. Esgoto 1: depósito, tanque de transbordo, sala das goteiras e o **cano antigo** secreto (Pé de Cabra). Esgoto 2: casa de bombas, galeria alagada, a **parede quebrada** (zona segura, sem monstros), descanso no meio do nível, a secreta **cisterna escura** (Lanterna) e a **grade enferrujada** (Pé de Cabra, só depois do Lich; antes, um lembrete do objetivo) que leva às **Galerias Gradeadas** (Morcegos do Esgoto, Gosmas Ácidas, Troll do Esgoto; altar de descanso no meio, tesouro no fim). Um **Rio Subterrâneo** secreto liga as Galerias ao Covil Escuro da floresta, nos dois sentidos; como o esgoto fecha depois do Lich, o rio é a entrada das Galerias, e só abre **depois do Lich e de uma quest futura** (investigar a passagem secreta do Covil, flag `den-passage-quest`), que ainda não existe. Encontros no esgoto: média de ~2 monstros, grupos de 4 raros; ratos deixam Poções |
 | **Planícies de Valcrest** (oeste da cidade) | Entrada pelo **portão oeste** de Valcrest (os guardas barram até a missão das ervas: alguém importante está chegando). O **rio** ao sul, com 4 nodes seguindo para oeste (a margem das ervas entre eles); a **bifurcação** no centro, com saídas para oeste e noroeste (cidades futuras; fechadas: "Ainda tenho negócios em Valcrest"); ao norte/nordeste a entrada do **pântano** (fechada durante a missão: "O rio fica para o sul"; a instância vem depois) | 3 tipos de rio (crocodilo e outros; o crocodilo é o mais comum: ~metade dos grupos nas trilhas do rio, 70% na margem das ervas) e 4 de campo, níveis ~14–18; o **Elemental da Água** (nível 33) vem com a história: é um monstro à parte do Elemental comum (id `plains-water-elemental`, mesmo nome e retrato), com **metade do dano** (Magic 5 em vez de 42) e a oferta de fuga da Rain; não é chefe. O Elemental comum, de spawn ainda não definido, bate inteiro e não oferece fuga |
 | **Ravinas de Burrowood** (entrada no node Ravina da floresta, com Corda) | 18 nodes subindo: a trilha se divide em 2 ramos, um deles em mais 2, e o mais longo fecha um círculo; o **ninho** no alto (sempre aberto; a Harpia só aparece nele durante a caça); descanso no meio, baús | 6 tipos, níveis 19–28, mais fortes conforme se sobe; chefe **Harpia de Prata** (nível 28, 7595 HP, sozinha, imune a Terra): Splendid Barrier (Barrier + Magic Barrier 60 s, renova 3 turnos depois de acabar), Harpie Shriek (Silêncio em todos, 30 s), Flight (Voo 45 s aos 70% e aos 30% do HP; não renova enquanto ainda voa), Cross-cutter (2 alvos, só voando, a cada ~3 turnos), Thunderous Feather (Raio num alvo + Paralisia 15 s), Vendaval Cortante (Vento em todos + Slow 15 s, uma vez, com HP ≤ 20%) |
 
@@ -1763,17 +1777,35 @@ pés** (armadura), **capa** e **acessório**.
   boa contra goblinoides, cai de goblins); chefes deixam peças boas com
   frequência.
 
-**Missões de item:** as missões do mural pedem um **item de missão** dos
-monstros dela (Rabo de Rato, Insígnia Goblin, Cauda de Lobo): ele só cai com a
-missão aceita e não completa, e a missão conta quantos caíram. A caçada dos
-irmãos também (Escama de Crocodilo). O texto diz **"Obtenha"** (ex.: "Obtenha
-10 rabos de rato"), nunca "Mate". Só a caçada da Harpia de Prata conta mortes.
+**Mural da Guilda:** mostra **5 missões sorteadas** da lista do **rank do
+jogador** (~20 por rank: Bronze com os monstros até as Planícies, Prata com
+os das Planícies, Galerias e Ravinas). Toda missão do mural pede a **prova da
+caça** de um monstro (Rabo de Rato, Insígnia Goblin, Unha de Troll…): cada
+monstro deixa **uma, sempre (100%)**, mas só enquanto a missão dele estiver
+ativa e faltando provas. Só **uma missão do mural fica ativa por vez**; o
+jogador troca quando quiser, e as provas ficam na bolsa (aba Itens-chave):
+o progresso é o que ele carrega. A missão se **entrega no mural**, com todas
+as provas: elas saem da bolsa, a recompensa vem e outra missão é sorteada
+para o lugar dela. A **recompensa é sorteada quando a missão entra no
+mural**, pela tabela do rank (`content/world/rewards.json`): Bronze
+2000–3000 Kalds; Prata 4000–6000 Kalds e uma peça da lista de Prata (20
+comuns e 5 raras da faixa 15). A mesma missão paga diferente cada vez que
+aparece. Ao subir de rank, o mural é sorteado de novo.
+
+**Missões da história** (ratos do esgoto, ervas, crocodilos, Harpia de
+Prata) ficam fora do mural: a história as dá, contam sozinhas e pagam pela
+mesma tabela do rank ao completar. Os ratos e os crocodilos também pedem a
+prova (100%): 16 rabos de rato (a esquadra aparece aos 6) e 13 escamas. A
+caçada da Harpia de Prata conta a morte e paga também uma **Caixinha
+Surpresa** (`content/world/boxes.json`): aberta no menu de itens, dá uma peça
+**Épica** sorteada da faixa 15. O texto diz **"Obtenha"** (ex.: "Obtenha 16
+rabos de rato"), nunca "Mate".
 
 **Missões de coleta:** um node de coleta (ex.: a margem das ervas) só
 funciona com a missão ativa; cada coleta sorteia uma quantidade (ex.: 2–4) e
 traz uma batalha (sem emboscada); o que foi colhido só conta se a batalha for
 vencida. Uma missão pode começar já com progresso (os irmãos entram na party
-com 2 escamas: a caçada começa em 2/8).
+com 2 escamas: a caçada começa em 2/13).
 
 **Lutas de node com condição:** um node de batalha pode ter `when`; fora
 dela o lugar fica aberto, sem a luta (a Harpia de Prata no ninho só durante a
@@ -1818,13 +1850,13 @@ simulador:
   trilhas, monstros, heróis, diálogos, lojas e missões; nada de história no
   código.
 - **Nodes:** caminho, saída, batalha fixa (uma vez), chefe, baú (uma vez), NPC,
-  loja, templo, **pousada** (cura pagando) e **lugar fechado**; um NPC pode
-  ter um **mural de missões** (o da Guilda fica no próprio node da Guilda:
-  botão "Ver missões", tecla B; o mural lista as missões à esquerda, com o
-  rank ou a situação, e mostra à direita a que está sob o cursor: quem
-  derrotar ou quem dropa o item, com retrato, nível e chance de drop; onde
-  esses monstros aparecem, ou onde se colhe; o progresso e a recompensa;
-  Enter aceita) (uma porta trancada, uma loja que ainda não abre; o nome pode ser
+  loja, templo, **pousada** (cura pagando e deixa Bem Descansado) e **lugar
+  fechado**; um NPC pode ter o **mural de missões** (o da Guilda fica no
+  próprio node da Guilda: botão "Ver missões", tecla B; o mural lista as
+  missões à esquerda, com o rank ou "Em andamento", e mostra à direita a que
+  está sob o cursor: quem dropa a prova, com retrato e nível; onde esses
+  monstros aparecem; as provas na bolsa e a recompensa (Kalds e a peça);
+  Enter aceita, ou entrega a ativa quando ela tem todas as provas) (uma porta trancada, uma loja que ainda não abre; o nome pode ser
   "???"). Um node pode disparar uma cena ao chegar. Trilhas e nodes podem
   exigir ou proibir **flags** da história.
 - **Lugar de descanso é seguro:** uma trilha que chega a um templo, altar
@@ -1855,11 +1887,14 @@ simulador:
   dinheiro, cura, rank da Guilda, missão, objetivo de campanha na tela,
   viagem (corte para outro lugar), cena na fila (toca depois de uma batalha),
   auto save e batalha (de chefe ou não).
-- **Missões:** "mate N monstros destes tipos". O quadro da Guilda só oferece
-  missões do **rank do jogador ou abaixo**; a história também pode dar uma
-  missão. O contador pode disparar uma cena no meio do caminho; ao completar,
-  paga em Kalds. Na tela: o **objetivo de campanha** no topo e as missões
-  abaixo, com o progresso.
+- **Missões:** as do mural (ver Mural da Guilda) e as da história, que
+  contam provas, mortes ou coletas. O contador de uma missão da história
+  pode disparar uma cena no meio do caminho. Na tela: o **objetivo de
+  campanha** no topo e as missões abaixo (as da história e a ativa do
+  mural), com o progresso.
+- **Lojas:** toda loja vende pelo **preço de tabela** do item, da peça ou da
+  ferramenta: o mesmo em qualquer lugar. Qualquer loja compra de volta por
+  1/5 da tabela (ferramentas não se vendem).
 - **Ranks da Guilda:** Bronze (níveis 1–15), Prata (16–30), Ouro (31–45),
   Platina (46–60), Diamante (61–80), Oricalco (81–99), Draconita (100+). Valem
   para aventureiros, missões, monstros e áreas. Humanos vão até o nível 99;
@@ -1923,8 +1958,7 @@ a trilha até ele acendem no mapa, Enter vai, Esc/X ou Tab fecham.
     Over.
   - **Itens e equipamentos:** ao ter um (achar, ganhar, comprar, vestir) ou
     ao vê-lo numa loja. A página mostra os dois preços: **compra** (o que as
-    lojas pedem; de quanto a quanto quando pedem diferente, ou "só drop"
-    quando nenhuma vende) e **venda** (o que qualquer loja paga: 1/5 do
+    lojas pedem, o mesmo em todas, ou "só drop" quando nenhuma vende) e **venda** (o que qualquer loja paga: 1/5 do
     preço de tabela). A lista de equipamentos se divide em **abas por slot**
     (Todos, Armas, Escudos, Cabeça, Peito, Pernas, Pés, Capa, Acessório; o
     endereço guarda a aba), cada uma com os números que importam ali (arma:

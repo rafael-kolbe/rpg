@@ -38,12 +38,12 @@ use crate::mastery::PassiveEffect;
 const INNATE_ACTIONS: [&str; 1] = ["identify"];
 
 pub use def::WorldDef;
-pub use game::{BattleOrder, Game, GameCommand, GameError, ShopGood};
+pub use game::{BattleOrder, Game, GameCommand, GameError, HeroAfter, ShopGood};
 pub use ids::{
-    ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, LootId, MonsterId, NodeId,
+    BoxId, ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, LootId, MonsterId, NodeId,
     Position, QuestId, QuestItemId, RegionId, SetId, ShopId, SkillId, ToolId,
 };
-pub use save::{GameMode, HeroState, Known, Progress, Save, SavedBattle};
+pub use save::{Board, GameMode, HeroState, Known, Posting, Progress, Save, SavedBattle};
 
 /// Everything the rules read: the world, plus the action and item
 /// definitions battles need.
@@ -60,19 +60,27 @@ pub struct World {
 }
 
 impl World {
-    /// What the shops ask for `good`: the cheapest and the dearest of
-    /// those that sell it; none when no shop does.
+    /// What every shop asks for `good`: its listed price. Loot is never
+    /// sold to the party.
     #[must_use]
-    pub fn shop_prices(&self, good: &ShopGood) -> Option<(u32, u32)> {
+    pub fn listed_price(&self, good: &ShopGood) -> Option<u32> {
+        match good {
+            ShopGood::Item { id } => self.items.get(id).map(|item| item.price),
+            ShopGood::Equipment { id } => self.map.equipment.get(id).map(|piece| piece.price),
+            ShopGood::Tool { id } => self.map.tools.get(id).map(|tool| tool.price),
+            ShopGood::Loot { .. } => None,
+        }
+    }
+
+    /// What the shops ask for `good`, when some shop sells it.
+    #[must_use]
+    pub fn shop_price(&self, good: &ShopGood) -> Option<u32> {
         self.map
             .shops
             .values()
-            .filter_map(|shop| game::asking(shop, good))
-            .fold(None, |range, price| {
-                Some(range.map_or((price, price), |(low, high): (u32, u32)| {
-                    (low.min(price), high.max(price))
-                }))
-            })
+            .any(|shop| game::sells(shop, good))
+            .then(|| self.listed_price(good))
+            .flatten()
     }
 
     /// What any shop pays for one of `good`: a fifth of an item's or a
@@ -370,7 +378,8 @@ impl World {
         boost
     }
 
-    /// A hero as it enters a battle, carrying its HP and MP.
+    /// A hero as it enters a battle, carrying its HP, MP and what is left
+    /// of a night's rest.
     #[must_use]
     pub fn hero_setup(&self, hero: &HeroState) -> Option<CombatantSetup> {
         let def = self.map.heroes.get(&hero.hero)?;
@@ -417,6 +426,7 @@ impl World {
             ai: Some(Ai::Gambits(gambits)),
             hp: Some(hero.hp.clamp(1, stats.max_hp)),
             mp: Some(hero.mp.min(stats.max_mp)),
+            well_rested: hero.well_rested,
             stats,
             guest: hero.guest,
             leader: false,

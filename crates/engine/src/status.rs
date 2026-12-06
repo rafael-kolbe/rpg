@@ -47,6 +47,10 @@ pub enum StatusKind {
     Barrier,
     /// Magical damage taken is halved.
     MagicBarrier,
+    /// A night at the inn: works as a Barrier, a Magic Barrier and a Haste
+    /// together. It goes from battle to battle; its time runs only in
+    /// battle.
+    WellRested,
     /// Turned away: the next hit taken deals 150%. Ends on that hit or when
     /// the combatant's own ATB gauge fills.
     Distracted,
@@ -147,7 +151,7 @@ pub enum StatusKind {
 
 impl StatusKind {
     /// Every status, in the order the wiki lists them.
-    pub const ALL: [Self; 52] = [
+    pub const ALL: [Self; 53] = [
         Self::Poison,
         Self::Regen,
         Self::Sleep,
@@ -200,6 +204,7 @@ impl StatusKind {
         Self::Marked,
         Self::Steadfast,
         Self::Impetus,
+        Self::WellRested,
     ];
 
     /// Whether the status hurts whoever has it (shown with its time left).
@@ -231,6 +236,7 @@ impl StatusKind {
             | Self::Marked => true,
             Self::Regen
             | Self::Haste
+            | Self::WellRested
             | Self::Impetus
             | Self::Barrier
             | Self::MagicBarrier
@@ -477,6 +483,9 @@ pub struct StatusTimer {
     pub duration_ticks: u16,
 }
 
+/// How long a night at the inn lasts: 300 s of battle.
+pub const WELL_RESTED_TICKS: u16 = 3_000;
+
 /// A status currently on a combatant.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct ActiveStatus {
@@ -600,6 +609,7 @@ mod tests {
             StatusKind::Marked => 49,
             StatusKind::Steadfast => 50,
             StatusKind::Impetus => 51,
+            StatusKind::WellRested => 52,
         };
         for (index, kind) in StatusKind::ALL.into_iter().enumerate() {
             assert_eq!(position(kind), index);

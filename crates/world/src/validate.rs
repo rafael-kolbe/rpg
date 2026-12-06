@@ -34,6 +34,7 @@ pub fn problems(world: &World) -> Vec<String> {
     check.equipment();
     check.sets();
     check.quests();
+    check.rewards();
     check.trees();
     check.problems
 }
@@ -87,7 +88,7 @@ pub fn message_ids(world: &World) -> Vec<String> {
     }
     // What a closed way answers with nothing more specific to say.
     ids.push("notice-way-closed".to_owned());
-    for id in &map.tools {
+    for id in map.tools.keys() {
         ids.push(format!("tool-{id}"));
         ids.push(format!("tool-{id}.description"));
         ids.push(format!("tool-{id}.needed"));
@@ -98,6 +99,10 @@ pub fn message_ids(world: &World) -> Vec<String> {
     }
     ids.extend(map.loot.keys().map(|id| format!("loot-{id}")));
     ids.extend(map.quests.keys().map(|id| format!("quest-{id}")));
+    for id in map.boxes.keys() {
+        ids.push(format!("box-{id}"));
+        ids.push(format!("box-{id}.description"));
+    }
     for dialogue in map.dialogues.values() {
         objective_ids(&dialogue.effects, &mut ids);
         for choice in &dialogue.choices {
@@ -237,7 +242,7 @@ impl Checker<'_> {
     }
 
     fn tool(&mut self, owner: &str, id: &ToolId) {
-        if !self.world.map.tools.contains(id) {
+        if !self.world.map.tools.contains_key(id) {
             self.report(format!("{owner}: unknown tool `{id}`"));
         }
     }
@@ -321,10 +326,7 @@ impl Checker<'_> {
                 self.condition(owner, when);
             }
             NodeKind::Chest {
-                items,
-                equipment,
-                tools,
-                ..
+                items, equipment, ..
             } => {
                 for item in items.keys() {
                     self.item(owner, item);
@@ -332,16 +334,10 @@ impl Checker<'_> {
                 for piece in equipment {
                     self.piece(owner, piece);
                 }
-                for tool in tools {
-                    self.tool(owner, tool);
-                }
             }
-            NodeKind::Npc { talks, quests, .. } => {
+            NodeKind::Npc { talks, .. } => {
                 for talk in talks {
                     self.dialogue(owner, &talk.dialogue);
-                }
-                for quest in quests {
-                    self.quest(owner, quest);
                 }
             }
             NodeKind::Shop { shop } => {
@@ -384,9 +380,19 @@ impl Checker<'_> {
                     .map
                     .monsters
                     .values()
-                    .any(|m| m.quest_drop.as_ref().is_some_and(|drop| drop.item == *item));
+                    .any(|m| m.quest_drop.as_ref() == Some(item));
                 if !dropped {
                     self.report(format!("{owner}: no monster drops `{item}`"));
+                }
+            } else if quest.board {
+                self.report(format!("{owner}: a board mission collects proofs"));
+            }
+            if !self.world.map.rewards.contains_key(&quest.rank) {
+                self.report(format!("{owner}: no reward for its rank"));
+            }
+            for id in &quest.boxes {
+                if !self.world.map.boxes.contains_key(id) {
+                    self.report(format!("{owner}: unknown box `{id}`"));
                 }
             }
             for event in &quest.events {
@@ -397,6 +403,28 @@ impl Checker<'_> {
                         event.at
                     ));
                 }
+            }
+        }
+    }
+
+    /// What the ranks and the boxes pay exists; a box holds something.
+    fn rewards(&mut self) {
+        for (rank, reward) in &self.world.map.rewards {
+            let owner = format!("rewards.json `{rank:?}`");
+            if reward.kalds.0 > reward.kalds.1 {
+                self.report(format!("{owner}: its kalds go from more to less"));
+            }
+            for piece in &reward.equipment {
+                self.piece(&owner, piece);
+            }
+        }
+        for (id, def) in &self.world.map.boxes {
+            let owner = format!("box `{id}`");
+            if def.pieces.is_empty() {
+                self.report(format!("{owner}: holds nothing"));
+            }
+            for piece in &def.pieces {
+                self.piece(&owner, piece);
             }
         }
     }
@@ -430,7 +458,20 @@ impl Checker<'_> {
                     }
                 }
                 StoryEffect::Leave { hero } => self.hero(owner, hero),
-                StoryEffect::StartQuest { quest, .. } => self.quest(owner, quest),
+                StoryEffect::StartQuest { quest, .. } => {
+                    self.quest(owner, quest);
+                    if self
+                        .world
+                        .map
+                        .quests
+                        .get(quest)
+                        .is_some_and(|def| def.board)
+                    {
+                        self.report(format!(
+                            "{owner}: `{quest}` is the board's, taken there, not started"
+                        ));
+                    }
+                }
                 StoryEffect::Travel { to } => self.position(owner, to),
                 StoryEffect::Scene { dialogue } => self.dialogue(owner, dialogue),
                 StoryEffect::Give { item, .. } => self.item(owner, item),
@@ -578,6 +619,9 @@ impl Checker<'_> {
             if def.battle.race.is_none() {
                 self.report(format!("{owner}: a monster needs a race"));
             }
+            if def.kalds.0 > def.kalds.1 {
+                self.report(format!("{owner}: its kalds go from more to less"));
+            }
             self.passive_actions(&owner, &def.battle.passives);
             for drop in &def.drops {
                 self.item(&owner, &drop.item);
@@ -599,15 +643,15 @@ impl Checker<'_> {
                 }
                 self.drop_rules(&owner, drop.id.as_str(), rarity, drop.chance, drop.count);
             }
-            if let Some(drop) = &def.quest_drop {
-                self.quest_item(&owner, &drop.item);
-                let asked = self.world.map.quests.values().any(
-                    |q| matches!(&q.goal, QuestGoal::Collect { item, .. } if *item == drop.item),
-                );
+            if let Some(proof) = &def.quest_drop {
+                self.quest_item(&owner, proof);
+                let asked =
+                    self.world.map.quests.values().any(
+                        |q| matches!(&q.goal, QuestGoal::Collect { item, .. } if item == proof),
+                    );
                 if !asked {
                     self.report(format!(
-                        "{owner}: no mission collects `{}`, so it never drops",
-                        drop.item
+                        "{owner}: no mission collects `{proof}`, so it never drops"
                     ));
                 }
             }
@@ -722,14 +766,14 @@ impl Checker<'_> {
     fn shops(&mut self) {
         for (id, shop) in &self.world.map.shops {
             let owner = format!("shop `{id}`");
-            for entry in &shop.items {
-                self.item(&owner, &entry.id);
+            for id in &shop.items {
+                self.item(&owner, id);
             }
-            for entry in &shop.equipment {
-                self.piece(&owner, &entry.id);
+            for id in &shop.equipment {
+                self.piece(&owner, id);
             }
-            for entry in &shop.tools {
-                self.tool(&owner, &entry.id);
+            for id in &shop.tools {
+                self.tool(&owner, id);
             }
         }
     }

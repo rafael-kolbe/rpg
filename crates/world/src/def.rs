@@ -13,7 +13,7 @@ use engine::{ActionId, CombatantSetup, Gambit, ItemId};
 use serde::{Deserialize, Serialize};
 
 use crate::ids::{
-    ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, LootId, MonsterId, NodeId,
+    BoxId, ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, LootId, MonsterId, NodeId,
     Position, QuestId, QuestItemId, RegionId, SetId, ShopId, ToolId,
 };
 
@@ -47,8 +47,12 @@ pub struct WorldDef {
     pub loot: BTreeMap<LootId, LootDef>,
     /// Missions (`content/world/quests.json`).
     pub quests: BTreeMap<QuestId, QuestDef>,
+    /// What a mission of each rank pays (`content/world/rewards.json`).
+    pub rewards: BTreeMap<Rank, RankReward>,
+    /// Sealed boxes (`content/world/boxes.json`).
+    pub boxes: BTreeMap<BoxId, BoxDef>,
     /// Tools that open secret trails (`content/world/tools.json`).
-    pub tools: BTreeSet<ToolId>,
+    pub tools: BTreeMap<ToolId, ToolDef>,
     /// Items the story asks the party to carry
     /// (`content/world/quest-items.json`).
     pub quest_items: BTreeSet<QuestItemId>,
@@ -102,20 +106,46 @@ impl Rank {
     }
 }
 
-/// A mission (name: `quest-<id>`, e.g. "Obtain 10 rat tails").
+/// A mission (name: `quest-<id>`, e.g. "Rats in the bakery"). It pays
+/// what its rank pays ([`RankReward`]), drawn anew each time.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct QuestDef {
-    /// Lowest Guild rank allowed to take it from a board.
+    /// Its rank: what it pays, and on a board, who sees it.
     pub rank: Rank,
     /// What completes it.
     pub goal: QuestGoal,
-    /// Money paid when it is completed.
+    /// Posted on the Guild's board (always a collecting mission, handed
+    /// in there); otherwise the story starts it and it completes itself.
     #[serde(default)]
-    pub kalds: u32,
+    pub board: bool,
+    /// Boxes paid besides the rank's reward.
+    #[serde(default)]
+    pub boxes: Vec<BoxId>,
     /// Scenes on the way, played once the progress reaches `at`.
     #[serde(default)]
     pub events: Vec<QuestEvent>,
+}
+
+/// What a mission of a rank pays: kalds drawn between the two, and from
+/// Silver on, a piece drawn from the list.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RankReward {
+    /// The kalds.
+    pub kalds: KaldsRange,
+    /// The pieces, one drawn evenly; none for no piece.
+    #[serde(default)]
+    pub equipment: Vec<EquipmentId>,
+}
+
+/// A sealed box (name: `box-<id>`): opened from the menu, it gives one
+/// piece drawn evenly from its list.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct BoxDef {
+    /// What may come out.
+    pub pieces: Vec<EquipmentId>,
 }
 
 /// What completes a mission.
@@ -140,8 +170,8 @@ pub enum QuestGoal {
         /// How many.
         count: u16,
     },
-    /// Bring `count` of a quest item that monsters drop only while the
-    /// mission is taken ([`MonsterDef::quest_drop`]).
+    /// Bring `count` of a quest item that monsters drop, one each, only
+    /// while the mission is under way ([`MonsterDef::quest_drop`]).
     Collect {
         /// The item.
         item: QuestItemId,
@@ -378,9 +408,6 @@ pub enum NodeKind {
         /// Money inside.
         #[serde(default)]
         kalds: u32,
-        /// Tools inside.
-        #[serde(default)]
-        tools: Vec<ToolId>,
     },
     /// Someone to talk to; the first talk whose condition holds plays.
     Npc {
@@ -388,10 +415,10 @@ pub enum NodeKind {
         name: String,
         /// The talks, in priority order.
         talks: Vec<TalkDef>,
-        /// Missions posted here, those the player's rank allows (the
-        /// Guild's board, at the Guild itself).
+        /// The Guild's board is here: missions of the player's rank
+        /// ([`QuestDef::board`]).
         #[serde(default)]
-        quests: Vec<QuestId>,
+        board: bool,
     },
     /// Buy and sell.
     Shop {
@@ -406,9 +433,10 @@ pub enum NodeKind {
         /// The classes it trains.
         classes: Vec<ClassId>,
     },
-    /// Heals the party for a price.
+    /// Heals the party and leaves it well rested
+    /// ([`engine::StatusKind::WellRested`]), for a price.
     Inn {
-        /// Kalds per night.
+        /// Kalds per night, for each member of the party.
         price: u32,
     },
     /// A place that does not open yet (a locked door, a shop for later);
@@ -820,8 +848,8 @@ pub struct MonsterDef {
     pub battle: CombatantSetup,
     /// Experience for each standing hero.
     pub xp: u32,
-    /// Money it drops.
-    pub kalds: u32,
+    /// Money it drops, drawn between the two.
+    pub kalds: KaldsRange,
     /// Items it may drop.
     #[serde(default)]
     pub drops: Vec<Drop>,
@@ -834,10 +862,10 @@ pub struct MonsterDef {
     /// What it leaves that is only worth selling.
     #[serde(default)]
     pub loot: Vec<LootDrop>,
-    /// What a collecting mission asks of it: it drops only while such a
-    /// mission is taken and not complete.
+    /// What a collecting mission asks of it, the proof it was slain: one
+    /// drops from each, only while such a mission is under way.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub quest_drop: Option<QuestDrop>,
+    pub quest_drop: Option<QuestItemId>,
     /// A note beside its name in the wiki only (`ui-wiki-tag-<tag>`), to
     /// tell it from another of the same name; battles show the name alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -867,16 +895,6 @@ pub struct LootDrop {
     /// How many come when it drops (1 by default).
     #[serde(default)]
     pub count: DropCount,
-}
-
-/// The item a collecting mission asks of a monster, and its chance.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct QuestDrop {
-    /// The quest item.
-    pub item: QuestItemId,
-    /// Its chance.
-    pub chance: Chance,
 }
 
 /// Something only worth selling: a fang, a pelt, a slime's core.
@@ -920,6 +938,10 @@ pub struct EquipmentDrop {
 /// How many of a drop come: `[min, max]`, drawn evenly.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DropCount(pub u16, pub u16);
+
+/// Money a monster drops: `[low, high]`, drawn evenly.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct KaldsRange(pub u32, pub u32);
 
 impl Default for DropCount {
     fn default() -> Self {
@@ -1006,29 +1028,28 @@ pub struct ChoiceDef {
     pub effects: Vec<StoryEffect>,
 }
 
-/// What a shop sells, and for how much.
+/// What a shop sells. Every shop asks the listed price
+/// ([`crate::World::listed_price`]), so a good costs the same wherever it
+/// is sold; any shop buys back for a fifth ([`crate::World::sale_price`]).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ShopDef {
     /// Items.
     #[serde(default)]
-    pub items: Vec<Priced<ItemId>>,
+    pub items: Vec<ItemId>,
     /// Weapons and armor.
     #[serde(default)]
-    pub equipment: Vec<Priced<EquipmentId>>,
+    pub equipment: Vec<EquipmentId>,
     /// Tools (sold once: the party never needs two).
     #[serde(default)]
-    pub tools: Vec<Priced<ToolId>>,
+    pub tools: Vec<ToolId>,
 }
 
-/// A shop entry: what the shop asks. It buys back for a fifth of the
-/// piece's or item's listed price ([`crate::World::sale_price`]).
+/// A tool that opens secret trails (name: `tool-<id>`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct Priced<T> {
-    /// What.
-    pub id: T,
-    /// Price in kalds.
+pub struct ToolDef {
+    /// Its price in kalds; shops never buy it back.
     pub price: u32,
 }
 

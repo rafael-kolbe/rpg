@@ -756,12 +756,8 @@
   font-size: 0.85rem;
 }
 
-.board__state--taken {
+.board__state--active {
   color: #ffe066;
-}
-
-.board__state--done {
-  color: #5fc46a;
 }
 
 .board__about {

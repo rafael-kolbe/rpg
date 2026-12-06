@@ -42,7 +42,10 @@
       }
     },
     "xp": 28,
-    "kalds": 12,
+    "kalds": [
+      7,
+      13
+    ],
     "drops": [
       {
         "item": "light-health-potion",
@@ -97,10 +100,7 @@
         "chance": "10%"
       }
     ],
-    "questDrop": {
-      "item": "goblin-insignia",
-      "chance": "50%"
-    }
+    "questDrop": "goblin-insignia"
   },
   "goblin-archer": {
     "battle": {
@@ -109,7 +109,7 @@
       "stats": {
         "level": 3,
         "maxHp": 255,
-        "maxMp": 10,
+        "maxMp": 15,
         "attributes": {
           "strength": 11,
           "dexterity": 15,
@@ -159,7 +159,10 @@
       }
     },
     "xp": 38,
-    "kalds": 15,
+    "kalds": [
+      10,
+      19
+    ],
     "drops": [
       {
         "item": "light-health-potion",
@@ -218,10 +221,7 @@
         ]
       }
     ],
-    "questDrop": {
-      "item": "goblin-insignia",
-      "chance": "50%"
-    }
+    "questDrop": "goblin-insignia"
   },
   "goblin-shaman": {
     "battle": {
@@ -230,7 +230,7 @@
       "stats": {
         "level": 5,
         "maxHp": 465,
-        "maxMp": 20,
+        "maxMp": 70,
         "attributes": {
           "strength": 8,
           "dexterity": 20,
@@ -282,7 +282,10 @@
       }
     },
     "xp": 48,
-    "kalds": 25,
+    "kalds": [
+      16,
+      32
+    ],
     "drops": [
       {
         "item": "light-health-potion",
@@ -353,10 +356,7 @@
         "chance": "5%"
       }
     ],
-    "questDrop": {
-      "item": "goblin-insignia",
-      "chance": "50%"
-    }
+    "questDrop": "goblin-insignia"
   },
   "forest-wolf": {
     "battle": {
@@ -365,7 +365,7 @@
       "stats": {
         "level": 3,
         "maxHp": 470,
-        "maxMp": 15,
+        "maxMp": 25,
         "attributes": {
           "strength": 9,
           "dexterity": 22,
@@ -415,7 +415,10 @@
       ]
     },
     "xp": 32,
-    "kalds": 8,
+    "kalds": [
+      10,
+      19
+    ],
     "drops": [
       {
         "item": "light-health-potion",
@@ -470,10 +473,7 @@
         ]
       }
     ],
-    "questDrop": {
-      "item": "wolf-tail",
-      "chance": "60%"
-    }
+    "questDrop": "wolf-tail"
   },
   "bandit": {
     "battle": {
@@ -482,7 +482,7 @@
       "stats": {
         "level": 5,
         "maxHp": 465,
-        "maxMp": 20,
+        "maxMp": 25,
         "attributes": {
           "strength": 19,
           "dexterity": 20,
@@ -557,7 +557,10 @@
       }
     },
     "xp": 60,
-    "kalds": 45,
+    "kalds": [
+      16,
+      32
+    ],
     "drops": [
       {
         "item": "light-health-potion",
@@ -611,7 +614,8 @@
         "id": "bandit-mask",
         "chance": "25%"
       }
-    ]
+    ],
+    "questDrop": "bandit-armband"
   },
   "grosk": {
     "battle": {
@@ -620,7 +624,7 @@
       "stats": {
         "level": 10,
         "maxHp": 1930,
-        "maxMp": 150,
+        "maxMp": 155,
         "attributes": {
           "strength": 19,
           "dexterity": 20,
@@ -821,7 +825,10 @@
       "sturdy": true
     },
     "xp": 300,
-    "kalds": 200,
+    "kalds": [
+      330,
+      630
+    ],
     "questItems": [
       "healing-pills"
     ],
@@ -899,7 +906,7 @@
       "stats": {
         "level": 6,
         "maxHp": 390,
-        "maxMp": 15,
+        "maxMp": 20,
         "attributes": {
           "strength": 13,
           "dexterity": 22,
@@ -950,7 +957,10 @@
       "size": "small"
     },
     "xp": 300,
-    "kalds": 18,
+    "kalds": [
+      20,
+      38
+    ],
     "drops": [
       {
         "item": "light-health-potion",
@@ -993,10 +1003,7 @@
         "chance": "40%"
       }
     ],
-    "questDrop": {
-      "item": "rat-tail",
-      "chance": "60%"
-    }
+    "questDrop": "rat-tail"
   },
   "giant-rat": {
     "battle": {
@@ -1005,7 +1012,7 @@
       "stats": {
         "level": 8,
         "maxHp": 385,
-        "maxMp": 15,
+        "maxMp": 20,
         "attributes": {
           "strength": 19,
           "dexterity": 24,
@@ -1056,7 +1063,10 @@
       "size": "small"
     },
     "xp": 420,
-    "kalds": 25,
+    "kalds": [
+      26,
+      50
+    ],
     "drops": [
       {
         "item": "light-health-potion",
@@ -1111,10 +1121,7 @@
         "chance": "25%"
       }
     ],
-    "questDrop": {
-      "item": "rat-tail",
-      "chance": "60%"
-    }
+    "questDrop": "rat-tail"
   },
   "sewer-slime": {
     "battle": {
@@ -1123,7 +1130,7 @@
       "stats": {
         "level": 7,
         "maxHp": 370,
-        "maxMp": 20,
+        "maxMp": 30,
         "attributes": {
           "strength": 15,
           "dexterity": 16,
@@ -1182,7 +1189,10 @@
       "size": "small"
     },
     "xp": 360,
-    "kalds": 20,
+    "kalds": [
+      23,
+      44
+    ],
     "drops": [
       {
         "item": "light-health-potion",
@@ -1232,7 +1242,8 @@
         "id": "slime-core",
         "chance": "4%"
       }
-    ]
+    ],
+    "questDrop": "slime-sample"
   },
   "giant-roach": {
     "battle": {
@@ -1295,7 +1306,10 @@
       "size": "small"
     },
     "xp": 480,
-    "kalds": 22,
+    "kalds": [
+      30,
+      57
+    ],
     "drops": [
       {
         "item": "light-health-potion",
@@ -1345,7 +1359,8 @@
           2
         ]
       }
-    ]
+    ],
+    "questDrop": "roach-leg"
   },
   "mutant-rat": {
     "battle": {
@@ -1354,7 +1369,7 @@
       "stats": {
         "level": 15,
         "maxHp": 490,
-        "maxMp": 15,
+        "maxMp": 25,
         "attributes": {
           "strength": 26,
           "dexterity": 30,
@@ -1405,7 +1420,10 @@
       "size": "small"
     },
     "xp": 1000,
-    "kalds": 60,
+    "kalds": [
+      50,
+      94
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -1460,10 +1478,7 @@
         "chance": "5%"
       }
     ],
-    "questDrop": {
-      "item": "rat-tail",
-      "chance": "60%"
-    }
+    "questDrop": "rat-tail"
   },
   "giant-leech": {
     "battle": {
@@ -1472,7 +1487,7 @@
       "stats": {
         "level": 14,
         "maxHp": 470,
-        "maxMp": 20,
+        "maxMp": 25,
         "attributes": {
           "strength": 27,
           "dexterity": 22,
@@ -1524,7 +1539,10 @@
       "size": "small"
     },
     "xp": 900,
-    "kalds": 50,
+    "kalds": [
+      46,
+      88
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -1562,7 +1580,8 @@
         "id": "leech-sac",
         "chance": "30%"
       }
-    ]
+    ],
+    "questDrop": "leech-sucker"
   },
   "sewer-crawler": {
     "battle": {
@@ -1571,7 +1590,7 @@
       "stats": {
         "level": 17,
         "maxHp": 630,
-        "maxMp": 20,
+        "maxMp": 30,
         "attributes": {
           "strength": 31,
           "dexterity": 27,
@@ -1622,7 +1641,10 @@
       }
     },
     "xp": 1300,
-    "kalds": 80,
+    "kalds": [
+      56,
+      107
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -1672,7 +1694,8 @@
         "id": "crawler-mandible",
         "chance": "15%"
       }
-    ]
+    ],
+    "questDrop": "crawler-antenna"
   },
   "injured-lich": {
     "battle": {
@@ -1681,7 +1704,7 @@
       "stats": {
         "level": 56,
         "maxHp": 9160,
-        "maxMp": 340,
+        "maxMp": 1375,
         "attributes": {
           "strength": 21,
           "dexterity": 31,
@@ -1805,7 +1828,10 @@
       "sturdy": true
     },
     "xp": 30000,
-    "kalds": 1500,
+    "kalds": [
+      1848,
+      3528
+    ],
     "drops": [
       {
         "item": "strong-health-potion",
@@ -1880,7 +1906,7 @@
       "stats": {
         "level": 22,
         "maxHp": 1190,
-        "maxMp": 25,
+        "maxMp": 60,
         "attributes": {
           "strength": 26,
           "dexterity": 14,
@@ -1937,7 +1963,10 @@
       ]
     },
     "xp": 600,
-    "kalds": 0,
+    "kalds": [
+      0,
+      0
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -1996,7 +2025,7 @@
       "stats": {
         "level": 22,
         "maxHp": 1010,
-        "maxMp": 15,
+        "maxMp": 50,
         "attributes": {
           "strength": 34,
           "dexterity": 22,
@@ -2057,7 +2086,10 @@
       }
     },
     "xp": 0,
-    "kalds": 0,
+    "kalds": [
+      0,
+      0
+    ],
     "equipmentDrops": [
       {
         "id": "iron-sword",
@@ -2096,7 +2128,7 @@
       "stats": {
         "level": 7,
         "maxHp": 515,
-        "maxMp": 20,
+        "maxMp": 25,
         "attributes": {
           "strength": 26,
           "dexterity": 18,
@@ -2147,7 +2179,10 @@
       }
     },
     "xp": 200,
-    "kalds": 45,
+    "kalds": [
+      23,
+      44
+    ],
     "drops": [
       {
         "item": "light-health-potion",
@@ -2205,7 +2240,8 @@
         "id": "hobgoblin-tusk",
         "chance": "20%"
       }
-    ]
+    ],
+    "questDrop": "goblin-insignia"
   },
   "cave-bat": {
     "battle": {
@@ -2265,7 +2301,10 @@
       "size": "small"
     },
     "xp": 90,
-    "kalds": 8,
+    "kalds": [
+      20,
+      38
+    ],
     "drops": [
       {
         "item": "light-health-potion",
@@ -2311,7 +2350,8 @@
           2
         ]
       }
-    ]
+    ],
+    "questDrop": "bat-ear"
   },
   "cave-troll": {
     "battle": {
@@ -2320,7 +2360,7 @@
       "stats": {
         "level": 9,
         "maxHp": 710,
-        "maxMp": 20,
+        "maxMp": 35,
         "attributes": {
           "strength": 39,
           "dexterity": 14,
@@ -2375,7 +2415,10 @@
       "size": "large"
     },
     "xp": 420,
-    "kalds": 60,
+    "kalds": [
+      30,
+      57
+    ],
     "drops": [
       {
         "item": "light-health-potion",
@@ -2425,7 +2468,8 @@
         "id": "troll-tooth",
         "chance": "25%"
       }
-    ]
+    ],
+    "questDrop": "troll-nail"
   },
   "sewer-bat": {
     "battle": {
@@ -2434,7 +2478,7 @@
       "stats": {
         "level": 14,
         "maxHp": 905,
-        "maxMp": 30,
+        "maxMp": 45,
         "attributes": {
           "strength": 17,
           "dexterity": 33,
@@ -2485,7 +2529,10 @@
       "size": "small"
     },
     "xp": 850,
-    "kalds": 30,
+    "kalds": [
+      46,
+      88
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -2527,7 +2574,8 @@
         "id": "echo-gland",
         "chance": "15%"
       }
-    ]
+    ],
+    "questDrop": "bat-ear"
   },
   "acid-slime": {
     "battle": {
@@ -2536,7 +2584,7 @@
       "stats": {
         "level": 15,
         "maxHp": 1540,
-        "maxMp": 15,
+        "maxMp": 125,
         "attributes": {
           "strength": 25,
           "dexterity": 19,
@@ -2593,7 +2641,10 @@
       }
     },
     "xp": 1050,
-    "kalds": 45,
+    "kalds": [
+      50,
+      94
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -2647,7 +2698,8 @@
         "id": "slime-core",
         "chance": "6%"
       }
-    ]
+    ],
+    "questDrop": "slime-sample"
   },
   "sewer-troll": {
     "battle": {
@@ -2656,7 +2708,7 @@
       "stats": {
         "level": 18,
         "maxHp": 2025,
-        "maxMp": 20,
+        "maxMp": 100,
         "attributes": {
           "strength": 49,
           "dexterity": 20,
@@ -2725,7 +2777,10 @@
       "size": "large"
     },
     "xp": 2000,
-    "kalds": 120,
+    "kalds": [
+      59,
+      113
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -2791,7 +2846,8 @@
         "id": "troll-blood",
         "chance": "5%"
       }
-    ]
+    ],
+    "questDrop": "troll-nail"
   },
   "river-crocodile": {
     "battle": {
@@ -2800,7 +2856,7 @@
       "stats": {
         "level": 17,
         "maxHp": 2465,
-        "maxMp": 30,
+        "maxMp": 125,
         "attributes": {
           "strength": 39,
           "dexterity": 18,
@@ -2855,7 +2911,10 @@
       "size": "large"
     },
     "xp": 1350,
-    "kalds": 70,
+    "kalds": [
+      56,
+      107
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -2926,10 +2985,7 @@
         ]
       }
     ],
-    "questDrop": {
-      "item": "crocodile-scale",
-      "chance": "60%"
-    }
+    "questDrop": "crocodile-scale"
   },
   "stonecrab": {
     "battle": {
@@ -2938,7 +2994,7 @@
       "stats": {
         "level": 15,
         "maxHp": 2005,
-        "maxMp": 30,
+        "maxMp": 100,
         "attributes": {
           "strength": 32,
           "dexterity": 20,
@@ -2995,7 +3051,10 @@
       ]
     },
     "xp": 950,
-    "kalds": 40,
+    "kalds": [
+      50,
+      94
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -3057,7 +3116,8 @@
         "id": "river-pearl",
         "chance": "3%"
       }
-    ]
+    ],
+    "questDrop": "crab-pincer"
   },
   "giant-bullfrog": {
     "battle": {
@@ -3066,7 +3126,7 @@
       "stats": {
         "level": 14,
         "maxHp": 1780,
-        "maxMp": 15,
+        "maxMp": 90,
         "attributes": {
           "strength": 28,
           "dexterity": 25,
@@ -3119,7 +3179,10 @@
       }
     },
     "xp": 850,
-    "kalds": 35,
+    "kalds": [
+      46,
+      88
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -3193,7 +3256,8 @@
         "id": "toxic-skin",
         "chance": "20%"
       }
-    ]
+    ],
+    "questDrop": "bullfrog-sac"
   },
   "plains-boar": {
     "battle": {
@@ -3202,7 +3266,7 @@
       "stats": {
         "level": 16,
         "maxHp": 2520,
-        "maxMp": 20,
+        "maxMp": 125,
         "attributes": {
           "strength": 36,
           "dexterity": 22,
@@ -3253,7 +3317,10 @@
       "size": "large"
     },
     "xp": 1150,
-    "kalds": 55,
+    "kalds": [
+      53,
+      101
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -3319,7 +3386,8 @@
         "id": "boar-tusk",
         "chance": "30%"
       }
-    ]
+    ],
+    "questDrop": "boar-bristle"
   },
   "steppe-hawk": {
     "battle": {
@@ -3328,7 +3396,7 @@
       "stats": {
         "level": 15,
         "maxHp": 1385,
-        "maxMp": 20,
+        "maxMp": 70,
         "attributes": {
           "strength": 26,
           "dexterity": 26,
@@ -3382,7 +3450,10 @@
       "size": "small"
     },
     "xp": 900,
-    "kalds": 35,
+    "kalds": [
+      50,
+      94
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -3452,7 +3523,8 @@
         "id": "hawk-talon",
         "chance": "20%"
       }
-    ]
+    ],
+    "questDrop": "hawk-plume"
   },
   "grass-viper": {
     "battle": {
@@ -3461,7 +3533,7 @@
       "stats": {
         "level": 14,
         "maxHp": 1365,
-        "maxMp": 15,
+        "maxMp": 70,
         "attributes": {
           "strength": 26,
           "dexterity": 30,
@@ -3518,7 +3590,10 @@
       "size": "small"
     },
     "xp": 800,
-    "kalds": 30,
+    "kalds": [
+      46,
+      88
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -3592,7 +3667,8 @@
         "id": "venom-sac",
         "chance": "20%"
       }
-    ]
+    ],
+    "questDrop": "viper-tongue"
   },
   "wild-ram": {
     "battle": {
@@ -3601,7 +3677,7 @@
       "stats": {
         "level": 18,
         "maxHp": 2445,
-        "maxMp": 25,
+        "maxMp": 120,
         "attributes": {
           "strength": 40,
           "dexterity": 18,
@@ -3655,7 +3731,10 @@
       "size": "large"
     },
     "xp": 1500,
-    "kalds": 80,
+    "kalds": [
+      59,
+      113
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -3725,7 +3804,8 @@
         "id": "ram-horn",
         "chance": "20%"
       }
-    ]
+    ],
+    "questDrop": "ram-hoof"
   },
   "ravine-harpy": {
     "battle": {
@@ -3734,7 +3814,7 @@
       "stats": {
         "level": 20,
         "maxHp": 2050,
-        "maxMp": 20,
+        "maxMp": 100,
         "attributes": {
           "strength": 46,
           "dexterity": 32,
@@ -3788,7 +3868,10 @@
       }
     },
     "xp": 1500,
-    "kalds": 70,
+    "kalds": [
+      66,
+      126
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -3854,7 +3937,8 @@
         "id": "harpy-talon",
         "chance": "15%"
       }
-    ]
+    ],
+    "questDrop": "harpy-lock"
   },
   "cliff-lizard": {
     "battle": {
@@ -3863,7 +3947,7 @@
       "stats": {
         "level": 19,
         "maxHp": 1925,
-        "maxMp": 20,
+        "maxMp": 95,
         "attributes": {
           "strength": 52,
           "dexterity": 18,
@@ -3918,7 +4002,10 @@
       }
     },
     "xp": 1400,
-    "kalds": 60,
+    "kalds": [
+      63,
+      120
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -3980,7 +4067,8 @@
         "id": "lizard-tail",
         "chance": "20%"
       }
-    ]
+    ],
+    "questDrop": "lizard-claw"
   },
   "cliff-vulture": {
     "battle": {
@@ -3989,7 +4077,7 @@
       "stats": {
         "level": 22,
         "maxHp": 2065,
-        "maxMp": 20,
+        "maxMp": 105,
         "attributes": {
           "strength": 52,
           "dexterity": 32,
@@ -4043,7 +4131,10 @@
       }
     },
     "xp": 1900,
-    "kalds": 80,
+    "kalds": [
+      73,
+      139
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -4105,7 +4196,8 @@
         "id": "vulture-beak",
         "chance": "20%"
       }
-    ]
+    ],
+    "questDrop": "vulture-talon"
   },
   "crag-ram": {
     "battle": {
@@ -4114,7 +4206,7 @@
       "stats": {
         "level": 23,
         "maxHp": 2865,
-        "maxMp": 30,
+        "maxMp": 145,
         "attributes": {
           "strength": 64,
           "dexterity": 21,
@@ -4170,7 +4262,10 @@
       "size": "large"
     },
     "xp": 2200,
-    "kalds": 90,
+    "kalds": [
+      76,
+      145
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -4244,7 +4339,8 @@
         "id": "crag-stone",
         "chance": "5%"
       }
-    ]
+    ],
+    "questDrop": "ram-hoof"
   },
   "stone-gargoyle": {
     "battle": {
@@ -4253,7 +4349,7 @@
       "stats": {
         "level": 26,
         "maxHp": 2750,
-        "maxMp": 30,
+        "maxMp": 140,
         "attributes": {
           "strength": 54,
           "dexterity": 18,
@@ -4328,7 +4424,10 @@
       "size": "large"
     },
     "xp": 3000,
-    "kalds": 140,
+    "kalds": [
+      86,
+      164
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -4402,7 +4501,8 @@
         "id": "gargoyle-eye",
         "chance": "5%"
       }
-    ]
+    ],
+    "questDrop": "gargoyle-horn"
   },
   "gale-wisp": {
     "battle": {
@@ -4411,7 +4511,7 @@
       "stats": {
         "level": 27,
         "maxHp": 1570,
-        "maxMp": 40,
+        "maxMp": 235,
         "attributes": {
           "strength": 10,
           "dexterity": 10,
@@ -4471,7 +4571,10 @@
       "size": "small"
     },
     "xp": 3200,
-    "kalds": 150,
+    "kalds": [
+      89,
+      170
+    ],
     "drops": [
       {
         "item": "health-potion",
@@ -4545,7 +4648,8 @@
         "id": "storm-shard",
         "chance": "4%"
       }
-    ]
+    ],
+    "questDrop": "bottled-gale"
   },
   "silver-harpy": {
     "battle": {
@@ -4554,7 +4658,7 @@
       "stats": {
         "level": 28,
         "maxHp": 16555,
-        "maxMp": 500,
+        "maxMp": 1325,
         "attributes": {
           "strength": 40,
           "dexterity": 40,
@@ -4901,7 +5005,10 @@
       "sturdy": true
     },
     "xp": 9000,
-    "kalds": 1200,
+    "kalds": [
+      924,
+      1764
+    ],
     "drops": [
       {
         "item": "strong-health-potion",
@@ -4988,7 +5095,7 @@
       "stats": {
         "level": 33,
         "maxHp": 8585,
-        "maxMp": 500,
+        "maxMp": 1290,
         "attributes": {
           "strength": 10,
           "dexterity": 40,
@@ -5081,7 +5188,10 @@
       "sturdy": true
     },
     "xp": 70000,
-    "kalds": 800,
+    "kalds": [
+      1089,
+      2079
+    ],
     "equipmentDrops": [
       {
         "id": "tidecaller-staff",
@@ -5148,7 +5258,7 @@
       "stats": {
         "level": 33,
         "maxHp": 8585,
-        "maxMp": 500,
+        "maxMp": 1290,
         "attributes": {
           "strength": 10,
           "dexterity": 40,
@@ -5246,7 +5356,10 @@
       "sturdy": true
     },
     "xp": 70000,
-    "kalds": 800,
+    "kalds": [
+      1089,
+      2079
+    ],
     "equipmentDrops": [
       {
         "id": "tidecaller-staff",

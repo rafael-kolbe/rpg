@@ -8,17 +8,10 @@ const t = (id: string, args?: TranslationArgs) =>
   args === undefined ? id : `${id}(${Object.values(args).map(String).join(',')})`
 
 describe('priceFields', () => {
-  test('shows one price when every shop asks the same', () => {
-    expect(priceFields(t, { buy: { low: 60, high: 60 }, sell: 12 })).toEqual([
+  test('shows what the shops ask and what they pay back', () => {
+    expect(priceFields(t, { buy: 60, sell: 12 })).toEqual([
       ['ui-wiki-col-buy', 'ui-kalds(60)'],
       ['ui-wiki-col-sell', 'ui-kalds(12)'],
-    ])
-  })
-
-  test('shows the cheapest to the dearest when shops disagree', () => {
-    expect(priceFields(t, { buy: { low: 25, high: 28 }, sell: 5 })[0]).toEqual([
-      'ui-wiki-col-buy',
-      'ui-wiki-kalds-range(25,28)',
     ])
   })
 

@@ -76,7 +76,13 @@ export function GameMenu({ game, timeMode, onTimeMode, act, onClose }: Props) {
           loot={game.loot}
           tools={game.tools}
           questItems={game.questItems}
+          proofs={game.proofs}
+          boxes={game.boxes}
           onUse={(item, hero) => act({ type: 'use_item', item, hero })}
+          onOpenBox={(id) => {
+            act({ type: 'open_box', id })
+            onClose()
+          }}
           onBack={back}
         />
       )

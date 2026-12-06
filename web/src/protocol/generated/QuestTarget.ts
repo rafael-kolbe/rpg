@@ -12,9 +12,4 @@ monster: MonsterId,
 /**
  * Its level.
  */
-level: number, 
-/**
- * Its chance to drop the mission's item, in hundredths of a percent;
- * `None` when defeating it is what counts.
- */
-chance: number | null, };
+level: number, };

@@ -9,23 +9,27 @@ import { Gauge } from '../ui/Gauge.tsx'
 import { MenuList } from '../ui/MenuList.tsx'
 import { useMenuKeys } from '../ui/use-menu-keys.ts'
 import { Window } from '../ui/Window.tsx'
-import { basisPointsAsPercent } from '../utils/percent.ts'
 import { classNames } from '../utils/class-names.ts'
 import './menu/menu.css'
 
 interface Props {
   entries: BoardEntry[]
   onAccept: (quest: QuestId) => void
+  onHandIn: () => void
   onClose: () => void
 }
 
+/** Whether a mission's proofs are all carried. */
+const ready = (entry: BoardEntry) => entry.progress >= entry.count
+
 /**
- * A Guild board as a menu screen: the missions posted on the left (rank and
- * where the player stands with each), and the one under the cursor on the
- * right: whom it is about (portrait, level, the chance to drop what it
- * asks for), where, the progress and the pay. Enter takes it; Esc closes.
+ * The Guild's board as a menu screen: the missions posted on the left (the
+ * one under way marked), and the one under the cursor on the right: whom
+ * it is about (portrait, level), where, the proofs carried and the pay.
+ * Enter takes it (the one before pauses, its proofs kept) or, under way
+ * with every proof, hands it in; Esc closes.
  */
-export function BoardWindow({ entries, onAccept, onClose }: Props) {
+export function BoardWindow({ entries, onAccept, onHandIn, onClose }: Props) {
   const { t } = useTranslation()
   const [aimed, setAimed] = useState<string | null>(null)
   const current = entries.find((entry) => entry.quest === aimed) ?? entries[0]
@@ -58,14 +62,17 @@ export function BoardWindow({ entries, onAccept, onClose }: Props) {
               key: entry.quest,
               label: t(`quest-${entry.quest}`),
               detail: (
-                <span className={classNames('board__state', `board__state--${entry.status}`)}>
-                  {entry.status === 'open'
-                    ? t(`ui-rank-${entry.rank}`)
-                    : t(`ui-board-${entry.status}`)}
+                <span
+                  className={classNames(
+                    'board__state',
+                    entry.active ? 'board__state--active' : 'board__state--open',
+                  )}
+                >
+                  {entry.active ? t('ui-board-active') : t(`ui-rank-${entry.rank}`)}
                 </span>
               ),
-              disabled: entry.status !== 'open',
-              onSelect: () => onAccept(entry.quest),
+              disabled: entry.active && !ready(entry),
+              onSelect: () => (entry.active ? onHandIn() : onAccept(entry.quest)),
             }))}
             testId="board-quests"
           />
@@ -73,15 +80,25 @@ export function BoardWindow({ entries, onAccept, onClose }: Props) {
       </Window>
       <Window className="menu-screen__main">
         {current !== undefined && (
-          <QuestAbout entry={current} onAccept={() => onAccept(current.quest)} />
+          <QuestAbout
+            entry={current}
+            onAccept={() => onAccept(current.quest)}
+            onHandIn={onHandIn}
+          />
         )}
       </Window>
     </div>
   )
 }
 
+interface AboutProps {
+  entry: BoardEntry
+  onAccept: () => void
+  onHandIn: () => void
+}
+
 /** One mission in full: whom, where, how far along, and what it pays. */
-function QuestAbout({ entry, onAccept }: { entry: BoardEntry; onAccept: () => void }) {
+function QuestAbout({ entry, onAccept, onHandIn }: AboutProps) {
   const { t } = useTranslation()
   const { item } = entry
   return (
@@ -92,14 +109,12 @@ function QuestAbout({ entry, onAccept }: { entry: BoardEntry; onAccept: () => vo
           {t(`ui-rank-${entry.rank}`)}
         </span>
       </div>
-      {item !== null && (
-        <p className="menu-screen__hint">
-          {t('ui-board-bring', { count: entry.count, item: t(`quest-item-${item}`) })}
-        </p>
-      )}
+      <p className="menu-screen__hint">
+        {t('ui-board-bring', { count: entry.count, item: t(`quest-item-${item}`) })}
+      </p>
       {entry.targets.length > 0 && (
         <section>
-          <h3>{t(item === null ? 'ui-board-defeat' : 'ui-board-dropped-by')}</h3>
+          <h3>{t('ui-board-dropped-by')}</h3>
           <ul className="board__targets">
             {entry.targets.map((target) => (
               <li key={target.monster} className="board__target">
@@ -107,7 +122,6 @@ function QuestAbout({ entry, onAccept }: { entry: BoardEntry; onAccept: () => vo
                 <span className="board__target-name">{t(`monster-${target.monster}`)}</span>
                 <span className="menu-screen__hint">
                   {t('ui-menu-level', { level: target.level })}
-                  {target.chance !== null && ` · ${basisPointsAsPercent(target.chance)}`}
                 </span>
               </li>
             ))}
@@ -136,16 +150,21 @@ function QuestAbout({ entry, onAccept }: { entry: BoardEntry; onAccept: () => vo
       <section>
         <h3>{t('ui-board-reward')}</h3>
         <span className="kalds">{t('ui-kalds', { amount: entry.kalds })}</span>
+        {entry.equipment !== null && (
+          <span className="notice__equipment">{t(`equipment-${entry.equipment}`)}</span>
+        )}
       </section>
       <div className="board__act">
-        {entry.status === 'open' ? (
+        {!entry.active ? (
           <Button onClick={onAccept} testId={`accept-${entry.quest}`}>
             {t('ui-board-accept')}
           </Button>
+        ) : ready(entry) ? (
+          <Button onClick={onHandIn} testId={`hand-in-${entry.quest}`}>
+            {t('ui-board-hand-in')}
+          </Button>
         ) : (
-          <span className={classNames('board__state', `board__state--${entry.status}`)}>
-            {t(`ui-board-${entry.status}`)}
-          </span>
+          <span className="board__state board__state--active">{t('ui-board-active')}</span>
         )}
       </div>
     </div>

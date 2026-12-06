@@ -6,6 +6,7 @@ import type { Attunement } from "./Attunement";
 import type { ElementTaken } from "./ElementTaken";
 import type { InstanceId } from "./InstanceId";
 import type { ItemId } from "./ItemId";
+import type { KaldsRange } from "./KaldsRange";
 import type { MonsterId } from "./MonsterId";
 import type { Race } from "./Race";
 import type { Rank } from "./Rank";
@@ -92,9 +93,9 @@ script: AiProfile | null,
  */
 xp: number, 
 /**
- * Money it drops.
+ * Money it drops, drawn between the two.
  */
-kalds: number, 
+kalds: KaldsRange, 
 /**
  * What it may drop: items and equipment, each rolled on its own.
  */

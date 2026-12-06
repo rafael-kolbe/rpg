@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::World;
 use crate::def::StoryEffect;
 use crate::ids::{
-    DialogueId, EquipmentId, Flag, HeroId, MonsterId, Position, QuestId, QuestItemId, ToolId,
+    BoxId, DialogueId, EquipmentId, Flag, HeroId, MonsterId, Position, QuestId, QuestItemId, ToolId,
 };
 use crate::progression;
 
@@ -154,6 +154,16 @@ pub struct Save {
     /// Quest items carried until a scene takes them.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub quest_items: BTreeSet<QuestItemId>,
+    /// Proofs of the hunt a board mission asks for, by how many: kept
+    /// until a mission is handed in, so switching missions loses nothing.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub proofs: BTreeMap<QuestItemId, u16>,
+    /// Sealed boxes carried, by how many (never zero).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub boxes: BTreeMap<BoxId, u16>,
+    /// The Guild's board, drawn the first time it is read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub board: Option<Board>,
     /// Money.
     pub kalds: u32,
     /// State of the random generator for encounters and drops.
@@ -169,7 +179,7 @@ pub struct Save {
     /// The campaign's next step (a Fluent message id).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub objective: Option<String>,
-    /// Missions under way and their progress.
+    /// Missions the story started, under way, and their progress.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub quests: BTreeMap<QuestId, u16>,
     /// Missions completed.
@@ -182,6 +192,33 @@ pub struct Save {
     /// The Campaign's last auto save: where a Game Over sends the player.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checkpoint: Option<Box<Checkpoint>>,
+}
+
+/// The Guild's board: missions of one rank, each with its pay drawn when
+/// it was posted.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Board {
+    /// The rank it was drawn for; a new rank draws it anew.
+    pub rank: Rank,
+    /// The missions posted.
+    pub postings: Vec<Posting>,
+    /// The one under way, if any: only it drops its proofs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active: Option<QuestId>,
+}
+
+/// A mission on the board and what handing it in pays.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Posting {
+    /// The mission.
+    pub quest: QuestId,
+    /// The kalds.
+    pub kalds: u32,
+    /// The piece, from Silver on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub equipment: Option<EquipmentId>,
 }
 
 /// A moment the Campaign can return to: the save and the story as they were.
@@ -265,6 +302,10 @@ pub struct HeroState {
     /// Its Mastery: level, experience, skills.
     #[serde(default)]
     pub mastery: crate::mastery::HeroMastery,
+    /// Ticks left of a night at the inn ([`engine::StatusKind::WellRested`]),
+    /// spent only in battle.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub well_rested: Option<u16>,
 }
 
 impl Save {
@@ -291,6 +332,9 @@ impl Save {
             loot: BTreeMap::new(),
             tools: BTreeSet::new(),
             quest_items: BTreeSet::new(),
+            proofs: BTreeMap::new(),
+            boxes: BTreeMap::new(),
+            board: None,
             banter_seen: BTreeSet::new(),
             sky: Sky::Clear,
             kalds: start.kalds,
@@ -325,6 +369,7 @@ impl HeroState {
             guest: false,
             guest_skills: Vec::new(),
             mastery: crate::mastery::HeroMastery::default(),
+            well_rested: None,
         };
         if let Some(def) = def {
             state.mastery.level = def.mastery.level;

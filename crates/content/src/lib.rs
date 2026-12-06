@@ -7,7 +7,7 @@
 //! | `content/actions.json` | Every action, by id ([`engine::ActionDef`]) |
 //! | `content/items.json` | Every item, by id ([`engine::ItemDef`]) |
 //! | `content/menus.json` | Where spells, technics and items sit in the battle menus ([`engine::MenuOrder`]) |
-//! | `content/world/*.json` | The campaign world ([`world::WorldDef`]): `start`, `regions`, `classes`, `trees`, `heroes`, `monsters`, `dialogues`, `shops`, `equipment`, `sets`, `loot`, `quests`, `quest-items`, `tools` |
+//! | `content/world/*.json` | The campaign world ([`world::WorldDef`]): `start`, `regions`, `classes`, `trees`, `heroes`, `monsters`, `dialogues`, `shops`, `equipment`, `sets`, `loot`, `quests`, `rewards`, `boxes`, `quest-items`, `tools` |
 //! | `content/world/instances/<id>.json` | One instance each ([`world::def::InstanceDef`]) |
 //! | `sandbox/<scenario>.json` | Test battles ([`Scenario`]: written out, or campaign heroes against campaign monsters) |
 //! | `locales/<locale>/*.ftl` | Display names of everything above |
@@ -132,6 +132,8 @@ impl Content {
                 sets: read_json(&world.join("sets.json"))?,
                 loot: read_json(&world.join("loot.json"))?,
                 quests: read_json(&world.join("quests.json"))?,
+                rewards: read_json(&world.join("rewards.json"))?,
+                boxes: read_json(&world.join("boxes.json"))?,
                 tools: read_json(&world.join("tools.json"))?,
                 quest_items: read_json(&world.join("quest-items.json"))?,
             },

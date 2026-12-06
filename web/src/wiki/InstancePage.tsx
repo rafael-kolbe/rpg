@@ -105,7 +105,7 @@ function NodeContents({
     rows.push(['ui-wiki-node-quests', node.quests.map((q) => t(`quest-${q}`)).join(' · ')])
   }
   if (node.chest !== null) {
-    const { items, equipment, kalds, tools } = node.chest
+    const { items, equipment, kalds } = node.chest
     rows.push([
       'ui-wiki-node-chest',
       <span key="chest" className="wk-node__list">
@@ -116,9 +116,6 @@ function NodeContents({
         ))}
         {equipment.map((piece) => (
           <span key={piece}>{known('equipment', piece, t(`equipment-${piece}`))}</span>
-        ))}
-        {tools.map((tool) => (
-          <span key={tool}>{t(`tool-${tool}`)}</span>
         ))}
         {kalds > 0 && <span>{t('ui-kalds', { amount: kalds })}</span>}
       </span>,

@@ -17,13 +17,13 @@ use engine::{
 
 use crate::World;
 use crate::def::{
-    ChoiceDef, ClassDef, Condition, DialogueDef, EncounterGroup, EquipmentDef, EventDef, HeroDef,
-    InstanceDef, MonsterDef, NodeDef, NodeKind, Priced, QuestDef, QuestEvent, QuestGoal, Rank,
-    RegionDef, ShopDef, Slot, StartDef, StoryEffect, TalkDef, Targets, Terrain, ThoughtsDef,
-    TrailDef, WorldDef,
+    BoxDef, ChoiceDef, ClassDef, Condition, DialogueDef, EncounterGroup, EquipmentDef, EventDef,
+    HeroDef, InstanceDef, MonsterDef, NodeDef, NodeKind, QuestDef, QuestEvent, QuestGoal, Rank,
+    RankReward, RegionDef, ShopDef, Slot, StartDef, StoryEffect, TalkDef, Targets, Terrain,
+    ThoughtsDef, ToolDef, TrailDef, WorldDef,
 };
 use crate::ids::{
-    ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, MonsterId, NodeId, Position,
+    BoxId, ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, MonsterId, NodeId, Position,
     QuestId, QuestItemId, RegionId, ShopId, ToolId,
 };
 
@@ -203,11 +203,12 @@ fn slime() -> MonsterDef {
             ai: Some(Ai::Script(ai())),
             hp: None,
             mp: None,
+            well_rested: None,
             guest: false,
             leader: false,
         },
         xp: 25,
-        kalds: 7,
+        kalds: crate::def::KaldsRange(7, 7),
         drops: vec![crate::def::Drop {
             item: potion,
             chance: crate::def::Chance::try_from("100%".to_owned()).expect("a valid chance"),
@@ -215,7 +216,7 @@ fn slime() -> MonsterDef {
         }],
         quest_items: vec![QuestItemId::new("slime-core")],
         loot: Vec::new(),
-        quest_drop: None,
+        quest_drop: Some(QuestItemId::new("slime-jelly")),
         wiki_tag: None,
         equipment_drops: Vec::new(),
     }
@@ -249,14 +250,14 @@ fn herb_bed() -> NodeDef {
     )
 }
 
-/// A clerk with the missions posted, like the Guild's board.
+/// A clerk with the Guild's board.
 fn clerk() -> NodeDef {
     node(
         850,
         NodeKind::Npc {
             name: "npc-clerk".to_owned(),
             talks: Vec::new(),
-            quests: vec![QuestId::new("slimes"), QuestId::new("dragon")],
+            board: true,
         },
     )
 }
@@ -270,7 +271,6 @@ fn field() -> InstanceDef {
             items: BTreeMap::from([(potion, 2)]),
             equipment: vec![EquipmentId::new("sword")],
             kalds: 50,
-            tools: Vec::new(),
         },
     );
     chest_node.events = vec![EventDef {
@@ -318,7 +318,7 @@ fn field() -> InstanceDef {
                             dialogue: DialogueId::new("elder"),
                             when: Condition::default(),
                         }],
-                        quests: Vec::new(),
+                        board: false,
                     },
                 ),
             ),
@@ -467,7 +467,8 @@ fn quests() -> BTreeMap<QuestId, QuestDef> {
             QuestDef {
                 rank: Rank::Bronze,
                 goal: kill(4),
-                kalds: 20,
+                board: false,
+                boxes: Vec::new(),
                 events: vec![QuestEvent {
                     at: 2,
                     dialogue: DialogueId::new("found-chest"),
@@ -479,20 +480,32 @@ fn quests() -> BTreeMap<QuestId, QuestDef> {
             QuestDef {
                 rank: Rank::Bronze,
                 goal: QuestGoal::Gather { count: 5 },
-                kalds: 30,
+                board: false,
+                boxes: vec![BoxId::new("crate")],
                 events: Vec::new(),
             },
         ),
-        (
-            QuestId::new("dragon"),
-            QuestDef {
-                rank: Rank::Dracite,
-                goal: kill(1),
-                kalds: 0,
-                events: Vec::new(),
-            },
-        ),
+        board_quest("jellies", Rank::Bronze, 2),
+        board_quest("big-jellies", Rank::Bronze, 4),
+        board_quest("silver-jellies", Rank::Silver, 1),
     ])
+}
+
+/// A board mission asking for `count` slime jellies.
+fn board_quest(id: &str, rank: Rank, count: u16) -> (QuestId, QuestDef) {
+    (
+        QuestId::new(id),
+        QuestDef {
+            rank,
+            goal: QuestGoal::Collect {
+                item: QuestItemId::new("slime-jelly"),
+                count,
+            },
+            board: true,
+            boxes: Vec::new(),
+            events: Vec::new(),
+        },
+    )
 }
 
 /// Ann, the hero, and Bea, a guest with a potion of her own.
@@ -561,18 +574,9 @@ pub(crate) fn world() -> Arc<World> {
         shops: BTreeMap::from([(
             ShopId::new("store"),
             ShopDef {
-                items: vec![Priced {
-                    id: potion,
-                    price: 30,
-                }],
-                equipment: vec![Priced {
-                    id: EquipmentId::new("sword"),
-                    price: 60,
-                }],
-                tools: vec![Priced {
-                    id: ToolId::new("rope"),
-                    price: 40,
-                }],
+                items: vec![potion],
+                equipment: vec![EquipmentId::new("sword")],
+                tools: vec![ToolId::new("rope")],
             },
         )]),
         sets: BTreeMap::new(),
@@ -588,8 +592,33 @@ pub(crate) fn world() -> Arc<World> {
         ]),
         loot: BTreeMap::new(),
         quests: quests(),
-        tools: BTreeSet::from([ToolId::new("rope")]),
-        quest_items: BTreeSet::from([QuestItemId::new("slime-core")]),
+        tools: BTreeMap::from([(ToolId::new("rope"), ToolDef { price: 40 })]),
+        quest_items: BTreeSet::from([
+            QuestItemId::new("slime-core"),
+            QuestItemId::new("slime-jelly"),
+        ]),
+        rewards: BTreeMap::from([
+            (
+                Rank::Bronze,
+                RankReward {
+                    kalds: crate::def::KaldsRange(20, 20),
+                    equipment: Vec::new(),
+                },
+            ),
+            (
+                Rank::Silver,
+                RankReward {
+                    kalds: crate::def::KaldsRange(50, 50),
+                    equipment: vec![EquipmentId::new("sword")],
+                },
+            ),
+        ]),
+        boxes: BTreeMap::from([(
+            BoxId::new("crate"),
+            BoxDef {
+                pieces: vec![EquipmentId::new("sword")],
+            },
+        )]),
     };
     Arc::new(World {
         map,

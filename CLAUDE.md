@@ -42,16 +42,16 @@ change.
 | Battle simulator CLI | `crates/sim/src/main.rs` |
 | Campaign bot (plays chapter 1, trains before bosses, raises its class build; balancing and the arc test) | `crates/sim/src/campaign.rs` |
 | The bot's gambit sets by fight (Common, Boss, Survival; `sim --gambits`) | `crates/sim/src/gambit_sets.rs` |
-| Campaign content types (regions, instances, nodes, trails, heroes (the skills a guest brings, gambits of their own), monsters, dialogues, shops, equipment and its slots and kinds, what a piece or set gives (`GearBonus`, its bounties, `SetDef`), a class's gear, loot, tools, quest items, missions, Guild ranks, story effects) | `crates/world/src/def.rs` |
-| A game in progress: commands, scenes, story effects, battles ordered (and escaped), rewards and drops (items, gear, loot, quest drops), equipping, buying and selling, missions (kill, gather, collect), the party's conversations on arrival and looking around (thoughts), the sky, auto saves and Game Over | `crates/world/src/game.rs` |
+| Campaign content types (regions, instances, nodes, trails, heroes (the skills a guest brings, gambits of their own), monsters, dialogues, shops, equipment and its slots and kinds, what a piece or set gives (`GearBonus`, its bounties, `SetDef`), a class's gear, loot, tools, quest items, missions and what each rank pays, sealed boxes, Guild ranks, story effects) | `crates/world/src/def.rs` |
+| A game in progress: commands, scenes, story effects, battles ordered (and escaped), rewards and drops (items, gear, loot, quest drops), equipping, buying and selling (every shop at the listed price), the inn (Well Rested), missions (kill, gather, collect; the Guild's board: drawn missions, proofs of the hunt, handing in), sealed boxes, the party's conversations on arrival and looking around (thoughts), the sky, auto saves and Game Over | `crates/world/src/game.rs` |
 | Levels, experience, hero stats and gear | `crates/world/src/progression.rs` |
 | Mastery Trees: skills, the five-level pattern, prerequisites, point costs and budget rules, a hero's Mastery (level, EXP, raises), a skill's own action from its chosen options | `crates/world/src/mastery.rs`; data in `content/world/trees.json`, texts in `locales/<locale>/skills.ftl`; what a hero fights with (own skills, passives) in `crates/world/src/lib.rs` |
-| What is saved: shared progress, per-mode save, modes, checkpoints, content epoch | `crates/world/src/save.rs` |
+| What is saved: shared progress, per-mode save (the Guild's board, proofs, boxes), modes, checkpoints, content epoch | `crates/world/src/save.rs` |
 | What the player sees of a game (fog of war, party, scene) | `crates/world/src/view.rs` |
 | World content checks and needed messages | `crates/world/src/validate.rs` |
 | World unit-test fixture | `crates/world/src/test_world.rs` |
 | Actions and items (data); where they sit in the battle menus | `content/actions.json`, `content/items.json`; `content/menus.json` |
-| Campaign world (data; `start.json` holds the content epoch, `tools.json` the tools that open secret trails, `quest-items.json` what the story and the collecting missions ask the party to carry, `loot.json` what is only worth selling, `sets.json` the gear sets) | `content/world/*.json`, `content/world/instances/<id>.json` |
+| Campaign world (data; `start.json` holds the content epoch, `tools.json` the tools that open secret trails and their prices, `quest-items.json` what the story and the collecting missions ask the party to carry, `loot.json` what is only worth selling, `sets.json` the gear sets, `rewards.json` what a mission of each rank pays, `boxes.json` the sealed boxes) | `content/world/*.json`, `content/world/instances/<id>.json` |
 | Sandbox scenarios (data) | `sandbox/*.json` |
 | Sandbox-only engine tools (KO, apply status, fill gauge) | `crates/engine/src/debug.rs` |
 | Generic Rust helpers (numbers, text…) | `crates/utils/src/` |

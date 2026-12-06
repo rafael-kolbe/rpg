@@ -337,8 +337,8 @@ pub struct WikiMonster {
     pub script: Option<AiProfile>,
     /// Experience for each standing hero.
     pub xp: u32,
-    /// Money it drops.
-    pub kalds: u32,
+    /// Money it drops, drawn between the two.
+    pub kalds: KaldsRange,
     /// What it may drop: items and equipment, each rolled on its own.
     pub loot: Vec<WikiDrop>,
     /// A boss: met in a boss fight.
@@ -421,9 +421,9 @@ pub struct WikiEquipment {
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct WikiPrices {
-    /// The cheapest and the dearest shop that sells it; none when no shop
-    /// does (it only drops).
-    pub buy: Option<PriceRange>,
+    /// What the shops ask (the same in every shop); none when no shop
+    /// sells it (it only drops).
+    pub buy: Option<u32>,
     /// What any shop pays for one.
     pub sell: u32,
 }
@@ -431,22 +431,20 @@ pub struct WikiPrices {
 impl WikiPrices {
     fn of(world: &World, good: &world::ShopGood) -> Self {
         Self {
-            buy: world
-                .shop_prices(good)
-                .map(|(low, high)| PriceRange { low, high }),
+            buy: world.shop_price(good),
             sell: world.sale_price(good).unwrap_or(0),
         }
     }
 }
 
-/// Prices from `low` to `high` (the same when every shop agrees).
+/// Kalds from `low` to `high` (what a monster drops).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
-pub struct PriceRange {
-    /// The cheapest.
+pub struct KaldsRange {
+    /// The least.
     pub low: u32,
-    /// The dearest.
+    /// The most.
     pub high: u32,
 }
 
@@ -700,10 +698,11 @@ fn loot_of(world: &World, def: &world::def::MonsterDef) -> Vec<WikiDrop> {
             .get(&d.id)
             .map_or_else(Rarity::default, |l| l.rarity),
     });
-    let quest = def.quest_drop.iter().map(|d| WikiDrop {
+    // A proof always drops while its mission is under way.
+    let quest = def.quest_drop.iter().map(|proof| WikiDrop {
         kind: DropKind::Quest,
-        id: d.item.to_string(),
-        chance: d.chance.basis_points(),
+        id: proof.to_string(),
+        chance: 10_000,
         min: 1,
         max: 1,
         rarity: Rarity::default(),
@@ -766,7 +765,10 @@ fn monster_entry(
             _ => None,
         },
         xp: def.xp,
-        kalds: def.kalds,
+        kalds: KaldsRange {
+            low: def.kalds.0,
+            high: def.kalds.1,
+        },
         loot: loot_of(world, def),
         boss,
         found_in: places,

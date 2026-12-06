@@ -72,6 +72,11 @@ content_id!(
     /// Something a monster leaves that is only worth selling (`goblin-ear`).
     LootId
 );
+content_id!(
+    /// A sealed box that opens into a piece drawn from its list
+    /// (`surprise-box`).
+    BoxId
+);
 
 /// Where the player stands: a node of an instance.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]

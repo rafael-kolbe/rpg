@@ -251,6 +251,7 @@ export function GameScreen({ mode }: Props) {
             <BoardWindow
               entries={scene.entries}
               onAccept={(quest) => act({ type: 'accept_quest', quest })}
+              onHandIn={() => act({ type: 'hand_in' })}
               onClose={() => act({ type: 'next' })}
             />
           )}
@@ -258,7 +259,9 @@ export function GameScreen({ mode }: Props) {
             scene?.type === 'defeat' ||
             scene?.type === 'game_over' ||
             scene?.type === 'rested' ||
+            scene?.type === 'slept' ||
             scene?.type === 'found' ||
+            scene?.type === 'paid' ||
             scene?.type === 'notice' ||
             scene?.type === 'thought') && (
             <SceneNotice scene={scene} onContinue={() => act({ type: 'next' })} />
