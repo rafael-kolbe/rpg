@@ -6,7 +6,7 @@
 export type Attributes = { 
 /**
  * Close-range power (the main attribute of a blow up close), and the
- * strength of a critical hit and of an echo.
+ * strength of a critical hit.
  */
 strength: number, 
 /**
@@ -24,8 +24,8 @@ agility: number,
  */
 vitality: number, 
 /**
- * Magic Attack, healing power, and the second attribute of an
- * elemental basic attack.
+ * Magic Attack, healing power, the strength of an echo, and the second
+ * attribute of an elemental basic attack.
  */
 magic: number, 
 /**

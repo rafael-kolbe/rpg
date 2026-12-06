@@ -22,7 +22,7 @@ pub const DEFAULT_WEAPON_ACCURACY: u8 = 95;
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Attributes {
     /// Close-range power (the main attribute of a blow up close), and the
-    /// strength of a critical hit and of an echo.
+    /// strength of a critical hit.
     pub strength: u16,
     /// Accuracy, and long-range power (the main attribute of a blow from
     /// afar).
@@ -32,8 +32,8 @@ pub struct Attributes {
     /// Physical toughness (half of it goes into Defense), max HP and the HP
     /// items restore.
     pub vitality: u16,
-    /// Magic Attack, healing power, and the second attribute of an
-    /// elemental basic attack.
+    /// Magic Attack, healing power, the strength of an echo, and the second
+    /// attribute of an elemental basic attack.
     pub magic: u16,
     /// Magical toughness (half of it goes into Magic Defense), max MP and the
     /// MP items restore.

@@ -593,11 +593,11 @@ entram na Mastery Tree.
 
 | Atributo primário (1–255) | Alimenta |
 | --- | --- |
-| Strength | Attack corpo a corpo (×2,3) e à distância (×0,86); força do crítico e do eco |
+| Strength | Attack corpo a corpo (×2,3) e à distância (×0,86); força do crítico |
 | Dexterity | Acerto; Attack à distância (×2,3: arco, besta, zarabatana, arremesso) e corpo a corpo (×0,86) |
 | Agility | Velocidade da ATB, esquiva |
 | Vitality | Defense = Vitality / 2 + armadura × 2; max HP; HP recebido de itens |
-| Magic | Magic Attack (×1,08); o secundário do ataque básico elemental (×0,86); força de cura; Veneno e Queimadura |
+| Magic | Magic Attack (×1,08); o secundário do ataque básico elemental (×0,86); força de cura e do eco; Veneno e Queimadura |
 | Spirit | Magic Defense = Spirit / 2 + armadura × 2; Magic Attack (×0,5); max MP; MP recebido de itens |
 | Luck | Chance de crítico e de eco, resistência a status |
 
@@ -762,7 +762,7 @@ Veneno e a Queimadura não usam o Attack.
   de crítico em equipamento têm teto (sem empilhar como o Luck Plus do FF7).
 - **Eco (o crítico das magias):** com **metade da chance de crítico**, a magia
   se repete de graça (sem MP), com **50% do dano ou da cura** (+1% a cada 10
-  de Strength, 75% em 255), no **mesmo número de alvos**, sorteados entre os
+  de Magic, 75% em 255), no **mesmo número de alvos**, sorteados entre os
   alvos válidos do lado em que ela foi lançada (dano e status hostis em
   inimigos, cura e buffs em aliados). Só repete alvo se a magia já permitir.
   Um eco não gera outro. Só ecoam dano, cura e status (reviver, invocar e

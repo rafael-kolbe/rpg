@@ -11,7 +11,7 @@ pub(crate) const MAX_DAMAGE: u64 = 9999;
 pub(crate) const FULL_BP: u64 = 10_000;
 /// Base critical multiplier: 130%.
 pub(crate) const CRITICAL_BP: u64 = 13_000;
-/// An echo's share of the spell's damage or healing: 50%, before Strength.
+/// An echo's share of the spell's damage or healing: 50%, before Magic.
 pub(crate) const ECHO_BP: u64 = 5_000;
 /// Distracted multiplier, applied last: 150%.
 pub(crate) const DISTRACTED_BP: u64 = 15_000;
@@ -51,10 +51,10 @@ pub(crate) fn heal(power: u16, level: u8, magic: u16) -> u64 {
     u64::from(power) * 22 + (u64::from(level) + u64::from(magic)) * 6
 }
 
-/// What Strength adds to a critical hit or an echo, in basis points: 1%
-/// every 10 points (+25% at 255).
-pub(crate) fn strength_bp(strength: u16) -> u64 {
-    u64::from(strength / 10) * 100
+/// What an attribute adds to a critical hit (Strength) or an echo (Magic),
+/// in basis points: 1% every 10 points (+25% at 255).
+pub(crate) fn power_bp(points: u16) -> u64 {
+    u64::from(points / 10) * 100
 }
 
 /// Multiplies by a basis-point factor.

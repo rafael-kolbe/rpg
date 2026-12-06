@@ -533,10 +533,7 @@ impl Battle {
             .saturating_add(def.shape.critical_bonus)
             .saturating_add(u8::try_from(extra).unwrap_or(u8::MAX))
             .min(100);
-        (
-            chance,
-            ECHO_BP + damage::strength_bp(stats.attributes.strength),
-        )
+        (chance, ECHO_BP + damage::power_bp(stats.attributes.magic))
     }
 
     /// Where a creature `actor` calls would stand: the place of a fallen
@@ -971,7 +968,7 @@ impl Battle {
         .saturating_add(eagle_eye(user));
         let bp = CRITICAL_BP
             + u64::from(attacker.equipment.critical_damage)
-            + damage::strength_bp(attacker.attributes.strength);
+            + damage::power_bp(attacker.attributes.strength);
         (chance, bp)
     }
 
@@ -2030,7 +2027,6 @@ mod tests {
         let mut battle = battle();
         // Luck 255 at an even level: 63% critical, so 31% of the spells echo.
         battle.combatant_mut(HERO).stats.attributes.luck = 255;
-        battle.combatant_mut(HERO).stats.attributes.strength = 1;
         let fire = fire(&battle);
         let mut echoes = 0;
 
@@ -2058,11 +2054,16 @@ mod tests {
     }
 
     #[test]
-    fn strength_strengthens_an_echo_and_a_critical() {
-        assert_eq!(Delivery::default().weakened(ECHO_BP).amount_bp, 5_000);
-        let strong = ECHO_BP + damage::strength_bp(255);
+    fn magic_strengthens_an_echo_and_strength_a_critical() {
+        let mut battle = battle();
+        let fire = fire(&battle);
+        battle.combatant_mut(HERO).stats.attributes.strength = 255;
+        battle.combatant_mut(HERO).stats.attributes.magic = 1;
+        assert_eq!(battle.echo_odds(HERO, WOLF, &fire).1, ECHO_BP);
+        battle.combatant_mut(HERO).stats.attributes.magic = 255;
+        let strong = battle.echo_odds(HERO, WOLF, &fire).1;
         assert_eq!(Delivery::default().weakened(strong).amount_bp, 7_500);
-        assert_eq!(CRITICAL_BP + damage::strength_bp(255), 15_500);
+        assert_eq!(CRITICAL_BP + damage::power_bp(255), 15_500);
     }
 
     #[test]
