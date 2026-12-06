@@ -4325,6 +4325,10 @@
         "chance": "0.3%"
       },
       {
+        "id": "flame-ring",
+        "chance": "0.5%"
+      },
+      {
         "id": "ramguard-boots",
         "chance": "2%"
       },
@@ -5048,10 +5052,6 @@
         "chance": "15%"
       },
       {
-        "id": "flame-ring",
-        "chance": "2%"
-      },
-      {
         "id": "water-amulet",
         "chance": "2%"
       },
@@ -5211,10 +5211,6 @@
       {
         "id": "starweave-robe",
         "chance": "15%"
-      },
-      {
-        "id": "flame-ring",
-        "chance": "2%"
       },
       {
         "id": "saintsbell",
