@@ -86,7 +86,8 @@ change.
 | App-level components (language picker) | `web/src/components/` |
 | Portraits: one SVG per name message id (`hero-…`, `npc-…`, `monster-…`, `sandbox-…`), the `Portrait` disc that shows it (or the initials) | `web/src/avatars/` (drawings in `art/`) |
 | Battle screen, command panel (Action and Description windows, packed spell grids), HP/MP/ATB bars under the avatars, intents, chosen commands and target lines, the preview over the aimed target, the withdraw (C) flow, the line box, which sound each event plays, WebSocket hook | `web/src/battle/` |
-| Sound synthesizer and the sound definitions | `web/src/audio/` |
+| Audio in the client: the output and its buses (music, effects), the volumes, the battle sounds, the looping music and the rain ambience | `web/src/audio/`; what plays in the game: `web/src/game/use-game-audio.ts` |
+| Audio files: music (`<id>.ogg` + loop `<id>.json`, named by content `music`), sound effects | `web/public/music/`, `web/public/sfx/` (rendered from `audio/effects.json` by `make sounds`; music by `make music`, from the sound-composer) |
 | Sandbox page, battle setup screen and debug panel | `web/src/sandbox/` |
 | Game wiki: the player's (`/wiki`, what the account knows, `GET /api/wiki`) and the whole one (`/sandbox/wiki`, sandbox builds, `GET /api/sandbox/wiki`); a database website of its own look: search, sortable lists, a page per monster, item, equipment, action, class (its Mastery Tree drawn) and place (each node and what is there), the elemental chart, statuses and the damage calculator (a Mastery build, the blow step by step, what the monster does back, against every monster; `POST /api/wiki/damage`) | `web/src/wiki/`; data from `crates/protocol/src/wiki.rs` (places: `wiki_instances.rs`; the calculator: `damage.rs`, by `engine::explain_against` in `crates/engine/src/explain.rs`); what the account knows: `world::Known` in `crates/world/src/save.rs`, noted in `crates/world/src/game.rs` |
 | Pages and routing | `web/src/pages/`, `web/src/App.tsx` |
@@ -113,6 +114,7 @@ nothing and anyone may use it.
 | `make sim` / `make sim RUNS=1000` | AI-vs-AI battle log / balancing summary (`SEED`, `SCENARIO`, `LEVEL` for campaign scenarios) |
 | `make sim-campaign` / `RUNS=8` | A bot plays the campaign's first arc: full log / levels, defeats and battle time per seed |
 | `make e2e` | Build the client and run the Playwright browser tests (starts its own sandbox server) |
+| `make sounds` / `make music` | Render `audio/effects.json` into `web/public/sfx` / export the music the content names into `web/public/music`, with the sound-composer (`COMPOSER=../../sound-composer`) |
 | `make stale-comments` / `BASE=origin/main` | Comments whose code changed since `BASE` (default `HEAD`) while they did not: to review |
 | `make coverage` | Line coverage of the unit tests: Rust (`target/llvm-cov/html`, needs `cargo-llvm-cov`) and the client's `.ts` logic (`web/coverage`); browser tests are not counted |
 | Sandbox in the browser | `make dev-server` + `make dev-web`, open `/sandbox` (setup screen) or `/sandbox/battle-basic` (`?seed=42&auto=1&speed=400&time=active`) |

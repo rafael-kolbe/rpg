@@ -81,6 +81,7 @@ pub fn check(root: &Path) -> Result<Summary, Vec<String>> {
         check_learned_in_menu(world, &mut problems);
         problems.extend(world::validate::problems(world));
         needed.extend(world::validate::message_ids(world));
+        check_music(world, &root.join("web/public/music"), &mut problems);
     }
 
     let scenarios = scenario_files(&root.join("sandbox"), &mut problems);
@@ -278,6 +279,19 @@ fn scenario_files(dir: &Path, problems: &mut Vec<String>) -> Vec<std::path::Path
 }
 
 /// Message ids defined by each locale directory.
+/// Every piece of music the world plays has its file and its loop points
+/// in the client.
+fn check_music(world: &world::World, dir: &Path, problems: &mut Vec<String>) {
+    for id in world::validate::music_ids(world) {
+        check_id("music", id.as_str(), problems);
+        for file in [format!("{id}.ogg"), format!("{id}.json")] {
+            if !dir.join(&file).is_file() {
+                problems.push(format!("music `{id}`: no web/public/music/{file}"));
+            }
+        }
+    }
+}
+
 fn load_locales(dir: &Path) -> Result<Vec<(String, BTreeSet<String>)>, String> {
     let read = |path: &Path| {
         fs::read_dir(path).map_err(|e| format!("cannot read {}: {e}", path.display()))

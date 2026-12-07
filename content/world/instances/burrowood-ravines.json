@@ -1,6 +1,7 @@
 {
   "region": "burrowood",
   "terrain": "forest",
+  "music": "windworn-gorge",
   "nodes": {
     "rope-descent": {
       "x": 500,
@@ -95,7 +96,7 @@
       "x": 500,
       "y": 80,
       "label": "label-harpy-nest",
-      "kind": {"type": "battle", "monsters": ["silver-harpy"], "flag": "silver-harpy-slain", "when": {"requires": ["harpy-hunt"]}, "boss": true},
+      "kind": {"type": "battle", "monsters": ["silver-harpy"], "flag": "silver-harpy-slain", "when": {"requires": ["harpy-hunt"]}, "boss": true, "music": "silver-talons"},
       "thoughts": [{"key": "before-hunt", "count": 2, "when": {"forbids": ["harpy-hunt"]}}, {"key": "default", "count": 2}]
     },
     "eyrie-rim": {

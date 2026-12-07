@@ -1,6 +1,7 @@
 {
   "region": "brookhollow",
   "terrain": "fields",
+  "music": "wheatfield-dawn",
   "hub": "square",
   "nodes": {
     "home": {

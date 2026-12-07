@@ -11,7 +11,8 @@ use serde::{Deserialize, Serialize};
 use crate::World;
 use crate::def::StoryEffect;
 use crate::ids::{
-    BoxId, DialogueId, EquipmentId, Flag, HeroId, MonsterId, Position, QuestId, QuestItemId, ToolId,
+    BoxId, DialogueId, EquipmentId, Flag, HeroId, MonsterId, MusicId, Position, QuestId,
+    QuestItemId, ToolId,
 };
 use crate::progression;
 
@@ -241,6 +242,9 @@ pub struct SavedBattle {
     pub monsters: Vec<MonsterId>,
     /// Set on victory (a fixed fight).
     pub flag: Option<Flag>,
+    /// Its own music, over the place's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub music: Option<MusicId>,
     /// Story effects of winning.
     pub on_win: Vec<StoryEffect>,
     /// Story effects of running away (an escape on offer).

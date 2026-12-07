@@ -23,8 +23,8 @@ use crate::def::{
     ThoughtsDef, ToolDef, TrailDef, WorldDef,
 };
 use crate::ids::{
-    BoxId, ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, MonsterId, NodeId, Position,
-    QuestId, QuestItemId, RegionId, ShopId, ToolId,
+    BoxId, ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, MonsterId, MusicId, NodeId,
+    Position, QuestId, QuestItemId, RegionId, ShopId, ToolId,
 };
 
 pub(crate) fn position(instance: &str, node: &str) -> Position {
@@ -286,6 +286,7 @@ fn field() -> InstanceDef {
         region: RegionId::new("land"),
         terrain: Terrain::Fields,
         hub: Some(NodeId::new("home")),
+        music: Some(MusicId::new("field-theme")),
         nodes: BTreeMap::from([
             (NodeId::new("home"), node(100, NodeKind::Temple)),
             (NodeId::new("road"), road()),
@@ -298,6 +299,7 @@ fn field() -> InstanceDef {
                         flag: flag("gate-won"),
                         when: Condition::default(),
                         boss: false,
+                        music: None,
                         on_win: vec![StoryEffect::Join {
                             hero: HeroId::new("bea"),
                             level: None,
@@ -365,6 +367,7 @@ fn cave() -> InstanceDef {
         region: RegionId::new("land"),
         terrain: Terrain::Crypt,
         hub: None,
+        music: None,
         nodes: BTreeMap::from([(
             NodeId::new("entry"),
             node(
@@ -438,9 +441,11 @@ fn dialogues() -> BTreeMap<DialogueId, DialogueDef> {
                         effects: vec![StoryEffect::Battle {
                             monsters: vec![MonsterId::new("slime")],
                             boss: false,
+                            music: None,
                             on_win: vec![StoryEffect::Battle {
                                 monsters: vec![MonsterId::new("slime"), MonsterId::new("slime")],
                                 boss: true,
+                                music: Some(MusicId::new("boss-theme")),
                                 on_win: Vec::new(),
                                 on_escape: Vec::new(),
                             }],

@@ -9,8 +9,7 @@ import type { CommandKind } from '../protocol/generated/CommandKind.ts'
 import type { RejectReason } from '../protocol/generated/RejectReason.ts'
 import type { TimeMode } from '../protocol/generated/TimeMode.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
-import { SOUNDS } from '../audio/sounds.ts'
-import { play } from '../audio/synth.ts'
+import { playSound, preloadSounds } from '../audio/sounds.ts'
 import { Button } from '../ui/Button.tsx'
 import { useStoredToggle } from '../ui/use-stored-toggle.ts'
 import { useMenuKeys, type MenuKey } from '../ui/use-menu-keys.ts'
@@ -149,6 +148,7 @@ export function BattleScreen({
     current !== null && actor !== null && cursor !== null
       ? JSON.stringify({ actor: actor.id, command: current.kind, target: cursor.id })
       : null
+  useEffect(preloadSounds, [])
   useEffect(() => {
     if (aim === null) return
     const {
@@ -182,7 +182,7 @@ export function BattleScreen({
       if (batch.events.some((e) => e.type === 'line_said')) {
         lineShown.current = { at: performance.now(), answered: false }
       }
-      if (soundOn) for (const name of soundsOf(batch.events, catalog)) play(SOUNDS[name])
+      if (soundOn) for (const name of soundsOf(batch.events, catalog)) playSound(name)
       // A command that ran (or a hero who fell) can no longer be taken back.
       const gone = new Set(
         batch.events.flatMap((e) =>

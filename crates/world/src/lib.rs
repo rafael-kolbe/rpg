@@ -40,8 +40,8 @@ const INNATE_ACTIONS: [&str; 1] = ["identify"];
 pub use def::WorldDef;
 pub use game::{BattleOrder, Game, GameCommand, GameError, HeroAfter, ShopGood};
 pub use ids::{
-    BoxId, ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, LootId, MonsterId, NodeId,
-    Position, QuestId, QuestItemId, RegionId, SetId, ShopId, SkillId, ToolId,
+    BoxId, ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, LootId, MonsterId, MusicId,
+    NodeId, Position, QuestId, QuestItemId, RegionId, SetId, ShopId, SkillId, ToolId,
 };
 pub use save::{Board, GameMode, HeroState, Known, Posting, Progress, Save, SavedBattle};
 

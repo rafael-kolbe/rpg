@@ -3,14 +3,15 @@
 //! battle, and a battle effect is always the last of its list. Run by
 //! `content-check` (and so by `make check`).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use engine::{Battle, BattleSetup, Encounter, ItemId, Opening, PartyControl};
 
 use crate::World;
 use crate::def::{Condition, NodeKind, QuestGoal, Slot, StoryEffect};
 use crate::ids::{
-    DialogueId, EquipmentId, HeroId, MonsterId, Position, QuestId, QuestItemId, SetId, ToolId,
+    DialogueId, EquipmentId, HeroId, MonsterId, MusicId, Position, QuestId, QuestItemId, SetId,
+    ToolId,
 };
 use crate::progression::MAX_LEVEL;
 use crate::save::HeroState;
@@ -154,6 +155,46 @@ fn monster_message_ids(monster: &crate::def::MonsterDef, ids: &mut Vec<String>) 
             .iter()
             .map(|offer| offer.message.clone()),
     );
+}
+
+/// The music the world plays: the places' and the battles' own. Each needs
+/// its file in the client (`web/public/music/<id>.ogg` and `<id>.json`).
+#[must_use]
+pub fn music_ids(world: &World) -> BTreeSet<MusicId> {
+    let map = &world.map;
+    let mut ids = BTreeSet::new();
+    for dialogue in map.dialogues.values() {
+        battle_music(&dialogue.effects, &mut ids);
+        for choice in &dialogue.choices {
+            battle_music(&choice.effects, &mut ids);
+        }
+    }
+    for instance in map.instances.values() {
+        ids.extend(instance.music.clone());
+        for node in instance.nodes.values() {
+            if let NodeKind::Battle { music, on_win, .. } = &node.kind {
+                ids.extend(music.clone());
+                battle_music(on_win, &mut ids);
+            }
+        }
+    }
+    ids
+}
+
+fn battle_music(effects: &[StoryEffect], ids: &mut BTreeSet<MusicId>) {
+    for effect in effects {
+        if let StoryEffect::Battle {
+            music,
+            on_win,
+            on_escape,
+            ..
+        } = effect
+        {
+            ids.extend(music.clone());
+            battle_music(on_win, ids);
+            battle_music(on_escape, ids);
+        }
+    }
 }
 
 fn objective_ids(effects: &[StoryEffect], ids: &mut Vec<String>) {
@@ -824,7 +865,7 @@ impl Checker<'_> {
     /// (every weapon serves both builds, if only a little); what it sets off
     /// and carves from foes exists.
     fn equipment(&mut self) {
-        let dropped: std::collections::BTreeSet<&EquipmentId> = self
+        let dropped: BTreeSet<&EquipmentId> = self
             .world
             .map
             .monsters

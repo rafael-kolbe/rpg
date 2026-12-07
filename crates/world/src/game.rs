@@ -14,8 +14,8 @@ use crate::def::{
     Condition, EncounterGroup, NodeDef, NodeKind, QuestGoal, Rank, StoryEffect, TrailDef,
 };
 use crate::ids::{
-    BoxId, DialogueId, EquipmentId, Flag, MonsterId, NodeId, Position, QuestId, QuestItemId,
-    ShopId, ToolId,
+    BoxId, DialogueId, EquipmentId, Flag, MonsterId, MusicId, NodeId, Position, QuestId,
+    QuestItemId, ShopId, ToolId,
 };
 use crate::save::{Board, Checkpoint, GameMode, HeroState, Posting, Progress, Save, SavedBattle};
 
@@ -313,6 +313,14 @@ pub struct BattleOrder {
     /// What already happened in it (empty for a new battle): replay it with
     /// [`engine::Battle::replay`].
     pub record: BattleRecord,
+}
+
+/// Who a battle is against, the flag winning sets (a fixed fight) and its
+/// own music.
+pub(crate) struct Fight {
+    monsters: Vec<MonsterId>,
+    flag: Option<Flag>,
+    music: Option<MusicId>,
 }
 
 /// What follows a battle: winning (and what it lets the party gather), or
@@ -1033,6 +1041,7 @@ impl Game {
                 flag,
                 when,
                 boss,
+                music,
                 on_win,
             } => {
                 if self.progress.has(&flag) || !self.holds(&when) {
@@ -1047,7 +1056,12 @@ impl Game {
                     on_win,
                     ..Aftermath::default()
                 };
-                Ok(self.start_fight(monsters, Some(flag), after, opening, boss))
+                let fight = Fight {
+                    monsters,
+                    flag: Some(flag),
+                    music,
+                };
+                Ok(self.start_fight(fight, after, opening, boss))
             }
             NodeKind::Chest {
                 flag,
@@ -1543,6 +1557,7 @@ impl Game {
                 }
                 StoryEffect::Battle {
                     monsters,
+                    music,
                     on_win,
                     on_escape,
                     ..
@@ -1552,7 +1567,12 @@ impl Game {
                         on_escape: on_escape.clone(),
                         gathered: None,
                     };
-                    return self.start_battle(monsters.clone(), None, after, Opening::Normal);
+                    let fight = Fight {
+                        monsters: monsters.clone(),
+                        flag: None,
+                        music: music.clone(),
+                    };
+                    return self.start_fight(fight, after, Opening::Normal, false);
                 }
                 StoryEffect::Autosave => self.autosave(),
                 StoryEffect::TakeQuestItem { item } => {
@@ -1627,13 +1647,12 @@ impl Game {
 
     /// Owes the player a battle (saved, so it survives a dropped
     /// connection) without starting it yet.
-    fn owe_battle(
-        &mut self,
-        monsters: Vec<MonsterId>,
-        flag: Option<Flag>,
-        after: Aftermath,
-        opening: Opening,
-    ) {
+    fn owe_battle(&mut self, fight: Fight, after: Aftermath, opening: Opening) {
+        let Fight {
+            monsters,
+            flag,
+            music,
+        } = fight;
         self.progress
             .known
             .monsters
@@ -1641,6 +1660,7 @@ impl Game {
         self.save.battle = Some(SavedBattle {
             monsters,
             flag,
+            music,
             on_win: after.on_win,
             on_escape: after.on_escape,
             gathered: after.gathered,
@@ -1657,15 +1677,19 @@ impl Game {
         after: Aftermath,
         opening: Opening,
     ) -> Option<BattleOrder> {
-        self.start_fight(monsters, flag, after, opening, false)
+        let fight = Fight {
+            monsters,
+            flag,
+            music: None,
+        };
+        self.start_fight(fight, after, opening, false)
     }
 
     /// Starts a battle; before a boss, the Campaign saves first, so a Game
     /// Over comes back to the moment before it (free to prepare).
     fn start_fight(
         &mut self,
-        monsters: Vec<MonsterId>,
-        flag: Option<Flag>,
+        fight: Fight,
         after: Aftermath,
         opening: Opening,
         boss: bool,
@@ -1673,7 +1697,7 @@ impl Game {
         if boss {
             self.autosave();
         }
-        self.owe_battle(monsters, flag, after, opening);
+        self.owe_battle(fight, after, opening);
         self.scene = Scene::Battle;
         self.battle_order()
     }
@@ -1975,13 +1999,17 @@ impl Game {
         if let Some(StoryEffect::Battle {
             monsters,
             boss,
+            music,
             on_win,
             on_escape,
         }) = follow_up
         {
             self.owe_battle(
-                monsters,
-                None,
+                Fight {
+                    monsters,
+                    flag: None,
+                    music,
+                },
                 Aftermath {
                     on_win,
                     on_escape,
@@ -2932,6 +2960,34 @@ mod tests {
     }
 
     #[test]
+    fn a_battle_plays_its_own_music_and_the_place_its_own_otherwise() {
+        let mut game = new_game();
+        assert_eq!(game.view().music, Some(MusicId::new("field-theme")));
+        game.apply(&[StoryEffect::Battle {
+            monsters: vec![MonsterId::new("slime")],
+            boss: true,
+            music: Some(MusicId::new("boss-theme")),
+            on_win: Vec::new(),
+            on_escape: Vec::new(),
+        }]);
+        assert_eq!(game.view().music, Some(MusicId::new("boss-theme")));
+
+        finish(&mut game, Outcome::Victory, &[(100, 10)]);
+        game.act(GameCommand::Next).unwrap();
+
+        assert_eq!(game.view().music, Some(MusicId::new("field-theme")));
+    }
+
+    #[test]
+    fn a_battle_without_music_keeps_the_place_playing() {
+        let mut game = new_game();
+        walk(&mut game, "road").unwrap();
+
+        assert!(game.in_battle());
+        assert_eq!(game.view().music, Some(MusicId::new("field-theme")));
+    }
+
+    #[test]
     fn a_game_over_at_a_story_boss_comes_back_before_its_scene() {
         let mut game = new_game();
         let order = game.apply(&[
@@ -2941,6 +2997,7 @@ mod tests {
             StoryEffect::Battle {
                 monsters: vec![MonsterId::new("slime")],
                 boss: true,
+                music: None,
                 on_win: Vec::new(),
                 on_escape: Vec::new(),
             },

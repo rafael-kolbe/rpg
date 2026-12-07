@@ -5,6 +5,7 @@ import { Button } from '../../ui/Button.tsx'
 import { Select } from '../../ui/Select.tsx'
 import { useMenuKeys } from '../../ui/use-menu-keys.ts'
 import { Window } from '../../ui/Window.tsx'
+import { VolumeSelect } from './VolumeSelect.tsx'
 
 /** The battle time modes, in the order offered. */
 const TIME_MODES: readonly TimeMode[] = ['active', 'wait']
@@ -16,7 +17,7 @@ interface Props {
   onBack: () => void
 }
 
-/** Settings: battle time (Active or Wait), language and the credits. Esc goes back. */
+/** Settings: battle time (Active or Wait), the music's and the effects' volume, language and the credits. Esc goes back. */
 export function ConfigScreen({ timeMode, onTimeMode, onCredits, onBack }: Props) {
   const { t } = useTranslation()
   useMenuKeys((key) => {
@@ -35,6 +36,8 @@ export function ConfigScreen({ timeMode, onTimeMode, onCredits, onBack }: Props)
           onChange={onTimeMode}
           testId="time-mode"
         />
+        <VolumeSelect bus="music" />
+        <VolumeSelect bus="effects" />
         <LanguageSelect />
         <Button onClick={onCredits} testId="config-credits">
           {t('ui-config-credits')}

@@ -1,6 +1,7 @@
 {
   "region": "valcrest",
   "terrain": "crypt",
+  "music": "sewer-depths-2",
   "nodes": {
     "stairs-up": {
       "x": 500,

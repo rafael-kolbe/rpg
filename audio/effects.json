@@ -1,0 +1,378 @@
+{
+  "soundfont": "generaluser-gs",
+  "effects": {
+    "hit": {
+      "tracks": [
+        { "bank": 3, "program": 126, "part": "C4!" },
+        { "bank": 128, "program": 0, "volume": 0.6, "part": "C2" },
+        { "bank": 128, "program": 0, "volume": 0.35, "part": "F2?" }
+      ]
+    },
+    "critical": {
+      "reverb": { "size": 0.5, "damping": 0.5, "volume": 0.3 },
+      "tracks": [
+        { "bank": 3, "program": 126, "part": "A3!" },
+        { "bank": 128, "program": 0, "volume": 0.8, "part": "C2!" },
+        {
+          "bank": 128,
+          "program": 0,
+          "volume": 0.45,
+          "reverb": 0.4,
+          "part": "C#3"
+        },
+        { "program": 55, "volume": 0.45, "part": "C4+G4" }
+      ]
+    },
+    "miss": {
+      "tracks": [
+        { "bank": 12, "program": 122, "volume": 0.8, "part": "C6 -" },
+        { "bank": 1, "program": 120, "volume": 0.4, "part": "C4?" }
+      ]
+    },
+    "fire": {
+      "reverb": { "size": 0.6, "damping": 0.6, "volume": 0.3 },
+      "tracks": [
+        { "bank": 9, "program": 125, "volume": 0.7, "part": "C4 - - -" },
+        {
+          "bank": 3,
+          "program": 127,
+          "volume": 0.45,
+          "reverb": 0.3,
+          "part": "G4?"
+        },
+        { "program": 119, "volume": 0.3, "part": "C5? -" }
+      ]
+    },
+    "ice": {
+      "step": 40,
+      "reverb": { "size": 0.7, "damping": 0.3, "volume": 0.4 },
+      "tracks": [
+        { "program": 8, "volume": 0.6, "reverb": 0.5, "part": "C7 E7 G7 D7" },
+        { "program": 9, "volume": 0.4, "reverb": 0.5, "part": ". C7 . G7" },
+        {
+          "bank": 5,
+          "program": 124,
+          "volume": 0.5,
+          "reverb": 0.3,
+          "part": "C5?"
+        }
+      ]
+    },
+    "lightning": {
+      "reverb": { "size": 0.6, "damping": 0.4, "volume": 0.3 },
+      "tracks": [
+        { "bank": 2, "program": 122, "part": "C4!" },
+        { "bank": 2, "program": 127, "volume": 0.3, "part": "C3?" },
+        {
+          "bank": 128,
+          "program": 0,
+          "volume": 0.35,
+          "reverb": 0.4,
+          "part": "A3?"
+        }
+      ]
+    },
+    "earth": {
+      "reverb": { "size": 0.6, "damping": 0.7, "volume": 0.3 },
+      "tracks": [
+        { "program": 116, "part": "C2!" },
+        { "program": 47, "volume": 0.7, "part": "C2! . G1" },
+        {
+          "bank": 3,
+          "program": 127,
+          "volume": 0.5,
+          "reverb": 0.3,
+          "part": "C3"
+        }
+      ]
+    },
+    "water": {
+      "tracks": [
+        { "bank": 5, "program": 122, "part": "C4 . E4 ." },
+        { "bank": 4, "program": 122, "volume": 0.5, "part": "C4*6" },
+        { "program": 46, "volume": 0.35, "part": "G5 E5 C5 G4" }
+      ]
+    },
+    "wind": {
+      "tracks": [
+        { "bank": 3, "program": 122, "part": "C4*8" },
+        { "bank": 11, "program": 122, "volume": 0.45, "part": "G4?*6" }
+      ]
+    },
+    "gravity": {
+      "reverb": { "size": 0.7, "damping": 0.6, "volume": 0.35 },
+      "tracks": [
+        { "program": 118, "part": "C2!" },
+        {
+          "bank": 11,
+          "program": 96,
+          "volume": 0.6,
+          "reverb": 0.4,
+          "part": "C2+F#2*8"
+        },
+        { "program": 116, "volume": 0.6, "part": ". . . . C2" }
+      ]
+    },
+    "lava": {
+      "tracks": [
+        { "bank": 3, "program": 127, "volume": 0.8, "part": "C3!" },
+        { "bank": 5, "program": 122, "volume": 0.6, "part": ". . C3 . . C3?" },
+        { "program": 47, "volume": 0.5, "part": "C2" }
+      ]
+    },
+    "shadow": {
+      "reverb": { "size": 0.7, "damping": 0.5, "volume": 0.4 },
+      "tracks": [
+        { "program": 91, "volume": 0.55, "reverb": 0.4, "part": "C3+Db3*6" },
+        { "program": 119, "volume": 0.4, "part": "C4?" },
+        { "program": 116, "volume": 0.5, "part": ". . . . C2?" }
+      ]
+    },
+    "holy": {
+      "step": 50,
+      "reverb": { "size": 0.8, "damping": 0.3, "volume": 0.45 },
+      "tracks": [
+        { "program": 52, "volume": 0.6, "reverb": 0.5, "part": "C5+E5+G5*8" },
+        {
+          "bank": 12,
+          "program": 10,
+          "volume": 0.55,
+          "reverb": 0.5,
+          "part": "C6 E6 G6 C7"
+        },
+        { "program": 9, "volume": 0.35, "reverb": 0.4, "part": ". . . . G6 C7" }
+      ]
+    },
+    "dark": {
+      "reverb": { "size": 0.8, "damping": 0.6, "volume": 0.4 },
+      "tracks": [
+        { "program": 19, "volume": 0.55, "reverb": 0.4, "part": "C2+Gb2+C3*8" },
+        { "program": 116, "volume": 0.7, "part": "C2!" },
+        { "program": 119, "volume": 0.3, "part": "C4?" }
+      ]
+    },
+    "ghost": {
+      "reverb": { "size": 0.8, "damping": 0.3, "volume": 0.5 },
+      "tracks": [
+        {
+          "program": 53,
+          "volume": 0.6,
+          "reverb": 0.5,
+          "part": "E5 - D#5 - D5 - C#5 -"
+        },
+        { "program": 102, "volume": 0.35, "reverb": 0.4, "part": "C5*6" }
+      ]
+    },
+    "life": {
+      "step": 55,
+      "reverb": { "size": 0.7, "damping": 0.4, "volume": 0.4 },
+      "tracks": [
+        {
+          "program": 46,
+          "volume": 0.8,
+          "reverb": 0.4,
+          "part": "E5 A5 C#6 E6 A6"
+        },
+        { "program": 52, "volume": 0.45, "reverb": 0.5, "part": "A4+E5+C#6*10" }
+      ]
+    },
+    "plasma": {
+      "tracks": [
+        { "bank": 2, "program": 127, "part": "C5!" },
+        { "bank": 11, "program": 98, "volume": 0.5, "part": ". C6+G6" }
+      ]
+    },
+    "death": {
+      "reverb": { "size": 0.8, "damping": 0.5, "volume": 0.45 },
+      "tracks": [
+        { "program": 14, "volume": 0.8, "reverb": 0.4, "part": "C3!*12" },
+        { "program": 52, "volume": 0.5, "reverb": 0.5, "part": "C3+Eb3*10" },
+        { "program": 47, "volume": 0.6, "part": "C2" }
+      ]
+    },
+    "poison": {
+      "tracks": [
+        { "bank": 5, "program": 122, "part": "C3 . D3 . C3?" },
+        { "program": 101, "volume": 0.4, "part": "C3*6" }
+      ]
+    },
+    "heal": {
+      "step": 60,
+      "reverb": { "size": 0.6, "damping": 0.4, "volume": 0.4 },
+      "tracks": [
+        { "program": 46, "volume": 0.8, "reverb": 0.4, "part": "C5 E5 G5 C6" },
+        { "program": 8, "volume": 0.45, "reverb": 0.4, "part": ". . . . E6" }
+      ]
+    },
+    "mp": {
+      "step": 55,
+      "reverb": { "size": 0.6, "damping": 0.3, "volume": 0.4 },
+      "tracks": [
+        { "program": 98, "volume": 0.7, "reverb": 0.4, "part": "G5 B5 D6 G6" },
+        { "program": 11, "volume": 0.4, "reverb": 0.4, "part": ". . . . G5+D6" }
+      ]
+    },
+    "weak": {
+      "tracks": [{ "program": 55, "part": "C5+G5!" }]
+    },
+    "resist": {
+      "tracks": [
+        { "program": 47, "volume": 0.6, "part": "C3?" },
+        { "program": 115, "volume": 0.5, "part": "C4?" }
+      ]
+    },
+    "immune": {
+      "reverb": { "size": 0.5, "damping": 0.4, "volume": 0.3 },
+      "tracks": [
+        { "program": 113, "volume": 0.7, "part": "C5" },
+        {
+          "bank": 128,
+          "program": 0,
+          "volume": 0.5,
+          "reverb": 0.4,
+          "part": "F3"
+        }
+      ]
+    },
+    "revive": {
+      "step": 35,
+      "reverb": { "size": 0.8, "damping": 0.3, "volume": 0.45 },
+      "tracks": [
+        {
+          "program": 46,
+          "volume": 0.8,
+          "reverb": 0.4,
+          "part": "C5 D5 E5 G5 A5 C6 D6 E6 G6"
+        },
+        {
+          "program": 52,
+          "volume": 0.5,
+          "reverb": 0.5,
+          "part": ". . . . C5+E5+G5*14"
+        },
+        {
+          "bank": 12,
+          "program": 10,
+          "volume": 0.45,
+          "reverb": 0.5,
+          "part": ". . . . . . . . . C7"
+        }
+      ]
+    },
+    "cure": {
+      "step": 60,
+      "reverb": { "size": 0.5, "damping": 0.4, "volume": 0.35 },
+      "tracks": [
+        { "program": 8, "volume": 0.8, "reverb": 0.4, "part": "E6 B6" }
+      ]
+    },
+    "status": {
+      "step": 70,
+      "reverb": { "size": 0.6, "damping": 0.5, "volume": 0.35 },
+      "tracks": [
+        { "program": 11, "volume": 0.7, "reverb": 0.4, "part": "E5 C5 A4" },
+        { "program": 119, "volume": 0.25, "part": "C4?" }
+      ]
+    },
+    "guard": {
+      "reverb": { "size": 0.4, "damping": 0.5, "volume": 0.25 },
+      "tracks": [
+        {
+          "bank": 128,
+          "program": 0,
+          "volume": 0.7,
+          "reverb": 0.3,
+          "part": "F3!"
+        },
+        { "program": 113, "volume": 0.5, "part": "C4" },
+        { "bank": 3, "program": 126, "volume": 0.4, "part": "C4?" }
+      ]
+    },
+    "item": {
+      "tracks": [{ "program": 12, "volume": 0.8, "part": "A5 E6" }]
+    },
+    "knockout": {
+      "step": 80,
+      "reverb": { "size": 0.6, "damping": 0.6, "volume": 0.3 },
+      "tracks": [
+        { "program": 47, "volume": 0.8, "part": "G2! F2" },
+        { "bank": 128, "program": 0, "volume": 0.7, "part": "C2!" },
+        { "bank": 3, "program": 126, "volume": 0.5, "part": "G3" }
+      ]
+    },
+    "command": {
+      "step": 40,
+      "tracks": [{ "program": 12, "volume": 0.6, "part": "E5 B5" }]
+    },
+    "victory": {
+      "step": 110,
+      "reverb": { "size": 0.7, "damping": 0.4, "volume": 0.35 },
+      "tracks": [
+        {
+          "program": 56,
+          "volume": 0.75,
+          "reverb": 0.3,
+          "part": "G4 C5 E5 G5 - E5 C6*6"
+        },
+        {
+          "program": 60,
+          "volume": 0.55,
+          "reverb": 0.3,
+          "part": "C4+E4 . . E4+G4 - . E4+G4+C5*6"
+        },
+        {
+          "program": 48,
+          "volume": 0.45,
+          "reverb": 0.4,
+          "part": ". . . . . . C4+G4+C5+E5*6"
+        },
+        { "program": 47, "volume": 0.6, "part": "C3 . . . . . C3! . . . . ." }
+      ]
+    },
+    "defeat": {
+      "step": 170,
+      "reverb": { "size": 0.8, "damping": 0.5, "volume": 0.4 },
+      "tracks": [
+        {
+          "program": 68,
+          "volume": 0.7,
+          "reverb": 0.4,
+          "part": "A4 F4 D4 C#4 D4*4"
+        },
+        {
+          "program": 48,
+          "volume": 0.5,
+          "reverb": 0.5,
+          "part": "D3+A3*4 Bb2+F3 - A2+E3+C#4 - D3+A3*4"
+        }
+      ]
+    },
+    "rain": {
+      "step": 500,
+      "loop": true,
+      "tracks": [
+        {
+          "bank": 1,
+          "program": 122,
+          "volume": 0.7,
+          "pan": -0.3,
+          "part": "C4*48"
+        },
+        {
+          "bank": 1,
+          "program": 122,
+          "volume": 0.6,
+          "pan": 0.3,
+          "part": ".*24 D4*24"
+        },
+        {
+          "bank": 1,
+          "program": 122,
+          "volume": 0.5,
+          "part": ".*12 Bb3*24 .*12"
+        },
+        { "bank": 2, "program": 122, "volume": 0.35, "part": ".*30 F3? .*17" }
+      ]
+    }
+  }
+}

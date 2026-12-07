@@ -13,8 +13,8 @@ use engine::{ActionId, CombatantSetup, Gambit, ItemId};
 use serde::{Deserialize, Serialize};
 
 use crate::ids::{
-    BoxId, ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, LootId, MonsterId, NodeId,
-    Position, QuestId, QuestItemId, RegionId, SetId, ShopId, ToolId,
+    BoxId, ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, LootId, MonsterId, MusicId,
+    NodeId, Position, QuestId, QuestItemId, RegionId, SetId, ShopId, ToolId,
 };
 
 /// Everything in `content/world/`.
@@ -281,6 +281,9 @@ pub struct InstanceDef {
     /// that no longer exists comes back to, for the last town visited.
     #[serde(default)]
     pub hub: Option<NodeId>,
+    /// What plays while the party walks here (silence when absent).
+    #[serde(default)]
+    pub music: Option<MusicId>,
     /// Its points.
     pub nodes: BTreeMap<NodeId, NodeDef>,
     /// Paths between two nodes, usable both ways.
@@ -388,9 +391,12 @@ pub enum NodeKind {
         /// hunt); the place itself stays open.
         #[serde(default)]
         when: Condition,
-        /// A boss: no ambush, its own music later.
+        /// A boss: no ambush.
         #[serde(default)]
         boss: bool,
+        /// Its own music; the place's keeps playing when absent.
+        #[serde(default)]
+        music: Option<MusicId>,
         /// Story effects of winning.
         #[serde(default)]
         on_win: Vec<StoryEffect>,
@@ -597,6 +603,9 @@ pub enum StoryEffect {
         /// A boss: the Campaign saves right before it starts.
         #[serde(default)]
         boss: bool,
+        /// Its own music; the place's keeps playing when absent.
+        #[serde(default)]
+        music: Option<MusicId>,
         /// Effects of winning.
         #[serde(default)]
         on_win: Vec<StoryEffect>,

@@ -1,0 +1,9 @@
+{
+  "id": "wheatfield-dawn",
+  "title": "Wheatfield Dawn",
+  "sampleRate": 48000,
+  "loopStart": 360000,
+  "loopEnd": 2880000,
+  "loopStartSeconds": 7.5,
+  "loopEndSeconds": 60
+}

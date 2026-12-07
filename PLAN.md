@@ -389,13 +389,32 @@ adivinhar. Se a escolha do inimigo deixa de ser possível no meio do caminho
 (alvo caiu, MP acabou), ele escolhe de novo. Ao encher a ATB, executa o que
 anunciou.
 
-**Sons:** cada tipo de ação tem seu efeito sonoro, sintetizado no navegador
-(sem arquivos):
+**Sons:** cada tipo de ação tem seu efeito sonoro, gravado de instrumentos
+de uma SoundFont (GeneralUser GS; fonte em `audio/effects.json`):
 - **Golpes:** golpe e crítico, e um som para cada um dos 14 elementos.
 - **Efeito do elemento:** Weak e Resist soam junto com o golpe; o Immune soa sozinho, sem golpe.
 - **Outros:** errou, status resistido, veneno.
 - **Recuperação:** cura de HP e de MP, cada uma com o seu som, e reviver.
 - **Ações e fim de luta:** status, guarda, item, nocaute, ação escolhida, vitória e derrota. Opção liga/desliga na tela de batalha (preferência do navegador).
+
+**Música:** cada lugar tem a sua (ou silêncio), e cada chefe a dele, que
+toca só durante a luta. Uma batalha comum mantém a música do lugar. A troca
+é em fade. Com chuva, o som da chuva (com trovão ao longe) toca por baixo.
+Volume da música e dos efeitos no Config (0–100%, de 25 em 25). Quem toca o
+quê:
+
+| Lugar ou chefe | Música |
+| --- | --- |
+| Brookhollow | Wheatfield Dawn |
+| Floresta de Burrowood | Thornwood Path |
+| Ravinas de Burrowood | Windworn Gorge |
+| Valcrest | Guildhall Gate |
+| Esgoto 1 / Esgoto 2 | Sewer Depths / Sewer Depths II |
+| Planícies a oeste de Valcrest | Brookside Plains |
+| Grosk (acampamento goblin) | Hobgoblin Chief |
+| Lich | The Lich Awakens |
+| Elemental da Água | Brookside Storm |
+| Harpia de Prata | Silver Talons |
 
 Avatares **não se movem**. Os únicos efeitos são de ataque e habilidade,
 desenhados **sobre o avatar alvo**: corte de espada, flecha cravando, chamas,

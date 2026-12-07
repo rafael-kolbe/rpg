@@ -1,6 +1,7 @@
 {
   "region": "burrowood",
   "terrain": "forest",
+  "music": "thornwood-path",
   "nodes": {
     "south-edge": {
       "x": 500,
@@ -67,7 +68,7 @@
       "x": 170,
       "y": 210,
       "label": "label-goblin-camp",
-      "kind": {"type": "battle", "monsters": ["goblin", "grosk", "goblin"], "flag": "camp-destroyed", "boss": true, "onWin": [{"type": "scene", "dialogue": "camp-after"}]},
+      "kind": {"type": "battle", "monsters": ["goblin", "grosk", "goblin"], "flag": "camp-destroyed", "boss": true, "music": "hobgoblin-chief", "onWin": [{"type": "scene", "dialogue": "camp-after"}]},
       "when": {"requires": ["lyra-met"]},
       "thoughts": [{"key": "with-lyra", "count": 2, "when": {"party": ["lyra"]}}, {"key": "default", "count": 1}]
     },

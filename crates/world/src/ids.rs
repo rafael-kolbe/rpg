@@ -73,6 +73,11 @@ content_id!(
     LootId
 );
 content_id!(
+    /// A piece of music: `web/public/music/<id>.ogg`, with its loop points in
+    /// `<id>.json` beside it (`wheatfield-dawn`).
+    MusicId
+);
+content_id!(
     /// A sealed box that opens into a piece drawn from its list
     /// (`surprise-box`).
     BoxId

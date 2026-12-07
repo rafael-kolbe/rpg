@@ -1,0 +1,9 @@
+{
+  "id": "guildhall-gate",
+  "title": "Guildhall Gate",
+  "sampleRate": 48000,
+  "loopStart": 480000,
+  "loopEnd": 3840000,
+  "loopStartSeconds": 10,
+  "loopEndSeconds": 80
+}

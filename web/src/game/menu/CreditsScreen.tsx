@@ -12,6 +12,13 @@ const CREDITS = [
     license: 'CC BY 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
   },
+  {
+    key: 'generaluser-gs',
+    url: 'https://www.schristiancollins.com/generaluser.php',
+    site: 'schristiancollins.com',
+    license: 'GeneralUser GS License v2.0',
+    licenseUrl: 'https://github.com/mrbumpy409/GeneralUser-GS/blob/main/documentation/LICENSE.txt',
+  },
 ] as const
 
 /** The credits, opened from Config. Esc goes back. */

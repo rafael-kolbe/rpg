@@ -27,7 +27,8 @@ export HOST_GID := $(shell id -g)
 .PHONY: help network require-env up up-d down logs ps build \
         dev-db dev-db-down dev-server dev-web \
         check check-rust check-content check-web check-protocol check-skipped-tests check-utils-docs \
-        check-sqlx fmt docs protocol-types sqlx-prepare sim sim-campaign e2e coverage stale-comments
+        check-sqlx fmt docs protocol-types sqlx-prepare sim sim-campaign e2e coverage stale-comments \
+        sounds music
 
 help:
 	@echo "Run (production-like, http://127.0.0.1:8083):"
@@ -57,6 +58,10 @@ help:
 	@echo "  make sim           one battle, full log (SEED=42 SCENARIO=sandbox/battle-basic.json)"
 	@echo "  make sim RUNS=1000 summary over many seeds"
 	@echo "  make sim-campaign  a bot plays the campaign's first arc (RUNS=5 for a summary per seed)"
+	@echo ""
+	@echo "Audio (rendered by the sound-composer, COMPOSER=$(COMPOSER)):"
+	@echo "  make sounds        render audio/effects.json into web/public/sfx"
+	@echo "  make music         export every piece the content plays into web/public/music"
 
 # --- Run ----------------------------------------------------------------------
 
@@ -179,3 +184,15 @@ sim:
 
 sim-campaign:
 	cargo run --quiet --release -p sim -- --campaign --seed $(SEED) --runs $(RUNS)
+
+# The sound-composer renders the game's audio with its GeneralUser GS
+# SoundFont: the effects from audio/effects.json (versioned here), the music
+# from the composer's own songs/ (each piece's id is what content names).
+COMPOSER ?= ../../sound-composer
+MUSIC_IDS = $(shell grep -rhoE '"music": *"[a-z0-9-]+"' content | sed -E 's/.*"([a-z0-9-]+)"$$/\1/' | sort -u)
+
+sounds:
+	cd $(COMPOSER) && npm run --silent export-effects -- $(CURDIR)/audio/effects.json --out $(CURDIR)/web/public/sfx $(EFFECTS)
+
+music:
+	cd $(COMPOSER) && npm run --silent export -- $(MUSIC_IDS) --out $(CURDIR)/web/public/music

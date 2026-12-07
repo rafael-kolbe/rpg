@@ -11,8 +11,8 @@ use serde::Serialize;
 use crate::def::{NodeKind, QuestGoal, Rank, Sky, Slot, Terrain};
 use crate::game::{Game, Loot, Rewards, Scene};
 use crate::ids::{
-    DialogueId, EquipmentId, HeroId, InstanceId, MonsterId, NodeId, Position, QuestId, QuestItemId,
-    RegionId, ShopId, ToolId,
+    DialogueId, EquipmentId, HeroId, InstanceId, MonsterId, MusicId, NodeId, Position, QuestId,
+    QuestItemId, RegionId, ShopId, ToolId,
 };
 use crate::save::{Board, GameMode, Posting};
 use crate::{ShopGood, World, progression};
@@ -54,6 +54,9 @@ pub struct GameView {
     pub boxes: BTreeMap<crate::BoxId, u16>,
     /// The sky over the map.
     pub sky: Sky,
+    /// What plays now: the battle's own music, else the place's; silence
+    /// when neither has one.
+    pub music: Option<MusicId>,
     /// Guild rank, once registered.
     pub rank: Option<Rank>,
     /// The campaign's next step (a Fluent message id).
@@ -655,10 +658,29 @@ impl Game {
             proofs: self.save.proofs.clone(),
             boxes: self.save.boxes.clone(),
             sky: self.save.sky,
+            music: self.music(),
             rank: self.save.rank,
             objective: self.save.objective.clone(),
             quests: self.quests_under_way(),
         }
+    }
+
+    /// The battle's own music while one is fought, else the place's.
+    fn music(&self) -> Option<MusicId> {
+        let battle = self
+            .save
+            .battle
+            .as_ref()
+            .filter(|_| self.scene == Scene::Battle)
+            .and_then(|battle| battle.music.clone());
+        battle.or_else(|| {
+            self.world
+                .map
+                .instances
+                .get(&self.save.position.instance)?
+                .music
+                .clone()
+        })
     }
 
     /// The story's missions under way, then the board's.

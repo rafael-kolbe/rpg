@@ -18,7 +18,12 @@ test('a new player starts the Campaign, walks and talks, and the game is saved',
   await signUp(page)
   const modes = page.getByTestId('mode-select')
   await expect(modes.getByRole('button', { name: /Multiplayer/ })).toBeDisabled()
+  // The village's own music starts with the game.
+  const music = page.waitForRequest((request) =>
+    request.url().endsWith('/music/wheatfield-dawn.ogg'),
+  )
   await modes.getByRole('button', { name: /Campaign/ }).click()
+  await music
 
   // The farewell at home, line by line.
   const dialogue = page.getByTestId('dialogue')
@@ -93,10 +98,14 @@ test('a new player starts the Campaign, walks and talks, and the game is saved',
   await page.getByTestId('items-tab-equipment').click()
   await page.getByTestId('items-tab-items').click()
   await page.keyboard.press('Escape')
-  // Config → Credits names the icons' authors; Esc steps back one screen.
+  // Config: the music's volume is kept in the browser. Credits names the
+  // icons' and the instruments' authors; Esc steps back one screen.
   await page.getByTestId('menu-commands-config').click()
+  await page.getByTestId('volume-music').selectOption('25')
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('rpg.musicVolume'))).toBe('25')
   await page.getByTestId('config-credits').click()
   await expect(page.getByTestId('credit-game-icons')).toContainText('game-icons.net')
+  await expect(page.getByTestId('credit-generaluser-gs')).toContainText('S. Christian Collins')
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('config-screen')).toBeVisible()
   await page.keyboard.press('Escape')

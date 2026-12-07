@@ -22,6 +22,7 @@ import { ShopWindow } from './ShopWindow.tsx'
 import { TrainerWindow } from './TrainerWindow.tsx'
 import { BoardWindow } from './BoardWindow.tsx'
 import { QuestTracker } from './QuestTracker.tsx'
+import { useGameAudio } from './use-game-audio.ts'
 import './game.css'
 
 const TIME_MODES: readonly TimeMode[] = ['active', 'wait']
@@ -53,6 +54,7 @@ export function GameScreen({ mode }: Props) {
   const [aimed, setAimed] = useState<NodeId | null>(null)
   // The battle whose outcome the player closed; a new battle shows again.
   const [closedBattle, setClosedBattle] = useState<Battle | null>(null)
+  useGameAudio(game)
 
   const act = (command: GameCommand) => send({ type: 'game', command })
   const scene = game?.scene ?? null

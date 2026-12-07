@@ -1,0 +1,9 @@
+{
+  "id": "brookside-storm",
+  "title": "Brookside Storm",
+  "sampleRate": 48000,
+  "loopStart": 288000,
+  "loopEnd": 2304000,
+  "loopStartSeconds": 6,
+  "loopEndSeconds": 48
+}

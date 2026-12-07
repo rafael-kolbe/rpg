@@ -7,6 +7,7 @@ import type { HeroView } from "./HeroView";
 import type { InstanceView } from "./InstanceView";
 import type { ItemId } from "./ItemId";
 import type { LootId } from "./LootId";
+import type { MusicId } from "./MusicId";
 import type { NodeId } from "./NodeId";
 import type { PieceView } from "./PieceView";
 import type { QuestItemId } from "./QuestItemId";
@@ -85,6 +86,11 @@ boxes: { [key in BoxId]: number },
  * The sky over the map.
  */
 sky: Sky, 
+/**
+ * What plays now: the battle's own music, else the place's; silence
+ * when neither has one.
+ */
+music: MusicId | null, 
 /**
  * Guild rank, once registered.
  */
