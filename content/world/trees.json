@@ -8,11 +8,11 @@
         "at": [0, 0],
         "passive": {"type": "weapon_mastery", "weapons": ["dagger", "sword", "greatsword"]},
         "levels": [
-          [{"trait": "effect", "percent": 2, "accuracy": 1}],
-          [{"trait": "effect", "percent": 4, "accuracy": 2}],
-          [{"trait": "effect", "percent": 6, "accuracy": 3}],
-          [{"trait": "effect", "percent": 8, "accuracy": 4}],
-          [{"trait": "effect", "percent": 10, "accuracy": 5}]
+          [{"trait": "effect", "percent": 16, "accuracy": 1}],
+          [{"trait": "effect", "percent": 24, "accuracy": 2}],
+          [{"trait": "effect", "percent": 32, "accuracy": 3}],
+          [{"trait": "effect", "percent": 40, "accuracy": 4}],
+          [{"trait": "effect", "percent": 48, "accuracy": 5}]
         ]
       },
       "polearm-mastery": {
@@ -21,11 +21,11 @@
         "at": [0, 1],
         "passive": {"type": "weapon_mastery", "weapons": ["spear"]},
         "levels": [
-          [{"trait": "effect", "percent": 2, "accuracy": 1}],
-          [{"trait": "effect", "percent": 4, "accuracy": 2}],
-          [{"trait": "effect", "percent": 6, "accuracy": 3}],
-          [{"trait": "effect", "percent": 8, "accuracy": 4}],
-          [{"trait": "effect", "percent": 10, "accuracy": 5}]
+          [{"trait": "effect", "percent": 16, "accuracy": 1}],
+          [{"trait": "effect", "percent": 24, "accuracy": 2}],
+          [{"trait": "effect", "percent": 32, "accuracy": 3}],
+          [{"trait": "effect", "percent": 40, "accuracy": 4}],
+          [{"trait": "effect", "percent": 48, "accuracy": 5}]
         ]
       },
       "axe-mastery": {
@@ -34,11 +34,11 @@
         "at": [0, 2],
         "passive": {"type": "weapon_mastery", "weapons": ["axe"]},
         "levels": [
-          [{"trait": "effect", "percent": 2, "accuracy": 1}],
-          [{"trait": "effect", "percent": 4, "accuracy": 2}],
-          [{"trait": "effect", "percent": 6, "accuracy": 3}],
-          [{"trait": "effect", "percent": 8, "accuracy": 4}],
-          [{"trait": "effect", "percent": 10, "accuracy": 5}]
+          [{"trait": "effect", "percent": 16, "accuracy": 1}],
+          [{"trait": "effect", "percent": 24, "accuracy": 2}],
+          [{"trait": "effect", "percent": 32, "accuracy": 3}],
+          [{"trait": "effect", "percent": 40, "accuracy": 4}],
+          [{"trait": "effect", "percent": 48, "accuracy": 5}]
         ]
       },
       "impact-mastery": {
@@ -47,11 +47,11 @@
         "at": [0, 3],
         "passive": {"type": "weapon_mastery", "weapons": ["mace", "knuckle", "staff"]},
         "levels": [
-          [{"trait": "effect", "percent": 2, "accuracy": 1}],
-          [{"trait": "effect", "percent": 4, "accuracy": 2}],
-          [{"trait": "effect", "percent": 6, "accuracy": 3}],
-          [{"trait": "effect", "percent": 8, "accuracy": 4}],
-          [{"trait": "effect", "percent": 10, "accuracy": 5}]
+          [{"trait": "effect", "percent": 16, "accuracy": 1}],
+          [{"trait": "effect", "percent": 24, "accuracy": 2}],
+          [{"trait": "effect", "percent": 32, "accuracy": 3}],
+          [{"trait": "effect", "percent": 40, "accuracy": 4}],
+          [{"trait": "effect", "percent": 48, "accuracy": 5}]
         ]
       },
       "true-strike": {
@@ -178,11 +178,11 @@
         "at": [0, 5],
         "passive": {"type": "max_hp"},
         "levels": [
-          [{"trait": "effect", "percent": 2}],
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 6}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 10}]
+          [{"trait": "effect", "percent": 16}],
+          [{"trait": "effect", "percent": 24}],
+          [{"trait": "effect", "percent": 32}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 48}]
         ]
       },
       "provoke": {
@@ -204,11 +204,11 @@
         "requires": {"provoke": 1, "battle-vigor": 1},
         "passive": {"type": "counterattack"},
         "levels": [
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 10}],
-          [{"trait": "effect", "percent": 12}],
-          [{"trait": "effect", "percent": 14}],
-          [{"trait": "effect", "percent": 16}]
+          [{"trait": "effect", "percent": 16}],
+          [{"trait": "effect", "percent": 24}],
+          [{"trait": "effect", "percent": 32}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 48}]
         ]
       },
       "iron-skin": {
@@ -218,11 +218,11 @@
         "requires": {"counterattack": 2},
         "passive": {"type": "toughness"},
         "levels": [
-          [{"trait": "effect", "percent": 2}],
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 6}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 10}]
+          [{"trait": "effect", "percent": 16}],
+          [{"trait": "effect", "percent": 24}],
+          [{"trait": "effect", "percent": 32}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 48}]
         ]
       },
       "battle-cry": {
@@ -312,11 +312,11 @@
         "requires": {"elemental-affinity": 1},
         "passive": {"type": "max_mp"},
         "levels": [
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 12}],
           [{"trait": "effect", "percent": 16}],
-          [{"trait": "effect", "percent": 20}]
+          [{"trait": "effect", "percent": 28}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 52}],
+          [{"trait": "effect", "percent": 64}]
         ]
       },
       "elemental-seal": {
@@ -444,11 +444,11 @@
         "requires": {"battle-vigor": 2},
         "passive": {"type": "triumph"},
         "levels": [
-          [{"trait": "effect", "percent": 2}],
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 6}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 10}]
+          [{"trait": "effect", "percent": 16}],
+          [{"trait": "effect", "percent": 24}],
+          [{"trait": "effect", "percent": 32}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 48}]
         ]
       },
       "steadfast-cry": {
@@ -500,11 +500,11 @@
         "at": [0, 1],
         "passive": {"type": "weapon_mastery", "weapons": ["bow"]},
         "levels": [
-          [{"trait": "effect", "percent": 2, "accuracy": 1}],
-          [{"trait": "effect", "percent": 4, "accuracy": 2}],
-          [{"trait": "effect", "percent": 6, "accuracy": 3}],
-          [{"trait": "effect", "percent": 8, "accuracy": 4}],
-          [{"trait": "effect", "percent": 10, "accuracy": 5}]
+          [{"trait": "effect", "percent": 16, "accuracy": 1}],
+          [{"trait": "effect", "percent": 24, "accuracy": 2}],
+          [{"trait": "effect", "percent": 32, "accuracy": 3}],
+          [{"trait": "effect", "percent": 40, "accuracy": 4}],
+          [{"trait": "effect", "percent": 48, "accuracy": 5}]
         ]
       },
       "double-arrow": {
@@ -630,10 +630,10 @@
         "at": [1, 4],
         "requires": {"heavy-bolt": 1, "eagle-eye": 1},
         "levels": [
-          [{"trait": "unlock", "mp": 15, "percent": 8, "seconds": 30}],
-          [{"trait": "effect", "percent": 4}],
+          [{"trait": "unlock", "mp": 15, "percent": 16, "seconds": 30}],
+          [{"trait": "effect", "percent": 12}],
           [{"trait": "duration", "seconds": 15}, {"trait": "less_mp", "mp": 3}],
-          [{"trait": "more_effect", "percent": 8}],
+          [{"trait": "more_effect", "percent": 24}],
           [{"trait": "more_duration", "seconds": 30}, {"trait": "much_less_mp", "mp": 6}]
         ]
       },
@@ -670,11 +670,11 @@
         "at": [0, 5],
         "passive": {"type": "weapon_mastery", "weapons": ["crossbow"]},
         "levels": [
-          [{"trait": "effect", "percent": 2, "accuracy": 1}],
-          [{"trait": "effect", "percent": 4, "accuracy": 2}],
-          [{"trait": "effect", "percent": 6, "accuracy": 3}],
-          [{"trait": "effect", "percent": 8, "accuracy": 4}],
-          [{"trait": "effect", "percent": 10, "accuracy": 5}]
+          [{"trait": "effect", "percent": 16, "accuracy": 1}],
+          [{"trait": "effect", "percent": 24, "accuracy": 2}],
+          [{"trait": "effect", "percent": 32, "accuracy": 3}],
+          [{"trait": "effect", "percent": 40, "accuracy": 4}],
+          [{"trait": "effect", "percent": 48, "accuracy": 5}]
         ]
       },
       "steady-aim": {
@@ -800,11 +800,11 @@
         "at": [0, 9],
         "passive": {"type": "status_chance", "weapons": ["blowpipe"]},
         "levels": [
-          [{"trait": "effect", "percent": 2, "accuracy": 1}],
-          [{"trait": "effect", "percent": 4, "accuracy": 2}],
-          [{"trait": "effect", "percent": 6, "accuracy": 3}],
-          [{"trait": "effect", "percent": 8, "accuracy": 4}],
-          [{"trait": "effect", "percent": 10, "accuracy": 5}]
+          [{"trait": "effect", "percent": 16, "accuracy": 1}],
+          [{"trait": "effect", "percent": 24, "accuracy": 2}],
+          [{"trait": "effect", "percent": 32, "accuracy": 3}],
+          [{"trait": "effect", "percent": 40, "accuracy": 4}],
+          [{"trait": "effect", "percent": 48, "accuracy": 5}]
         ]
       },
       "camouflage": {
@@ -879,11 +879,11 @@
         "at": [0, 4],
         "passive": {"type": "critical"},
         "levels": [
-          [{"trait": "effect", "percent": 2}],
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 6}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 10}]
+          [{"trait": "effect", "percent": 16}],
+          [{"trait": "effect", "percent": 24}],
+          [{"trait": "effect", "percent": 32}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 48}]
         ]
       },
       "stunning-bolt": {
@@ -923,11 +923,11 @@
         "at": [0, 0],
         "passive": {"type": "toughness", "needsShield": true, "magic": true},
         "levels": [
-          [{"trait": "effect", "percent": 2}],
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 6}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 10}]
+          [{"trait": "effect", "percent": 16}],
+          [{"trait": "effect", "percent": 24}],
+          [{"trait": "effect", "percent": 32}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 48}]
         ]
       },
       "heavy-armor": {
@@ -937,11 +937,11 @@
         "requires": {"shield-mastery": 1},
         "passive": {"type": "max_hp"},
         "levels": [
-          [{"trait": "effect", "percent": 2}],
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 6}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 10}]
+          [{"trait": "effect", "percent": 16}],
+          [{"trait": "effect", "percent": 24}],
+          [{"trait": "effect", "percent": 32}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 48}]
         ]
       },
       "shield-block": {
@@ -951,11 +951,11 @@
         "requires": {"shield-mastery": 2, "heavy-armor": 2},
         "passive": {"type": "guard", "needsShield": true},
         "levels": [
-          [{"trait": "effect", "percent": 10}],
-          [{"trait": "effect", "percent": 12}],
-          [{"trait": "effect", "percent": 14}],
           [{"trait": "effect", "percent": 16}],
-          [{"trait": "effect", "percent": 18}]
+          [{"trait": "effect", "percent": 24}],
+          [{"trait": "effect", "percent": 32}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 48}]
         ]
       },
       "cover": {
@@ -1016,11 +1016,11 @@
         "at": [0, 2],
         "passive": {"type": "protective_aura"},
         "levels": [
-          [{"trait": "effect", "percent": 2}],
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 6}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 10}]
+          [{"trait": "effect", "percent": 16}],
+          [{"trait": "effect", "percent": 24}],
+          [{"trait": "effect", "percent": 32}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 48}]
         ]
       },
       "unbreakable-oath": {
@@ -1043,11 +1043,11 @@
         "requires": {"unbreakable-oath": 2},
         "passive": {"type": "martyrdom"},
         "levels": [
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 12}],
           [{"trait": "effect", "percent": 16}],
-          [{"trait": "effect", "percent": 20}]
+          [{"trait": "effect", "percent": 28}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 52}],
+          [{"trait": "effect", "percent": 64}]
         ]
       },
       "holy-light": {
@@ -1213,11 +1213,11 @@
         "at": [0, 6],
         "passive": {"type": "heal_received"},
         "levels": [
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 12}],
           [{"trait": "effect", "percent": 16}],
-          [{"trait": "effect", "percent": 20}]
+          [{"trait": "effect", "percent": 28}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 52}],
+          [{"trait": "effect", "percent": 64}]
         ]
       },
       "blessing": {
@@ -1280,11 +1280,11 @@
         "requires": {"reflect-shield": 2, "devotion": 2},
         "passive": {"type": "damage_vs_element", "element": "dark"},
         "levels": [
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 12}],
           [{"trait": "effect", "percent": 16}],
-          [{"trait": "effect", "percent": 20}]
+          [{"trait": "effect", "percent": 28}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 52}],
+          [{"trait": "effect", "percent": 64}]
         ]
       },
       "meditation": {
@@ -1307,11 +1307,11 @@
         "requires": {"martyrdom": 1},
         "passive": {"type": "drain"},
         "levels": [
-          [{"trait": "effect", "percent": 2}],
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 6}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 10}]
+          [{"trait": "effect", "percent": 16}],
+          [{"trait": "effect", "percent": 24}],
+          [{"trait": "effect", "percent": 32}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 48}]
         ]
       },
       "serene-prayer": {
@@ -1455,11 +1455,11 @@
         "requires": {"eruption": 2},
         "passive": {"type": "status_boost", "status": "burn"},
         "levels": [
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 12}],
           [{"trait": "effect", "percent": 16}],
-          [{"trait": "effect", "percent": 20}]
+          [{"trait": "effect", "percent": 28}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 52}],
+          [{"trait": "effect", "percent": 64}]
         ]
       },
       "volcano": {
@@ -1547,11 +1547,11 @@
         "requires": {"ice-shard": 2},
         "passive": {"type": "status_boost", "status": "freeze"},
         "levels": [
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 12}],
           [{"trait": "effect", "percent": 16}],
-          [{"trait": "effect", "percent": 20}]
+          [{"trait": "effect", "percent": 28}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 52}],
+          [{"trait": "effect", "percent": 64}]
         ]
       },
       "blizzard": {
@@ -1639,11 +1639,11 @@
         "requires": {"thunderbolt": 2},
         "passive": {"type": "status_boost", "status": "electrified"},
         "levels": [
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 12}],
           [{"trait": "effect", "percent": 16}],
-          [{"trait": "effect", "percent": 20}]
+          [{"trait": "effect", "percent": 28}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 52}],
+          [{"trait": "effect", "percent": 64}]
         ]
       },
       "thunderstorm": {
@@ -1731,11 +1731,11 @@
         "requires": {"shadow-grasp": 2},
         "passive": {"type": "status_boost", "status": "shadow_bind"},
         "levels": [
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 12}],
           [{"trait": "effect", "percent": 16}],
-          [{"trait": "effect", "percent": 20}]
+          [{"trait": "effect", "percent": 28}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 52}],
+          [{"trait": "effect", "percent": 64}]
         ]
       },
       "abyss": {
@@ -1758,11 +1758,11 @@
         "at": [0, 8],
         "passive": {"type": "max_mp"},
         "levels": [
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 12}],
           [{"trait": "effect", "percent": 16}],
-          [{"trait": "effect", "percent": 20}]
+          [{"trait": "effect", "percent": 28}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 52}],
+          [{"trait": "effect", "percent": 64}]
         ]
       },
       "mana-drain": {
@@ -1837,11 +1837,11 @@
         "requires": {"arcane-focus": 2},
         "passive": {"type": "echo_chance"},
         "levels": [
-          [{"trait": "effect", "percent": 2}],
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 6}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 10}]
+          [{"trait": "effect", "percent": 16}],
+          [{"trait": "effect", "percent": 24}],
+          [{"trait": "effect", "percent": 32}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 48}]
         ]
       },
       "meteor-shower": {
@@ -1969,11 +1969,11 @@
         "requires": {"mana-transfer": 1},
         "passive": {"type": "channel"},
         "levels": [
-          [{"trait": "effect", "percent": 4}],
-          [{"trait": "effect", "percent": 8}],
-          [{"trait": "effect", "percent": 12}],
           [{"trait": "effect", "percent": 16}],
-          [{"trait": "effect", "percent": 20}]
+          [{"trait": "effect", "percent": 28}],
+          [{"trait": "effect", "percent": 40}],
+          [{"trait": "effect", "percent": 52}],
+          [{"trait": "effect", "percent": 64}]
         ]
       }
     }

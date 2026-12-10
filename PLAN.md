@@ -1304,9 +1304,12 @@ no canto inferior direito do ícone do status.
   aleatórios, ou golpes que podem repetir o mesmo alvo.
 
 **Passivas** (Guarda, esquiva…): 5 níveis a **1 ponto cada** (5 para o
-máximo), só +efeito, com **ganho baixo** (ex.: esquiva 10/12/14/16/18%). Os 5
-pontos de uma passiva valem claramente menos que os 9 de uma ativa; elas
-também servem de **pré-requisito**.
+máximo), só +efeito. Cada ponto **pesa**: uma passiva de percentual começa em
+**16% no nível 1** e sobe **+8% por nível** (16/24/32/40/48%: maestrias de
+arma, vigor, pele de ferro, contra-ataque, bloqueio…) ou **+12%** as de passo
+maior (16/28/40/52/64%: MP máximo, bônus de status, martírio, canalização…).
+As de elemento (bônus e proteção de elemento, resolução, caçador paciente)
+seguem em 3/6/9/12/15%. Elas também servem de **pré-requisito**.
 
 **Pré-requisitos:** uma habilidade pode exigir várias, cada uma em nível 1, 2
 ou 3 (ex.: três habilidades no nível 2). Não é uma linha reta.
@@ -1469,7 +1472,7 @@ para cada tipo de inimigo.
     elemento; podem causar **Doença**.
 - **Curva automática:** Dex 100, Agi 100, Luk 75, Str 75, Spi 60, Vit 50,
   Mag 40.
-- **Recarga Rápida** acelera a barra no máximo 20% (8% no nível 1).
+- **Recarga Rápida** acelera a barra no máximo 52% (16% no nível 1, +12% no +efeito do 2 e +24% no ++efeito do 4).
 - **Flecha Rastreadora** (arco: não erra, ignora Guarda e Barreira),
   **Marcar Presa** (qualquer arma: o alvo recebe mais dano à distância, de
   todos), **Virote Atordoante** (besta), **Dardo Corrosivo** (zarabatana:
