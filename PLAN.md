@@ -816,13 +816,15 @@ Veneno e a Queimadura não usam o Attack.
   segundo golpe, acima deles, em amarelo, o **combo** cresce junto: "2x COMBO
   167", "3x COMBO 240"…
 - **Cura:** `Poder × 22 + (Nível + Magic) × 6`, sem defesa.
-- **Precisão e Esquiva** (ADR 0067): **1 de Dexterity = 1 de Precisão**, **1
+- **Precisão e Esquiva** (ADR 0067, 0070): todo herói e monstro tem **100 de
+  Precisão e 100 de Esquiva nativas**, que somam antes de tudo (os 100 de
+  Precisão também passam pelo acerto da arma); **1 de Dexterity = 1 de Precisão**, **1
   de Agility = 1 de Esquiva**, e **1 de Luck = 0,25 de cada**. Equipamento
   (efeito `precision`/`evasion`; armaduras de couro e escudos leves dão
   Esquiva), maestrias de arma (+4 a +20 de Precisão), Olho de Águia
   (Precisão) e Passo Leve (Esquiva) somam pontos. A Precisão total é
   multiplicada pelo **acerto base do tipo de arma** (tabela das armas: 85% a
-  110%). Cegueira corta metade da Precisão. Os monstros têm Precisão
+  110%). Cegueira tira **25%** da Precisão. Os monstros têm Precisão
   natural de **0,4 × nível** (o que o herói tira das peças e maestrias) e
   Esquiva natural de **0,2 × nível** (a Agility deles já segue a dos heróis,
   que investem mais nela que em Dexterity), nos dados de cada um.
@@ -905,7 +907,7 @@ capítulo 1; a wiki descreve cada um):
 - **Camuflagem** (Archer): os inimigos o escolhem com uma fração da chance
   normal (35% no nível 1, nunca abaixo de 20%), por pouco tempo.
 - **Cegueira** (Blind; Clarão Ofuscante do Paladin): a precisão dos ataques
-  e das técnicas do alvo cai drasticamente. Magias não erram (só buffs e
+  e das técnicas do alvo cai 25%. Magias não erram (só buffs e
   debuffs de outras classes, no futuro, mudarão isso).
 - **Queimadura** (Burn, Lava): a cada 3 s, **200 + Nível×2 + Magic×3** de
   quem aplicou, na força da habilidade (100%; o +efeito da Erupção soma +14%

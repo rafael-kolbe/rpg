@@ -161,7 +161,7 @@ fn preview_with(
             let hit_percent = known.stats().filter(|_| can_evade).map(|stats| {
                 let mut precision = user.stats.precision(user.potency(StatusKind::EagleEye));
                 if user.has_status(StatusKind::Blind) {
-                    precision /= 2;
+                    precision = crate::effects::blinded(precision);
                 }
                 let evasion = stats.evasion(target.potency(StatusKind::LightStep));
                 u8::try_from(hit_chance_bp(precision, evasion) / 100).unwrap_or(100)

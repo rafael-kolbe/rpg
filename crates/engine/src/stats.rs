@@ -15,6 +15,11 @@ pub const MAX_MP: u16 = u16::MAX;
 /// What a point of the gear's Armor (or Resistance) is worth in Defense
 /// (or Magic Defense) points: the pieces' numbers stay small in the content.
 pub const ARMOR_FACTOR: u16 = 6;
+/// Precision every hero and monster has of its own, before its attributes
+/// and gear: a cut by percent (Blind) then weighs alike at every level.
+pub(crate) const NATIVE_PRECISION: u16 = 100;
+/// Evasion every hero and monster has of its own (see [`NATIVE_PRECISION`]).
+pub(crate) const NATIVE_EVASION: u16 = 100;
 
 /// Primary attributes, each in `1..=999` (255 the most a hero grows to).
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
@@ -299,11 +304,12 @@ impl Stats {
         )
     }
 
-    /// Precision: Dexterity, a quarter of Luck, the gear's and `extra`
-    /// (a buff), times the weapon's base hit.
+    /// Precision: a native 100, Dexterity, a quarter of
+    /// Luck, the gear's and `extra` (a buff), times the weapon's base hit.
     #[must_use]
     pub fn precision(&self, extra: u16) -> u16 {
-        let points = u32::from(self.attributes.dexterity)
+        let points = u32::from(NATIVE_PRECISION)
+            + u32::from(self.attributes.dexterity)
             + u32::from(self.attributes.luck) / 4
             + u32::from(self.equipment.precision)
             + u32::from(extra);
@@ -311,10 +317,12 @@ impl Stats {
         u16::try_from(points * accuracy / 100).unwrap_or(u16::MAX)
     }
 
-    /// Evasion: Agility, a quarter of Luck, the gear's and `extra` (a buff).
+    /// Evasion: a native 100, Agility, a quarter of Luck,
+    /// the gear's and `extra` (a buff).
     #[must_use]
     pub fn evasion(&self, extra: u16) -> u16 {
-        (self.attributes.agility)
+        NATIVE_EVASION
+            .saturating_add(self.attributes.agility)
             .saturating_add(self.attributes.luck / 4)
             .saturating_add(self.equipment.evasion)
             .saturating_add(extra)
@@ -422,24 +430,24 @@ mod tests {
     }
 
     #[test]
-    fn precision_takes_dexterity_a_quarter_of_luck_and_the_weapon_s_base_hit() {
+    fn precision_takes_its_native_100_dexterity_a_quarter_of_luck_and_the_weapon_s_base_hit() {
         let mut s = stats(10, 50);
         s.attributes.dexterity = 280;
         s.attributes.luck = 80;
         s.equipment.weapon = crate::size::WeaponKind::Axe;
-        // (280 + 20) × 85%.
-        assert_eq!(s.precision(0), 255);
+        // (100 + 280 + 20) × 85%.
+        assert_eq!(s.precision(0), 340);
         s.equipment.weapon = crate::size::WeaponKind::Dagger;
-        assert_eq!(s.precision(0), 330);
+        assert_eq!(s.precision(0), 440);
     }
 
     #[test]
-    fn evasion_takes_agility_a_quarter_of_luck_and_the_gear() {
+    fn evasion_takes_its_native_100_agility_a_quarter_of_luck_and_the_gear() {
         let mut s = stats(10, 50);
         s.attributes.agility = 200;
         s.attributes.luck = 40;
         s.equipment.evasion = 15;
-        assert_eq!(s.evasion(5), 230);
+        assert_eq!(s.evasion(5), 330);
     }
 
     #[test]

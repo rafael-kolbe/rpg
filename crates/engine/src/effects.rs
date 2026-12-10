@@ -244,8 +244,14 @@ const PLASMA_TICKS: u16 = 300;
 
 /// Extra magical damage under a monster's Focus (no potency), in percent.
 const FOCUS_BONUS_PERCENT: i64 = 30;
-/// Blind divides the Precision by this.
-const BLIND_DIVISOR: u16 = 2;
+/// Share of the Precision Blind takes away, percent.
+const BLIND_CUT_PERCENT: u32 = 25;
+
+/// The Precision left to a blinded striker.
+pub(crate) fn blinded(precision: u16) -> u16 {
+    let left = u32::from(precision) * (100 - BLIND_CUT_PERCENT) / 100;
+    u16::try_from(left).unwrap_or(precision)
+}
 /// Physical damage Weakened takes, percent.
 const WEAKENED_PERCENT: i64 = 20;
 /// Magic Defense a Burn takes, percent.
@@ -1128,7 +1134,7 @@ impl Battle {
         let defender = &self.combatants[usize::from(target.0)];
         let mut precision = user.stats.precision(u16::from(eagle_eye(user)));
         if user.has_status(StatusKind::Blind) {
-            precision /= BLIND_DIVISOR;
+            precision = blinded(precision);
         }
         let evasion = defender
             .stats
