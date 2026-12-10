@@ -717,10 +717,12 @@ entram na Mastery Tree.
     ciclopes…), Fera, Fera Alada (aves, harpias, morcegos), Réptil, Aquático,
     Inseto, Planta, Amorfo (gosmas, lodos), Morto-vivo, Espírito, Demônio,
     Celestial, Dragão, Elemental, Constructo (`engine::Race`).
-  - **Resultado (bot, 8 seeds):** o arco termina em todas; 4 a 16 derrotas
-    por campanha (Planícies, que a party chega no nível 12, e o começo), que
-    o bot vence treinando; ~80 a 110 min de batalha (era ~40: os monstros
-    aguentam mais golpes).
+  - **EXP:** o dobro da que a curva de níveis pedia de início, para a
+    história seguir sem farmar muito antes dos chefes (vale para a EXP de
+    base e a de Mastery, que é a mesma quantia).
+  - **Resultado (bot, 8 seeds):** o arco termina em todas; 1 a 9 derrotas
+    por campanha (sobretudo nas Planícies), que o bot vence treinando;
+    ~95 a 130 batalhas e ~50 a 80 min de batalha; termina no nível 17–19.
 - **Sources** (itens que dão +1 permanente num atributo, como no FF7): só no
   **late game, depois do nível 99**, e com **limite** por atributo e total,
   calculado para não repetir o "farm até 255 em tudo" do FF7. É uma atividade a
