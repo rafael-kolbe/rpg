@@ -1,6 +1,7 @@
 {
   "region": "burrowood",
   "terrain": "forest",
+  "cell": [0, 1],
   "music": "windworn-gorge",
   "nodes": {
     "rope-descent": {

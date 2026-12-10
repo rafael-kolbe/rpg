@@ -1,4 +1,6 @@
-import type { RegionView } from '../protocol/generated/RegionView.ts'
+import type { CSSProperties } from 'react'
+
+import type { MapSquareView } from '../protocol/generated/MapSquareView.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
 import { Button } from '../ui/Button.tsx'
 import { useMenuKeys } from '../ui/use-menu-keys.ts'
@@ -6,32 +8,50 @@ import { Window } from '../ui/Window.tsx'
 import { classNames } from '../utils/class-names.ts'
 
 interface Props {
-  regions: RegionView[]
+  squares: MapSquareView[]
   onClose: () => void
 }
 
-/** The world map: the pieces the player has been to; the rest is fog. */
-export function WorldMapWindow({ regions, onClose }: Props) {
+/**
+ * The world map: a grid of squares, one per place above ground, in the
+ * color of its terrain and named once explored (its region under the name,
+ * when that differs); the rest is fog. The
+ * player's square is outlined.
+ */
+export function WorldMapWindow({ squares, onClose }: Props) {
   const { t } = useTranslation()
   useMenuKeys((key) => {
     if (key !== 'cancel' && key !== 'memory' && key !== 'confirm') return false
     onClose()
     return true
   })
+  const columns = Math.max(0, ...squares.map(({ cell }) => cell[0])) + 1
   return (
     <Window className="game-window world-map" testId="world-map">
       <h2>{t('ui-world-map')}</h2>
-      <svg viewBox="0 0 1000 1000" className="world-map__svg">
-        <rect className="world-map__fog" width="1000" height="1000" />
-        {regions.map((region) => (
-          <g key={region.id} className={classNames('region', region.current && 'region--current')}>
-            <path d={region.shape} />
-            <text x={region.label[0]} y={region.label[1]} textAnchor="middle">
-              {t(`region-${region.id}`)}
-            </text>
-          </g>
+      <div className="world-map__grid" style={{ '--columns': columns } as CSSProperties}>
+        {squares.map(({ cell: [column, row], place }) => (
+          <div
+            key={`${column}-${row}`}
+            className={classNames(
+              'world-map__square',
+              place === null ? 'world-map__square--fog' : `world-map__square--${place.terrain}`,
+              place?.current && 'world-map__square--current',
+            )}
+            style={{ gridColumn: column + 1, gridRow: row + 1 }}
+            data-testid={place === null ? undefined : `world-map-${place.instance}`}
+          >
+            {place !== null && (
+              <>
+                <span className="world-map__name">{t(`instance-${place.instance}`)}</span>
+                {t(`region-${place.region}`) !== t(`instance-${place.instance}`) && (
+                  <span className="world-map__region">{t(`region-${place.region}`)}</span>
+                )}
+              </>
+            )}
+          </div>
         ))}
-      </svg>
+      </div>
       <Button onClick={onClose}>{t('ui-close')}</Button>
     </Window>
   )

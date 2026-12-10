@@ -5,7 +5,8 @@ import { PIECE_STATS, SIZES } from './slots.ts'
 import { statValue } from './stat-text.ts'
 
 /**
- * What a piece of equipment is: its slot and level, its numbers and, for a
+ * What a piece of equipment is: its slot and level, the classes that wear
+ * it, its numbers and, for a
  * weapon, its damage against each size; its effects and set.
  */
 export function PieceInfo({ piece }: { piece: PieceView }) {
@@ -15,6 +16,11 @@ export function PieceInfo({ piece }: { piece: PieceView }) {
     <div className="piece-info" data-testid="piece-info">
       <p className="menu-screen__hint">
         {t(`ui-party-${piece.slot}`)} · {t('ui-menu-level', { level: piece.level })}
+      </p>
+      <p className="piece-info__classes" data-testid="piece-classes">
+        {t('ui-piece-classes', {
+          classes: piece.classes.map((id) => t(`class-${id}`)).join(' · '),
+        })}
       </p>
       <dl className="equip-compare">
         {shown.map((name) => (

@@ -11,6 +11,7 @@ import { MenuList } from '../../ui/MenuList.tsx'
 import { Window } from '../../ui/Window.tsx'
 import { HeroSwitch } from './HeroSwitch.tsx'
 import { GearEffects } from './GearEffects.tsx'
+import { PieceInfo } from './PieceInfo.tsx'
 import { PIECE_STATS, SIZES, SLOTS } from './slots.ts'
 import { statValue } from './stat-text.ts'
 
@@ -28,7 +29,8 @@ interface Props {
 }
 
 /**
- * A hero's gear: the eight slots on the left; choosing one lists what the
+ * A hero's gear: the eight slots on the left, the piece in the one under
+ * the cursor described on the right; choosing one lists what the
  * hero may wear there (the base level each needs shown, too high ones
  * greyed), with how each number would change. Q/E go round the party.
  */
@@ -36,6 +38,7 @@ export function EquipScreen({ party, hero, bag, pieces, onSwitch, onEquip, onBac
   const { t } = useTranslation()
   const [slot, setSlot] = useState<Slot | null>(null)
   const [aimed, setAimed] = useState<string>(NOTHING)
+  const [pointed, setPointed] = useState<string>(SLOTS[0] ?? NOTHING)
   const member = party[hero]
   if (member === undefined) return null
   const worn = slot === null ? undefined : member.gear[slot]
@@ -45,6 +48,10 @@ export function EquipScreen({ party, hero, bag, pieces, onSwitch, onEquip, onBac
     pieces[id]?.weapon === 'dagger' && right !== undefined && pieces[right]?.weapon === 'dagger'
   const stat = (id: string | undefined, name: string) =>
     id === undefined || id === NOTHING ? 0 : (pieces[id]?.stats[name] ?? 0)
+  // What the slot under the cursor holds, described before it is chosen.
+  const pointedSlot = SLOTS.find((name) => name === pointed)
+  const pointedId = pointedSlot === undefined ? undefined : member.gear[pointedSlot]
+  const pointedPiece = pointedId === undefined ? undefined : pieces[pointedId]
   const choices =
     slot === null
       ? []
@@ -72,6 +79,7 @@ export function EquipScreen({ party, hero, bag, pieces, onSwitch, onEquip, onBac
           keyboard={slot === null}
           onCancel={onBack}
           initialKey={slot ?? undefined}
+          onCursor={setPointed}
           entries={SLOTS.map((name) => {
             const id = member.gear[name]
             return {
@@ -95,9 +103,17 @@ export function EquipScreen({ party, hero, bag, pieces, onSwitch, onEquip, onBac
       </Window>
       <Window className="menu-screen__main">
         {slot === null ? (
-          <p className="menu-screen__hint">
-            {t(member.guest ? 'ui-menu-guest-gear' : 'ui-menu-equip-hint')}
-          </p>
+          <>
+            <p className="menu-screen__hint">
+              {t(member.guest ? 'ui-menu-guest-gear' : 'ui-menu-equip-hint')}
+            </p>
+            {pointedPiece !== undefined && (
+              <div className="item-about" data-testid="equip-worn">
+                <h3>{t(`equipment-${pointedId}`)}</h3>
+                <PieceInfo piece={pointedPiece} />
+              </div>
+            )}
+          </>
         ) : (
           <>
             <MenuList

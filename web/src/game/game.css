@@ -479,35 +479,63 @@
 
 /* --- world map ------------------------------------------------------------- */
 
-.world-map__svg {
-  width: 100%;
-  aspect-ratio: 1;
+.world-map__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 120px);
+  grid-auto-rows: 120px;
+  gap: 4px;
+  justify-content: center;
+  padding: 12px;
   border-radius: var(--radius);
+  background: #1a1d29;
 }
 
-.world-map__fog {
-  fill: #1a1d29;
+.world-map__square {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px;
+  border: 2px solid rgb(241 230 200 / 45%);
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
 }
 
-.region path {
-  fill: #4f7a3a;
-  stroke: #f1e6c8;
-  stroke-width: 4;
+.world-map__square--fog {
+  border-color: rgb(255 255 255 / 8%);
+  background: #252938;
 }
 
-.region--current path {
-  fill: #6f9a4a;
-  stroke: #ffe066;
-  stroke-width: 7;
+.world-map__square--fields {
+  background: var(--terrain-fields);
 }
 
-.region text {
-  fill: #fff;
-  font-size: 34px;
+.world-map__square--forest {
+  background: var(--terrain-forest);
+}
+
+.world-map__square--town {
+  background: var(--terrain-town);
+}
+
+.world-map__square--crypt {
+  background: var(--terrain-crypt);
+}
+
+.world-map__square--current {
+  border: 3px solid #ffe066;
+  box-shadow: 0 0 12px rgb(255 224 102 / 60%);
+}
+
+.world-map__name {
+  font-size: 0.85rem;
   font-weight: 700;
-  paint-order: stroke fill;
-  stroke: #000;
-  stroke-width: 6px;
+  line-height: 1.15;
+}
+
+.world-map__region {
+  color: rgb(255 255 255 / 70%);
+  font-size: 0.7rem;
 }
 
 /* --- mode select ------------------------------------------------------------- */

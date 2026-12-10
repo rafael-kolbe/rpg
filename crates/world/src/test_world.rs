@@ -19,8 +19,8 @@ use crate::World;
 use crate::def::{
     BoxDef, ChoiceDef, ClassDef, Condition, DialogueDef, EncounterGroup, EquipmentDef, EventDef,
     HeroDef, InstanceDef, MonsterDef, NodeDef, NodeKind, QuestDef, QuestEvent, QuestGoal, Rank,
-    RankReward, RegionDef, ShopDef, Slot, StartDef, StoryEffect, TalkDef, Targets, Terrain,
-    ThoughtsDef, ToolDef, TrailDef, WorldDef,
+    RankReward, ShopDef, Slot, StartDef, StoryEffect, TalkDef, Targets, Terrain, ThoughtsDef,
+    ToolDef, TrailDef, WorldDef,
 };
 use crate::ids::{
     BoxId, ClassId, DialogueId, EquipmentId, Flag, HeroId, InstanceId, MonsterId, MusicId, NodeId,
@@ -285,6 +285,7 @@ fn field() -> InstanceDef {
     InstanceDef {
         region: RegionId::new("land"),
         terrain: Terrain::Fields,
+        cell: Some([0, 0]),
         hub: Some(NodeId::new("home")),
         music: Some(MusicId::new("field-theme")),
         nodes: BTreeMap::from([
@@ -366,6 +367,7 @@ fn cave() -> InstanceDef {
     InstanceDef {
         region: RegionId::new("land"),
         terrain: Terrain::Crypt,
+        cell: None,
         hub: None,
         music: None,
         nodes: BTreeMap::from([(
@@ -561,13 +563,7 @@ pub(crate) fn world() -> Arc<World> {
             inventory: BTreeMap::from([(potion.clone(), 1)]),
         },
         trees: BTreeMap::default(),
-        regions: BTreeMap::from([(
-            RegionId::new("land"),
-            RegionDef {
-                shape: "M0 0Z".to_owned(),
-                label: [500, 500],
-            },
-        )]),
+        regions: BTreeSet::from([RegionId::new("land")]),
         instances: BTreeMap::from([
             (InstanceId::new("field"), field),
             (InstanceId::new("cave"), cave),

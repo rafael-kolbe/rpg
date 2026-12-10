@@ -45,7 +45,7 @@ pub fn problems(world: &World) -> Vec<String> {
 pub fn message_ids(world: &World) -> Vec<String> {
     let map = &world.map;
     let mut ids = Vec::new();
-    ids.extend(map.regions.keys().map(|id| format!("region-{id}")));
+    ids.extend(map.regions.iter().map(|id| format!("region-{id}")));
     ids.extend(map.instances.keys().map(|id| format!("instance-{id}")));
     ids.extend(map.classes.keys().map(|id| format!("class-{id}")));
     for tree in map.trees.values() {
@@ -712,10 +712,18 @@ impl Checker<'_> {
     }
 
     fn instances(&mut self) {
+        let mut cells = BTreeMap::new();
         for (id, instance) in &self.world.map.instances {
             let owner = format!("instance `{id}`");
-            if !self.world.map.regions.contains_key(&instance.region) {
+            if !self.world.map.regions.contains(&instance.region) {
                 self.report(format!("{owner}: unknown region `{}`", instance.region));
+            }
+            if let Some(cell) = instance.cell
+                && let Some(other) = cells.insert(cell, id)
+            {
+                self.report(format!(
+                    "{owner}: world map square {cell:?} already holds `{other}`"
+                ));
             }
             for trail in &instance.trails {
                 for end in [&trail.a, &trail.b] {

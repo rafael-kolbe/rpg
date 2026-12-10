@@ -113,10 +113,10 @@ export function GameMenu({ game, timeMode, onTimeMode, act, onClose }: Props) {
           />
         )
       }
-      return <StatusScreen {...props} />
+      return <StatusScreen {...props} pieces={game.pieces} />
     }
     case 'world':
-      return <WorldMapWindow regions={game.regions} onClose={back} />
+      return <WorldMapWindow squares={game.worldMap} onClose={back} />
     case 'config':
       return (
         <ConfigScreen

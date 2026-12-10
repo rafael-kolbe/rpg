@@ -22,8 +22,9 @@ use crate::ids::{
 pub struct WorldDef {
     /// Where a new game starts.
     pub start: StartDef,
-    /// World map pieces.
-    pub regions: BTreeMap<RegionId, RegionDef>,
+    /// The parts of the world (`region-<id>` names each) that group
+    /// instances; the world map writes them under the places' names.
+    pub regions: BTreeSet<RegionId>,
     /// Close-up maps.
     pub instances: BTreeMap<InstanceId, InstanceDef>,
     /// Hero classes.
@@ -222,16 +223,6 @@ pub struct StartDef {
     pub inventory: BTreeMap<ItemId, u16>,
 }
 
-/// A world map piece.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct RegionDef {
-    /// Outline on the world map: an SVG path in a 1000×1000 box.
-    pub shape: String,
-    /// Where the name is written, `[x, y]` in the same box.
-    pub label: [u16; 2],
-}
-
 /// The look of an instance's background.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -273,10 +264,14 @@ impl Sky {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct InstanceDef {
-    /// The world map piece it belongs to.
+    /// The part of the world it belongs to.
     pub region: RegionId,
     /// Background style.
     pub terrain: Terrain,
+    /// Its square on the world map, `[column, row]` from the top left; none
+    /// underground (as for a dungeon).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cell: Option<[u8; 2]>,
     /// A town's main point (Valcrest's Guild): where a save left in a place
     /// that no longer exists comes back to, for the last town visited.
     #[serde(default)]

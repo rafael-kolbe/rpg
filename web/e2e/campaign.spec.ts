@@ -84,11 +84,21 @@ test('a new player starts the Campaign, walks and talks, and the game is saved',
   await page.keyboard.press('l')
   await expect(page.getByTestId('skill-cell-heavy-strike')).toContainText('1/5')
   await page.keyboard.press('Escape')
-  // Equip: choosing a slot lists what fits, with the numbers compared.
+  // Equip: the piece in the slot under the cursor is described; choosing
+  // a slot lists what fits, with the numbers compared.
   await page.getByTestId('menu-commands-equip').click()
+  await expect(page.getByTestId('equip-worn')).toContainText('Worn by')
   await page.getByTestId('equip-slots-right_hand').click()
   await expect(page.getByTestId('equip-compare')).toBeVisible()
   await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  // Status: all the worn gear does, the weapon's damage by size first.
+  await page.getByTestId('menu-commands-status').click()
+  await expect(page.getByTestId('status-gear-effects')).toContainText('Base hit')
+  await page.keyboard.press('Escape')
+  // World map: a square per place above ground; only Brookhollow is known.
+  await page.getByTestId('menu-commands-world').click()
+  await expect(page.getByTestId('world-map-brookhollow')).toContainText('Brookhollow')
   await page.keyboard.press('Escape')
   // Items: the light potions Tauryen starts with.
   await page.getByTestId('menu-commands-items').click()

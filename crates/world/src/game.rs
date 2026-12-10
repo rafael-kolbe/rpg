@@ -3700,7 +3700,14 @@ mod tests {
             Some((Fog::Glimpsed, None))
         );
         assert_eq!(view.instance.trails.len(), 1);
-        assert_eq!(view.regions.len(), 1);
+        assert_eq!(
+            view.world_map
+                .iter()
+                .map(|square| square.place.as_ref().map(|place| place.current))
+                .collect::<Vec<_>>(),
+            [Some(true)],
+            "the field is a square, the cave underground is not"
+        );
     }
 
     #[test]

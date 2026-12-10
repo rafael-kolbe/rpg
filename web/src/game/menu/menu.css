@@ -66,6 +66,41 @@
   vertical-align: middle;
 }
 
+/* The list on the top half, the entry's description on the bottom half: each
+   scrolls by itself, so neither pushes the other out of sight. */
+.menu-screen--items .menu-screen__main {
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-content: stretch;
+  overflow-y: hidden;
+}
+
+.menu-screen--items .menu-screen__main > .menu-list {
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.menu-screen--items .item-about {
+  overflow-y: auto;
+}
+
+/* A piece's description reads as one block: its lines close together. */
+.piece-info,
+.gear-effects {
+  display: grid;
+  gap: 4px;
+}
+
+.piece-info p,
+.gear-effects p,
+.gear-effects ul {
+  margin: 0;
+}
+
+.piece-info__classes {
+  font-size: 0.85rem;
+}
+
 .item-about {
   min-height: 3em;
   padding-top: 8px;

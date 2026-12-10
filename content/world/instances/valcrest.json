@@ -1,6 +1,7 @@
 {
   "region": "valcrest",
   "terrain": "town",
+  "cell": [1, 0],
   "music": "guildhall-gate",
   "hub": "guild",
   "nodes": {
@@ -73,7 +74,7 @@
     },
     "tool-store": {
       "x": 650,
-      "y": 720,
+      "y": 860,
       "label": "label-tool-store",
       "kind": {"type": "shop", "shop": "valcrest-tool-store"},
       "thoughts": [{"key": "default", "count": 1}]

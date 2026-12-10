@@ -30,8 +30,9 @@ pub struct GameView {
     pub instance: InstanceView,
     /// The node the player stands on.
     pub position: NodeId,
-    /// World map pieces the player knows.
-    pub regions: Vec<RegionView>,
+    /// The world map's squares: every place above ground, named once
+    /// explored.
+    pub world_map: Vec<MapSquareView>,
     /// The heroes.
     pub party: Vec<HeroView>,
     /// Money.
@@ -240,17 +241,28 @@ pub struct TrailView {
     pub wild: bool,
 }
 
-/// A world map piece the player has been to.
+/// A square of the world map.
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RegionView {
-    /// Its id (name: `region-<id>`).
-    pub id: RegionId,
-    /// SVG path in a 1000×1000 box.
-    pub shape: String,
-    /// Where its name goes.
-    pub label: [u16; 2],
+pub struct MapSquareView {
+    /// Where it is, `[column, row]` from the top left.
+    pub cell: [u8; 2],
+    /// The place, once the player has been there; fog before.
+    pub place: Option<MapPlaceView>,
+}
+
+/// An explored place on the world map.
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MapPlaceView {
+    /// The instance (name: `instance-<id>`).
+    pub instance: InstanceId,
+    /// Its part of the world (name: `region-<id>`).
+    pub region: RegionId,
+    /// What it looks like.
+    pub terrain: Terrain,
     /// The player is in it.
     pub current: bool,
 }
@@ -358,6 +370,8 @@ pub struct PieceView {
     pub bounties: Vec<BountyView>,
     /// The set it belongs to, if any.
     pub set: Option<SetView>,
+    /// The classes that may wear it (names: `class-<id>`).
+    pub classes: Vec<crate::ClassId>,
 }
 
 /// An item a piece lets foes of a race leave.
@@ -447,6 +461,13 @@ impl PieceView {
             passives: def.bonus.passives.clone(),
             bounties: BountyView::of(&def.bonus),
             set: SetView::of_piece(world, id),
+            classes: world
+                .map
+                .classes
+                .iter()
+                .filter(|(_, class)| class.gear.fits(def))
+                .map(|(id, _)| id.clone())
+                .collect(),
         }
     }
 }
@@ -586,7 +607,7 @@ impl Game {
             scene: self.scene_view(),
             instance: self.instance_view(),
             position: position.node.clone(),
-            regions: self.region_views(),
+            world_map: self.world_map(),
             party: self
                 .save
                 .party
@@ -1050,31 +1071,29 @@ impl Game {
         }
     }
 
-    fn region_views(&self) -> Vec<RegionView> {
-        let current = self
-            .world
-            .map
-            .instances
-            .get(&self.save.position.instance)
-            .map(|def| def.region.clone());
+    /// Every instance above ground as a square, named where the player
+    /// has been.
+    fn world_map(&self) -> Vec<MapSquareView> {
+        let here = &self.save.position.instance;
         self.world
             .map
-            .regions
+            .instances
             .iter()
-            .filter(|&(id, _)| {
-                self.progress.explored.iter().any(|position| {
-                    self.world
-                        .map
-                        .instances
-                        .get(&position.instance)
-                        .is_some_and(|def| &def.region == id)
+            .filter_map(|(id, def)| {
+                let explored = self
+                    .progress
+                    .explored
+                    .iter()
+                    .any(|position| &position.instance == id);
+                Some(MapSquareView {
+                    cell: def.cell?,
+                    place: explored.then(|| MapPlaceView {
+                        instance: id.clone(),
+                        region: def.region.clone(),
+                        terrain: def.terrain,
+                        current: id == here,
+                    }),
                 })
-            })
-            .map(|(id, def)| RegionView {
-                id: id.clone(),
-                shape: def.shape.clone(),
-                label: def.label,
-                current: current.as_ref() == Some(id),
             })
             .collect()
     }

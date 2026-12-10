@@ -1,11 +1,15 @@
+import type { EquipmentId } from '../../protocol/generated/EquipmentId.ts'
 import type { HeroView } from '../../protocol/generated/HeroView.ts'
+import type { PieceView } from '../../protocol/generated/PieceView.ts'
 import { useTranslation } from '../../i18n/use-translation.ts'
 import { Button } from '../../ui/Button.tsx'
 import { useMenuKeys } from '../../ui/use-menu-keys.ts'
 import { Window } from '../../ui/Window.tsx'
 import { HeroCard } from './HeroCard.tsx'
 import { HeroSwitch } from './HeroSwitch.tsx'
-import { SLOTS } from './slots.ts'
+import { BonusList } from './BonusList.tsx'
+import { SIZES, SLOTS } from './slots.ts'
+import { wornEffects } from './worn-effects.ts'
 
 const ATTRIBUTES = [
   'strength',
@@ -27,16 +31,18 @@ const BATTLE_STATS = [
 interface Props {
   party: HeroView[]
   hero: number
+  pieces: Partial<Record<EquipmentId, PieceView>>
   onSwitch: (hero: number) => void
   onBack: () => void
 }
 
 /**
  * Everything about one hero: level and Mastery, the seven attributes, the
- * battle numbers they make with the gear, what it wears and the technics
+ * battle numbers they make with the gear, what it wears and all its gear
+ * does (damage by size, bonuses, effects, whole sets), and the technics
  * and spells it can use. Q/E go round the party; Esc goes back.
  */
-export function StatusScreen({ party, hero, onSwitch, onBack }: Props) {
+export function StatusScreen({ party, hero, pieces, onSwitch, onBack }: Props) {
   const { t } = useTranslation()
   useMenuKeys((key) => {
     if (key !== 'cancel') return false
@@ -45,6 +51,12 @@ export function StatusScreen({ party, hero, onSwitch, onBack }: Props) {
   })
   const member = party[hero]
   if (member === undefined) return null
+  const effects = wornEffects(member.gear, pieces)
+  const anyBonus =
+    Object.keys(effects.bonus.stats).length +
+      effects.bonus.passives.length +
+      effects.bonus.bounties.length >
+    0
   return (
     <div className="menu-screen menu-screen--status" data-testid="status-screen">
       <Window className="menu-screen__head">
@@ -76,6 +88,11 @@ export function StatusScreen({ party, hero, onSwitch, onBack }: Props) {
             </div>
           ))}
         </dl>
+        <h3>{t('ui-menu-abilities')}</h3>
+        <p className="status__actions">
+          {member.actions.map((action) => t(`action-${action}`)).join(' · ') ||
+            t('ui-party-no-actions')}
+        </p>
       </Window>
       <Window className="menu-screen__main">
         <h3>{t('ui-menu-gear')}</h3>
@@ -90,11 +107,31 @@ export function StatusScreen({ party, hero, onSwitch, onBack }: Props) {
             )
           })}
         </dl>
-        <h3>{t('ui-menu-abilities')}</h3>
-        <p className="status__actions">
-          {member.actions.map((action) => t(`action-${action}`)).join(' · ') ||
-            t('ui-party-no-actions')}
-        </p>
+        <h3>{t('ui-menu-gear-effects')}</h3>
+        <div className="gear-effects" data-testid="status-gear-effects">
+          <p className="menu-screen__hint">{t('ui-menu-size-damage')}</p>
+          <dl className="equip-compare equip-compare--sizes">
+            {SIZES.map((size, index) => (
+              <div key={size}>
+                <dt>{t(`ui-size-${size}`)}</dt>
+                <dd>{effects.vsSize[index]}%</dd>
+              </div>
+            ))}
+          </dl>
+          {effects.accuracy !== null && (
+            <dl className="equip-compare">
+              <div>
+                <dt>{t('ui-wiki-stat-accuracy')}</dt>
+                <dd>{effects.accuracy}%</dd>
+              </div>
+            </dl>
+          )}
+          {anyBonus ? (
+            <BonusList bonus={effects.bonus} />
+          ) : (
+            <p className="menu-screen__hint">{t('ui-menu-gear-effects-none')}</p>
+          )}
+        </div>
         <Button onClick={onBack} testId="menu-back">
           {t('ui-menu-back')}
         </Button>

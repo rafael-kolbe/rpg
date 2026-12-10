@@ -1,6 +1,7 @@
 {
   "region": "valcrest",
   "terrain": "fields",
+  "cell": [0, 0],
   "music": "brookside-plains",
   "nodes": {
     "city-gate": {

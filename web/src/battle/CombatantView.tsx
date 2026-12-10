@@ -25,7 +25,7 @@ interface Props {
 }
 
 /**
- * One combatant: portrait, name, HP, MP and ATB under it, its
+ * One combatant: portrait, its level over it, name, HP, MP and ATB under it, its
  * coming action, statuses and floating numbers.
  */
 export function CombatantView({
@@ -74,6 +74,9 @@ export function CombatantView({
         {strikes.map((strike) => (
           <span key={strike.key} className={`strike strike--${strike.kind}`} />
         ))}
+      </span>
+      <span className="combatant__level" data-testid="combatant-level">
+        {t('ui-menu-level', { level: combatant.level })}
       </span>
       <span className="combatant__name">{name}</span>
       <span className="combatant__vitals">

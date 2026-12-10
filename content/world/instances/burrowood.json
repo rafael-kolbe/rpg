@@ -1,6 +1,7 @@
 {
   "region": "burrowood",
   "terrain": "forest",
+  "cell": [1, 1],
   "music": "thornwood-path",
   "nodes": {
     "south-edge": {

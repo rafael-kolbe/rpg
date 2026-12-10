@@ -17,6 +17,7 @@ const piece = (slot: Slot): PieceView => ({
   passives: [],
   bounties: [],
   set: null,
+  classes: [],
 })
 
 const entry = (good: ShopEntry['good'], slot?: Slot): ShopEntry => ({

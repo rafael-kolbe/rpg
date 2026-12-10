@@ -11,8 +11,8 @@ O jogo é em inglês (padrão), com tradução para português nas configuraçõ
 
 | Termo | Código / jogo | Significado |
 | --- | --- | --- |
-| Mapa-múndi | `WorldMap` | O mundo inteiro, dividido em peças |
-| Peça | `Region` | Uma região do mapa-múndi, de borda arredondada; cada peça tem uma instância |
+| Mapa-múndi | `WorldMap` | O mundo inteiro, em quadrados: um por instância da superfície (`cell`) |
+| Região | `Region` | Uma parte do mundo (Brookhollow, Burrowood, Valcrest) que agrupa instâncias; o nome aparece no quadrado quando difere do da instância |
 | Instância | `Instance` | A área de uma peça vista de perto: nodes ligados por trilhas |
 | Node | `Node` | Um ponto clicável dentro de uma instância (batalha, baú, NPC, saída, cidade…) |
 | Trilha | `Trail` | Ligação tracejada entre dois nodes; pode estar bloqueada (item, quest, evento) |
@@ -105,7 +105,7 @@ Mapa-múndi  ──clica na cidade──▶  Mapa da cidade  ──clica na Loja
 
 | Tela | O que é | Interação |
 | --- | --- | --- |
-| Mapa-múndi | Ilustração do mundo inteiro (escala de um mapa de SNES), dividido em **peças** de borda arredondada; regiões: floresta, deserto, oceano, praia, montanha, neve, cavernas | Andando a pé, passar por uma peça sempre abre a **instância** dela |
+| Mapa-múndi | Por enquanto uma grade de **quadrados**, como no Ragnarok Online: um por instância da superfície, na cor do terreno, com o nome quando já explorada (névoa antes) e o quadrado atual destacado; calabouços ficam fora. A ilustração de verdade (escala de um mapa de SNES) vem depois, feita pelo autor | Só consulta (menu → Mapa do mundo) |
 | Mapa da cidade | Visão detalhada da cidade, ainda de cima | Locais clicáveis: Loja de Armas, Loja de Poções, Guilda de Aventureiros, Hotel, Casas, entrada de Calabouço… cada um abre uma janela de interface ou uma cena de diálogo |
 | Instância (campo, floresta, calabouço, zona de exploração…) | A área daquela peça do mapa-múndi vista de perto | Pontos ligados por trilhas **tracejadas**, algumas bloqueadas até ter um item, quest ou evento; pontos de batalha, baú, NPC, saída, chefe |
 | Cena de diálogo | Fundo do local (interior da casa, caverna, floresta) + avatar do NPC num canto + caixa de diálogo embaixo, estilo visual novel | O avatar do jogador **nunca** aparece; escolhas de resposta na própria caixa |
@@ -114,12 +114,14 @@ Mapa-múndi  ──clica na cidade──▶  Mapa da cidade  ──clica na Loja
 
 ### Mundo, instâncias e fog of war
 
-**Peças.** O mapa-múndi é dividido em regiões de formato orgânico, com bordas
-arredondadas — não peças de quebra-cabeça com encaixes. Cada peça é uma
-**instância**. O mundo vai se "montando" conforme o jogador explora.
+**Quadrados.** O mapa-múndi é uma grade: cada instância da superfície ocupa um
+quadrado (`cell` no JSON da instância, `[coluna, linha]` a partir do canto de
+cima à esquerda; dois nunca no mesmo). O mundo vai se "montando" conforme o
+jogador explora: um quadrado ainda não visitado é névoa. Calabouços não têm
+quadrado. É provisório: o autor vai desenhar o mapa de verdade.
 
 **Instâncias fixas e coerentes.** Instâncias não são geradas aleatoriamente: são
-sempre as mesmas. E o desenho de cada uma **tem que bater** com a área da peça no
+sempre as mesmas. E o desenho de cada uma **tem que bater** com a posição dela no
 mapa-múndi: estrada de leste a oeste no mundo = estrada de leste a oeste na
 instância; nenhum lago que não exista no mundo.
 

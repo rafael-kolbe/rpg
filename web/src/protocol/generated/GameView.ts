@@ -7,13 +7,13 @@ import type { HeroView } from "./HeroView";
 import type { InstanceView } from "./InstanceView";
 import type { ItemId } from "./ItemId";
 import type { LootId } from "./LootId";
+import type { MapSquareView } from "./MapSquareView";
 import type { MusicId } from "./MusicId";
 import type { NodeId } from "./NodeId";
 import type { PieceView } from "./PieceView";
 import type { QuestItemId } from "./QuestItemId";
 import type { QuestView } from "./QuestView";
 import type { Rank } from "./Rank";
-import type { RegionView } from "./RegionView";
 import type { SceneView } from "./SceneView";
 import type { Sky } from "./Sky";
 import type { ToolId } from "./ToolId";
@@ -39,9 +39,10 @@ instance: InstanceView,
  */
 position: NodeId, 
 /**
- * World map pieces the player knows.
+ * The world map's squares: every place above ground, named once
+ * explored.
  */
-regions: Array<RegionView>, 
+worldMap: Array<MapSquareView>, 
 /**
  * The heroes.
  */

@@ -234,7 +234,7 @@ fn check_world_ids(world: &world::World, problems: &mut Vec<String>) {
     let map = &world.map;
     let ids = map
         .regions
-        .keys()
+        .iter()
         .map(|id| ("region", id.as_str()))
         .chain(map.instances.keys().map(|id| ("instance", id.as_str())))
         .chain(map.classes.keys().map(|id| ("class", id.as_str())))

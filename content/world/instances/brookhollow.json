@@ -1,6 +1,7 @@
 {
   "region": "brookhollow",
   "terrain": "fields",
+  "cell": [1, 2],
   "music": "wheatfield-dawn",
   "hub": "square",
   "nodes": {
