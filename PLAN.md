@@ -777,11 +777,11 @@ Veneno e a Queimadura não usam o Attack.
   | Papel | Poder | Exemplos |
   | --- | --- | --- |
   | Golpe básico da árvore | 10 | Golpe Pesado, Disparo Preciso (+15% de crítico), Corte Elemental, Lâmina Sagrada, as magias "bolt" |
-  | Com efeito forte (status, debuff) | 5–8 | Quebra-Armadura, Desarmar, Golpe do Escudo, Torrente, Tremor |
+  | Com efeito forte (status, debuff) | 5–8 | Quebra-Armadura, Desarmar, Golpe de Escudo, Torrente, Tremor |
   | Especialista (uma regra própria) | 8–14 | Golpe Certeiro (nunca erra), Golpe Rachador e Flecha Perfurante (ignoram Defesa), Vendaval (barra em 30%), Explosão (+1 vizinho), Lança de Luz (perfura) |
   | Vários golpes (por golpe) | 4–7 | Flecha Dupla, Chuva de Flechas, Rajada Tripla, Ciclone |
-  | Pesado | 18–25 | Carga Elemental, Julgamento (+30% contra fraqueza), magias combinadas |
-  | Final da árvore | 25–45 | Golpe Devastador, Arte do Mestre, Balista, Julgamento Divino |
+  | Pesado | 18–25 | Investida Elemental, Julgamento (+30% contra fraqueza), magias combinadas |
+  | Final da árvore | 25–45 | Golpe Devastador, Arte do Mestre, Balestra, Juízo Divino |
   | Dardos (o forte é o status) | 3–5 | todos os dardos |
 
   Duas habilidades do mesmo tipo (dano num alvo) nunca são iguais: cada uma
