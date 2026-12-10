@@ -44,7 +44,7 @@
   "archer": {
     "gear": {"armor": "leather", "shields": ["light"], "weapons": ["bow", "crossbow", "blowpipe"]},
     "defense": {"vitality": 1.5, "spirit": 1.5},
-    "hp": {"base": 148, "level": 9.44, "multiplier": 1.26},
+    "hp": {"base": 200, "level": 12.0, "multiplier": 1.26},
     "mp": {"base": 15, "level": 0.94, "multiplier": 1.1},
     "curve": {"strength": 75, "dexterity": 100, "agility": 100, "vitality": 50, "magic": 40, "spirit": 60, "luck": 75},
     "story": {"strength": 98, "dexterity": 255, "agility": 255, "vitality": 76, "magic": 67, "spirit": 84, "luck": 165},
@@ -125,7 +125,7 @@
   "mage": {
     "gear": {"armor": "fabric", "shields": [], "weapons": ["staff"]},
     "defense": {"vitality": 1.5, "spirit": 2.0},
-    "hp": {"base": 100, "level": 9.1, "multiplier": 1},
+    "hp": {"base": 160, "level": 12.0, "multiplier": 1},
     "mp": {"base": 30, "level": 1.05, "multiplier": 1.4},
     "curve": {"strength": 40, "dexterity": 60, "agility": 75, "vitality": 50, "magic": 100, "spirit": 100, "luck": 75},
     "story": {"strength": 67, "dexterity": 84, "agility": 165, "vitality": 76, "magic": 255, "spirit": 255, "luck": 98},

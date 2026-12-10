@@ -5497,7 +5497,7 @@
       "race": "beast",
       "stats": {
         "level": 7,
-        "maxHp": 3760,
+        "maxHp": 4100,
         "maxMp": 50,
         "attributes": {
           "strength": 14,
@@ -5509,7 +5509,7 @@
           "luck": 13
         },
         "equipment": {
-          "weaponAttack": 45,
+          "weaponAttack": 47,
           "precision": 3,
           "evasion": 1
         }
@@ -5708,7 +5708,7 @@
       "race": "humanoid",
       "stats": {
         "level": 17,
-        "maxHp": 13440,
+        "maxHp": 14660,
         "maxMp": 70,
         "attributes": {
           "strength": 68,
@@ -5720,7 +5720,7 @@
           "luck": 24
         },
         "equipment": {
-          "weaponAttack": 142,
+          "weaponAttack": 148,
           "armorDefense": 9,
           "precision": 7,
           "evasion": 3
@@ -5820,7 +5820,7 @@
       "race": "beast",
       "stats": {
         "level": 19,
-        "maxHp": 12000,
+        "maxHp": 12500,
         "maxMp": 50,
         "attributes": {
           "strength": 32,
@@ -5832,7 +5832,7 @@
           "luck": 26
         },
         "equipment": {
-          "weaponAttack": 280,
+          "weaponAttack": 285,
           "precision": 8,
           "evasion": 4
         }
@@ -5932,7 +5932,7 @@
       "race": "amorphous",
       "stats": {
         "level": 20,
-        "maxHp": 14860,
+        "maxHp": 15520,
         "maxMp": 250,
         "attributes": {
           "strength": 32,
@@ -5944,7 +5944,7 @@
           "luck": 27
         },
         "equipment": {
-          "weaponAttack": 173,
+          "weaponAttack": 177,
           "armorMagicDefense": 29,
           "precision": 8,
           "evasion": 4
@@ -6162,7 +6162,7 @@
       "race": "winged_beast",
       "stats": {
         "level": 29,
-        "maxHp": 14860,
+        "maxHp": 16200,
         "maxMp": 200,
         "attributes": {
           "strength": 66,
@@ -6174,7 +6174,7 @@
           "luck": 37
         },
         "equipment": {
-          "weaponAttack": 285,
+          "weaponAttack": 298,
           "precision": 12,
           "evasion": 6
         }
@@ -6269,7 +6269,7 @@
       "race": "insect",
       "stats": {
         "level": 22,
-        "maxHp": 19330,
+        "maxHp": 21080,
         "maxMp": 75,
         "attributes": {
           "strength": 40,
@@ -6281,7 +6281,7 @@
           "luck": 29
         },
         "equipment": {
-          "weaponAttack": 229,
+          "weaponAttack": 239,
           "armorMagicDefense": 15,
           "precision": 9,
           "evasion": 4
