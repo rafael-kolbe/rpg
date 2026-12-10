@@ -123,3 +123,56 @@ export function traitFamily(trait: Trait, heals: boolean): TraitFamily {
   const family = FAMILY[trait]
   return family === 'damage' && heals ? 'heal' : family
 }
+
+/** What each trait adds to an active skill's numbers, as the server applies it. */
+const ADDS: Partial<Record<Trait, readonly string[]>> = {
+  damage: ['power'],
+  more_damage: ['power'],
+  most_damage: ['power'],
+  target: ['mp'],
+  more_target: ['mp'],
+  hit: ['hits', 'mp'],
+  more_hits: ['hits', 'mp'],
+  status: ['percent'],
+  more_status: ['percent'],
+  duration: ['seconds'],
+  more_duration: ['seconds'],
+}
+
+/**
+ * The numbers a skill's description reads with the options in `picks`
+ * taken (one per level reached). A passive's levels hold the totals, so its
+ * last level is the whole; an active skill starts from its first level and
+ * each later choice adds its step, as the server builds the hero's action
+ * (`world::mastery::skill_action`): MP cuts and an endless buff's drain take
+ * off, a critical or an echo leaves the description alone.
+ */
+export function skillNumbersAt(
+  skill: Pick<WikiSkill, 'kind' | 'levels'>,
+  picks: readonly number[],
+): Record<string, number> {
+  const optionAt = (level: number) => skill.levels[level]?.[picks[level] ?? 0]
+  const first = { ...skill.levels[0]?.[0]?.numbers }
+  if (skill.kind === 'passive') {
+    return { ...first, ...optionAt(picks.length - 1)?.numbers }
+  }
+  const numbers: Record<string, number> = first
+  // An action strikes once unless its first level says otherwise.
+  const add = (name: string, value: number) => {
+    numbers[name] = Math.max(0, (numbers[name] ?? (name === 'hits' ? 1 : 0)) + value)
+  }
+  for (let level = 1; level < picks.length; level++) {
+    const option = optionAt(level)
+    if (option === undefined) continue
+    const values = option.numbers
+    if (option.trait === 'less_mp' || option.trait === 'much_less_mp') {
+      numbers.mp = Math.max(1, (numbers.mp ?? 0) - (values.mp ?? 0))
+    } else if (option.trait === 'effect' || option.trait === 'more_effect') {
+      for (const [name, value] of Object.entries(values))
+        add(name, name === 'drain' ? -value : value)
+    } else {
+      for (const name of ADDS[option.trait] ?? []) add(name, values[name] ?? 0)
+    }
+  }
+  return numbers
+}

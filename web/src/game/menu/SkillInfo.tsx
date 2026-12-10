@@ -4,7 +4,13 @@ import { powerOf } from '../../battle/commands.ts'
 import { useTranslation } from '../../i18n/use-translation.ts'
 import { Button } from '../../ui/Button.tsx'
 import { classNames } from '../../utils/class-names.ts'
-import { choiceTrait, optionTag, optionText, traitFamily } from '../../wiki/skill-text.ts'
+import {
+  choiceTrait,
+  optionTag,
+  optionText,
+  skillNumbersAt,
+  traitFamily,
+} from '../../wiki/skill-text.ts'
 import { TraitIcon } from '../../wiki/TraitIcon.tsx'
 
 interface Props {
@@ -39,24 +45,27 @@ export function SkillInfo({
   onShowNeeds,
 }: Props) {
   const { t } = useTranslation()
-  const first = skill.levels[0]?.[0]?.numbers ?? {}
   const level = picks.length
   const known = hero.skills[skill.id]?.length ?? 0
-  const power = powerOf(t, first)
+  // The numbers at the level reached, staged choices included; level 1's
+  // before the skill is learned.
+  const numbers = skillNumbersAt(skill, level === 0 ? [0] : picks)
+  const power = powerOf(t, numbers)
+  const mpCost = numbers.mp ?? skill.mpCost
   return (
     <div className="skill-info" data-testid={`skill-info-${skill.id}`}>
       <header className="skill-info__head">
         <b>{t(`skill-${skill.id}`)}</b>
         <small>{t(`ui-wiki-skill-kind-${skill.kind}`)}</small>
-        {(skill.mpCost > 0 || power !== undefined) && (
+        {(mpCost > 0 || power !== undefined) && (
           <span className="skill-info__mp">
-            {[skill.mpCost > 0 ? t('ui-mp-short', { cost: skill.mpCost }) : undefined, power]
+            {[mpCost > 0 ? t('ui-mp-short', { cost: mpCost }) : undefined, power]
               .filter((part) => part !== undefined)
               .join(' · ')}
           </span>
         )}
       </header>
-      <p className="skill-info__about">{t(`skill-${skill.id}.description`, first)}</p>
+      <p className="skill-info__about">{t(`skill-${skill.id}.description`, numbers)}</p>
       {skill.requires.length > 0 && (
         <Button onClick={onShowNeeds} testId="skill-show-needs">
           {t(needsShown ? 'ui-skills-hide-needs' : 'ui-skills-show-needs')}

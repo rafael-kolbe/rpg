@@ -3,7 +3,14 @@ import { describe, expect, test } from 'vitest'
 import type { TranslationArgs } from '../i18n/locales.ts'
 import type { WikiLevelOption } from '../protocol/generated/WikiLevelOption.ts'
 import type { WikiSkill } from '../protocol/generated/WikiSkill.ts'
-import { choiceTrait, optionTag, optionText, skillFacts, traitFamily } from './skill-text.ts'
+import {
+  choiceTrait,
+  optionTag,
+  optionText,
+  skillFacts,
+  skillNumbersAt,
+  traitFamily,
+} from './skill-text.ts'
 
 /** Writes the message id and its arguments, to check what is asked for. */
 const t = (id: string, args?: TranslationArgs) =>
@@ -77,5 +84,51 @@ describe('traitFamily', () => {
     expect(traitFamily('most_damage', true)).toBe('heal')
     expect(traitFamily('more_target', false)).toBe('target')
     expect(traitFamily('much_less_mp', true)).toBe('mp')
+  })
+})
+
+describe('skillNumbersAt', () => {
+  const passive: Pick<WikiSkill, 'kind' | 'levels'> = {
+    kind: 'passive',
+    levels: [16, 24, 32, 40, 48].map((percent) => [
+      { trait: 'effect' as const, numbers: { percent } },
+    ]),
+  }
+  const provoke: Pick<WikiSkill, 'kind' | 'levels'> = {
+    kind: 'technic',
+    levels: [
+      [{ trait: 'unlock' as const, numbers: { mp: 10, percent: 70, seconds: 15 } }],
+      [{ trait: 'effect' as const, numbers: { seconds: 5 } }],
+      [
+        { trait: 'target' as const, numbers: { mp: 5 } },
+        { trait: 'status' as const, numbers: { percent: 10 } },
+        { trait: 'less_mp' as const, numbers: { mp: 2 } },
+      ],
+      [{ trait: 'more_effect' as const, numbers: { seconds: 10 } }],
+      [
+        { trait: 'hit' as const, numbers: { hits: 1, mp: 4 } },
+        { trait: 'critical' as const, numbers: { percent: 20 } },
+      ],
+    ],
+  }
+
+  test('reads a passive at its last level, whose numbers are the whole', () => {
+    expect(skillNumbersAt(passive, [0])).toEqual({ percent: 16 })
+    expect(skillNumbersAt(passive, [0, 0, 0])).toEqual({ percent: 32 })
+  })
+
+  test('adds an active skill steps over its first level', () => {
+    expect(skillNumbersAt(provoke, [0, 0, 1])).toEqual({ mp: 10, percent: 80, seconds: 20 })
+    expect(skillNumbersAt(provoke, [0, 0, 2, 0])).toEqual({ mp: 8, percent: 70, seconds: 30 })
+  })
+
+  test('counts one blow before a hit step and leaves the chance alone for a critical', () => {
+    expect(skillNumbersAt(provoke, [0, 0, 0, 0, 0])).toEqual({
+      mp: 19,
+      percent: 70,
+      seconds: 30,
+      hits: 2,
+    })
+    expect(skillNumbersAt(provoke, [0, 0, 0, 0, 1])).toEqual({ mp: 15, percent: 70, seconds: 30 })
   })
 })
