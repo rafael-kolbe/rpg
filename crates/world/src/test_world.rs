@@ -161,6 +161,10 @@ fn class() -> ClassDef {
             shields: Vec::new(),
             weapons: vec![engine::WeaponKind::Sword, engine::WeaponKind::Dagger],
         },
+        defense: crate::def::ClassDefense {
+            vitality: crate::def::Hundredths::try_from(1.0).unwrap(),
+            spirit: crate::def::Hundredths::try_from(1.0).unwrap(),
+        },
     }
 }
 
@@ -184,6 +188,7 @@ fn slime() -> MonsterDef {
                     luck: 1,
                 },
                 equipment: engine::Equipment::default(),
+                defense_weights: engine::DefenseWeights::default(),
             },
             attack,
             actions: Vec::new(),
@@ -638,7 +643,6 @@ fn weapon(kind: engine::WeaponKind, attack: u16, agility: i16) -> EquipmentDef {
         armor: None,
         attack,
         magic_attack: attack / 5,
-        accuracy: None,
         critical_chance: 0,
         defense: 0,
         magic_defense: 0,

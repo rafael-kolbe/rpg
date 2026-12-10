@@ -27,7 +27,7 @@
     ],
     "bonus": {
       "agility": 6,
-      "precision": 5,
+      "precision": 10,
       "passives": [
         {
           "type": "ranged_ward",

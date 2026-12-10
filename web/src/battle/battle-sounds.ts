@@ -41,6 +41,7 @@ export function soundsOf(events: BattleEvent[], catalog: Catalog): SoundName[] {
         sounds.add(event.affinity === 'immune' ? 'immune' : 'fire')
         break
       case 'missed':
+      case 'dodged':
         sounds.add('miss')
         break
       case 'status_resisted':

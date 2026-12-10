@@ -327,13 +327,24 @@ pub struct HeroView {
 pub struct HeroStatsView {
     /// The Attack of the hero's blows ([`engine::Stats::attack`]).
     pub attack: u32,
-    /// Half the Vitality and twice the armor ([`engine::Stats::defense`]).
+    /// Defense points: Vitality by the class's weight and the Armor
+    /// ([`engine::Stats::defense`]).
     pub defense: u16,
     /// The Attack of the hero's spells ([`engine::Stats::magic_attack`]).
     pub magic_attack: u32,
-    /// Half the Spirit and twice the armor
-    /// ([`engine::Stats::magic_defense`]).
+    /// Magic Defense points: Spirit by the class's weight and the
+    /// Resistance ([`engine::Stats::magic_defense`]).
     pub magic_defense: u16,
+    /// Share of a blow the Defense takes off, in basis points.
+    pub defense_cut_bp: u16,
+    /// Share of a spell the Magic Defense takes off, in basis points.
+    pub magic_defense_cut_bp: u16,
+    /// Precision with the weapon in hand ([`engine::Stats::precision`]).
+    pub precision: u16,
+    /// Evasion ([`engine::Stats::evasion`]).
+    pub evasion: u16,
+    /// Chance of a perfect dodge, in basis points.
+    pub perfect_dodge_bp: u16,
     /// ATB speed, evasion.
     pub agility: u16,
     /// Criticals, status resistance.
@@ -634,6 +645,11 @@ impl Game {
                             defense: stats.defense(),
                             magic_attack: stats.magic_attack(),
                             magic_defense: stats.magic_defense(),
+                            defense_cut_bp: stats.defense_cut_bp(),
+                            magic_defense_cut_bp: stats.magic_defense_cut_bp(),
+                            precision: stats.precision(0),
+                            evasion: stats.evasion(0),
+                            perfect_dodge_bp: stats.perfect_dodge_bp(),
                             agility: stats.attributes.agility,
                             luck: stats.attributes.luck,
                         },

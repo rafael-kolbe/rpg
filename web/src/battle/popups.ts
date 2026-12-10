@@ -37,6 +37,7 @@ interface TextPopup {
   target: CombatantId
   kind:
     | 'miss'
+    | 'dodge'
     | 'weak'
     | 'resist'
     | 'immune'
@@ -185,6 +186,9 @@ export function effectsOf(
         break
       case 'missed':
         popups.push({ key, target: event.target, kind: 'miss' })
+        break
+      case 'dodged':
+        popups.push({ key, target: event.target, kind: 'dodge' })
         break
       case 'status_applied':
         popups.push({ key, target: event.target, kind: 'status', status: event.status })

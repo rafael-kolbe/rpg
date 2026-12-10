@@ -74,13 +74,18 @@ immune: boolean,
  */
 barrier: boolean, 
 /**
- * Percent the target is spared (wards, an aura, an oath).
+ * Percent the target is spared (wards, an aura, an oath, each taking
+ * its share of what is left).
  */
 cutPercent: number, 
 /**
  * Chance to land, for a blow the target can evade.
  */
 hitPercent: number | null, 
+/**
+ * The target's chance of a perfect dodge (0 when it cannot).
+ */
+dodgePercent: number, 
 /**
  * Blows in the action.
  */

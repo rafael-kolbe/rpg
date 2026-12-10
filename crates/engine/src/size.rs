@@ -79,10 +79,25 @@ impl WeaponKind {
         )
     }
 
+    /// Its base hit, in percent: what the wielder's Precision is multiplied
+    /// by (`PLAN.md`, Acerto). Light and quick weapons above 100, heavy ones
+    /// below: 110% a dagger or a katar, 85% an axe.
+    #[must_use]
+    pub fn accuracy(self) -> u8 {
+        match self {
+            Self::Dagger | Self::Katar => 110,
+            Self::Bow | Self::Blowpipe => 105,
+            Self::Unarmed | Self::Sword | Self::Spear | Self::Knuckle => 100,
+            Self::Staff | Self::Mace => 95,
+            Self::Greatsword | Self::Crossbow => 90,
+            Self::Axe => 85,
+        }
+    }
+
     /// What this kind of weapon does that others do not: the dagger's and
     /// the spear's critical chance, the axe's critical damage, the mace's
     /// and the crossbow's way past armor, the blowpipe's toxins. (Its Attack
-    /// and accuracy are each weapon's own, in the content.)
+    /// is each weapon's own, in the content.)
     #[must_use]
     pub fn signature(self) -> WeaponSignature {
         let none = WeaponSignature::default();

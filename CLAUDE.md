@@ -19,7 +19,7 @@ change.
 | --- | --- |
 | Battle loop: ticks, commands given while charging, withdrawing, actions resolving as gauges fill, lines said in battle (time stops until read), end of battle | `crates/engine/src/battle.rs` |
 | Applying action effects (a blow's numbers before its rolls, then the rolls; healing, statuses), what carries them (reach, secondary attribute), a spell's echo | `crates/engine/src/effects.rs` |
-| Damage and healing formulas (pure math; the monsters' reduced Attack) | `crates/engine/src/damage.rs` |
+| Damage and healing formulas (pure math: the Defense curve, the hit chance, the perfect dodge; the monsters' reduced Attack) | `crates/engine/src/damage.rs` |
 | The elemental table: elements, tiers, relations and minor weaknesses, the defender's level, what a blow does (pure math) | `crates/engine/src/element.rs` |
 | ATB gauge speed | `crates/engine/src/atb.rs` |
 | Status kinds and timers, passives (Guard, Counterattack, the Mastery Tree's and the gear's: damage against a race, a size or a boss, wards, a spell set off on a hit, drain, thorns, thrift, channel, triumph, frailty, misfortune, full revival) | `crates/engine/src/status.rs` |
@@ -29,7 +29,7 @@ change.
 | Monster AI scripts, the AI choice (script or gambits) and intents (announced targets) | `crates/engine/src/ai.rs` |
 | Hero gambits (auto-battle, guests): conditions, judging what an action is worth | `crates/engine/src/gambit.rs` |
 | What an action would do as its user sees it (target preview, what identifying reveals) | `crates/engine/src/preview.rs` |
-| Attributes and derived stats (a hero's Attack and Magic Attack) | `crates/engine/src/stats.rs` |
+| Attributes and derived stats (Attack and Magic Attack, Defense points by the class's weights, Precision, Evasion, perfect dodge) | `crates/engine/src/stats.rs` |
 | Action, effect, element, item definitions, menu order type | `crates/engine/src/action.rs` |
 | Battle setup and its validation | `crates/engine/src/setup.rs` |
 | Battle events | `crates/engine/src/event.rs` |

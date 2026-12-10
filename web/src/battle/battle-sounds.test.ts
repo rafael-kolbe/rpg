@@ -85,6 +85,7 @@ describe('soundsOf', () => {
     expect(sounds({ type: 'healed', target: 0, amount: 10 })).toEqual(['heal'])
     expect(sounds({ type: 'mp_restored', target: 0, amount: 10 })).toEqual(['mp'])
     expect(sounds({ type: 'missed', target: 1 })).toEqual(['miss'])
+    expect(sounds({ type: 'dodged', target: 1 })).toEqual(['miss'])
     expect(sounds({ type: 'status_resisted', target: 1, status: 'poison' })).toEqual(['resist'])
     expect(sounds({ type: 'status_immune', target: 1, status: 'poison' })).toEqual(['immune'])
   })

@@ -194,6 +194,12 @@ pub enum BattleEvent {
         /// Who was aimed at.
         target: CombatantId,
     },
+    /// A blow or a spell that landed was dodged anyway, by Luck (shown as
+    /// "Perfect dodge").
+    Dodged {
+        /// Who dodged it.
+        target: CombatantId,
+    },
     /// A hostile status failed against the target's Luck (shown as "Resist").
     StatusResisted {
         /// Who was aimed at.

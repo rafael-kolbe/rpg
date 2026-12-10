@@ -10,6 +10,7 @@ import { HeroSwitch } from './HeroSwitch.tsx'
 import { BonusList } from './BonusList.tsx'
 import { SIZES, SLOTS } from './slots.ts'
 import { wornEffects } from './worn-effects.ts'
+import { basisPointsAsPercent } from '../../utils/percent.ts'
 
 const ATTRIBUTES = [
   'strength',
@@ -26,6 +27,8 @@ const BATTLE_STATS = [
   ['defense', 'defense'],
   ['magic-attack', 'magicAttack'],
   ['magic-defense', 'magicDefense'],
+  ['precision', 'precision'],
+  ['evasion', 'evasion'],
 ] as const
 
 interface Props {
@@ -87,6 +90,18 @@ export function StatusScreen({ party, hero, pieces, onSwitch, onBack }: Props) {
               <dd>{member.stats[field]}</dd>
             </div>
           ))}
+          <div>
+            <dt>{t('ui-stat-defense-cut')}</dt>
+            <dd>{basisPointsAsPercent(member.stats.defenseCutBp)}</dd>
+          </div>
+          <div>
+            <dt>{t('ui-stat-magic-defense-cut')}</dt>
+            <dd>{basisPointsAsPercent(member.stats.magicDefenseCutBp)}</dd>
+          </div>
+          <div>
+            <dt>{t('ui-stat-perfect-dodge')}</dt>
+            <dd>{basisPointsAsPercent(member.stats.perfectDodgeBp)}</dd>
+          </div>
         </dl>
         <h3>{t('ui-menu-abilities')}</h3>
         <p className="status__actions">

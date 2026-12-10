@@ -52,6 +52,7 @@ export function BlowStepsTable({ steps, hp }: { steps: BlowSteps; hp: number | n
   )
   add('hits', steps.hits > 1 ? `×${steps.hits}` : null)
   add('hit', steps.hitPercent === null ? null : `${steps.hitPercent}%`)
+  add('dodge', steps.dodgePercent > 0 ? `−${steps.dodgePercent}%` : null)
   const extra = steps.extra
   if (extra !== null) {
     add(

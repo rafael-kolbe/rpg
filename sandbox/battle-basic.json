@@ -73,7 +73,7 @@
         "maxHp": 260,
         "maxMp": 1,
         "attributes": { "strength": 22, "dexterity": 55, "agility": 55, "vitality": 12, "magic": 5, "spirit": 8, "luck": 10 },
-        "equipment": { "weaponAttack": 10, "evasion": 5 }
+        "equipment": { "weaponAttack": 10, "evasion": 25 }
       },
       "attack": "bite",
       "element": { "kind": "wind" },
@@ -86,7 +86,7 @@
         "maxHp": 260,
         "maxMp": 1,
         "attributes": { "strength": 22, "dexterity": 55, "agility": 55, "vitality": 12, "magic": 5, "spirit": 8, "luck": 10 },
-        "equipment": { "weaponAttack": 10, "evasion": 5 }
+        "equipment": { "weaponAttack": 10, "evasion": 25 }
       },
       "attack": "bite",
       "element": { "kind": "wind" },

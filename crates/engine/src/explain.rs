@@ -57,10 +57,13 @@ pub struct BlowSteps {
     pub immune: bool,
     /// A Barrier (or Magic Barrier) halves it.
     pub barrier: bool,
-    /// Percent the target is spared (wards, an aura, an oath).
+    /// Percent the target is spared (wards, an aura, an oath, each taking
+    /// its share of what is left).
     pub cut_percent: u8,
     /// Chance to land, for a blow the target can evade.
     pub hit_percent: Option<u8>,
+    /// The target's chance of a perfect dodge (0 when it cannot).
+    pub dodge_percent: u8,
     /// Blows in the action.
     pub hits: u8,
     /// Lowest and highest roll of one blow (no critical).
@@ -75,7 +78,8 @@ pub struct BlowSteps {
 }
 
 impl BlowSteps {
-    /// What one use deals on average: every blow at its chance to land, the
+    /// What one use deals on average: every blow at its chance to land and
+    /// not to be dodged, the
     /// middle of each roll, a critical (which takes the blow's place) or an
     /// echo (which comes on top) at its chance. Nothing to a target immune
     /// to it or that drinks it in.
@@ -99,8 +103,9 @@ impl BlowSteps {
             }
         };
         let lands = u64::from(self.hit_percent.unwrap_or(100));
-        let total = blow * u64::from(self.hits) * lands;
-        u32::try_from((total + 5_000) / 10_000).unwrap_or(u32::MAX)
+        let kept = 100 - u64::from(self.dodge_percent.min(100));
+        let total = blow * u64::from(self.hits) * lands * kept;
+        u32::try_from((total + 500_000) / 1_000_000).unwrap_or(u32::MAX)
     }
 }
 
@@ -212,10 +217,14 @@ impl Battle {
             absorbs: math.elemental.is_err(),
             immune: def.effect.deals_damage() && defender.immune_to.contains(&def.category),
             barrier: math.modifiers.barrier,
-            cut_percent: math.cut,
+            cut_percent: u8::try_from(100 - u32::from(math.kept_bp) / 100).unwrap_or(0),
             hit_percent: (math.physical && !delivery.sure_hit)
-                .then(|| self.hit_percent(actor, target, math.modifiers.distracted))
-                .flatten(),
+                .then(|| self.hit_bp(actor, target, math.modifiers.distracted))
+                .flatten()
+                .map(|bp| u8::try_from(bp / 100).unwrap_or(100)),
+            dodge_percent: self
+                .dodge_bp(actor, target, math.modifiers.distracted)
+                .map_or(0, |bp| u8::try_from(bp / 100).unwrap_or(100)),
             hits: def.hits.max(1),
             min,
             max,
@@ -337,6 +346,7 @@ mod tests {
             barrier: false,
             cut_percent: 0,
             hit_percent: None,
+            dodge_percent: 0,
             hits: 1,
             min: 0,
             max: 0,

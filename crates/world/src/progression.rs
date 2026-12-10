@@ -135,7 +135,7 @@ pub fn hero_stats(class: &ClassDef, level: u8, bonus: StatBonus, equipment: Equi
     let placed = story_points(class, level);
     let values: [u16; 7] = std::array::from_fn(|i| {
         let total = i32::from(auto[i] + placed[i]) + i32::from(bonus.attributes[i]);
-        u16::try_from(total.clamp(1, 255)).unwrap_or(1)
+        u16::try_from(total.clamp(1, i32::from(engine::MAX_ATTRIBUTE))).unwrap_or(1)
     });
     let attributes = Attributes::from_values(values);
     let raised = |max: u32, percent: u32| {
@@ -150,11 +150,12 @@ pub fn hero_stats(class: &ClassDef, level: u8, bonus: StatBonus, equipment: Equi
         max_mp: u16::try_from(max_mp).unwrap_or(MAX_MP),
         attributes,
         equipment,
+        defense_weights: class.defense.weights(),
     }
 }
 
 /// What the worn pieces add, combined into the engine's gear: the weapon's
-/// kind and element, a shield.
+/// kind and element, a shield, the pieces' Evasion points summed.
 #[must_use]
 pub fn equipment_of<'a>(worn: impl IntoIterator<Item = &'a EquipmentDef>) -> Equipment {
     let mut gear = Equipment::default();
@@ -169,13 +170,10 @@ pub fn equipment_of<'a>(worn: impl IntoIterator<Item = &'a EquipmentDef>) -> Equ
         gear.weapon_magic_attack = gear
             .weapon_magic_attack
             .saturating_add(half(piece.magic_attack));
-        if !off_hand && let Some(accuracy) = piece.accuracy {
-            gear.weapon_accuracy = accuracy;
-        }
         gear.critical_chance = gear.critical_chance.saturating_add(piece.critical_chance);
         gear.armor_defense = gear.armor_defense.saturating_add(piece.defense);
         gear.armor_magic_defense = gear.armor_magic_defense.saturating_add(piece.magic_defense);
-        gear.evasion = gear.evasion.saturating_add(piece.evasion).min(100);
+        gear.evasion = gear.evasion.saturating_add(u16::from(piece.evasion));
         if let Some(kind) = piece.weapon.filter(|_| !off_hand) {
             gear.weapon = kind;
         }
@@ -263,6 +261,10 @@ mod tests {
             build: Vec::new(),
             gambits: Vec::new(),
             gear: crate::def::ClassGear::default(),
+            defense: crate::def::ClassDefense {
+                vitality: crate::def::Hundredths::try_from(1.5).unwrap(),
+                spirit: crate::def::Hundredths::try_from(0.75).unwrap(),
+            },
         }
     }
 
@@ -349,7 +351,6 @@ mod tests {
             armor: None,
             attack,
             magic_attack: attack / 5,
-            accuracy: Some(90),
             critical_chance: 2,
             defense,
             magic_defense: 1,
@@ -377,7 +378,6 @@ mod tests {
         assert_eq!(gear.weapon_attack, 12);
         assert_eq!(gear.weapon_magic_attack, 2);
         assert_eq!(gear.armor_defense, 7);
-        assert_eq!(gear.weapon_accuracy, 90);
         assert_eq!(gear.evasion, 9);
         assert_eq!(gear.weapon, engine::WeaponKind::Sword);
         // Three pieces with 2% each, and the sword's own 5%.
@@ -397,7 +397,6 @@ mod tests {
             armor: None,
             attack: 10,
             magic_attack: 2,
-            accuracy: None,
             critical_chance: 0,
             defense: 0,
             magic_defense: 0,

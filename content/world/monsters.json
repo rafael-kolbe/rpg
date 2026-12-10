@@ -9,15 +9,17 @@
         "maxMp": 10,
         "attributes": {
           "strength": 11,
-          "dexterity": 17,
-          "agility": 17,
+          "dexterity": 10,
+          "agility": 10,
           "vitality": 6,
           "magic": 3,
           "spirit": 5,
           "luck": 8
         },
         "equipment": {
-          "weaponAttack": 1
+          "weaponAttack": 1,
+          "precision": 1,
+          "evasion": 1
         }
       },
       "attack": "attack",
@@ -112,15 +114,17 @@
         "maxMp": 15,
         "attributes": {
           "strength": 11,
-          "dexterity": 15,
-          "agility": 23,
+          "dexterity": 11,
+          "agility": 12,
           "vitality": 5,
           "magic": 3,
           "spirit": 5,
           "luck": 9
         },
         "equipment": {
-          "weaponAttack": 1
+          "weaponAttack": 1,
+          "precision": 1,
+          "evasion": 1
         }
       },
       "attack": "arrow-shot",
@@ -233,8 +237,8 @@
         "maxMp": 70,
         "attributes": {
           "strength": 8,
-          "dexterity": 20,
-          "agility": 20,
+          "dexterity": 14,
+          "agility": 16,
           "vitality": 7,
           "magic": 11,
           "spirit": 11,
@@ -243,7 +247,9 @@
         "equipment": {
           "weaponMagicAttack": 23,
           "weaponAttack": 11,
-          "armorMagicDefense": 6
+          "armorMagicDefense": 6,
+          "precision": 2,
+          "evasion": 1
         }
       },
       "attack": "attack",
@@ -368,15 +374,17 @@
         "maxMp": 25,
         "attributes": {
           "strength": 9,
-          "dexterity": 22,
-          "agility": 22,
+          "dexterity": 11,
+          "agility": 12,
           "vitality": 5,
           "magic": 3,
           "spirit": 5,
           "luck": 9
         },
         "equipment": {
-          "weaponAttack": 11
+          "weaponAttack": 11,
+          "precision": 1,
+          "evasion": 1
         }
       },
       "attack": "bite",
@@ -485,8 +493,8 @@
         "maxMp": 25,
         "attributes": {
           "strength": 19,
-          "dexterity": 20,
-          "agility": 20,
+          "dexterity": 14,
+          "agility": 16,
           "vitality": 9,
           "magic": 4,
           "spirit": 6,
@@ -494,7 +502,9 @@
         },
         "equipment": {
           "weaponAttack": 1,
-          "armorDefense": 4
+          "armorDefense": 4,
+          "precision": 2,
+          "evasion": 1
         }
       },
       "attack": "attack",
@@ -632,11 +642,13 @@
           "vitality": 4,
           "magic": 4,
           "spirit": 8,
-          "luck": 10
+          "luck": 12
         },
         "equipment": {
           "weaponAttack": 15,
-          "armorDefense": 5
+          "armorDefense": 5,
+          "precision": 4,
+          "evasion": 2
         }
       },
       "attack": "attack",
@@ -909,15 +921,17 @@
         "maxMp": 20,
         "attributes": {
           "strength": 13,
-          "dexterity": 22,
-          "agility": 22,
+          "dexterity": 15,
+          "agility": 17,
           "vitality": 8,
           "magic": 2,
           "spirit": 5,
-          "luck": 8
+          "luck": 9
         },
         "equipment": {
-          "weaponAttack": 22
+          "weaponAttack": 22,
+          "precision": 2,
+          "evasion": 1
         }
       },
       "attack": "bite",
@@ -1015,15 +1029,17 @@
         "maxMp": 20,
         "attributes": {
           "strength": 19,
-          "dexterity": 24,
-          "agility": 24,
+          "dexterity": 17,
+          "agility": 20,
           "vitality": 12,
           "magic": 3,
           "spirit": 7,
-          "luck": 9
+          "luck": 11
         },
         "equipment": {
-          "weaponAttack": 15
+          "weaponAttack": 15,
+          "precision": 3,
+          "evasion": 2
         }
       },
       "attack": "bite",
@@ -1138,12 +1154,14 @@
           "vitality": 20,
           "magic": 8,
           "spirit": 14,
-          "luck": 6
+          "luck": 11
         },
         "equipment": {
           "weaponMagicAttack": 38,
           "weaponAttack": 22,
-          "armorMagicDefense": 9
+          "armorMagicDefense": 9,
+          "precision": 3,
+          "evasion": 1
         }
       },
       "attack": "attack",
@@ -1255,16 +1273,18 @@
         "maxMp": 20,
         "attributes": {
           "strength": 18,
-          "dexterity": 28,
-          "agility": 28,
+          "dexterity": 19,
+          "agility": 22,
           "vitality": 10,
           "magic": 3,
           "spirit": 5,
-          "luck": 10
+          "luck": 12
         },
         "equipment": {
           "weaponAttack": 14,
-          "armorDefense": 8
+          "armorDefense": 8,
+          "precision": 4,
+          "evasion": 2
         }
       },
       "attack": "claw",
@@ -1372,15 +1392,17 @@
         "maxMp": 25,
         "attributes": {
           "strength": 26,
-          "dexterity": 30,
+          "dexterity": 28,
           "agility": 30,
           "vitality": 19,
           "magic": 4,
           "spirit": 11,
-          "luck": 13
+          "luck": 17
         },
         "equipment": {
-          "weaponAttack": 31
+          "weaponAttack": 31,
+          "precision": 6,
+          "evasion": 3
         }
       },
       "attack": "bite",
@@ -1495,11 +1517,13 @@
           "vitality": 27,
           "magic": 5,
           "spirit": 15,
-          "luck": 10
+          "luck": 16
         },
         "equipment": {
           "weaponAttack": 34,
-          "armorMagicDefense": 7
+          "armorMagicDefense": 7,
+          "precision": 6,
+          "evasion": 3
         }
       },
       "attack": "bite",
@@ -1598,11 +1622,13 @@
           "vitality": 27,
           "magic": 4,
           "spirit": 13,
-          "luck": 11
+          "luck": 19
         },
         "equipment": {
           "weaponAttack": 26,
-          "armorDefense": 9
+          "armorDefense": 9,
+          "precision": 7,
+          "evasion": 3
         }
       },
       "attack": "attack",
@@ -1707,17 +1733,19 @@
         "maxMp": 1375,
         "attributes": {
           "strength": 21,
-          "dexterity": 31,
-          "agility": 31,
+          "dexterity": 28,
+          "agility": 36,
           "vitality": 25,
           "magic": 35,
           "spirit": 31,
-          "luck": 18
+          "luck": 24
         },
         "equipment": {
           "weaponMagicAttack": 90,
           "weaponAttack": 1,
-          "armorMagicDefense": 17
+          "armorMagicDefense": 17,
+          "precision": 22,
+          "evasion": 11
         }
       },
       "attack": "attack",
@@ -1909,15 +1937,17 @@
         "maxMp": 60,
         "attributes": {
           "strength": 26,
-          "dexterity": 14,
-          "agility": 14,
+          "dexterity": 26,
+          "agility": 33,
           "vitality": 22,
           "magic": 3,
           "spirit": 8,
-          "luck": 6
+          "luck": 23
         },
         "equipment": {
-          "weaponAttack": 38
+          "weaponAttack": 38,
+          "precision": 9,
+          "evasion": 4
         }
       },
       "attack": "claw",
@@ -2028,16 +2058,18 @@
         "maxMp": 50,
         "attributes": {
           "strength": 34,
-          "dexterity": 22,
-          "agility": 22,
+          "dexterity": 26,
+          "agility": 33,
           "vitality": 18,
           "magic": 3,
           "spirit": 10,
-          "luck": 8
+          "luck": 23
         },
         "equipment": {
           "weaponAttack": 28,
-          "armorDefense": 10
+          "armorDefense": 10,
+          "precision": 9,
+          "evasion": 4
         }
       },
       "attack": "attack",
@@ -2131,16 +2163,18 @@
         "maxMp": 25,
         "attributes": {
           "strength": 26,
-          "dexterity": 18,
+          "dexterity": 16,
           "agility": 18,
           "vitality": 11,
           "magic": 3,
           "spirit": 7,
-          "luck": 9
+          "luck": 11
         },
         "equipment": {
           "weaponAttack": 12,
-          "armorDefense": 5
+          "armorDefense": 5,
+          "precision": 3,
+          "evasion": 1
         }
       },
       "attack": "attack",
@@ -2253,15 +2287,17 @@
         "maxMp": 20,
         "attributes": {
           "strength": 10,
-          "dexterity": 25,
-          "agility": 25,
+          "dexterity": 15,
+          "agility": 17,
           "vitality": 4,
           "magic": 2,
           "spirit": 4,
           "luck": 9
         },
         "equipment": {
-          "weaponAttack": 24
+          "weaponAttack": 24,
+          "precision": 2,
+          "evasion": 1
         }
       },
       "attack": "bite",
@@ -2364,15 +2400,17 @@
         "attributes": {
           "strength": 39,
           "dexterity": 14,
-          "agility": 14,
+          "agility": 15,
           "vitality": 21,
           "magic": 2,
           "spirit": 7,
-          "luck": 7
+          "luck": 12
         },
         "equipment": {
           "weaponAttack": 1,
-          "armorDefense": 4
+          "armorDefense": 4,
+          "precision": 4,
+          "evasion": 2
         }
       },
       "attack": "attack",
@@ -2481,15 +2519,17 @@
         "maxMp": 45,
         "attributes": {
           "strength": 17,
-          "dexterity": 33,
+          "dexterity": 27,
           "agility": 33,
           "vitality": 10,
           "magic": 3,
           "spirit": 7,
-          "luck": 12
+          "luck": 16
         },
         "equipment": {
-          "weaponAttack": 56
+          "weaponAttack": 56,
+          "precision": 6,
+          "evasion": 3
         }
       },
       "attack": "bite",
@@ -2588,15 +2628,17 @@
         "attributes": {
           "strength": 25,
           "dexterity": 19,
-          "agility": 19,
+          "agility": 23,
           "vitality": 30,
           "magic": 12,
           "spirit": 21,
-          "luck": 7
+          "luck": 17
         },
         "equipment": {
           "weaponAttack": 77,
-          "armorMagicDefense": 18
+          "armorMagicDefense": 18,
+          "precision": 6,
+          "evasion": 3
         }
       },
       "attack": "attack",
@@ -2711,16 +2753,18 @@
         "maxMp": 100,
         "attributes": {
           "strength": 49,
-          "dexterity": 20,
-          "agility": 20,
+          "dexterity": 22,
+          "agility": 27,
           "vitality": 30,
           "magic": 3,
           "spirit": 11,
-          "luck": 9
+          "luck": 19
         },
         "equipment": {
           "weaponAttack": 54,
-          "armorDefense": 8
+          "armorDefense": 8,
+          "precision": 7,
+          "evasion": 4
         }
       },
       "attack": "attack",
@@ -2859,16 +2903,18 @@
         "maxMp": 125,
         "attributes": {
           "strength": 39,
-          "dexterity": 18,
-          "agility": 18,
+          "dexterity": 21,
+          "agility": 26,
           "vitality": 29,
           "magic": 3,
           "spirit": 11,
-          "luck": 9
+          "luck": 19
         },
         "equipment": {
           "weaponAttack": 90,
-          "armorDefense": 14
+          "armorDefense": 14,
+          "precision": 7,
+          "evasion": 3
         }
       },
       "attack": "bite",
@@ -2998,15 +3044,17 @@
         "attributes": {
           "strength": 32,
           "dexterity": 20,
-          "agility": 20,
+          "agility": 23,
           "vitality": 33,
           "magic": 3,
           "spirit": 15,
-          "luck": 9
+          "luck": 17
         },
         "equipment": {
           "weaponAttack": 97,
-          "armorDefense": 20
+          "armorDefense": 20,
+          "precision": 6,
+          "evasion": 3
         }
       },
       "attack": "claw",
@@ -3134,10 +3182,12 @@
           "vitality": 19,
           "magic": 6,
           "spirit": 13,
-          "luck": 11
+          "luck": 16
         },
         "equipment": {
-          "weaponAttack": 100
+          "weaponAttack": 100,
+          "precision": 6,
+          "evasion": 3
         }
       },
       "attack": "bite",
@@ -3270,14 +3320,16 @@
         "attributes": {
           "strength": 36,
           "dexterity": 22,
-          "agility": 22,
+          "agility": 25,
           "vitality": 24,
           "magic": 3,
           "spirit": 9,
-          "luck": 9
+          "luck": 18
         },
         "equipment": {
-          "weaponAttack": 92
+          "weaponAttack": 92,
+          "precision": 6,
+          "evasion": 3
         }
       },
       "attack": "attack",
@@ -3400,14 +3452,16 @@
         "attributes": {
           "strength": 26,
           "dexterity": 26,
-          "agility": 38,
+          "agility": 34,
           "vitality": 11,
           "magic": 6,
           "spirit": 10,
-          "luck": 15
+          "luck": 17
         },
         "equipment": {
-          "weaponAttack": 101
+          "weaponAttack": 101,
+          "precision": 6,
+          "evasion": 3
         }
       },
       "attack": "claw",
@@ -3536,15 +3590,17 @@
         "maxMp": 70,
         "attributes": {
           "strength": 26,
-          "dexterity": 30,
+          "dexterity": 27,
           "agility": 30,
           "vitality": 14,
           "magic": 4,
           "spirit": 10,
-          "luck": 12
+          "luck": 16
         },
         "equipment": {
-          "weaponAttack": 100
+          "weaponAttack": 100,
+          "precision": 6,
+          "evasion": 3
         }
       },
       "attack": "bite",
@@ -3680,15 +3736,17 @@
         "maxMp": 120,
         "attributes": {
           "strength": 40,
-          "dexterity": 18,
-          "agility": 18,
+          "dexterity": 22,
+          "agility": 27,
           "vitality": 31,
           "magic": 3,
           "spirit": 13,
-          "luck": 9
+          "luck": 19
         },
         "equipment": {
-          "weaponAttack": 89
+          "weaponAttack": 89,
+          "precision": 7,
+          "evasion": 4
         }
       },
       "attack": "attack",
@@ -3822,10 +3880,12 @@
           "vitality": 13,
           "magic": 10,
           "spirit": 11,
-          "luck": 11
+          "luck": 22
         },
         "equipment": {
-          "weaponAttack": 120
+          "weaponAttack": 120,
+          "precision": 8,
+          "evasion": 4
         }
       },
       "attack": "claw",
@@ -3950,16 +4010,18 @@
         "maxMp": 95,
         "attributes": {
           "strength": 52,
-          "dexterity": 18,
-          "agility": 18,
+          "dexterity": 23,
+          "agility": 29,
           "vitality": 27,
           "magic": 4,
           "spirit": 11,
-          "luck": 7
+          "luck": 21
         },
         "equipment": {
           "weaponAttack": 120,
-          "armorDefense": 20
+          "armorDefense": 20,
+          "precision": 8,
+          "evasion": 4
         }
       },
       "attack": "bite",
@@ -4081,14 +4143,16 @@
         "attributes": {
           "strength": 52,
           "dexterity": 32,
-          "agility": 32,
+          "agility": 33,
           "vitality": 18,
           "magic": 5,
           "spirit": 13,
-          "luck": 13
+          "luck": 23
         },
         "equipment": {
-          "weaponAttack": 143
+          "weaponAttack": 143,
+          "precision": 9,
+          "evasion": 4
         }
       },
       "attack": "claw",
@@ -4209,16 +4273,18 @@
         "maxMp": 145,
         "attributes": {
           "strength": 64,
-          "dexterity": 21,
-          "agility": 21,
+          "dexterity": 28,
+          "agility": 35,
           "vitality": 28,
           "magic": 4,
           "spirit": 13,
-          "luck": 9
+          "luck": 24
         },
         "equipment": {
           "weaponAttack": 136,
-          "armorDefense": 18
+          "armorDefense": 18,
+          "precision": 9,
+          "evasion": 5
         }
       },
       "attack": "bite",
@@ -4352,16 +4418,18 @@
         "maxMp": 140,
         "attributes": {
           "strength": 54,
-          "dexterity": 18,
-          "agility": 18,
+          "dexterity": 30,
+          "agility": 39,
           "vitality": 41,
           "magic": 8,
           "spirit": 20,
-          "luck": 8
+          "luck": 27
         },
         "equipment": {
           "weaponAttack": 159,
-          "armorDefense": 31
+          "armorDefense": 31,
+          "precision": 10,
+          "evasion": 5
         }
       },
       "attack": "claw",
@@ -4514,17 +4582,19 @@
         "maxMp": 235,
         "attributes": {
           "strength": 10,
-          "dexterity": 10,
-          "agility": 39,
+          "dexterity": 32,
+          "agility": 40,
           "vitality": 18,
           "magic": 58,
           "spirit": 37,
-          "luck": 16
+          "luck": 28
         },
         "equipment": {
           "weaponMagicAttack": 73,
           "weaponAttack": 200,
-          "armorMagicDefense": 31
+          "armorMagicDefense": 31,
+          "precision": 11,
+          "evasion": 5
         }
       },
       "attack": "buffet",
@@ -4666,12 +4736,14 @@
           "vitality": 30,
           "magic": 42,
           "spirit": 34,
-          "luck": 18
+          "luck": 28
         },
         "equipment": {
           "weaponMagicAttack": 206,
           "weaponAttack": 140,
-          "armorMagicDefense": 19
+          "armorMagicDefense": 19,
+          "precision": 11,
+          "evasion": 6
         }
       },
       "attack": "claw",
@@ -5099,16 +5171,18 @@
         "attributes": {
           "strength": 10,
           "dexterity": 40,
-          "agility": 40,
+          "agility": 49,
           "vitality": 26,
           "magic": 42,
           "spirit": 40,
-          "luck": 16
+          "luck": 33
         },
         "equipment": {
           "weaponMagicAttack": 177,
           "weaponAttack": 33,
-          "armorMagicDefense": 24
+          "armorMagicDefense": 24,
+          "precision": 13,
+          "evasion": 7
         }
       },
       "attack": "water-lash",
@@ -5262,16 +5336,18 @@
         "attributes": {
           "strength": 10,
           "dexterity": 40,
-          "agility": 40,
+          "agility": 49,
           "vitality": 26,
           "magic": 42,
           "spirit": 40,
-          "luck": 16
+          "luck": 33
         },
         "equipment": {
           "weaponMagicAttack": 177,
           "weaponAttack": 33,
-          "armorMagicDefense": 24
+          "armorMagicDefense": 24,
+          "precision": 13,
+          "evasion": 7
         }
       },
       "attack": "water-lash",

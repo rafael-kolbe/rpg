@@ -17,8 +17,8 @@
 //!
 //! use engine::{
 //!     ActionCategory, ActionDef, ActionId, Ai, AiAct, AiPhase, AiProfile, AiRule, Attributes, Battle,
-//!     BattleSetup, CombatantSetup, Condition, Effect, Encounter, Equipment, Opening, PartyControl,
-//!     Shape, Size, Stats, TargetPick, TargetRule,
+//!     BattleSetup, CombatantSetup, Condition, DefenseWeights, Effect, Encounter, Equipment, Opening,
+//!     PartyControl, Shape, Size, Stats, TargetPick, TargetRule,
 //! };
 //!
 //! let attack = ActionId::new("attack");
@@ -38,6 +38,7 @@
 //!             luck: 10,
 //!         },
 //!         equipment: Equipment::default(),
+//!         defense_weights: DefenseWeights::default(),
 //!     },
 //!     attack: attack.clone(),
 //!     actions: Vec::new(),
@@ -159,5 +160,8 @@ pub use setup::{
     Opening, SetupError,
 };
 pub use size::{Size, WeaponKind, WeaponSignature, size_percent};
-pub use stats::{Attributes, DEFAULT_WEAPON_ACCURACY, Equipment, MAX_HP, MAX_MP, Stats, from_item};
+pub use stats::{
+    ARMOR_FACTOR, Attributes, DefenseWeights, Equipment, MAX_ATTRIBUTE, MAX_HP, MAX_MP, Stats,
+    from_item,
+};
 pub use status::{Passive, StatusKind, StatusTimer, WELL_RESTED_TICKS};

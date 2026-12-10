@@ -736,6 +736,32 @@ pub struct ClassDef {
     /// kinds and weapon kinds.
     #[serde(default)]
     pub gear: ClassGear,
+    /// What a point of Vitality and of Spirit are worth to the class in
+    /// Defense and Magic Defense points (`PLAN.md`, Defesa).
+    pub defense: ClassDefense,
+}
+
+/// What a point of Vitality and of Spirit are worth in Defense and Magic
+/// Defense points (`1.5` a point).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClassDefense {
+    /// A point of Vitality.
+    pub vitality: Hundredths,
+    /// A point of Spirit.
+    pub spirit: Hundredths,
+}
+
+impl ClassDefense {
+    /// As the engine reads it.
+    #[must_use]
+    pub fn weights(self) -> engine::DefenseWeights {
+        let hundredths = |n: Hundredths| u16::try_from(n.hundredths()).unwrap_or(u16::MAX);
+        engine::DefenseWeights {
+            vitality: hundredths(self.vitality),
+            spirit: hundredths(self.spirit),
+        }
+    }
 }
 
 /// How a class's max HP or MP grows (`PLAN.md`, HP e MP):
@@ -764,6 +790,12 @@ impl Hundredths {
     #[must_use]
     pub fn value(self) -> f64 {
         f64::from(self.0) / 100.0
+    }
+
+    /// The number in hundredths (`1.5` is 150).
+    #[must_use]
+    pub fn hundredths(self) -> u32 {
+        self.0
     }
 }
 
@@ -1152,8 +1184,12 @@ pub struct GearBonus {
     pub mp_percent: u8,
     /// Critical damage, percent on top of the base.
     pub critical_damage: u8,
-    /// Points added to the weapon's hit chance.
+    /// Precision points.
     pub precision: u8,
+    /// Evasion points.
+    pub evasion: u8,
+    /// Perfect dodge points, 0.25% each (rare).
+    pub perfect_dodge: u8,
     /// What it does in battle (damage against a race, an action set off on
     /// a hit…), as the engine reads it.
     pub passives: Vec<engine::Passive>,
@@ -1170,7 +1206,8 @@ impl GearBonus {
     }
 
     /// Its numbers by name (`strength`… `luck`, `hpPercent`, `mpPercent`,
-    /// `criticalDamage`, `precision`), the non-zero ones; an attribute the
+    /// `criticalDamage`, `precision`, `evasion`, `perfectDodge`), the
+    /// non-zero ones; an attribute the
     /// piece takes away is negative.
     #[must_use]
     pub fn stats(&self) -> Vec<(&'static str, i32)> {
@@ -1186,6 +1223,8 @@ impl GearBonus {
             ("mpPercent", i32::from(self.mp_percent)),
             ("criticalDamage", i32::from(self.critical_damage)),
             ("precision", i32::from(self.precision)),
+            ("evasion", i32::from(self.evasion)),
+            ("perfectDodge", i32::from(self.perfect_dodge)),
         ]
         .into_iter()
         .filter(|&(_, value)| value != 0)
@@ -1240,10 +1279,6 @@ pub struct EquipmentDef {
     /// Weapon Magic Attack (M.Atk): spells and elemental basic attacks.
     #[serde(default)]
     pub magic_attack: u16,
-    /// Weapon hit chance in percent; [`engine::DEFAULT_WEAPON_ACCURACY`]
-    /// when absent.
-    #[serde(default)]
-    pub accuracy: Option<u8>,
     /// Extra critical chance (weapons).
     #[serde(default)]
     pub critical_chance: u8,
@@ -1253,7 +1288,7 @@ pub struct EquipmentDef {
     /// Armor magic defense.
     #[serde(default)]
     pub magic_defense: u16,
-    /// Armor evasion in percent.
+    /// Evasion points (light armor, bucklers).
     #[serde(default)]
     pub evasion: u8,
     /// What else it gives its wearer: attributes, max HP and MP, critical
@@ -1282,10 +1317,20 @@ pub struct EquipmentDef {
 impl EquipmentDef {
     /// Its numbers by name (`attack`, `magicAttack`, `defense`,
     /// `magicDefense`, `evasion`, `criticalChance`, `accuracy` and its
-    /// bonus's, negative when it takes away), the non-zero ones. A weapon always has an `accuracy`: the
-    /// default one when the content gives none.
+    /// bonus's, negative when it takes away), the non-zero ones. A weapon's
+    /// `accuracy` is its kind's base hit ([`engine::WeaponKind::accuracy`]);
+    /// the piece's own `evasion` and its bonus's are summed.
     #[must_use]
     pub fn stats(&self) -> BTreeMap<String, i32> {
+        let mut stats: BTreeMap<String, i32> = BTreeMap::new();
+        for (name, value) in self.own_stats().into_iter().chain(self.bonus.stats()) {
+            *stats.entry(name.to_owned()).or_default() += value;
+        }
+        stats
+    }
+
+    /// Its own numbers (not its bonus's), the non-zero ones.
+    fn own_stats(&self) -> Vec<(&'static str, i32)> {
         [
             ("attack", i32::from(self.attack)),
             ("magicAttack", i32::from(self.magic_attack)),
@@ -1295,17 +1340,11 @@ impl EquipmentDef {
             ("criticalChance", i32::from(self.critical_chance)),
             (
                 "accuracy",
-                i32::from(self.accuracy.unwrap_or(if self.weapon.is_some() {
-                    engine::DEFAULT_WEAPON_ACCURACY
-                } else {
-                    0
-                })),
+                self.weapon.map_or(0, |kind| i32::from(kind.accuracy())),
             ),
         ]
         .into_iter()
         .filter(|&(_, value)| value != 0)
-        .chain(self.bonus.stats())
-        .map(|(name, value)| (name.to_owned(), value))
         .collect()
     }
 }
@@ -1316,13 +1355,12 @@ mod tests {
     use crate::test_world::world;
 
     #[test]
-    fn a_weapon_without_its_own_accuracy_reports_the_default_one() {
+    fn a_weapon_reports_its_kind_s_base_hit() {
         let world = world();
         let sword = &world.map.equipment[&EquipmentId::new("sword")];
-        assert_eq!(sword.accuracy, None);
         assert_eq!(
             sword.stats().get("accuracy"),
-            Some(&i32::from(engine::DEFAULT_WEAPON_ACCURACY))
+            sword.weapon.map(|kind| i32::from(kind.accuracy())).as_ref()
         );
         let armor = super::EquipmentDef {
             slot: Slot::Chest,

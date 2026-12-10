@@ -694,8 +694,8 @@ mod tests {
         };
 
         let mut plain = battle();
-        let magic_defense = u32::from(plain.defense_of(WOLF, false, 0));
-        let softened = 200 * 100 / (100 + magic_defense);
+        let magic_defense = plain.defense_of(WOLF, false, 0);
+        let softened = u32::try_from(crate::damage::soften(200, magic_defense)).unwrap();
         assert!(softened < 200);
         assert_eq!(pulse(&mut plain).0, softened);
 

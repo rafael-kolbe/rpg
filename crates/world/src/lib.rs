@@ -97,7 +97,8 @@ impl World {
 
     /// Battle stats of a hero in its current level and gear; `None` when
     /// the content does not know the hero or its class. Its passives add
-    /// what they add for good: max HP and MP, a weapon mastery.
+    /// what they add for good: max HP and MP, a weapon mastery's
+    /// Precision; the gear's Precision, Evasion and perfect dodge points.
     #[must_use]
     pub fn hero_stats(&self, hero: &HeroState) -> Option<Stats> {
         let class = self
@@ -115,10 +116,11 @@ impl World {
             gear.critical_damage = gear
                 .critical_damage
                 .saturating_add(u16::from(extra.critical_damage) * 100);
-            gear.weapon_accuracy = gear
-                .weapon_accuracy
-                .saturating_add(extra.precision)
-                .min(100);
+            gear.precision = gear.precision.saturating_add(u16::from(extra.precision));
+            gear.evasion = gear.evasion.saturating_add(u16::from(extra.evasion));
+            gear.perfect_dodge = gear
+                .perfect_dodge
+                .saturating_add(u16::from(extra.perfect_dodge));
         }
         for (effect, numbers) in self.passives_of(hero) {
             let n = |name: &str| numbers.get(name).copied().unwrap_or(0);
@@ -134,16 +136,14 @@ impl World {
                     gear.damage_percent = gear
                         .damage_percent
                         .saturating_add(u8::try_from(n("percent")).unwrap_or(u8::MAX));
-                    gear.weapon_accuracy = gear
-                        .weapon_accuracy
-                        .saturating_add(u8::try_from(n("accuracy")).unwrap_or(u8::MAX))
-                        .min(100);
+                    gear.precision = gear
+                        .precision
+                        .saturating_add(u16::try_from(n("accuracy")).unwrap_or(u16::MAX));
                 }
                 PassiveEffect::StatusChance { weapons } if weapons.contains(&gear.weapon) => {
-                    gear.weapon_accuracy = gear
-                        .weapon_accuracy
-                        .saturating_add(u8::try_from(n("accuracy")).unwrap_or(u8::MAX))
-                        .min(100);
+                    gear.precision = gear
+                        .precision
+                        .saturating_add(u16::try_from(n("accuracy")).unwrap_or(u16::MAX));
                 }
                 _ => {}
             }

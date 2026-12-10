@@ -18,14 +18,27 @@ pub(crate) const DISTRACTED_BP: u64 = 15_000;
 /// Halving: elemental resistance, Guard, Barrier, Magic Barrier.
 pub(crate) const HALF_BP: u64 = 5_000;
 
-/// What softens a blow: the share `Defense / (Defense + 100)` is taken off,
-/// each point worth a little less than the one before (30 takes 23%, 70
-/// takes 41%, 300 takes 75%), never all of it.
-pub(crate) const DEFENSE_HALF: u64 = 100;
+/// The most a Defense (or Magic Defense) takes off a blow, in basis points:
+/// 90%, reached at 800 points.
+pub(crate) const MAX_REDUCTION_BP: u64 = 9_000;
 
-/// `value` after `defense` took its share: `value × 100 / (100 + Defense)`.
+/// The share of a blow `defense` points take off, in basis points (`PLAN.md`,
+/// Defesa): 0.25% a point up to 100 (25%), 0.18% up to 200 (43%), 0.12% up
+/// to 300 (55%), then 0.07% a point, up to 90% at 800.
+pub(crate) fn reduction_bp(defense: u16) -> u64 {
+    let points = u64::from(defense);
+    let bp = match points {
+        0..=100 => 25 * points,
+        101..=200 => 2_500 + 18 * (points - 100),
+        201..=300 => 4_300 + 12 * (points - 200),
+        _ => 5_500 + 7 * (points - 300),
+    };
+    bp.min(MAX_REDUCTION_BP)
+}
+
+/// `value` after `defense` took its share ([`reduction_bp`]).
 pub(crate) fn soften(value: u64, defense: u16) -> u64 {
-    value * DEFENSE_HALF / (DEFENSE_HALF + u64::from(defense))
+    scale(value, FULL_BP - reduction_bp(defense))
 }
 
 /// A blow's damage before its modifiers: `Attack × (1 + Power / 10)`,
@@ -69,24 +82,40 @@ pub(crate) fn critical_chance(luck: u16, level: u8, target_level: u8, bonus: u8)
     clamp_to_u8(raw, 0, 100)
 }
 
-/// Lowest hit chance of a physical attack: never impossible.
-const MIN_HIT_PERCENT: u8 = 25;
+/// Hit chance, in basis points, when Precision and Evasion are even: 92%.
+const EVEN_HIT_BP: i64 = 9_200;
+/// What each point of Precision above the target's Evasion adds: 0.1%
+/// (sure at +80).
+const HIT_BP_PER_POINT: i64 = 10;
+/// What each point of Evasion above the striker's Precision takes: 0.4%
+/// (at the floor at −105).
+const MISS_BP_PER_POINT: i64 = 40;
+/// Lowest hit chance: Evasion never takes more than half.
+const MIN_HIT_BP: i64 = 5_000;
+/// Highest chance of a perfect dodge, in basis points: 25%.
+const MAX_PERFECT_DODGE_BP: u32 = 2_500;
 /// Lowest chance of a hostile status taking hold.
 const MIN_STATUS_PERCENT: u8 = 5;
 
-/// Physical hit chance in percent:
-/// `weapon accuracy + (attacker Dexterity − target Agility) / 4 − evasion`,
-/// clamped to 25..=100.
-pub(crate) fn hit_chance(
-    weapon_accuracy: u8,
-    attacker_dex: u16,
-    target_agility: u16,
-    evasion: u8,
-) -> u8 {
-    let raw = i32::from(weapon_accuracy)
-        + (i32::from(attacker_dex) - i32::from(target_agility)) / 4
-        - i32::from(evasion);
-    clamp_to_u8(raw, MIN_HIT_PERCENT, 100)
+/// Physical hit chance in basis points, from the striker's Precision
+/// against the target's Evasion (`PLAN.md`, Acerto): 92% when even, 0.1%
+/// more a point of Precision above (100% at +80), 0.4% less a point of
+/// Evasion above (50% at −105, the floor).
+pub(crate) fn hit_chance_bp(precision: u16, evasion: u16) -> u16 {
+    let gap = i64::from(precision) - i64::from(evasion);
+    let bp = if gap >= 0 {
+        EVEN_HIT_BP + HIT_BP_PER_POINT * gap
+    } else {
+        EVEN_HIT_BP + MISS_BP_PER_POINT * gap
+    };
+    u16::try_from(bp.clamp(MIN_HIT_BP, 10_000)).unwrap_or(10_000)
+}
+
+/// Chance of a perfect dodge in basis points: 0.04% a point of Luck and
+/// 0.25% a point of the gear's (`PLAN.md`, Esquiva perfeita), at most 25%.
+pub(crate) fn perfect_dodge_bp(luck: u16, gear: u16) -> u16 {
+    let bp = (4 * u32::from(luck) + 25 * u32::from(gear)).min(MAX_PERFECT_DODGE_BP);
+    u16::try_from(bp).unwrap_or(u16::MAX)
 }
 
 /// Chance of a hostile status taking hold, in percent:
@@ -145,11 +174,22 @@ mod tests {
         assert_eq!(after_defense(288, 0, 0), 288);
         // Heavy Strike (power 5): half as much again.
         assert_eq!(after_defense(288, 5, 0), 432);
-        // Defense 100 takes half; 300 three quarters.
-        assert_eq!(after_defense(288, 5, 100), 216);
-        assert_eq!(after_defense(288, 5, 300), 108);
-        // Never all of it.
-        assert_eq!(after_defense(288, 5, 511), 70);
+        // Defense 100 takes a quarter; 300 a little more than half.
+        assert_eq!(after_defense(288, 5, 100), 324);
+        assert_eq!(after_defense(288, 5, 300), 194);
+        // Never more than 90%.
+        assert_eq!(after_defense(288, 5, 800), 43);
+        assert_eq!(after_defense(288, 5, 2000), 43);
+    }
+
+    #[test]
+    fn each_band_of_defense_takes_less_a_point_than_the_one_before() {
+        assert_eq!(reduction_bp(0), 0);
+        assert_eq!(reduction_bp(100), 2_500);
+        assert_eq!(reduction_bp(200), 4_300);
+        assert_eq!(reduction_bp(300), 5_500);
+        assert_eq!(reduction_bp(800), 9_000);
+        assert_eq!(reduction_bp(u16::MAX), 9_000);
     }
 
     #[test]
@@ -172,15 +212,29 @@ mod tests {
     }
 
     #[test]
-    fn hit_chance_compares_dexterity_and_subtracts_evasion() {
-        assert_eq!(hit_chance(95, 50, 50, 0), 95);
-        assert_eq!(hit_chance(95, 50, 90, 5), 80);
+    fn even_precision_and_evasion_hit_92_percent_of_the_time() {
+        assert_eq!(hit_chance_bp(120, 120), 9_200);
     }
 
     #[test]
-    fn hit_chance_never_drops_below_25_or_exceeds_100() {
-        assert_eq!(hit_chance(100, 120, 40, 0), 100);
-        assert_eq!(hit_chance(80, 1, 255, 50), 25);
+    fn precision_above_evasion_reaches_a_sure_hit_at_80() {
+        assert_eq!(hit_chance_bp(140, 100), 9_600);
+        assert_eq!(hit_chance_bp(180, 100), 10_000);
+        assert_eq!(hit_chance_bp(300, 1), 10_000);
+    }
+
+    #[test]
+    fn evasion_above_precision_takes_at_most_half() {
+        assert_eq!(hit_chance_bp(100, 150), 7_200);
+        assert_eq!(hit_chance_bp(100, 205), 5_000);
+        assert_eq!(hit_chance_bp(1, 300), 5_000);
+    }
+
+    #[test]
+    fn a_perfect_dodge_comes_from_luck_and_rare_gear_up_to_a_quarter() {
+        assert_eq!(perfect_dodge_bp(300, 0), 1_200);
+        assert_eq!(perfect_dodge_bp(0, 100), 2_500);
+        assert_eq!(perfect_dodge_bp(255, 100), 2_500);
     }
 
     #[test]

@@ -1,6 +1,7 @@
 {
   "warrior": {
     "gear": {"armor": "metal", "shields": ["sturdy", "light"], "weapons": ["dagger", "sword", "greatsword", "spear", "axe", "mace"]},
+    "defense": {"vitality": 1.75, "spirit": 1.5},
     "hp": {"base": 264, "level": 10.25, "multiplier": 1.55},
     "mp": {"base": 10, "level": 0.91, "multiplier": 1},
     "curve": {"strength": 100, "dexterity": 75, "agility": 75, "vitality": 100, "magic": 40, "spirit": 50, "luck": 60},
@@ -42,6 +43,7 @@
   },
   "archer": {
     "gear": {"armor": "leather", "shields": ["light"], "weapons": ["bow", "crossbow", "blowpipe"]},
+    "defense": {"vitality": 1.5, "spirit": 1.5},
     "hp": {"base": 148, "level": 9.44, "multiplier": 1.26},
     "mp": {"base": 15, "level": 0.94, "multiplier": 1.1},
     "curve": {"strength": 75, "dexterity": 100, "agility": 100, "vitality": 50, "magic": 40, "spirit": 60, "luck": 75},
@@ -80,6 +82,7 @@
   },
   "paladin": {
     "gear": {"armor": "metal", "shields": ["heavy", "sturdy", "light"], "weapons": ["sword", "mace"]},
+    "defense": {"vitality": 2.0, "spirit": 1.75},
     "hp": {"base": 300, "level": 10.5, "multiplier": 1.7},
     "mp": {"base": 17, "level": 0.96, "multiplier": 1.13},
     "curve": {"strength": 40, "dexterity": 50, "agility": 60, "vitality": 100, "magic": 75, "spirit": 100, "luck": 75},
@@ -121,6 +124,7 @@
   },
   "mage": {
     "gear": {"armor": "fabric", "shields": [], "weapons": ["staff"]},
+    "defense": {"vitality": 1.5, "spirit": 2.0},
     "hp": {"base": 100, "level": 9.1, "multiplier": 1},
     "mp": {"base": 30, "level": 1.05, "multiplier": 1.4},
     "curve": {"strength": 40, "dexterity": 60, "agility": 75, "vitality": 50, "magic": 100, "spirit": 100, "luck": 75},

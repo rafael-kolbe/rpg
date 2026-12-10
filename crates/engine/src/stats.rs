@@ -4,19 +4,19 @@ use serde::{Deserialize, Serialize};
 
 /// Highest level a character can reach.
 pub(crate) const MAX_LEVEL: u8 = 99;
-/// Highest value of a primary attribute.
-pub(crate) const MAX_ATTRIBUTE: u16 = 255;
+/// Highest value of a primary attribute: a hero grows to 255 on its own,
+/// gear and skills carry it past that.
+pub const MAX_ATTRIBUTE: u16 = 999;
 /// Highest max HP. Heroes pass 9999 too (a tank may outlast a 9999 blow);
 /// only a single hit or heal is capped, at 9999.
 pub const MAX_HP: u32 = 999_999;
 /// Highest max MP: no cap of its own, only the number's.
 pub const MAX_MP: u16 = u16::MAX;
-/// Highest Defense / Magic Defense.
-pub(crate) const MAX_DEFENSE: u16 = 511;
-/// Weapon accuracy when the equipment does not say otherwise.
-pub const DEFAULT_WEAPON_ACCURACY: u8 = 95;
+/// What a point of the gear's Armor (or Resistance) is worth in Defense
+/// (or Magic Defense) points: the pieces' numbers stay small in the content.
+pub const ARMOR_FACTOR: u16 = 6;
 
-/// Primary attributes, each in `1..=255`.
+/// Primary attributes, each in `1..=999` (255 the most a hero grows to).
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -24,21 +24,22 @@ pub struct Attributes {
     /// Close-range power (the main attribute of a blow up close), and the
     /// strength of a critical hit.
     pub strength: u16,
-    /// Accuracy, and long-range power (the main attribute of a blow from
-    /// afar).
+    /// Precision (a point each), and long-range power (the main attribute
+    /// of a blow from afar).
     pub dexterity: u16,
-    /// ATB speed and evasion.
+    /// ATB speed and Evasion (a point each).
     pub agility: u16,
-    /// Physical toughness (half of it goes into Defense), max HP and the HP
-    /// items restore.
+    /// Physical toughness (Defense points, by the class's weight), max HP
+    /// and the HP items restore.
     pub vitality: u16,
     /// Magic Attack, healing power, the strength of an echo, and the second
     /// attribute of an elemental basic attack.
     pub magic: u16,
-    /// Magical toughness (half of it goes into Magic Defense), max MP and the
-    /// MP items restore.
+    /// Magical toughness (Magic Defense points, by the class's weight), max
+    /// MP and the MP items restore.
     pub spirit: u16,
-    /// Critical and echo chance, status resistance, stealing, Guard.
+    /// Critical and echo chance, status resistance, stealing, Guard, a
+    /// quarter point of Precision and of Evasion each, the perfect dodge.
     pub luck: u16,
 }
 
@@ -98,15 +99,16 @@ pub struct Equipment {
     /// ([`Stats::magic_attack`]) and to an elemental basic attack
     /// ([`Stats::elemental_attack`]).
     pub weapon_magic_attack: u16,
-    /// Base hit chance of physical attacks, in percent (`1..=100`; 95 by
-    /// default, light weapons higher, heavy ones lower).
-    pub weapon_accuracy: u8,
-    /// Chance subtracted from physical attacks aimed at the wearer, in
-    /// percent (`0..=100`; armor and shields).
-    pub evasion: u8,
-    /// Twice this joins half the Vitality to form Defense.
+    /// Precision points it adds (gear, a weapon mastery).
+    pub precision: u16,
+    /// Evasion points it adds (armor, shields).
+    pub evasion: u16,
+    /// Perfect dodge points it adds (rare gear): 0.25% each.
+    pub perfect_dodge: u16,
+    /// Armor: [`ARMOR_FACTOR`] Defense points each, beside the Vitality.
     pub armor_defense: u16,
-    /// Twice this joins half the Spirit to form Magic Defense.
+    /// Resistance: [`ARMOR_FACTOR`] Magic Defense points each, beside the
+    /// Spirit.
     pub armor_magic_defense: u16,
     /// Extra critical chance, in percentage points.
     pub critical_chance: u8,
@@ -135,8 +137,9 @@ impl Default for Equipment {
         Self {
             weapon_attack: 0,
             weapon_magic_attack: 0,
-            weapon_accuracy: DEFAULT_WEAPON_ACCURACY,
+            precision: 0,
             evasion: 0,
+            perfect_dodge: 0,
             armor_defense: 0,
             armor_magic_defense: 0,
             critical_chance: 0,
@@ -168,6 +171,31 @@ pub struct Stats {
     /// Equipped gear.
     #[serde(default)]
     pub equipment: Equipment,
+    /// What Vitality and Spirit are worth in Defense and Magic Defense
+    /// points (a hero's from its class).
+    #[serde(default)]
+    pub defense_weights: DefenseWeights,
+}
+
+/// What a point of Vitality and of Spirit are worth in Defense and Magic
+/// Defense points, in hundredths (`150` = 1.5 a point).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DefenseWeights {
+    /// A point of Vitality, in Defense points.
+    pub vitality: u16,
+    /// A point of Spirit, in Magic Defense points.
+    pub spirit: u16,
+}
+
+impl Default for DefenseWeights {
+    /// A monster's: 1.5 a point of each, a hero's middle weight.
+    fn default() -> Self {
+        Self {
+            vitality: 150,
+            spirit: 150,
+        }
+    }
 }
 
 /// How much each part weighs in an Attack, in hundredths (`PLAN.md`,
@@ -207,11 +235,13 @@ fn attack_of(weights: &Weights, main: u16, second: u16, level: u8, weapon: u16) 
         / 100
 }
 
-/// Half of a toughness attribute and twice the armor, at most 511.
-fn toughness(attribute: u16, armor: u16) -> u16 {
-    (attribute / 2)
-        .saturating_add(armor.saturating_mul(2))
-        .min(MAX_DEFENSE)
+/// Defense points: the toughness attribute at its `weight` (hundredths) and
+/// the armor at [`ARMOR_FACTOR`].
+fn toughness(attribute: u16, weight: u16, armor: u16) -> u16 {
+    let from_attribute = u32::from(attribute) * u32::from(weight) / 100;
+    u16::try_from(from_attribute)
+        .unwrap_or(u16::MAX)
+        .saturating_add(armor.saturating_mul(ARMOR_FACTOR))
 }
 
 impl Stats {
@@ -257,10 +287,56 @@ impl Stats {
         }
     }
 
-    /// Half the Vitality and twice the armor, at most 511.
+    /// Defense points: the Vitality at the class's weight and the Armor
+    /// ([`ARMOR_FACTOR`] each). What they take off a blow is a curve
+    /// (`PLAN.md`, Defesa).
     #[must_use]
     pub fn defense(&self) -> u16 {
-        toughness(self.attributes.vitality, self.equipment.armor_defense)
+        toughness(
+            self.attributes.vitality,
+            self.defense_weights.vitality,
+            self.equipment.armor_defense,
+        )
+    }
+
+    /// Precision: Dexterity, a quarter of Luck, the gear's and `extra`
+    /// (a buff), times the weapon's base hit.
+    #[must_use]
+    pub fn precision(&self, extra: u16) -> u16 {
+        let points = u32::from(self.attributes.dexterity)
+            + u32::from(self.attributes.luck) / 4
+            + u32::from(self.equipment.precision)
+            + u32::from(extra);
+        let accuracy = u32::from(self.equipment.weapon.accuracy());
+        u16::try_from(points * accuracy / 100).unwrap_or(u16::MAX)
+    }
+
+    /// Evasion: Agility, a quarter of Luck, the gear's and `extra` (a buff).
+    #[must_use]
+    pub fn evasion(&self, extra: u16) -> u16 {
+        (self.attributes.agility)
+            .saturating_add(self.attributes.luck / 4)
+            .saturating_add(self.equipment.evasion)
+            .saturating_add(extra)
+    }
+
+    /// Chance of a perfect dodge, in basis points: Luck and the gear's.
+    #[must_use]
+    pub fn perfect_dodge_bp(&self) -> u16 {
+        crate::damage::perfect_dodge_bp(self.attributes.luck, self.equipment.perfect_dodge)
+    }
+
+    /// The share of a blow its Defense takes off, in basis points (the
+    /// gear and the attributes; buffs and passives in battle add to it).
+    #[must_use]
+    pub fn defense_cut_bp(&self) -> u16 {
+        u16::try_from(crate::damage::reduction_bp(self.defense())).unwrap_or(u16::MAX)
+    }
+
+    /// The share of a spell its Magic Defense takes off, in basis points.
+    #[must_use]
+    pub fn magic_defense_cut_bp(&self) -> u16 {
+        u16::try_from(crate::damage::reduction_bp(self.magic_defense())).unwrap_or(u16::MAX)
     }
 
     /// The Attack of a spell: Magic, Spirit, the level and the weapon's
@@ -276,10 +352,15 @@ impl Stats {
         )
     }
 
-    /// Half the Spirit and twice the armor's, at most 511.
+    /// Magic Defense points: the Spirit at the class's weight and the
+    /// Resistance ([`ARMOR_FACTOR`] each).
     #[must_use]
     pub fn magic_defense(&self) -> u16 {
-        toughness(self.attributes.spirit, self.equipment.armor_magic_defense)
+        toughness(
+            self.attributes.spirit,
+            self.defense_weights.spirit,
+            self.equipment.armor_magic_defense,
+        )
     }
 
     /// The first rule these stats break, if any.
@@ -305,14 +386,6 @@ impl Stats {
         if self.max_mp == 0 {
             return Some("maxMp must be at least 1".to_owned());
         }
-        let gear = &self.equipment;
-        if !(1..=100).contains(&gear.weapon_accuracy) {
-            let accuracy = gear.weapon_accuracy;
-            return Some(format!("weaponAccuracy must be 1..=100, got {accuracy}"));
-        }
-        if gear.evasion > 100 {
-            return Some(format!("evasion must be 0..=100, got {}", gear.evasion));
-        }
         attributes
             .iter()
             .find(|(_, value)| !(1..=MAX_ATTRIBUTE).contains(value))
@@ -333,15 +406,40 @@ mod tests {
     use crate::test_support::stats;
 
     #[test]
-    fn defense_is_half_the_toughness_and_twice_the_armor() {
+    fn defense_weighs_the_toughness_by_class_and_the_armor_six_times() {
         let mut s = stats(10, 50);
-        s.attributes.vitality = 21;
+        s.attributes.vitality = 20;
         s.attributes.spirit = 25;
         s.equipment.armor_defense = 8;
         s.equipment.armor_magic_defense = 5;
+        s.defense_weights = DefenseWeights {
+            vitality: 150,
+            spirit: 75,
+        };
 
-        assert_eq!(s.defense(), 10 + 16);
-        assert_eq!(s.magic_defense(), 12 + 10);
+        assert_eq!(s.defense(), 30 + 48);
+        assert_eq!(s.magic_defense(), 18 + 30);
+    }
+
+    #[test]
+    fn precision_takes_dexterity_a_quarter_of_luck_and_the_weapon_s_base_hit() {
+        let mut s = stats(10, 50);
+        s.attributes.dexterity = 280;
+        s.attributes.luck = 80;
+        s.equipment.weapon = crate::size::WeaponKind::Axe;
+        // (280 + 20) × 85%.
+        assert_eq!(s.precision(0), 255);
+        s.equipment.weapon = crate::size::WeaponKind::Dagger;
+        assert_eq!(s.precision(0), 330);
+    }
+
+    #[test]
+    fn evasion_takes_agility_a_quarter_of_luck_and_the_gear() {
+        let mut s = stats(10, 50);
+        s.attributes.agility = 200;
+        s.attributes.luck = 40;
+        s.equipment.evasion = 15;
+        assert_eq!(s.evasion(5), 230);
     }
 
     #[test]
@@ -386,20 +484,11 @@ mod tests {
     }
 
     #[test]
-    fn defense_never_reaches_immunity() {
-        let mut s = stats(10, 50);
-        s.attributes.vitality = 255;
-        s.equipment.armor_defense = 400;
-
-        assert_eq!(s.defense(), MAX_DEFENSE);
-    }
-
-    #[test]
     fn rejects_attributes_out_of_range() {
         let mut s = stats(10, 50);
         s.attributes.luck = 0;
 
-        assert_eq!(s.violation().unwrap(), "luck must be 1..=255, got 0");
+        assert_eq!(s.violation().unwrap(), "luck must be 1..=999, got 0");
     }
 
     #[test]

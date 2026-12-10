@@ -231,6 +231,10 @@ status: StatusKind, } | { "type": "missed",
 /**
  * Who was aimed at.
  */
+target: CombatantId, } | { "type": "dodged", 
+/**
+ * Who dodged it.
+ */
 target: CombatantId, } | { "type": "status_resisted", 
 /**
  * Who was aimed at.

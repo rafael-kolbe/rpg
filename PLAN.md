@@ -616,12 +616,12 @@ entram na Mastery Tree.
 | Atributo primário (1–255) | Alimenta |
 | --- | --- |
 | Strength | Attack corpo a corpo (×2,3) e à distância (×0,86); força do crítico |
-| Dexterity | Acerto; Attack à distância (×2,3: arco, besta, zarabatana, arremesso) e corpo a corpo (×0,86) |
-| Agility | Velocidade da ATB, esquiva |
+| Dexterity | Precisão (1 por ponto); Attack à distância (×2,3: arco, besta, zarabatana, arremesso) e corpo a corpo (×0,86) |
+| Agility | Velocidade da ATB, Esquiva (1 por ponto) |
 | Vitality | Defense = Vitality / 2 + armadura × 2; max HP; HP recebido de itens |
 | Magic | Magic Attack (×1,08); o secundário do ataque básico elemental (×0,86); força de cura e do eco; Veneno e Queimadura |
 | Spirit | Magic Defense = Spirit / 2 + armadura × 2; Magic Attack (×0,5); max MP; MP recebido de itens |
-| Luck | Chance de crítico e de eco, resistência a status |
+| Luck | Chance de crítico e de eco, resistência a status, Precisão e Esquiva (0,25 por ponto), esquiva perfeita (0,04% por ponto) |
 
 - **HP e MP** vêm da classe, do nível e do atributo (Vitality ou Spirit),
   ver "HP e MP por classe" abaixo. Não são pontos para distribuir. **Sem
@@ -736,8 +736,9 @@ Attack                = principal × 2,3 + secundário × 0,86 + Nível × 1,95 
 Attack elemental      = principal × 2,3 + Magic × 0,86 + Nível × 1,95 + M.Atk da arma × 2,6
                         (só o ataque básico com elemento: arma encantada, munição, chakra)
 Magic Attack          = Magic × 1,08 + Spirit × 0,5 + Nível × 1,2 + M.Atk da arma × 1,35
-dano     = Attack × (1 + Poder / 10) × 100 / (100 + Defesa)
+dano     = Attack × (1 + Poder / 10) × (1 − redução da Defesa)
          × variação 85%..115% × elemento × crítico
+         × (1 − cada proteção, aura, juramento, Arcane Barrier)
 final    = dano × 150% se o alvo está Distraído   (aplicado por último)
          → limitado a 9999
 ```
@@ -763,13 +764,31 @@ Veneno e a Queimadura não usam o Attack.
   Fire Bolt 10 = ×2; Raio 20 = ×3). Vale igual em qualquer nível. Ações que
   batiam menos que o Ataque básico (dardos, chuvas de flechas de vários
   golpes) ficam em 0: cada golpe vale um Ataque básico.
-- **Defesa** = metade da Vitality (Spirit, na mágica) + **armadura × 2**:
-  a armadura conta mais que o atributo, então equipamento faz diferença.
-- **Defesa** (Defense ou Magic Defense) tira **Defesa / (Defesa + 100)** do
-  golpe, com retorno decrescente: 10 tira 9%, 30 tira 23%, 50 tira 33%, 70
-  tira 41% (o Aldren de armadura de metal), 300 tira 75%; nunca tudo. Vai de
-  0 a 511 (teto de equipamento e status). A fórmula antiga, `(512 −
-  Defesa)/512`, mal mudava algo com os números do jogo (no máximo ~14%).
+- **Defesa** (pontos) = **Vitality × peso da classe + Armor × 6**; a
+  **Defesa Mágica** = **Spirit × peso + Resistance × 6**. Armor e
+  Resistance são a soma das peças (`defense` e `magicDefense`), e cada tipo
+  de armadura pende para um lado. Pesos (`classes.json`, `defense`):
+
+  | Classe | Vitality | Spirit |
+  | --- | --- | --- |
+  | Warrior | 1,75 | 1,5 |
+  | Archer | 1,5 | 1,5 |
+  | Paladin | 2,0 | 1,75 |
+  | Mage | 1,5 | 2,0 |
+  | Monstros | 1,5 | 1,5 |
+
+  Passivas e buffs (Pele de Ferro, Fortaleza, Grito Firme, Martírio) somam %
+  aos pontos; Break e Queimadura tiram.
+- **Redução da Defesa** (física e mágica, a mesma curva): **0,25% por
+  ponto até 100** (25%), **0,18% até 200** (43%), **0,12% até 300** (55%) e
+  **0,07% por ponto acima**, até o teto de **90% em 800**.
+- **Reduções multiplicam, nunca somam** (ADR 0066): depois da Defesa, cada
+  redução tira a sua parte do que sobrou — equipamento (proteção contra
+  raça, distância, elemento), habilidade (as mesmas vindas de passivas, a
+  Aura de Proteção), buff (Juramento Inquebrável, Arcane Barrier) e, no fim,
+  Guard e Barrier/Magic Barrier (50%). 800 de Defesa (10%) com Barrier =
+  **5%**; duas proteções de 50% deixam 25%. Nenhuma fonte sozinha passa de
+  90%, e todo golpe que acerta tira ao menos 1.
 - **Variação:** cada golpe sorteia entre **85% e 115%** do resultado da
   fórmula, então a faixa cresce com o dano (70 → 59~80; 700 → 595~805).
   Cura não varia.
@@ -795,17 +814,34 @@ Veneno e a Queimadura não usam o Attack.
   segundo golpe, acima deles, em amarelo, o **combo** cresce junto: "2x COMBO
   167", "3x COMBO 240"…
 - **Cura:** `Poder × 22 + (Nível + Magic) × 6`, sem defesa.
-- **Acerto (ataques físicos):**
-  `precisão da arma + (Dexterity do atacante − Agility do alvo) / 4 − esquiva do alvo`,
-  entre **25% e 100%**. Precisão padrão da arma: 95%; esquiva vem de armadura e
-  escudo. Alvo **Distraído ou dormindo não esquiva**. O crítico só é sorteado
+- **Precisão e Esquiva** (ADR 0067): **1 de Dexterity = 1 de Precisão**, **1
+  de Agility = 1 de Esquiva**, e **1 de Luck = 0,25 de cada**. Equipamento
+  (efeito `precision`/`evasion`; armaduras de couro e escudos leves dão
+  Esquiva), maestrias de arma (+4 a +20 de Precisão), Olho de Águia
+  (Precisão) e Passo Leve (Esquiva) somam pontos. A Precisão total é
+  multiplicada pelo **acerto base do tipo de arma** (tabela das armas: 85% a
+  110%). Cegueira corta metade da Precisão. Os monstros têm Precisão
+  natural de **0,4 × nível** (o que o herói tira das peças e maestrias) e
+  Esquiva natural de **0,2 × nível** (a Agility deles já segue a dos heróis,
+  que investem mais nela que em Dexterity), nos dados de cada um.
+- **Acerto (ataques físicos):** com d = Precisão − Esquiva do alvo:
+  **92%** com d = 0; **+0,1% por ponto** acima (100% em d = +80); **−0,4% por
+  ponto** abaixo, até o piso de **50%** (d = −105). Alvo **Distraído,
+  dormindo, atordoado ou congelado não esquiva**. O crítico só é sorteado
   depois do acerto; ataques em área sorteiam por alvo.
-- **Magias de dano, cura e itens sempre acertam.**
+- **Esquiva perfeita:** um segundo sorteio, só quando o golpe acertou, contra
+  golpes e **magias de dano** de inimigos: **Luck × 0,04%** (12% em 300) +
+  **1% a cada 4 pontos** de equipamento (`perfectDodge`, raríssimo), até
+  **25%**. Alvo que não pode se mover não esquiva. Na tela: "Esquiva
+  perfeita".
+- **Magias de dano só são evitadas pela esquiva perfeita; cura e itens sempre
+  acertam.**
 - **Status hostis:** `precisão do status − Luck do alvo / 4`, entre **5% e
   100%**. Imunidade é absoluta e separada. Status benéficos em aliados sempre
   funcionam.
 - **Na tela:**
   - **Miss**: ataque físico errou.
+  - **Esquiva perfeita**: o alvo desviou de um golpe ou magia que acertaria.
   - **Weak** / **Resist**: o elemento aumentou ou diminuiu o dano. Aparece depois do número.
   - **Immune**: dano anulado. Só o texto, sem número, na cor do elemento.
   - **Resist Veneno** / **Immune Veneno**: status que falhou pela Luck ou por imunidade.
@@ -1310,8 +1346,20 @@ máximo), só +efeito. Cada ponto **pesa**: uma passiva de percentual começa em
 **16% no nível 1** e sobe **+8% por nível** (16/24/32/40/48%: maestrias de
 arma, vigor, pele de ferro, contra-ataque, bloqueio…) ou **+12%** as de passo
 maior (16/28/40/52/64%: MP máximo, bônus de status, martírio, canalização…).
-As de elemento (bônus e proteção de elemento, resolução, caçador paciente)
-seguem em 3/6/9/12/15%. Elas também servem de **pré-requisito**.
+As de passo menor (bônus e proteção de elemento, devoção, resolução,
+caçador paciente) vão a 16/26/36/46/56%.
+
+**Técnicas e magias de buff** seguem a mesma regra no +efeito: o passo novo
+é **2 × o antigo + 4** e o ++efeito dobra o passo; o nível 1 começa em ao
+menos 16%. +5% vira **+14%/+28%** (Grito de Batalha, Selo Elemental, Golpe
+Demolidor, Mira Firme, Passo Leve, Marcar Presa, Dardo da Praga, Fortaleza,
+Arma Sagrada, Escudo Refletor, Redenção, Foco Arcano, as quatro Auras), +10%
+vira **+24%/+48%** (Lâmina Ressonante, Ignição) e +3% vira **+10%/+20%**
+(Estudar o Inimigo, Grito Firme). Ficam abaixo da regra, para não virar
+turno infinito, crítico garantido ou imortalidade: **Investida** (+12%/+24%,
+a barra recomeça a no máximo 66%), **Olho de Águia** (16%, +8%/+16%: até 40%
+de crítico e 40 de Precisão) e **Juramento Inquebrável** (16%, +8%/+16%: até
+40% menos dano). A Oração Serena não muda. Elas também servem de **pré-requisito**.
 
 **Pré-requisitos:** uma habilidade pode exigir várias, cada uma em nível 1, 2
 ou 3 (ex.: três habilidades no nível 2). Não é uma linha reta.
@@ -1613,18 +1661,18 @@ Attack próprio e uma **assinatura** que vale para quem a empunha
 sobre uma espada da mesma faixa e raridade. M.Atk: ~20% do Atk (a maça 50%;
 o cajado o inverso, Atk ~40% do M.Atk). Ver **Faixas de equipamento**.
 
-| Arma | Atk sobre a espada | Acerto | Assinatura |
+| Arma | Atk sobre a espada | Acerto base | Assinatura |
 | --- | --- | --- | --- |
-| Adaga | ×0,7 | 100% | +15% de crítico; +Agility (2 na loja da faixa 1, 3 nos comuns, mais nas raras); pode ir **nas duas mãos** |
+| Adaga | ×0,7 | 110% | +15% de crítico; +Agility (2 na loja da faixa 1, 3 nos comuns, mais nas raras); pode ir **nas duas mãos** |
 | Espada | ×1,0 | 100% | +5% de crítico; deixa usar escudo |
 | Espadão | ×1,35 | 90% | o maior Attack corpo a corpo; duas mãos |
 | Lança | ×1,2 | 100% | +10% de crítico (estocada) |
 | Machado | ×1,5 | 85% | +50% de dano no crítico |
 | Maça | ×1,15 | 95% | ignora 30% da Defense (esmaga armadura) |
-| Arco | ×1,05 | 100% | +5% de crítico |
+| Arco | ×1,05 | 105% | +5% de crítico |
 | Besta | ×1,25 | 90% | ignora 15% da Defense (virote perfurante) |
-| Zarabatana | ×0,6 | 100% | +15 pontos na chance dos status que o usuário causa |
-| Cajado | M.Atk ×1,0 | — | Magic Defense; M.Atk alto, Atk baixo (~40% do M.Atk) |
+| Zarabatana | ×0,6 | 105% | +15 pontos na chance dos status que o usuário causa |
+| Cajado | M.Atk ×1,0 | 95% | Magic Defense; M.Atk alto, Atk baixo (~40% do M.Atk) |
 
 **Duas adagas:** com uma adaga na mão direita, outra pode ir na esquerda
 (no lugar do escudo). A segunda soma **metade do Atk e do M.Atk** dela; a Agility das
@@ -1726,7 +1774,7 @@ pés** (armadura), **capa** e **acessório**.
     Carvalho, Linho, Couro cru, na 1; Aço, Composto, Laqueado, Cristal,
     Seda, Tachas, na 15).
   - **Dois comuns** (Common, só drop): ×1,3 da loja; o segundo troca um
-    pouco de Atk por +4% de crítico (ou +5 de acerto, nas armas que erram).
+    pouco de Atk por +4% de crítico (ou +12 de Precisão, nas armas que erram).
     Faixa 1: Bronze/Freixo/Bambu/Algodão/Couro e Ferro/Teixo/Osso/Lã/Couro
     endurecido; faixa 15: Aço-negro/Pau-ferro/Lua e Aço-estelar/Cerne/Estrela
     (com as versões rúnicas das armaduras).
@@ -1739,8 +1787,8 @@ pés** (armadura), **capa** e **acessório**.
     (20/35/25/20%); couro 70% da Defesa e 55% de Magic Defense, tecido 35% e
     100%; escudos Heavy, Sturdy e Light ~45%, 32% e 20% de um conjunto.
 - **Efeitos de equipamento** (`EquipmentDef.bonus`, `GearBonus`): atributos
-  (+2 a +6), HP e MP máx. %, dano crítico %, precisão (soma ao acerto da
-  arma) e **passivas** do motor (`engine::Passive`):
+  (+2 a +6), HP e MP máx. %, dano crítico %, pontos de Precisão, de Esquiva e
+  de esquiva perfeita, e **passivas** do motor (`engine::Passive`):
   - mais dano contra uma **raça**, um **tamanho** ou **chefes**;
   - menos dano de uma raça, ou de golpes **à distância**;
   - **lançar uma magia** ao atacar (2–6%) ou ao ser atingido (8%: uma cura
@@ -1771,11 +1819,12 @@ pés** (armadura), **capa** e **acessório**.
     Feras; o Malho-Lanterna, Pedras da Revivência de mortos-vivos). Conta o
     equipamento de toda a party.
   - Toda peça Rare ou Epic tem pelo menos um efeito além de números.
-- **Sets** (`content/world/sets.json`), a partir da faixa 15: peças
-  semi-raras (cada uma com +2 num atributo) que, **todas vestidas**, dão o
+- **Sets** (`content/world/sets.json`), a partir da faixa 15: peças **Epic**,
+  cada uma com um bônus próprio (+5 no atributo do set e um número do tema:
+  HP +3%, Precisão +4 ou MP +4%) e que, **todas vestidas**, dão ainda o
   bônus do set. Faixa 15: **Guarda-Carneiro** (metal: Vitality +8, HP +10%,
   −10% de dano de Feras), **Corredor-do-Vento** (couro: Agility +6,
-  precisão +5, −15% de dano à distância), **Sábio-das-Marés** (tecido: Magic
+  Precisão +10, −15% de dano à distância), **Sábio-das-Marés** (tecido: Magic
   +6, MP +15%, −10% de MP). As peças caem de monstros diferentes das
   Planícies e das Ravinas (~2%). A wiki e o menu mostram o set de cada peça.
 - **Capa e acessório:** no mínimo Rare; nunca à venda: caem de monstros (a

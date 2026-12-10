@@ -10,7 +10,7 @@ use crate::element::{Attunement, Element, ElementLevel};
 use crate::event::BattleEvent;
 use crate::ids::{ActionId, CombatantId, ItemId};
 use crate::setup::{BattleSetup, CombatantSetup, Encounter, Opening};
-use crate::stats::{Attributes, Equipment, Stats};
+use crate::stats::{Attributes, DefenseWeights, Equipment, Stats};
 use crate::status::StatusKind;
 
 /// Stats of `level`, with `agility` (the gauge speed) also as Dexterity.
@@ -28,14 +28,15 @@ pub(crate) fn stats(level: u8, agility: u16) -> Stats {
             spirit: 15,
             luck: 10,
         },
-        // Heavy armor (Defense 415, Magic Defense 265) keeps a blow near 20
-        // HP of the 300, so a test's fight lasts long enough to see what it
-        // is about.
+        // Heavy armor (Defense 666, Magic Defense 552: 81% and 73% off)
+        // keeps a blow near 20 HP of the 300, so a test's fight lasts long
+        // enough to see what it is about.
         equipment: Equipment {
-            armor_defense: 204,
-            armor_magic_defense: 129,
+            armor_defense: 108,
+            armor_magic_defense: 89,
             ..Equipment::default()
         },
+        defense_weights: DefenseWeights::default(),
     }
 }
 

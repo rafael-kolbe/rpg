@@ -13,7 +13,9 @@ use serde::{Deserialize, Serialize};
 use crate::action::{ActionCategory, ActionDef, Effect, TargetRule};
 use crate::battle::{Battle, CommandKind};
 use crate::combatant::{Combatant, Strike};
-use crate::damage::{MAX_DAMAGE, after_defense, hit_chance, scale, status_chance, with_variance};
+use crate::damage::{
+    MAX_DAMAGE, after_defense, hit_chance_bp, scale, status_chance, with_variance,
+};
 use crate::effects::{Delivery, ElementPart, Modifiers, elemental_part, finish};
 use crate::element::{Attunement, Element};
 use crate::ids::CombatantId;
@@ -139,7 +141,10 @@ fn preview_with(
             );
             let defense = known
                 .stats()
-                .map_or(0, |stats| stats.defense() * (100 - ignore) / 100);
+                .map_or(0, |stats| {
+                    u16::try_from(u32::from(stats.defense()) * u32::from(100 - ignore) / 100)
+                        .unwrap_or(u16::MAX)
+                });
             let strike = if def.category == ActionCategory::Attack
                 && (element.is_some() || user.attacks_with_an_element())
             {
@@ -154,12 +159,12 @@ fn preview_with(
             let can_evade =
                 !target.has_status(StatusKind::Sleep) && !target.has_status(StatusKind::Distracted);
             let hit_percent = known.stats().filter(|_| can_evade).map(|stats| {
-                hit_chance(
-                    user.stats.equipment.weapon_accuracy,
-                    user.stats.attributes.dexterity,
-                    stats.attributes.agility,
-                    stats.equipment.evasion,
-                )
+                let mut precision = user.stats.precision(user.potency(StatusKind::EagleEye));
+                if user.has_status(StatusKind::Blind) {
+                    precision /= 2;
+                }
+                let evasion = stats.evasion(target.potency(StatusKind::LightStep));
+                u8::try_from(hit_chance_bp(precision, evasion) / 100).unwrap_or(100)
             });
             Some(damage_preview(
                 raw,

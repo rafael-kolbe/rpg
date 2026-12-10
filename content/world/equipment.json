@@ -5,8 +5,7 @@
     "price": 520,
     "weapon": "bow",
     "attack": 55,
-    "magicAttack": 11,
-    "accuracy": 100
+    "magicAttack": 11
   },
   "ash-crossbow": {
     "slot": "right_hand",
@@ -14,8 +13,7 @@
     "price": 520,
     "weapon": "crossbow",
     "attack": 65,
-    "magicAttack": 13,
-    "accuracy": 90
+    "magicAttack": 13
   },
   "ash-staff": {
     "slot": "right_hand",
@@ -32,8 +30,7 @@
     "price": 520,
     "weapon": "blowpipe",
     "attack": 31,
-    "magicAttack": 6,
-    "accuracy": 100
+    "magicAttack": 6
   },
   "boar-spear": {
     "slot": "right_hand",
@@ -42,7 +39,6 @@
     "weapon": "spear",
     "attack": 77,
     "magicAttack": 15,
-    "accuracy": 100,
     "bonus": {
       "passives": [
         {
@@ -68,7 +64,6 @@
     "weapon": "blowpipe",
     "attack": 30,
     "magicAttack": 6,
-    "accuracy": 100,
     "criticalChance": 4
   },
   "bronze-axe": {
@@ -77,8 +72,7 @@
     "price": 520,
     "weapon": "axe",
     "attack": 78,
-    "magicAttack": 16,
-    "accuracy": 85
+    "magicAttack": 16
   },
   "bronze-dagger": {
     "slot": "right_hand",
@@ -87,7 +81,6 @@
     "weapon": "dagger",
     "attack": 36,
     "magicAttack": 7,
-    "accuracy": 100,
     "bonus": {
       "agility": 4
     }
@@ -98,8 +91,7 @@
     "price": 520,
     "weapon": "greatsword",
     "attack": 70,
-    "magicAttack": 14,
-    "accuracy": 90
+    "magicAttack": 14
   },
   "bronze-mace": {
     "slot": "right_hand",
@@ -115,8 +107,7 @@
     "price": 520,
     "weapon": "spear",
     "attack": 62,
-    "magicAttack": 12,
-    "accuracy": 100
+    "magicAttack": 12
   },
   "bronze-sword": {
     "slot": "right_hand",
@@ -124,8 +115,7 @@
     "price": 520,
     "weapon": "sword",
     "attack": 52,
-    "magicAttack": 10,
-    "accuracy": 100
+    "magicAttack": 10
   },
   "copper-axe": {
     "slot": "right_hand",
@@ -133,8 +123,7 @@
     "price": 80,
     "weapon": "axe",
     "attack": 60,
-    "magicAttack": 12,
-    "accuracy": 85
+    "magicAttack": 12
   },
   "copper-dagger": {
     "slot": "right_hand",
@@ -143,7 +132,6 @@
     "weapon": "dagger",
     "attack": 28,
     "magicAttack": 6,
-    "accuracy": 100,
     "bonus": {
       "agility": 2
     }
@@ -154,8 +142,7 @@
     "price": 80,
     "weapon": "greatsword",
     "attack": 54,
-    "magicAttack": 11,
-    "accuracy": 90
+    "magicAttack": 11
   },
   "copper-mace": {
     "slot": "right_hand",
@@ -171,8 +158,7 @@
     "price": 80,
     "weapon": "spear",
     "attack": 48,
-    "magicAttack": 10,
-    "accuracy": 100
+    "magicAttack": 10
   },
   "copper-sword": {
     "slot": "right_hand",
@@ -180,8 +166,7 @@
     "price": 80,
     "weapon": "sword",
     "attack": 40,
-    "magicAttack": 8,
-    "accuracy": 100
+    "magicAttack": 8
   },
   "dawnsteel-sword": {
     "slot": "right_hand",
@@ -190,7 +175,6 @@
     "weapon": "sword",
     "attack": 86,
     "magicAttack": 17,
-    "accuracy": 100,
     "bonus": {
       "passives": [
         {
@@ -214,7 +198,6 @@
     "weapon": "crossbow",
     "attack": 80,
     "magicAttack": 16,
-    "accuracy": 90,
     "bonus": {
       "passives": [
         {
@@ -238,7 +221,6 @@
     "weapon": "greatsword",
     "attack": 116,
     "magicAttack": 23,
-    "accuracy": 90,
     "bonus": {
       "passives": [
         {
@@ -262,7 +244,6 @@
     "weapon": "sword",
     "attack": 64,
     "magicAttack": 13,
-    "accuracy": 100,
     "bonus": {
       "passives": [
         {
@@ -286,7 +267,9 @@
     "weapon": "axe",
     "attack": 75,
     "magicAttack": 15,
-    "accuracy": 90
+    "bonus": {
+      "precision": 12
+    }
   },
   "iron-dagger": {
     "slot": "right_hand",
@@ -295,7 +278,6 @@
     "weapon": "dagger",
     "attack": 35,
     "magicAttack": 7,
-    "accuracy": 100,
     "criticalChance": 4,
     "bonus": {
       "agility": 6
@@ -308,7 +290,9 @@
     "weapon": "greatsword",
     "attack": 68,
     "magicAttack": 14,
-    "accuracy": 95
+    "bonus": {
+      "precision": 12
+    }
   },
   "iron-mace": {
     "slot": "right_hand",
@@ -326,7 +310,6 @@
     "weapon": "spear",
     "attack": 60,
     "magicAttack": 12,
-    "accuracy": 100,
     "criticalChance": 4
   },
   "iron-sword": {
@@ -336,7 +319,6 @@
     "weapon": "sword",
     "attack": 50,
     "magicAttack": 10,
-    "accuracy": 100,
     "criticalChance": 4
   },
   "ironjaw-crossbow": {
@@ -346,7 +328,6 @@
     "weapon": "crossbow",
     "attack": 108,
     "magicAttack": 22,
-    "accuracy": 90,
     "bonus": {
       "passives": [
         {
@@ -387,8 +368,7 @@
     "price": 80,
     "weapon": "crossbow",
     "attack": 50,
-    "magicAttack": 10,
-    "accuracy": 90
+    "magicAttack": 10
   },
   "marsh-blowpipe": {
     "slot": "right_hand",
@@ -397,7 +377,6 @@
     "weapon": "blowpipe",
     "attack": 38,
     "magicAttack": 8,
-    "accuracy": 100,
     "bonus": {
       "passives": [
         {
@@ -421,7 +400,6 @@
     "weapon": "dagger",
     "attack": 60,
     "magicAttack": 12,
-    "accuracy": 100,
     "bonus": {
       "luck": 4,
       "criticalDamage": 20,
@@ -456,7 +434,6 @@
     "weapon": "dagger",
     "attack": 45,
     "magicAttack": 9,
-    "accuracy": 100,
     "bonus": {
       "passives": [
         {
@@ -481,7 +458,6 @@
     "weapon": "axe",
     "attack": 129,
     "magicAttack": 26,
-    "accuracy": 85,
     "bonus": {
       "criticalDamage": 15,
       "passives": [
@@ -509,8 +485,7 @@
     "price": 80,
     "weapon": "blowpipe",
     "attack": 24,
-    "magicAttack": 5,
-    "accuracy": 100
+    "magicAttack": 5
   },
   "reedwind-spear": {
     "slot": "right_hand",
@@ -519,7 +494,6 @@
     "weapon": "spear",
     "attack": 103,
     "magicAttack": 21,
-    "accuracy": 100,
     "bonus": {
       "agility": 3,
       "passives": [
@@ -567,7 +541,6 @@
     "weapon": "bow",
     "attack": 67,
     "magicAttack": 13,
-    "accuracy": 100,
     "bonus": {
       "passives": [
         {
@@ -616,7 +589,6 @@
     "weapon": "bow",
     "attack": 90,
     "magicAttack": 18,
-    "accuracy": 100,
     "bonus": {
       "criticalDamage": 20,
       "passives": [
@@ -636,7 +608,6 @@
     "weapon": "greatsword",
     "attack": 86,
     "magicAttack": 17,
-    "accuracy": 90,
     "bonus": {
       "passives": [
         {
@@ -684,7 +655,6 @@
     "weapon": "blowpipe",
     "attack": 52,
     "magicAttack": 10,
-    "accuracy": 100,
     "bonus": {
       "luck": 5,
       "passives": [
@@ -702,8 +672,7 @@
     "price": 80,
     "weapon": "bow",
     "attack": 42,
-    "magicAttack": 8,
-    "accuracy": 100
+    "magicAttack": 8
   },
   "woodsman-axe": {
     "slot": "right_hand",
@@ -712,7 +681,6 @@
     "weapon": "axe",
     "attack": 96,
     "magicAttack": 19,
-    "accuracy": 85,
     "bonus": {
       "passives": [
         {
@@ -738,7 +706,6 @@
     "weapon": "bow",
     "attack": 52,
     "magicAttack": 10,
-    "accuracy": 100,
     "criticalChance": 4
   },
   "yew-crossbow": {
@@ -748,7 +715,9 @@
     "weapon": "crossbow",
     "attack": 62,
     "magicAttack": 12,
-    "accuracy": 95
+    "bonus": {
+      "precision": 12
+    }
   },
   "yew-staff": {
     "slot": "right_hand",
@@ -791,7 +760,7 @@
     "shield": "light",
     "defense": 3,
     "magicDefense": 2,
-    "evasion": 2
+    "evasion": 10
   },
   "iron-round-shield": {
     "slot": "left_hand",
@@ -816,7 +785,7 @@
     "shield": "light",
     "defense": 3,
     "magicDefense": 2,
-    "evasion": 1
+    "evasion": 5
   },
   "oathbound-shield": {
     "slot": "left_hand",
@@ -847,7 +816,7 @@
     "shield": "light",
     "defense": 4,
     "magicDefense": 3,
-    "evasion": 2,
+    "evasion": 10,
     "bonus": {
       "passives": [
         {
@@ -870,7 +839,7 @@
     "shield": "light",
     "defense": 2,
     "magicDefense": 2,
-    "evasion": 1
+    "evasion": 5
   },
   "wooden-round-shield": {
     "slot": "left_hand",
@@ -1025,7 +994,7 @@
     "armor": "leather",
     "defense": 4,
     "magicDefense": 3,
-    "evasion": 1
+    "evasion": 5
   },
   "hearth-robe": {
     "slot": "chest",
@@ -1071,7 +1040,7 @@
     "armor": "leather",
     "defense": 4,
     "magicDefense": 3,
-    "evasion": 1
+    "evasion": 5
   },
   "linen-robe": {
     "slot": "chest",
@@ -1088,7 +1057,7 @@
     "armor": "leather",
     "defense": 3,
     "magicDefense": 4,
-    "evasion": 1
+    "evasion": 5
   },
   "runed-iron-cuirass": {
     "slot": "chest",
@@ -1113,7 +1082,7 @@
     "armor": "leather",
     "defense": 5,
     "magicDefense": 4,
-    "evasion": 1,
+    "evasion": 5,
     "bonus": {
       "passives": [
         {
@@ -1335,7 +1304,7 @@
     "price": 2020,
     "defense": 2,
     "magicDefense": 2,
-    "evasion": 1,
+    "evasion": 5,
     "rarity": "rare",
     "bonus": {
       "passives": [
@@ -1474,7 +1443,6 @@
     "weapon": "crossbow",
     "attack": 170,
     "magicAttack": 34,
-    "accuracy": 90,
     "bonus": {
       "passives": [
         {
@@ -1497,8 +1465,7 @@
     "price": 4010,
     "weapon": "bow",
     "attack": 89,
-    "magicAttack": 18,
-    "accuracy": 100
+    "magicAttack": 18
   },
   "composite-crossbow": {
     "slot": "right_hand",
@@ -1506,8 +1473,7 @@
     "price": 4010,
     "weapon": "crossbow",
     "attack": 106,
-    "magicAttack": 21,
-    "accuracy": 90
+    "magicAttack": 21
   },
   "crimsonwake-axe": {
     "slot": "right_hand",
@@ -1516,7 +1482,6 @@
     "weapon": "axe",
     "attack": 274,
     "magicAttack": 55,
-    "accuracy": 85,
     "bonus": {
       "passives": [
         {
@@ -1548,8 +1513,7 @@
     "price": 7990,
     "weapon": "axe",
     "attack": 166,
-    "magicAttack": 33,
-    "accuracy": 85
+    "magicAttack": 33
   },
   "darksteel-dagger": {
     "slot": "right_hand",
@@ -1558,7 +1522,6 @@
     "weapon": "dagger",
     "attack": 77,
     "magicAttack": 15,
-    "accuracy": 100,
     "bonus": {
       "agility": 10
     }
@@ -1569,8 +1532,7 @@
     "price": 7990,
     "weapon": "greatsword",
     "attack": 149,
-    "magicAttack": 30,
-    "accuracy": 90
+    "magicAttack": 30
   },
   "darksteel-mace": {
     "slot": "right_hand",
@@ -1586,8 +1548,7 @@
     "price": 7990,
     "weapon": "spear",
     "attack": 133,
-    "magicAttack": 27,
-    "accuracy": 100
+    "magicAttack": 27
   },
   "darksteel-sword": {
     "slot": "right_hand",
@@ -1595,8 +1556,7 @@
     "price": 7990,
     "weapon": "sword",
     "attack": 110,
-    "magicAttack": 22,
-    "accuracy": 100
+    "magicAttack": 22
   },
   "duskpetal": {
     "slot": "right_hand",
@@ -1605,7 +1565,6 @@
     "weapon": "dagger",
     "attack": 128,
     "magicAttack": 26,
-    "accuracy": 100,
     "bonus": {
       "criticalDamage": 25,
       "passives": [
@@ -1631,7 +1590,6 @@
     "weapon": "sword",
     "attack": 183,
     "magicAttack": 37,
-    "accuracy": 100,
     "element": "fire",
     "rarity": "epic",
     "bonus": {
@@ -1656,7 +1614,6 @@
     "weapon": "bow",
     "attack": 192,
     "magicAttack": 38,
-    "accuracy": 100,
     "element": "wind",
     "rarity": "epic",
     "bonus": {
@@ -1676,7 +1633,6 @@
     "weapon": "blowpipe",
     "attack": 64,
     "magicAttack": 13,
-    "accuracy": 100,
     "criticalChance": 4
   },
   "heartwood-bow": {
@@ -1686,7 +1642,6 @@
     "weapon": "bow",
     "attack": 112,
     "magicAttack": 22,
-    "accuracy": 100,
     "criticalChance": 4
   },
   "heartwood-crossbow": {
@@ -1696,7 +1651,9 @@
     "weapon": "crossbow",
     "attack": 133,
     "magicAttack": 27,
-    "accuracy": 95
+    "bonus": {
+      "precision": 12
+    }
   },
   "ironwood-blowpipe": {
     "slot": "right_hand",
@@ -1704,8 +1661,7 @@
     "price": 7990,
     "weapon": "blowpipe",
     "attack": 66,
-    "magicAttack": 13,
-    "accuracy": 100
+    "magicAttack": 13
   },
   "ironwood-bow": {
     "slot": "right_hand",
@@ -1713,8 +1669,7 @@
     "price": 7990,
     "weapon": "bow",
     "attack": 116,
-    "magicAttack": 23,
-    "accuracy": 100
+    "magicAttack": 23
   },
   "ironwood-crossbow": {
     "slot": "right_hand",
@@ -1722,8 +1677,7 @@
     "price": 7990,
     "weapon": "crossbow",
     "attack": 138,
-    "magicAttack": 28,
-    "accuracy": 90
+    "magicAttack": 28
   },
   "kingsfall": {
     "slot": "right_hand",
@@ -1732,7 +1686,6 @@
     "weapon": "greatsword",
     "attack": 247,
     "magicAttack": 49,
-    "accuracy": 90,
     "bonus": {
       "criticalDamage": 15,
       "passives": [
@@ -1755,8 +1708,7 @@
     "price": 4010,
     "weapon": "blowpipe",
     "attack": 51,
-    "magicAttack": 10,
-    "accuracy": 100
+    "magicAttack": 10
   },
   "lantern-maul": {
     "slot": "right_hand",
@@ -1790,7 +1742,6 @@
     "weapon": "blowpipe",
     "attack": 110,
     "magicAttack": 22,
-    "accuracy": 100,
     "bonus": {
       "luck": 6,
       "passives": [
@@ -1818,7 +1769,6 @@
     "weapon": "axe",
     "attack": 204,
     "magicAttack": 41,
-    "accuracy": 85,
     "bonus": {
       "passives": [
         {
@@ -1844,7 +1794,6 @@
     "weapon": "bow",
     "attack": 143,
     "magicAttack": 29,
-    "accuracy": 100,
     "bonus": {
       "passives": [
         {
@@ -1891,7 +1840,6 @@
     "weapon": "spear",
     "attack": 163,
     "magicAttack": 33,
-    "accuracy": 100,
     "bonus": {
       "passives": [
         {
@@ -1915,7 +1863,9 @@
     "weapon": "axe",
     "attack": 159,
     "magicAttack": 32,
-    "accuracy": 90
+    "bonus": {
+      "precision": 12
+    }
   },
   "starsteel-dagger": {
     "slot": "right_hand",
@@ -1924,7 +1874,6 @@
     "weapon": "dagger",
     "attack": 74,
     "magicAttack": 15,
-    "accuracy": 100,
     "criticalChance": 4,
     "bonus": {
       "agility": 13
@@ -1937,7 +1886,9 @@
     "weapon": "greatsword",
     "attack": 143,
     "magicAttack": 29,
-    "accuracy": 95
+    "bonus": {
+      "precision": 12
+    }
   },
   "starsteel-mace": {
     "slot": "right_hand",
@@ -1955,7 +1906,6 @@
     "weapon": "spear",
     "attack": 128,
     "magicAttack": 26,
-    "accuracy": 100,
     "criticalChance": 4
   },
   "starsteel-sword": {
@@ -1965,7 +1915,6 @@
     "weapon": "sword",
     "attack": 106,
     "magicAttack": 21,
-    "accuracy": 100,
     "criticalChance": 4
   },
   "starwood-staff": {
@@ -1984,8 +1933,7 @@
     "price": 4010,
     "weapon": "axe",
     "attack": 128,
-    "magicAttack": 26,
-    "accuracy": 85
+    "magicAttack": 26
   },
   "steel-dagger": {
     "slot": "right_hand",
@@ -1994,7 +1942,6 @@
     "weapon": "dagger",
     "attack": 59,
     "magicAttack": 12,
-    "accuracy": 100,
     "bonus": {
       "agility": 7
     }
@@ -2005,8 +1952,7 @@
     "price": 4010,
     "weapon": "greatsword",
     "attack": 115,
-    "magicAttack": 23,
-    "accuracy": 90
+    "magicAttack": 23
   },
   "steel-mace": {
     "slot": "right_hand",
@@ -2022,8 +1968,7 @@
     "price": 4010,
     "weapon": "spear",
     "attack": 102,
-    "magicAttack": 20,
-    "accuracy": 100
+    "magicAttack": 20
   },
   "steel-sword": {
     "slot": "right_hand",
@@ -2031,8 +1976,7 @@
     "price": 4010,
     "weapon": "sword",
     "attack": 85,
-    "magicAttack": 17,
-    "accuracy": 100
+    "magicAttack": 17
   },
   "stonesplitter": {
     "slot": "right_hand",
@@ -2041,7 +1985,6 @@
     "weapon": "greatsword",
     "attack": 184,
     "magicAttack": 37,
-    "accuracy": 90,
     "bonus": {
       "passives": [
         {
@@ -2064,7 +2007,6 @@
     "weapon": "spear",
     "attack": 219,
     "magicAttack": 44,
-    "accuracy": 100,
     "bonus": {
       "agility": 4,
       "passives": [
@@ -2084,7 +2026,6 @@
     "weapon": "crossbow",
     "attack": 228,
     "magicAttack": 46,
-    "accuracy": 90,
     "bonus": {
       "passives": [
         {
@@ -2132,7 +2073,6 @@
     "weapon": "dagger",
     "attack": 95,
     "magicAttack": 19,
-    "accuracy": 100,
     "bonus": {
       "passives": [
         {
@@ -2162,7 +2102,6 @@
     "weapon": "blowpipe",
     "attack": 82,
     "magicAttack": 16,
-    "accuracy": 100,
     "bonus": {
       "passives": [
         {
@@ -2185,7 +2124,6 @@
     "weapon": "sword",
     "attack": 136,
     "magicAttack": 27,
-    "accuracy": 100,
     "bonus": {
       "passives": [
         {
@@ -2230,7 +2168,7 @@
     "shield": "light",
     "defense": 7,
     "magicDefense": 5,
-    "evasion": 3
+    "evasion": 15
   },
   "darksteel-round-shield": {
     "slot": "left_hand",
@@ -2255,7 +2193,7 @@
     "shield": "light",
     "defense": 8,
     "magicDefense": 6,
-    "evasion": 3,
+    "evasion": 15,
     "bonus": {
       "passives": [
         {
@@ -2278,7 +2216,7 @@
     "shield": "light",
     "defense": 6,
     "magicDefense": 5,
-    "evasion": 3
+    "evasion": 15
   },
   "starsteel-round-shield": {
     "slot": "left_hand",
@@ -2303,7 +2241,7 @@
     "shield": "light",
     "defense": 5,
     "magicDefense": 4,
-    "evasion": 2
+    "evasion": 10
   },
   "steel-round-shield": {
     "slot": "left_hand",
@@ -2370,12 +2308,13 @@
   "ramguard-helm": {
     "slot": "head",
     "level": 15,
-    "rarity": "rare",
+    "rarity": "epic",
     "armor": "metal",
     "defense": 8,
     "magicDefense": 3,
     "bonus": {
-      "vitality": 2
+      "vitality": 5,
+      "hpPercent": 3
     },
     "price": 7920
   },
@@ -2494,25 +2433,27 @@
   "tidesage-hood": {
     "slot": "head",
     "level": 15,
-    "rarity": "rare",
+    "rarity": "epic",
     "armor": "fabric",
     "defense": 3,
     "magicDefense": 8,
     "bonus": {
-      "magic": 2
+      "magic": 5,
+      "mpPercent": 4
     },
     "price": 7920
   },
   "windrunner-cap": {
     "slot": "head",
     "level": 15,
-    "rarity": "rare",
+    "rarity": "epic",
     "armor": "leather",
     "defense": 6,
     "magicDefense": 5,
-    "evasion": 2,
+    "evasion": 10,
     "bonus": {
-      "agility": 2
+      "agility": 5,
+      "precision": 4
     },
     "price": 7920
   },
@@ -2531,7 +2472,7 @@
     "armor": "leather",
     "defense": 8,
     "magicDefense": 7,
-    "evasion": 2
+    "evasion": 10
   },
   "darksteel-cuirass": {
     "slot": "chest",
@@ -2552,12 +2493,13 @@
   "ramguard-plate": {
     "slot": "chest",
     "level": 15,
-    "rarity": "rare",
+    "rarity": "epic",
     "armor": "metal",
     "defense": 15,
     "magicDefense": 6,
     "bonus": {
-      "vitality": 2
+      "vitality": 5,
+      "hpPercent": 3
     },
     "price": 12360
   },
@@ -2568,7 +2510,7 @@
     "armor": "leather",
     "defense": 6,
     "magicDefense": 9,
-    "evasion": 2
+    "evasion": 10
   },
   "runed-darksteel-cuirass": {
     "slot": "chest",
@@ -2625,7 +2567,7 @@
     "armor": "leather",
     "defense": 5,
     "magicDefense": 7,
-    "evasion": 2
+    "evasion": 10
   },
   "runed-wyvern-jerkin": {
     "slot": "chest",
@@ -2634,7 +2576,7 @@
     "armor": "leather",
     "defense": 6,
     "magicDefense": 9,
-    "evasion": 3
+    "evasion": 15
   },
   "silk-robe": {
     "slot": "chest",
@@ -2675,30 +2617,32 @@
     "armor": "leather",
     "defense": 6,
     "magicDefense": 5,
-    "evasion": 2
+    "evasion": 10
   },
   "tidesage-robe": {
     "slot": "chest",
     "level": 15,
-    "rarity": "rare",
+    "rarity": "epic",
     "armor": "fabric",
     "defense": 5,
     "magicDefense": 15,
     "bonus": {
-      "magic": 2
+      "magic": 5,
+      "mpPercent": 4
     },
     "price": 12360
   },
   "windrunner-jerkin": {
     "slot": "chest",
     "level": 15,
-    "rarity": "rare",
+    "rarity": "epic",
     "armor": "leather",
     "defense": 10,
     "magicDefense": 8,
-    "evasion": 2,
+    "evasion": 10,
     "bonus": {
-      "agility": 2
+      "agility": 5,
+      "precision": 4
     },
     "price": 12360
   },
@@ -2709,7 +2653,7 @@
     "armor": "leather",
     "defense": 8,
     "magicDefense": 6,
-    "evasion": 3
+    "evasion": 15
   },
   "crocodile-leggings": {
     "slot": "legs",
@@ -2738,12 +2682,13 @@
   "ramguard-greaves": {
     "slot": "legs",
     "level": 15,
-    "rarity": "rare",
+    "rarity": "epic",
     "armor": "metal",
     "defense": 10,
     "magicDefense": 4,
     "bonus": {
-      "vitality": 2
+      "vitality": 5,
+      "hpPercent": 3
     },
     "price": 8840
   },
@@ -2862,25 +2807,27 @@
   "tidesage-trousers": {
     "slot": "legs",
     "level": 15,
-    "rarity": "rare",
+    "rarity": "epic",
     "armor": "fabric",
     "defense": 4,
     "magicDefense": 10,
     "bonus": {
-      "magic": 2
+      "magic": 5,
+      "mpPercent": 4
     },
     "price": 8840
   },
   "windrunner-leggings": {
     "slot": "legs",
     "level": 15,
-    "rarity": "rare",
+    "rarity": "epic",
     "armor": "leather",
     "defense": 7,
     "magicDefense": 6,
-    "evasion": 2,
+    "evasion": 10,
     "bonus": {
-      "agility": 2
+      "agility": 5,
+      "precision": 4
     },
     "price": 8840
   },
@@ -2919,12 +2866,13 @@
   "ramguard-boots": {
     "slot": "feet",
     "level": 15,
-    "rarity": "rare",
+    "rarity": "epic",
     "armor": "metal",
     "defense": 8,
     "magicDefense": 3,
     "bonus": {
-      "vitality": 2
+      "vitality": 5,
+      "hpPercent": 3
     },
     "price": 7040
   },
@@ -3043,25 +2991,27 @@
   "tidesage-shoes": {
     "slot": "feet",
     "level": 15,
-    "rarity": "rare",
+    "rarity": "epic",
     "armor": "fabric",
     "defense": 3,
     "magicDefense": 8,
     "bonus": {
-      "magic": 2
+      "magic": 5,
+      "mpPercent": 4
     },
     "price": 7040
   },
   "windrunner-boots": {
     "slot": "feet",
     "level": 15,
-    "rarity": "rare",
+    "rarity": "epic",
     "armor": "leather",
     "defense": 6,
     "magicDefense": 5,
-    "evasion": 2,
+    "evasion": 10,
     "bonus": {
-      "agility": 2
+      "agility": 5,
+      "precision": 4
     },
     "price": 7040
   },
@@ -3113,7 +3063,7 @@
     "price": 16980,
     "defense": 4,
     "magicDefense": 4,
-    "evasion": 4,
+    "evasion": 20,
     "rarity": "rare",
     "bonus": {
       "passives": [
@@ -3149,7 +3099,7 @@
     "level": 15,
     "rarity": "rare",
     "bonus": {
-      "precision": 5,
+      "precision": 10,
       "passives": [
         {
           "type": "damage_vs_race",

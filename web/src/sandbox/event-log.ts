@@ -54,6 +54,8 @@ export function describeEvent(
       return t('ui-log-regen', { target: name(event.target), amount: event.amount })
     case 'missed':
       return t('ui-log-miss', { target: name(event.target) })
+    case 'dodged':
+      return t('ui-log-dodge', { target: name(event.target) })
     case 'echoed':
       return t('ui-log-echoed', {
         actor: name(event.actor),

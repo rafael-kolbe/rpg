@@ -9,7 +9,8 @@ export type HeroStatsView = {
  */
 attack: number, 
 /**
- * Half the Vitality and twice the armor ([`engine::Stats::defense`]).
+ * Defense points: Vitality by the class's weight and the Armor
+ * ([`engine::Stats::defense`]).
  */
 defense: number, 
 /**
@@ -17,10 +18,30 @@ defense: number,
  */
 magicAttack: number, 
 /**
- * Half the Spirit and twice the armor
- * ([`engine::Stats::magic_defense`]).
+ * Magic Defense points: Spirit by the class's weight and the
+ * Resistance ([`engine::Stats::magic_defense`]).
  */
 magicDefense: number, 
+/**
+ * Share of a blow the Defense takes off, in basis points.
+ */
+defenseCutBp: number, 
+/**
+ * Share of a spell the Magic Defense takes off, in basis points.
+ */
+magicDefenseCutBp: number, 
+/**
+ * Precision with the weapon in hand ([`engine::Stats::precision`]).
+ */
+precision: number, 
+/**
+ * Evasion ([`engine::Stats::evasion`]).
+ */
+evasion: number, 
+/**
+ * Chance of a perfect dodge, in basis points.
+ */
+perfectDodgeBp: number, 
 /**
  * ATB speed, evasion.
  */
