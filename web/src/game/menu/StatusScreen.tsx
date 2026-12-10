@@ -124,15 +124,13 @@ export function StatusScreen({ party, hero, pieces, onSwitch, onBack }: Props) {
                 <dd>{effects.vsSize[index]}%</dd>
               </div>
             ))}
-          </dl>
-          {effects.accuracy !== null && (
-            <dl className="equip-compare">
-              <div>
+            {effects.accuracy !== null && (
+              <div className="equip-compare__plain">
                 <dt>{t('ui-wiki-stat-accuracy')}</dt>
                 <dd>{effects.accuracy}%</dd>
               </div>
-            </dl>
-          )}
+            )}
+          </dl>
           {anyBonus ? (
             <BonusList bonus={effects.bonus} />
           ) : (

@@ -685,6 +685,11 @@
   text-transform: capitalize;
 }
 
+/* Base hit shares the sizes' columns but keeps its own casing. */
+.equip-compare--sizes .equip-compare__plain dt {
+  text-transform: none;
+}
+
 /* A shop: Buy or Sell beside the money, the kinds of goods as tabs. */
 /* Three columns: the kinds of goods, the goods, what the one aimed at is. */
 .menu-screen--shop {
