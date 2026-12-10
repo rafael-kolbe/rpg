@@ -111,5 +111,6 @@
     {"a": "forgotten-altar", "b": "troll-pit"},
     {"a": "troll-pit", "b": "hoard", "when": {"requires": ["undercroft-troll-won"]}},
     {"a": "forgotten-altar", "b": "river-mouth"}
-  ]
+  ],
+  "elite": {"monster": "bile-ooze"}
 }

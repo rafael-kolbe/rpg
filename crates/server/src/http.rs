@@ -30,6 +30,8 @@ pub(crate) struct AppState {
     pub(crate) open_games: std::sync::Arc<crate::open_games::OpenGames>,
     /// The campaign world and the definitions battles need.
     pub(crate) world: std::sync::Arc<world::World>,
+    /// Rare foes that fell, for every player.
+    pub(crate) rares: std::sync::Arc<crate::rare_spawns::RareSpawns>,
     #[cfg(feature = "sandbox")]
     pub(crate) sandbox: std::sync::Arc<crate::sandbox::Sandbox>,
 }
@@ -234,6 +236,10 @@ pub(crate) mod tests {
             attempts: std::sync::Arc::default(),
             open_games: std::sync::Arc::default(),
             world: test_world(),
+            rares: std::sync::Arc::new(crate::rare_spawns::RareSpawns::new(
+                unreachable_database(),
+                test_world(),
+            )),
         }
     }
 
@@ -260,6 +266,10 @@ pub(crate) mod tests {
             attempts: std::sync::Arc::default(),
             open_games: std::sync::Arc::default(),
             world: test_world(),
+            rares: std::sync::Arc::new(crate::rare_spawns::RareSpawns::new(
+                unreachable_database(),
+                test_world(),
+            )),
             sandbox: std::sync::Arc::new(sandbox),
         }
     }

@@ -349,5 +349,6 @@
         {"weight": 1, "monsters": ["goblin", "goblin", "goblin"], "when": {"requires": ["lyra-met"]}}
       ]
     }
-  ]
+  ],
+  "elite": {"monster": "thornback-wolf", "when": {"requires": ["report-done"]}}
 }

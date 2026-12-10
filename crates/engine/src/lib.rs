@@ -51,7 +51,7 @@
 //!     status_immunities: Vec::new(),
 //!     size: Size::Medium,
 //!     race: None,
-//!     sturdy: false,
+//!     rank: engine::MonsterRank::Common,
 //!     ranged: false,
 //!     skills: BTreeMap::new(),
 //!     passives: Vec::new(),
@@ -157,7 +157,7 @@ pub use record::{BattleRecord, PlayerInput, RecordedInput, ReplayError};
 pub use rng::Rng;
 pub use setup::{
     BattleSetup, CombatantSetup, Encounter, EscapeOffer, FoeLine, LineTrigger, MAX_PER_SIDE,
-    Opening, SetupError,
+    MonsterRank, Opening, SetupError,
 };
 pub use size::{Size, WeaponKind, WeaponSignature, size_percent};
 pub use stats::{

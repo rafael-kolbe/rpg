@@ -31,7 +31,7 @@ change.
 | What an action would do as its user sees it (target preview, what identifying reveals) | `crates/engine/src/preview.rs` |
 | Attributes and derived stats (Attack and Magic Attack, Defense points by the class's weights, Precision, Evasion, perfect dodge) | `crates/engine/src/stats.rs` |
 | Action, effect, element, item definitions, menu order type | `crates/engine/src/action.rs` |
-| Battle setup and its validation | `crates/engine/src/setup.rs` |
+| Battle setup and its validation, monster categories (`MonsterRank`) | `crates/engine/src/setup.rs` |
 | Battle events | `crates/engine/src/event.rs` |
 | Deterministic RNG | `crates/engine/src/rng.rs` |
 | Battle record and replay (resume a battle where it was) | `crates/engine/src/record.rs` |
@@ -43,7 +43,7 @@ change.
 | Campaign bot (plays chapter 1, trains before bosses, raises its class build; balancing and the arc test) | `crates/sim/src/campaign.rs` |
 | The bot's gambit sets by fight (Common, Boss, Survival; `sim --gambits`) | `crates/sim/src/gambit_sets.rs` |
 | Campaign content types (regions, instances, nodes, trails, heroes (the skills a guest brings, gambits of their own), monsters, dialogues, shops, equipment and its slots and kinds, what a piece or set gives (`GearBonus`, its bounties, `SetDef`), a class's gear, loot, tools, quest items, missions and what each rank pays, sealed boxes, Guild ranks, story effects) | `crates/world/src/def.rs` |
-| A game in progress: commands, scenes, story effects, battles ordered (and escaped), rewards and drops (items, gear, loot, quest drops), equipping, buying and selling (every shop at the listed price), the inn (Well Rested), missions (kill, gather, collect; the Guild's board: drawn missions, proofs of the hunt, handing in), sealed boxes, the party's conversations on arrival and looking around (thoughts), the sky, auto saves and Game Over | `crates/world/src/game.rs` |
+| A game in progress: commands, scenes, story effects, battles ordered (and escaped), rewards and drops (items, gear, loot, quest drops), equipping, buying and selling (every shop at the listed price), the inn (Well Rested), missions (kill, gather, collect; the Guild's board: drawn missions, proofs of the hunt, handing in), sealed boxes, the party's conversations on arrival and looking around (thoughts), the sky, auto saves and Game Over, a map's Elite and its rare foes (met while the server says they are up) | `crates/world/src/game.rs` |
 | Levels, experience, hero stats and gear | `crates/world/src/progression.rs` |
 | Mastery Trees: skills, the five-level pattern, prerequisites, point costs and budget rules, a hero's Mastery (level, EXP, raises), a skill's own action from its chosen options | `crates/world/src/mastery.rs`; data in `content/world/trees.json`, texts in `locales/<locale>/skills.ftl`; what a hero fights with (own skills, passives) in `crates/world/src/lib.rs` |
 | What is saved: shared progress, per-mode save (the Guild's board, proofs, boxes), modes, checkpoints, content epoch | `crates/world/src/save.rs` |
@@ -63,6 +63,7 @@ change.
 | Username/password rules, password hashing, recovery keys, session tokens | `crates/server/src/accounts/credentials.rs` |
 | Account and session queries | `crates/server/src/accounts/store.rs` |
 | Game saves (progress, per-mode save) and each connection's background writer (`Saver`) | `crates/server/src/saves.rs` |
+| Rare foes' respawn (Minibosses, respawning Bosses): when each fallen one comes back, global, kept in `rare_spawns` | `crates/server/src/rare_spawns.rs` |
 | Wire protocol: `GET /api/game` | `crates/protocol/src/game.rs` |
 | Failed login/recovery rate limit | `crates/server/src/accounts/rate_limit.rs` |
 | One live game per account (a newer tab closes the older) | `crates/server/src/open_games.rs` |
@@ -259,7 +260,8 @@ Generic helpers live in **`crates/utils`** (Rust) and **`web/src/utils/`**
   `Encounter`), or `{"campaign": …}` with campaign heroes and monsters by id,
   so balance changes show at once. A campaign hero may bring a Mastery build
   (`mastery`, on top of its own start), gear and gambits, and the monsters
-  may be strengthened (`enemyPercent`, `enemyHpPercent`):
+  may be strengthened (`enemyPercent`, `enemyHpPercent`); `sandbox/elite-*.json` and
+  `sandbox/miniboss-*.json` tune each Elite and Miniboss against a party of its map's level:
   `sandbox/mastery-*.json` test every skill of the four classes this way (`mastery-new-skills-*` the newest, at level 5) with
   `make sim` (the setup screen builds plain heroes). A campaign scenario (and `/sandbox`) opens
   the setup screen: heroes and their levels, monsters, bag and opening;

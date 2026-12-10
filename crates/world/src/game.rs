@@ -2,7 +2,7 @@
 //! screen, the battles it asks the server to run, and what winning or
 //! losing them does.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use engine::{BattleRecord, BattleSetup, Effect, Encounter, ItemId, Opening, Outcome, Rarity, Rng};
@@ -27,6 +27,8 @@ const PARTY_AMBUSH_PERCENT: u8 = 20;
 pub const MAX_PARTY: usize = 4;
 /// Most enemies a trail throws at a party of up to this size.
 const BASE_ENEMIES: usize = 3;
+/// Chance that a place's Elite takes the place of one of a fight's group.
+const ELITE_PERCENT: u8 = 5;
 /// Most units of one item the bag holds.
 const MAX_STACK: u16 = 99;
 /// Missions on the Guild's board at a time.
@@ -436,6 +438,11 @@ pub struct Game {
     pub(crate) save: Save,
     pub(crate) scene: Scene,
     rng: Rng,
+    /// Rare foes that fell and are not back yet, for every player (the
+    /// server's word; when they come back is the server's alone).
+    gone_rares: BTreeSet<MonsterId>,
+    /// Rare foes this game felled, for the server to note.
+    fallen_rares: Vec<MonsterId>,
 }
 
 impl Game {
@@ -452,6 +459,8 @@ impl Game {
             save,
             scene: Scene::Map,
             rng,
+            gone_rares: BTreeSet::new(),
+            fallen_rares: Vec::new(),
         };
         game.come_back_from_lost_places();
         // Only the story's missions count up; the board's live on the board.
@@ -922,6 +931,18 @@ impl Game {
         }
     }
 
+    /// The rare foes that fell and are not back yet, for every player: they
+    /// cannot be met until the server says otherwise.
+    pub fn set_gone_rares(&mut self, gone: BTreeSet<MonsterId>) {
+        self.gone_rares = gone;
+    }
+
+    /// The rare foes this game felled since the last call: the server
+    /// draws when each comes back, on the first fall only.
+    pub fn take_fallen_rares(&mut self) -> Vec<MonsterId> {
+        std::mem::take(&mut self.fallen_rares)
+    }
+
     fn walk(&mut self, to: &NodeId) -> Result<Option<BattleOrder>, GameError> {
         self.require_map()?;
         let target = Position {
@@ -955,11 +976,17 @@ impl Game {
             .into_iter()
             .filter(|group| group.monsters.len() <= most && self.holds(&group.when))
             .collect();
+        if let Some(rare) = self.rare_met_here() {
+            let mut monsters = self.draw(&fitting).cloned().unwrap_or_default();
+            self.put_in(&mut monsters, rare);
+            return Ok(self.start_battle(monsters, None, Aftermath::default(), Opening::Normal));
+        }
         if !fitting.is_empty() && self.rng.chance_percent(chance) {
-            let Some(monsters) = self.draw(&fitting).cloned() else {
+            let Some(mut monsters) = self.draw(&fitting).cloned() else {
                 self.arrive();
                 return Ok(None);
             };
+            self.maybe_elite(&mut monsters);
             let opening = if self.rng.chance_percent(ENEMY_AMBUSH_PERCENT) {
                 Opening::EnemyAmbush
             } else {
@@ -973,7 +1000,8 @@ impl Game {
 
     /// A battle with one of the groups of the open trails touching the
     /// current node (only their own monsters: a boss fought here never comes
-    /// back), with the party's ambush chance.
+    /// back; the map's Elite may take one's place), with the party's ambush
+    /// chance.
     fn ambush_here(&mut self) -> Result<Option<BattleOrder>, GameError> {
         self.require_map()?;
         let here = &self.save.position;
@@ -990,15 +1018,77 @@ impl Game {
             .flat_map(|t| t.encounters.iter().cloned())
             .filter(|group| group.monsters.len() <= most && self.holds(&group.when))
             .collect();
-        let Some(monsters) = self.draw(&groups).cloned() else {
+        let Some(mut monsters) = self.draw(&groups).cloned() else {
             return Err(GameError::NoMonsters);
         };
+        self.maybe_elite(&mut monsters);
         let opening = if self.rng.chance_percent(PARTY_AMBUSH_PERCENT) {
             Opening::PartyAmbush
         } else {
             Opening::Normal
         };
         Ok(self.start_battle(monsters, None, Aftermath::default(), opening))
+    }
+
+    /// Turns one of a drawn group into the place's Elite, now and then
+    /// (`PLAN.md`, Categorias de monstro); never before the story lets the
+    /// Campaign meet it.
+    fn maybe_elite(&mut self, monsters: &mut Vec<MonsterId>) {
+        let Some(elite) = self
+            .world
+            .map
+            .instances
+            .get(&self.save.position.instance)
+            .and_then(|instance| instance.elite.clone())
+        else {
+            return;
+        };
+        let allowed = self.mode == GameMode::Multiplayer || self.holds(&elite.when);
+        if allowed && !monsters.is_empty() && self.rng.chance_percent(ELITE_PERCENT) {
+            self.put_in(monsters, elite.monster);
+        }
+    }
+
+    /// `foe` in the place of one of `monsters`, drawn at random (alone when
+    /// there are none).
+    fn put_in(&mut self, monsters: &mut Vec<MonsterId>, foe: MonsterId) {
+        if monsters.is_empty() {
+            monsters.push(foe);
+            return;
+        }
+        let len = u64::try_from(monsters.len()).unwrap_or(1);
+        let at = usize::try_from(self.rng.below(len)).unwrap_or(0);
+        monsters[at] = foe;
+    }
+
+    /// A rare foe of the node the party just reached, if one is up and its
+    /// chance comes.
+    fn rare_met_here(&mut self) -> Option<MonsterId> {
+        let here = self.save.position.clone();
+        let spawn = self
+            .world
+            .map
+            .instances
+            .get(&here.instance)?
+            .rares
+            .iter()
+            .find(|rare| {
+                rare.nodes.contains(&here.node) && !self.gone_rares.contains(&rare.monster)
+            })
+            .cloned()?;
+        self.rng
+            .chance_basis_points(spawn.chance.basis_points())
+            .then_some(spawn.monster)
+    }
+
+    /// Notes every rare foe among `fallen` as gone, for the server.
+    fn fell_rares(&mut self, fallen: &[MonsterId]) {
+        for monster in fallen {
+            if self.world.rare_spawn(monster).is_some() {
+                self.gone_rares.insert(monster.clone());
+                self.fallen_rares.push(monster.clone());
+            }
+        }
     }
 
     /// One of a trail's groups, by weight.
@@ -1179,9 +1269,10 @@ impl Game {
         if !self.save.quests.contains_key(&quest) {
             return Err(GameError::NothingHere);
         }
-        let Some(monsters) = self.draw(encounters).cloned() else {
+        let Some(mut monsters) = self.draw(encounters).cloned() else {
             return Err(GameError::NothingHere);
         };
+        self.maybe_elite(&mut monsters);
         let span = u64::from(yields.end().saturating_sub(*yields.start())) + 1;
         let amount = yields.start() + u16::try_from(self.rng.below(span)).unwrap_or(0);
         let after = Aftermath {
@@ -1920,6 +2011,8 @@ impl Game {
                 .any(|hero| hero.gear.values().any(|worn| worn == piece))
     }
 
+    /// Pays for the monsters the battle began with: one called in (a
+    /// summon, a raised body) leaves no experience and no loot.
     fn victory(&mut self, battle: SavedBattle, party: &[HeroAfter]) {
         let mut rewards = Rewards::default();
         let world = Arc::clone(&self.world);
@@ -1951,6 +2044,7 @@ impl Game {
         }
         self.save.kalds = self.save.kalds.saturating_add(rewards.kalds);
         self.count_kills(&battle.monsters, &mut rewards);
+        self.fell_rares(&battle.monsters);
         self.credit_proofs(&world, &mut rewards);
         if let Some((quest, amount)) = &battle.gathered {
             rewards.gathered.push((quest.clone(), *amount));
@@ -2267,6 +2361,106 @@ mod tests {
     use crate::test_world::{position, world};
     use crate::view::{Fog, NodeKindView, SceneView};
 
+    /// The test world with an Elite slime in the field (met once `flag` is
+    /// set) and a Miniboss slime at the road, met on every arrival.
+    fn game_with_rares(mode: GameMode) -> Game {
+        let mut world = (*world()).clone();
+        let slime = world.map.monsters[&MonsterId::new("slime")].clone();
+        for (id, rank) in [
+            ("elite-slime", engine::MonsterRank::Elite),
+            ("king-slime", engine::MonsterRank::Miniboss),
+        ] {
+            let mut def = slime.clone();
+            def.battle.name = format!("monster-{id}");
+            def.battle.rank = rank;
+            world.map.monsters.insert(MonsterId::new(id), def);
+        }
+        let Some(field) = world
+            .map
+            .instances
+            .get_mut(&crate::InstanceId::new("field"))
+        else {
+            panic!("the test world has a field");
+        };
+        field.elite = Some(crate::def::EliteDef {
+            monster: MonsterId::new("elite-slime"),
+            when: Condition {
+                requires: vec![Flag::new("report-done")],
+                ..Condition::default()
+            },
+        });
+        field.rares = vec![crate::def::RareSpawn {
+            monster: MonsterId::new("king-slime"),
+            nodes: vec![NodeId::new("road")],
+            chance: crate::def::Chance::try_from("100%".to_owned()).unwrap(),
+            respawn_hours: [2, 3],
+        }];
+        let world = Arc::new(world);
+        let save = Save::new(&world, 1);
+        Game::new(world, mode, Progress::default(), save)
+    }
+
+    fn elites_in(game: &mut Game, draws: usize) -> Vec<usize> {
+        (0..draws)
+            .map(|_| {
+                let mut group = vec![MonsterId::new("slime"); 3];
+                game.maybe_elite(&mut group);
+                group.iter().filter(|m| m.as_str() == "elite-slime").count()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn an_elite_takes_the_place_of_one_of_a_group_now_and_then() {
+        let mut game = game_with_rares(GameMode::Multiplayer);
+        let elites = elites_in(&mut game, 4_000);
+        assert!(elites.iter().all(|&n| n <= 1));
+        let met = elites.iter().sum::<usize>();
+        assert!((120..=280).contains(&met), "{met} elites in 4000 fights");
+    }
+
+    #[test]
+    fn the_campaign_meets_an_elite_only_once_the_story_allows() {
+        let mut game = game_with_rares(GameMode::Campaign);
+        assert_eq!(elites_in(&mut game, 1_000).iter().sum::<usize>(), 0);
+        game.progress.flags.insert(Flag::new("report-done"));
+        assert!(elites_in(&mut game, 1_000).iter().sum::<usize>() > 0);
+    }
+
+    #[test]
+    fn a_rare_foe_is_met_at_its_spot_while_it_is_up_and_its_fall_goes_to_the_server() {
+        let mut game = game_with_rares(GameMode::Campaign);
+        let Some(order) = walk(&mut game, "road") else {
+            panic!("the king slime waits at the road");
+        };
+        assert!(
+            order
+                .setup
+                .encounter
+                .enemies
+                .iter()
+                .any(|enemy| enemy.name == "monster-king-slime")
+        );
+        win(&mut game);
+        assert_eq!(game.take_fallen_rares(), vec![MonsterId::new("king-slime")]);
+        assert_eq!(game.take_fallen_rares(), Vec::<MonsterId>::new());
+
+        game.set_gone_rares(BTreeSet::from([MonsterId::new("king-slime")]));
+        // The trail back fights too: win it to walk on.
+        if walk(&mut game, "home").is_some() {
+            win(&mut game);
+        }
+        let again = walk(&mut game, "road");
+        assert!(again.is_none_or(|order| {
+            order
+                .setup
+                .encounter
+                .enemies
+                .iter()
+                .all(|enemy| enemy.name != "monster-king-slime")
+        }));
+    }
+
     fn new_game() -> Game {
         let world = world();
         let save = Save::new(&world, 1);
@@ -2534,8 +2728,8 @@ mod tests {
     }
 
     /// Sizes of the groups met walking back and forth from home.
-    fn group_sizes(game: &mut Game) -> std::collections::BTreeSet<usize> {
-        let mut sizes = std::collections::BTreeSet::new();
+    fn group_sizes(game: &mut Game) -> BTreeSet<usize> {
+        let mut sizes = BTreeSet::new();
         for _ in 0..80 {
             for node in ["road", "home"] {
                 if let Some(order) = walk(game, node) {
@@ -2899,7 +3093,7 @@ mod tests {
             GameMode::Multiplayer,
             Progress {
                 epoch: 0,
-                flags: std::collections::BTreeSet::new(),
+                flags: BTreeSet::new(),
                 explored: explored.into_iter().collect(),
                 ..Progress::default()
             },
@@ -3718,8 +3912,8 @@ mod tests {
             GameMode::Multiplayer,
             Progress {
                 epoch: 0,
-                flags: std::collections::BTreeSet::new(),
-                explored: std::collections::BTreeSet::from([position("field", "home")]),
+                flags: BTreeSet::new(),
+                explored: BTreeSet::from([position("field", "home")]),
                 ..Progress::default()
             },
             Save::new(&world, 1),

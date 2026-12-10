@@ -56,7 +56,7 @@ pub(crate) fn fighter(name: &str) -> CombatantSetup {
         status_immunities: Vec::new(),
         size: crate::size::Size::Medium,
         race: None,
-        sturdy: false,
+        rank: crate::setup::MonsterRank::Common,
         ranged: false,
         skills: BTreeMap::new(),
         passives: Vec::new(),

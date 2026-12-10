@@ -24,6 +24,12 @@ interface Props {
   onTarget: () => void
 }
 
+/** The kind of foe to mark over its level: a summon, or a rank above common. */
+function foeKind(combatant: CombatantState): string | null {
+  if (combatant.summoned) return 'summon'
+  return combatant.rank === 'common' ? null : combatant.rank
+}
+
 /**
  * One combatant: portrait, its level over it, name, HP, MP and ATB under it, its
  * coming action, statuses and floating numbers.
@@ -77,6 +83,11 @@ export function CombatantView({
       </span>
       <span className="combatant__level" data-testid="combatant-level">
         {t('ui-menu-level', { level: combatant.level })}
+        {foeKind(combatant) !== null && (
+          <span className={`combatant__rank combatant__rank--${foeKind(combatant)}`}>
+            {t(`ui-foe-${foeKind(combatant)}`)}
+          </span>
+        )}
       </span>
       <span className="combatant__name">{name}</span>
       <span className="combatant__vitals">

@@ -213,6 +213,9 @@ pub(crate) struct Connection {
     /// The game's battle moved on since it was last stored.
     battle_moved: bool,
     stored_at: Instant,
+    /// Rare foes that fell, for every player: what the game may meet, and
+    /// where its falls go. Set when a game opens.
+    rares: Option<Arc<crate::rare_spawns::RareSpawns>>,
 }
 
 impl Connection {
@@ -229,6 +232,7 @@ impl Connection {
             unsaved: false,
             battle_moved: false,
             stored_at: Instant::now(),
+            rares: None,
         }
     }
 
@@ -318,7 +322,8 @@ impl Connection {
         replies
     }
 
-    /// Hands a finished game battle back to the game.
+    /// Hands a finished game battle back to the game, and the rare foes it
+    /// felled to the server's respawn clock.
     fn settle(&mut self) -> Option<ServerMessage> {
         let session = self.session.as_ref()?;
         let outcome = session.battle.outcome()?;
@@ -336,6 +341,10 @@ impl Connection {
             session.battle.inventory(),
             &session.battle.fled_enemies(),
         );
+        let fallen = game.take_fallen_rares();
+        if let Some(rares) = &self.rares {
+            rares.fell(fallen);
+        }
         let view = game.view();
         self.session = None;
         self.unsaved = true;
@@ -402,7 +411,9 @@ impl Connection {
             return vec![error(ErrorCode::ModeLocked)];
         }
         let save = save.unwrap_or_else(|| Save::new(&state.world, getrandom::u64().unwrap_or(0)));
-        let game = Game::new(Arc::clone(&state.world), mode, progress, save);
+        let mut game = Game::new(Arc::clone(&state.world), mode, progress, save);
+        game.set_gone_rares(state.rares.gone());
+        self.rares = Some(Arc::clone(&state.rares));
         let view = game.view();
         // A battle the page left unfinished starts again where it was.
         let owed = game.battle_order();
@@ -425,6 +436,9 @@ impl Connection {
         let Some(game) = self.game.as_mut() else {
             return vec![error(ErrorCode::NoGame)];
         };
+        if let Some(rares) = &self.rares {
+            game.set_gone_rares(rares.gone());
+        }
         match game.act(command) {
             Err(game_error) => vec![ServerMessage::GameRejected { error: game_error }],
             Ok(order) => {

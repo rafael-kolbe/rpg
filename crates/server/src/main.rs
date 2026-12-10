@@ -14,6 +14,7 @@ mod config;
 mod healthcheck;
 mod http;
 mod open_games;
+mod rare_spawns;
 #[cfg(feature = "sandbox")]
 mod sandbox;
 mod saves;
@@ -58,20 +59,25 @@ async fn serve(config: Config) -> anyhow::Result<()> {
         );
         std::sync::Arc::new(sandbox)
     };
-    tokio::spawn(migrate(db.clone()));
-
     let content = content::Content::load(&config.content_dir)?;
     let world = content.load_world(&config.content_dir)?;
     let problems = world::validate::problems(&world);
     if !problems.is_empty() {
         bail!("invalid world content:\n{}", problems.join("\n"));
     }
+    let world = std::sync::Arc::new(world);
+    let rares = std::sync::Arc::new(rare_spawns::RareSpawns::new(
+        db.clone(),
+        std::sync::Arc::clone(&world),
+    ));
+    tokio::spawn(migrate(db.clone(), std::sync::Arc::clone(&rares)));
 
     let state = http::AppState {
         db,
         attempts: std::sync::Arc::default(),
         open_games: std::sync::Arc::default(),
-        world: std::sync::Arc::new(world),
+        world,
+        rares,
         #[cfg(feature = "sandbox")]
         sandbox,
     };
@@ -93,11 +99,20 @@ async fn serve(config: Config) -> anyhow::Result<()> {
 
 /// Applies `migrations/` once the database answers, retrying while it is
 /// down: the server keeps serving meanwhile (health reports the database).
-async fn migrate(db: sqlx::PgPool) {
+/// Then reads which rare foes are still gone.
+async fn migrate(db: sqlx::PgPool, rares: std::sync::Arc<rare_spawns::RareSpawns>) {
     loop {
-        match sqlx::migrate!("../../migrations").run(&db).await {
+        let applied = sqlx::migrate!("../../migrations").run(&db).await;
+        let applied = match applied {
+            Ok(()) => rares
+                .load()
+                .await
+                .map_err(sqlx::migrate::MigrateError::from),
+            Err(error) => Err(error),
+        };
+        match applied {
             Ok(()) => {
-                tracing::info!("database migrations applied");
+                tracing::info!("database migrations applied, rare foes read");
                 return;
             }
             Err(error) => {

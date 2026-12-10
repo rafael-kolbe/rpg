@@ -330,5 +330,9 @@
         {"weight": 1, "monsters": ["crag-ram", "cliff-vulture", "ravine-harpy"]}
       ]
     }
+  ],
+  "elite": {"monster": "stormcrest-harpy"},
+  "rares": [
+    {"monster": "old-granitebeak", "nodes": ["summit-path", "eyrie-rim", "east-ridge"], "chance": "1%", "respawnHours": [2, 3]}
   ]
 }

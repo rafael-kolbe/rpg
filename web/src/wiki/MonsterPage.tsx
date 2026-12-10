@@ -73,7 +73,21 @@ export function MonsterPage({ monster, wiki, whole }: Props) {
       t('ui-wiki-col-element'),
       <ElementBadge key="e" element={monster.element.kind} level={monster.element.level} />,
     ],
-    [t('ui-wiki-boss'), t(monster.boss ? 'ui-wiki-yes' : 'ui-wiki-no')],
+    [t('ui-wiki-col-category'), t(`ui-foe-${monster.category}`)],
+    ...(monster.rare === null
+      ? []
+      : [
+          [
+            t('ui-wiki-rare-spawn'),
+            t('ui-wiki-rare-spawn-text', {
+              place: t(`instance-${monster.rare.instance}`),
+              spots: monster.rare.spots.map((spot) => t(spot)).join(', '),
+              chance: basisPointsAsPercent(monster.rare.chance),
+              low: monster.rare.respawnHours[0],
+              high: monster.rare.respawnHours[1],
+            }),
+          ] as [string, ReactNode],
+        ]),
     [t('ui-wiki-col-xp'), monster.xp],
     [t('ui-wiki-col-kalds'), `${monster.kalds.low}–${monster.kalds.high}`],
     [t('ui-wiki-xp-per-hp'), xpPerHp],

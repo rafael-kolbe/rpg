@@ -56,7 +56,9 @@ export function MonsterList({ wiki, whole }: { wiki: Wiki; whole: boolean }) {
                 <a href={wikiHref(whole, 'monsters', m.id)}>
                   <MonsterName monster={m} />
                 </a>
-                {m.boss && <span className="wk-tag">{t('ui-wiki-boss')}</span>}
+                {m.category !== 'common' && (
+                  <span className="wk-tag">{t(`ui-foe-${m.category}`)}</span>
+                )}
               </>
             ),
           },

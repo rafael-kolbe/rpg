@@ -341,14 +341,31 @@ pub struct WikiMonster {
     pub kalds: KaldsRange,
     /// What it may drop: items and equipment, each rolled on its own.
     pub loot: Vec<WikiDrop>,
-    /// A boss: met in a boss fight.
-    pub boss: bool,
+    /// What kind of foe it is: common, Elite, Miniboss or Boss.
+    pub category: engine::MonsterRank,
+    /// Where it waits as a rare foe, if it is one.
+    pub rare: Option<WikiRare>,
     /// What kind of being it is.
     pub race: Option<engine::Race>,
     /// Its body size.
     pub size: engine::Size,
     /// Where it is met.
     pub found_in: Vec<InstanceId>,
+}
+
+/// Where a rare foe is met and when it comes back.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct WikiRare {
+    /// The place.
+    pub instance: InstanceId,
+    /// Fluent message ids of the spots' names.
+    pub spots: Vec<String>,
+    /// Its chance on each arrival, in hundredths of a percent.
+    pub chance: u16,
+    /// It comes back between these many hours after it falls.
+    pub respawn_hours: [u8; 2],
 }
 
 /// An action.
@@ -717,12 +734,29 @@ fn monster_entry(
     world: &World,
     id: &MonsterId,
     def: &world::def::MonsterDef,
-    found: &BTreeMap<MonsterId, (Vec<InstanceId>, bool)>,
+    found: &BTreeMap<MonsterId, Vec<InstanceId>>,
 ) -> WikiMonster {
     let setup = &def.battle;
     let attributes = &setup.stats.attributes;
     let gear = &setup.stats.equipment;
-    let (places, boss) = found.get(id).cloned().unwrap_or_default();
+    let places = found.get(id).cloned().unwrap_or_default();
+    let rare = world
+        .map
+        .instances
+        .iter()
+        .find_map(|(instance_id, instance)| {
+            let spawn = instance.rares.iter().find(|rare| &rare.monster == id)?;
+            Some(WikiRare {
+                instance: instance_id.clone(),
+                spots: spawn
+                    .nodes
+                    .iter()
+                    .filter_map(|node| instance.nodes.get(node)?.label.clone())
+                    .collect(),
+                chance: spawn.chance.basis_points(),
+                respawn_hours: spawn.respawn_hours,
+            })
+        });
     WikiMonster {
         id: id.clone(),
         name: setup.name.clone(),
@@ -770,7 +804,8 @@ fn monster_entry(
             high: def.kalds.1,
         },
         loot: loot_of(world, def),
-        boss,
+        category: setup.rank,
+        rare,
         found_in: places,
         race: setup.race,
         size: setup.size,

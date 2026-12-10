@@ -141,13 +141,17 @@ mod tests {
             .iter()
             .find(|m| m.id.as_str() == "silver-harpy")
             .unwrap();
-        assert!(harpy.boss);
+        assert_eq!(harpy.category, engine::MonsterRank::Boss);
         let goblin = wiki
             .monsters
             .iter()
             .find(|m| m.id.as_str() == "goblin")
             .unwrap();
-        assert!(!goblin.boss, "Grosk's escort is no boss");
+        assert_eq!(
+            goblin.category,
+            engine::MonsterRank::Common,
+            "Grosk's escort is no boss"
+        );
         assert_eq!(
             harpy.found_in,
             vec![world::InstanceId::new("burrowood-ravines")]

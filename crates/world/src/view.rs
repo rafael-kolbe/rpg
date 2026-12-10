@@ -963,7 +963,7 @@ impl Game {
         let found = world.places_of_monsters();
         let mut places: Vec<InstanceId> = Vec::new();
         for t in &targets {
-            for place in found.get(&t.monster).map_or(&[][..], |(p, _)| p.as_slice()) {
+            for place in found.get(&t.monster).map_or(&[][..], Vec::as_slice) {
                 if !places.contains(place) {
                     places.push(place.clone());
                 }

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO rare_spawns (monster, respawn_at) VALUES ($1, to_timestamp($2))\n         ON CONFLICT (monster) DO UPDATE SET respawn_at = EXCLUDED.respawn_at\n         WHERE rare_spawns.respawn_at <= now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f3ec0899e9bd13b745f3e90418c4eb092df2e584d941749cc2a7a6fa0c78c3b0"
+}

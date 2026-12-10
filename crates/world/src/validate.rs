@@ -470,6 +470,78 @@ impl Checker<'_> {
         }
     }
 
+    /// A trail's groups hold common foes only: an Elite or a rare one comes
+    /// by its own draw.
+    fn commons_only(&mut self, owner: &str, monsters: &[MonsterId]) {
+        for monster in monsters {
+            let rank = self.rank_of(monster);
+            if rank.is_some_and(|rank| !rank.is_common()) {
+                self.report(format!(
+                    "{owner}: `{monster}` is not common, yet a trail's group draws it"
+                ));
+            }
+        }
+    }
+
+    fn rank_of(&self, monster: &MonsterId) -> Option<engine::MonsterRank> {
+        self.world
+            .map
+            .monsters
+            .get(monster)
+            .map(|def| def.battle.rank)
+    }
+
+    /// The place's Elite is an Elite; a rare foe is a Miniboss in 2 or 3
+    /// spots or a Boss in one, never where the party rests, coming back
+    /// after a span of hours.
+    fn elite_and_rares(&mut self, owner: &str, instance: &crate::def::InstanceDef) {
+        if let Some(elite) = &instance.elite {
+            if self.rank_of(&elite.monster) != Some(engine::MonsterRank::Elite) {
+                self.report(format!(
+                    "{owner}: its elite `{}` is not an Elite",
+                    elite.monster
+                ));
+            }
+            self.condition(owner, &elite.when);
+        }
+        for rare in &instance.rares {
+            let spots = match self.rank_of(&rare.monster) {
+                Some(engine::MonsterRank::Miniboss) => 2..=3,
+                Some(engine::MonsterRank::Boss) => 1..=1,
+                _ => {
+                    self.report(format!(
+                        "{owner}: rare `{}` is neither a Miniboss nor a Boss",
+                        rare.monster
+                    ));
+                    continue;
+                }
+            };
+            if !spots.contains(&rare.nodes.len()) {
+                self.report(format!(
+                    "{owner}: rare `{}` needs {spots:?} spots",
+                    rare.monster
+                ));
+            }
+            let [low, high] = rare.respawn_hours;
+            if low == 0 || low > high {
+                self.report(format!(
+                    "{owner}: rare `{}` comes back after a bad span of hours",
+                    rare.monster
+                ));
+            }
+            for node in &rare.nodes {
+                match instance.nodes.get(node).map(|def| &def.kind) {
+                    None => self.report(format!("{owner}: rare at unknown node `{node}`")),
+                    Some(NodeKind::Temple | NodeKind::Inn { .. }) => self.report(format!(
+                        "{owner}: rare `{}` at `{node}`, a place to rest",
+                        rare.monster
+                    )),
+                    Some(_) => {}
+                }
+            }
+        }
+    }
+
     fn fight(&mut self, owner: &str, monsters: &[MonsterId]) {
         if monsters.is_empty() || monsters.len() > MAX_ENEMIES {
             self.report(format!("{owner}: a fight needs 1..={MAX_ENEMIES} monsters"));
@@ -741,6 +813,7 @@ impl Checker<'_> {
                 for group in &trail.encounters {
                     self.fight(&owner, &group.monsters);
                     self.condition(&owner, &group.when);
+                    self.commons_only(&owner, &group.monsters);
                 }
                 // A place to rest is safe: no fight on the way in, and none
                 // to ambush there.
@@ -758,6 +831,7 @@ impl Checker<'_> {
                     ));
                 }
             }
+            self.elite_and_rares(&owner, instance);
             if let Some(hub) = &instance.hub
                 && !instance.nodes.contains_key(hub)
             {

@@ -3,6 +3,7 @@ import type { ActionId } from "./ActionId";
 import type { Analysis } from "./Analysis";
 import type { AnnouncedIntent } from "./AnnouncedIntent";
 import type { CombatantId } from "./CombatantId";
+import type { MonsterRank } from "./MonsterRank";
 import type { Side } from "./Side";
 import type { StatusState } from "./StatusState";
 import type { TurnState } from "./TurnState";
@@ -67,6 +68,14 @@ fled: boolean,
  * Commands come from the player.
  */
 playerControlled: boolean, 
+/**
+ * What kind of foe it is (a hero is common).
+ */
+rank: MonsterRank, 
+/**
+ * Called into the battle by another: no experience, no loot.
+ */
+summoned: boolean, 
 /**
  * Its coming action and who it will hit, shown while its gauge
  * charges: the AI's intent, or the command the player gave.

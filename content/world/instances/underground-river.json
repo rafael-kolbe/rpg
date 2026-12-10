@@ -119,5 +119,6 @@
         {"weight": 1, "monsters": ["cave-troll", "cave-bat"]}
       ]
     }
-  ]
+  ],
+  "elite": {"monster": "mossback-troll"}
 }

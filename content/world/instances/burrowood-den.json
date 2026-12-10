@@ -166,5 +166,6 @@
       "when": {"requires": ["lich-fought", "den-passage-quest"]},
       "closedNotice": "notice-river-current"
     }
-  ]
+  ],
+  "elite": {"monster": "gloomwing-matriarch", "when": {"requires": ["report-done"]}}
 }

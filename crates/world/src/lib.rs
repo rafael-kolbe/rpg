@@ -419,7 +419,7 @@ impl World {
             status_immunities: Vec::new(),
             size: engine::Size::Medium,
             race: Some(engine::Race::Humanoid),
-            sturdy: false,
+            rank: engine::MonsterRank::Common,
             ranged: class.ranged,
             passives: self.battle_passives(hero, &stats.equipment),
             skills,
@@ -439,25 +439,11 @@ impl World {
         Some(self.map.monsters.get(monster)?.battle.clone())
     }
 
-    /// Where each monster is met (encounters on trails and at gathering
-    /// spots, fixed fights), and whether it is the boss of a boss fight (its
-    /// strongest foe).
+    /// Where each monster is met: encounters on trails and at gathering
+    /// spots, fixed fights, a place's Elite and its rare foes.
     #[must_use]
-    pub fn places_of_monsters(&self) -> BTreeMap<MonsterId, (Vec<InstanceId>, bool)> {
-        let mut found: BTreeMap<MonsterId, (Vec<InstanceId>, bool)> = BTreeMap::new();
-        let mut note = |monster: &MonsterId, instance: &InstanceId, boss: bool| {
-            let entry = found.entry(monster.clone()).or_default();
-            if !entry.0.contains(instance) {
-                entry.0.push(instance.clone());
-            }
-            entry.1 |= boss;
-        };
-        let level = |m: &MonsterId| {
-            self.map
-                .monsters
-                .get(m)
-                .map_or(0, |def| def.battle.stats.level)
-        };
+    pub fn places_of_monsters(&self) -> BTreeMap<MonsterId, Vec<InstanceId>> {
+        let mut found: BTreeMap<MonsterId, Vec<InstanceId>> = BTreeMap::new();
         for (instance_id, instance) in &self.map.instances {
             let groups = instance
                 .trails
@@ -466,23 +452,35 @@ impl World {
                 .chain(instance.nodes.values().flat_map(|node| match &node.kind {
                     def::NodeKind::Gather { encounters, .. } => encounters.as_slice(),
                     _ => &[],
-                }));
-            for group in groups {
-                for monster in &group.monsters {
-                    note(monster, instance_id, false);
-                }
-            }
-            for node in instance.nodes.values() {
-                if let def::NodeKind::Battle { monsters, boss, .. } = &node.kind {
-                    // The boss of a boss fight is its strongest foe, not its escort.
-                    let top = monsters.iter().map(level).max().unwrap_or(0);
-                    for monster in monsters {
-                        note(monster, instance_id, *boss && level(monster) == top);
-                    }
+                }))
+                .flat_map(|group| &group.monsters);
+            let fixed = instance.nodes.values().flat_map(|node| match &node.kind {
+                def::NodeKind::Battle { monsters, .. } => monsters.as_slice(),
+                _ => &[],
+            });
+            let special = instance
+                .elite
+                .iter()
+                .map(|elite| &elite.monster)
+                .chain(instance.rares.iter().map(|rare| &rare.monster));
+            for monster in groups.chain(fixed).chain(special) {
+                let places = found.entry(monster.clone()).or_default();
+                if !places.contains(instance_id) {
+                    places.push(instance_id.clone());
                 }
             }
         }
         found
+    }
+
+    /// Where and how `monster` is met as a rare foe, if it is one.
+    #[must_use]
+    pub fn rare_spawn(&self, monster: &MonsterId) -> Option<&def::RareSpawn> {
+        self.map
+            .instances
+            .values()
+            .flat_map(|instance| &instance.rares)
+            .find(|rare| &rare.monster == monster)
     }
 
     /// The creatures `enemies` can raise a fallen ally into or call into the

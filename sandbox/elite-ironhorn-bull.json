@@ -1,0 +1,41 @@
+{
+  "campaign": {
+    "party": [
+      {
+        "hero": "tauryen",
+        "level": 13,
+        "gear": {
+          "right_hand": "steel-sword",
+          "left_hand": "steel-round-shield",
+          "head": "steel-helm",
+          "chest": "steel-cuirass",
+          "legs": "steel-greaves",
+          "feet": "steel-boots"
+        }
+      },
+      {
+        "hero": "lyra",
+        "level": 13,
+        "gear": {
+          "right_hand": "composite-bow",
+          "left_hand": "steel-buckler",
+          "head": "studded-cap",
+          "chest": "studded-jerkin",
+          "legs": "studded-leggings",
+          "feet": "studded-boots"
+        }
+      },
+      {
+        "hero": "merrick",
+        "level": 13
+      }
+    ],
+    "enemies": [
+      "ironhorn-bull",
+      "steppe-hawk"
+    ],
+    "inventory": {
+      "health-potion": 3
+    }
+  }
+}

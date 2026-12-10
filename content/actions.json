@@ -189,7 +189,7 @@
     "category": "magic",
     "target": "all_enemies",
     "mpCost": 97,
-    "effect": {"type": "magical_damage", "power": 0, "element": "shadow"}
+    "effect": {"type": "magical_damage", "power": 12, "element": "shadow"}
   },
   "horde-roar": {
     "category": "technic",
@@ -214,7 +214,7 @@
     "category": "magic",
     "target": "single_enemy",
     "mpCost": 49,
-    "effect": {"type": "magical_damage", "power": 0, "element": "dark"}
+    "effect": {"type": "magical_damage", "power": 24, "element": "dark"}
   },
   "steal": {
     "category": "technic",

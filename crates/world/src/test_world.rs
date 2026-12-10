@@ -201,7 +201,7 @@ fn slime() -> MonsterDef {
             status_immunities: Vec::new(),
             size: engine::Size::Medium,
             race: Some(engine::Race::Amorphous),
-            sturdy: false,
+            rank: engine::MonsterRank::Common,
             ranged: false,
             skills: BTreeMap::new(),
             passives: Vec::new(),
@@ -365,6 +365,8 @@ fn field() -> InstanceDef {
             trail("road", "stairs", 0),
             trail("road", "board", 0),
         ],
+        elite: None,
+        rares: Vec::new(),
     }
 }
 
@@ -385,6 +387,8 @@ fn cave() -> InstanceDef {
             ),
         )]),
         trails: Vec::new(),
+        elite: None,
+        rares: Vec::new(),
     }
 }
 

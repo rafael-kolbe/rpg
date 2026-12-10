@@ -283,6 +283,42 @@ pub struct InstanceDef {
     pub nodes: BTreeMap<NodeId, NodeDef>,
     /// Paths between two nodes, usable both ways.
     pub trails: Vec<TrailDef>,
+    /// The place's Elite, drawn now and then into its fights.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub elite: Option<EliteDef>,
+    /// Its Minibosses (and Bosses met at a fixed spot), back hours after
+    /// they fall.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rares: Vec<RareSpawn>,
+}
+
+/// A place's Elite (`PLAN.md`, Categorias de monstro): in about one fight
+/// in twenty of its trails, it takes the place of one of the group.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EliteDef {
+    /// The monster.
+    pub monster: MonsterId,
+    /// When the Campaign starts meeting it (the Online mode always does).
+    #[serde(default)]
+    pub when: Condition,
+}
+
+/// A foe met at a few spots of a place, by chance, while it is up: once it
+/// falls, it is gone for everyone until it comes back, `respawn_hours`
+/// later (`PLAN.md`, Categorias de monstro).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RareSpawn {
+    /// The monster (a Miniboss or a Boss).
+    pub monster: MonsterId,
+    /// Where it may be met: arriving there draws it.
+    pub nodes: Vec<NodeId>,
+    /// The chance on each arrival.
+    pub chance: Chance,
+    /// It comes back between the first and the second, in hours of real
+    /// time.
+    pub respawn_hours: [u8; 2],
 }
 
 /// Flags a node, trail, event or talk needs (`requires`) or must not have

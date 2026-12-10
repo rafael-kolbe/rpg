@@ -390,5 +390,9 @@
         {"weight": 1, "monsters": ["mutant-rat", "mutant-rat", "mutant-rat", "giant-leech"]}
       ]
     }
+  ],
+  "elite": {"monster": "scabmother"},
+  "rares": [
+    {"monster": "gutter-leviathan", "nodes": ["leech-pool", "mud-channel", "crawler-run"], "chance": "1%", "respawnHours": [2, 3]}
   ]
 }

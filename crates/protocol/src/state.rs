@@ -100,6 +100,10 @@ pub struct CombatantState {
     pub fled: bool,
     /// Commands come from the player.
     pub player_controlled: bool,
+    /// What kind of foe it is (a hero is common).
+    pub rank: engine::MonsterRank,
+    /// Called into the battle by another: no experience, no loot.
+    pub summoned: bool,
     /// Its coming action and who it will hit, shown while its gauge
     /// charges: the AI's intent, or the command the player gave.
     pub intent: Option<AnnouncedIntent>,
@@ -298,6 +302,8 @@ impl BattleState {
                     .collect(),
                 fled: c.has_fled(),
                 player_controlled: c.is_player_controlled(),
+                rank: c.rank(),
+                summoned: c.summoned(),
                 intent: battle.announced_intent(c.id()),
                 attack: c.attack_action().clone(),
                 actions: c.known_actions().to_vec(),

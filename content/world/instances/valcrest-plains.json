@@ -328,5 +328,6 @@
       ]
     },
     {"a": "nw-hill", "b": "northwest-road", "when": {"requires": ["road-northwest-open"]}, "closedNotice": "notice-business-in-valcrest"}
-  ]
+  ],
+  "elite": {"monster": "ironhorn-bull"}
 }

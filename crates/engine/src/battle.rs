@@ -2358,6 +2358,9 @@ mod tests {
             .count();
         assert_eq!(called, 2, "up to 3 standing: the chief and two more");
         assert_eq!(battle.decide(chief).0, CommandKind::Attack);
+        // Called ones are summons: no experience and no loot for them.
+        assert!(!battle.combatants()[1].summoned());
+        assert!(battle.combatants()[2..].iter().all(Combatant::summoned));
     }
 
     #[test]

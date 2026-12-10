@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT monster, EXTRACT(EPOCH FROM respawn_at)::BIGINT AS \"seconds!\"\n               FROM rare_spawns WHERE respawn_at > now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "monster",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "rare_spawns",
+            "name": "monster"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "seconds!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "0e846bec76bcdb15c0ff85016c33406f5fbcf5bad08d615b19eb1b9ea23d7213"
+}

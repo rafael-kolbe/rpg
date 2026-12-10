@@ -955,7 +955,7 @@ capítulo 1; a wiki descreve cada um):
   físicos que não são corpo a corpo).
 - **Brado Firme** (Warrior, na party toda): +Defense e Magic Defense, e
   status hostis pegam menos vezes, na mesma porcentagem.
-- **Firmeza** (Sturdiness, chefes): quando um status hostil acaba num chefe,
+- **Firmeza** (Sturdiness, chefes e minibosses): quando um status hostil acaba num chefe,
   ele fica imune a esse mesmo status por 30 s. Alguns chefes também resistem
   a certos status de vez.
 
@@ -1720,7 +1720,7 @@ A história, a linha do tempo, as fichas e o enredo cena a cena estão em
 | --- | --- | --- |
 | **Brookhollow** (início) | O vilarejo: casa de Tauryen, praça, trigais, moinho, cemitério da colina; dois baús para quem explora antes de sair (no carvalho velho, o Pé de Lebre e 50 Kalds; na foz do rio, 3 Light Health Potions, 2 Light Mana Potions e 100 Kalds) | Nenhum: a primeira luta é na floresta |
 | **Floresta de Burrowood** | A estrada (mais segura), a toca escondida, a nascente, a margem do riacho, o toco velho, o carvalho caído, o mirante, a mata fechada e o **acampamento goblin** de **Grosk Dente-Quebrado** (o chefe hobgoblin; abre quando Lyra entra); a **Ravina**, entrada das Ravinas de Burrowood (precisa da Corda, vendida na Loja de Ferramentas de Valcrest); secreto: o **Covil Escuro** (Lanterna), uma instância própria com Hobgoblins comuns, Morcegos e Trolls da Caverna (mais fortes que o resto da floresta), salão e covil com lutas fixas, poço de descanso no meio e tesouro no fim | Goblin, Goblin Arqueiro, Goblin Xamã (níveis 2–5), Lobo da Floresta, Saqueador; chefe **Hobgoblin** (nível 10, com 2 goblins) |
-| **Valcrest** (cidade de fronteira) | A cidade (Guilda, quadro de missões, Arsenal, Boticário, Loja de Ferramentas, Pousada, Templo; Mercado e lojas de Magias e Técnicas fechados até serem reformulados, Taverna e Castelo fechados por ora; na chegada com Lyra, só o posto do exército até o relatório: ela avisa ao tentar outro caminho) e o **Esgoto de Valcrest**, 2 instâncias subterrâneas (guardas barram a entrada até a caçada aos ratos começar) | Nível 1 (Bronze, 6–9): ratos, gosma, barata; nível 2 (Prata iniciante, 14–18): rato mutante, sanguessuga, rastejador; chefe **Lich Ferido** (nível 56, atributos −65%, 5880/41165 HP), com dois Zumbis. Esgoto 1: depósito, tanque de transbordo, sala das goteiras e o **cano antigo** secreto (Pé de Cabra). Esgoto 2: casa de bombas, galeria alagada, a **parede quebrada** (zona segura, sem monstros), descanso no meio do nível, a secreta **cisterna escura** (Lanterna) e a **grade enferrujada** (Pé de Cabra, só depois do Lich; antes, um lembrete do objetivo) que leva às **Galerias Gradeadas** (Morcegos do Esgoto, Gosmas Ácidas, Troll do Esgoto; altar de descanso no meio, tesouro no fim). Um **Rio Subterrâneo** secreto liga as Galerias ao Covil Escuro da floresta, nos dois sentidos; como o esgoto fecha depois do Lich, o rio é a entrada das Galerias, e só abre **depois do Lich e de uma quest futura** (investigar a passagem secreta do Covil, flag `den-passage-quest`), que ainda não existe. Encontros no esgoto: média de ~2 monstros, grupos de 4 raros; ratos deixam Poções |
+| **Valcrest** (cidade de fronteira) | A cidade (Guilda, quadro de missões, Arsenal, Boticário, Loja de Ferramentas, Pousada, Templo; Mercado e lojas de Magias e Técnicas fechados até serem reformulados, Taverna e Castelo fechados por ora; na chegada com Lyra, só o posto do exército até o relatório: ela avisa ao tentar outro caminho) e o **Esgoto de Valcrest**, 2 instâncias subterrâneas (guardas barram a entrada até a caçada aos ratos começar) | Nível 1 (Bronze, 6–9): ratos, gosma, barata; nível 2 (Prata iniciante, 14–18): rato mutante, sanguessuga, rastejador; chefe **Lich Ferido** (nível 56, atributos −65%, 5880/41165 HP; Raio Sombrio poder 24, Onda Sombria poder 12 em todos: a party vence ~90%, com ~32% do HP), com dois Zumbis. Esgoto 1: depósito, tanque de transbordo, sala das goteiras e o **cano antigo** secreto (Pé de Cabra). Esgoto 2: casa de bombas, galeria alagada, a **parede quebrada** (zona segura, sem monstros), descanso no meio do nível, a secreta **cisterna escura** (Lanterna) e a **grade enferrujada** (Pé de Cabra, só depois do Lich; antes, um lembrete do objetivo) que leva às **Galerias Gradeadas** (Morcegos do Esgoto, Gosmas Ácidas, Troll do Esgoto; altar de descanso no meio, tesouro no fim). Um **Rio Subterrâneo** secreto liga as Galerias ao Covil Escuro da floresta, nos dois sentidos; como o esgoto fecha depois do Lich, o rio é a entrada das Galerias, e só abre **depois do Lich e de uma quest futura** (investigar a passagem secreta do Covil, flag `den-passage-quest`), que ainda não existe. Encontros no esgoto: média de ~2 monstros, grupos de 4 raros; ratos deixam Poções |
 | **Planícies de Valcrest** (oeste da cidade) | Entrada pelo **portão oeste** de Valcrest (os guardas barram até a missão das ervas: alguém importante está chegando). O **rio** ao sul, com 4 nodes seguindo para oeste (a margem das ervas entre eles); a **bifurcação** no centro, com saídas para oeste e noroeste (cidades futuras; fechadas: "Ainda tenho negócios em Valcrest"); ao norte/nordeste a entrada do **pântano** (fechada durante a missão: "O rio fica para o sul"; a instância vem depois) | 3 tipos de rio (crocodilo e outros; o crocodilo é o mais comum: ~metade dos grupos nas trilhas do rio, 70% na margem das ervas) e 4 de campo, níveis ~14–18; o **Elemental da Água** (nível 33) vem com a história: é um monstro à parte do Elemental comum (id `plains-water-elemental`, mesmo nome e retrato), com **metade do dano** (Magic 5 em vez de 42) e a oferta de fuga da Rain; não é chefe. O Elemental comum, de spawn ainda não definido, bate inteiro e não oferece fuga |
 | **Ravinas de Burrowood** (entrada no node Ravina da floresta, com Corda) | 18 nodes subindo: a trilha se divide em 2 ramos, um deles em mais 2, e o mais longo fecha um círculo; o **ninho** no alto (sempre aberto; a Harpia só aparece nele durante a caça); descanso no meio, baús | 6 tipos, níveis 19–28, mais fortes conforme se sobe; chefe **Harpia de Prata** (nível 28, 7595 HP, sozinha, imune a Terra): Splendid Barrier (Barrier + Magic Barrier 60 s, renova 3 turnos depois de acabar), Harpie Shriek (Silêncio em todos, 30 s), Flight (Voo 45 s aos 70% e aos 30% do HP; não renova enquanto ainda voa), Cross-cutter (2 alvos, só voando, a cada ~3 turnos), Thunderous Feather (Raio num alvo + Paralisia 15 s), Vendaval Cortante (Vento em todos + Slow 15 s, uma vez, com HP ≤ 20%) |
 
@@ -2157,6 +2157,47 @@ e onde se ganha muito loot costuma dar pouca experiência.
 - **Munição básica infinita.** Munição especial (fogo, veneno, perfurante) é um
   consumível **opcional**: gasto que o jogador escolhe para ganhar eficiência,
   nunca um imposto obrigatório de uma classe só.
+
+### Categorias de monstro
+
+Todo monstro tem uma categoria (`rank` no conteúdo, `engine::MonsterRank`;
+comum por padrão). A batalha mostra um selo ao lado do nível e a wiki diz a
+categoria. Decisão em `docs/decisions/0068-monster-categories-and-rare-spawns.md`.
+
+| Categoria | Onde | Chance | Volta |
+| --- | --- | --- | --- |
+| **Comum** | Grupos das trilhas e pontos de coleta | Pela trilha | Sempre |
+| **Elite** | Um por mapa com encontros (`elite`; no Esgoto, só no nível 2) | 5% de qualquer encontro sorteado do mapa: um monstro do grupo vira o Elite (o grupo não cresce; nunca 2) | Sempre |
+| **Miniboss** | 2–3 nodes do mapa, nunca descanso (`rares`) | 1% ao chegar a um deles, no lugar de um comum do grupo da trilha | 2–3 h reais depois de cair, para **todos** |
+| **Chefe** | Lutas de história; os de respawn num node fixo (nenhum ainda) | História: a luta; respawn: 100% | 6–8 h (os de respawn) |
+| **Invocado** | Quem entra na batalha por Invocar ou Reanimar | — | Não dá EXP nem loot |
+
+- **Lutas de história** nunca ganham Elite nem raro.
+- **Modo História:** o mapa pode segurar o Elite por uma condição (`when`);
+  a floresta e o Covil só o mostram depois do relatório da Lyra em Valcrest
+  (`report-done`). O modo Online ignora a condição.
+- **O respawn é do servidor** (tabela `rare_spawns`, sobrevive a reinícios).
+  O jogo só sabe se o raro está vivo; a primeira vitória sorteia a volta e o
+  marca caído na hora, e vitórias seguintes não mudam o horário (segurar a
+  luta não atrasa o respawn). O cliente nunca vê o horário; a wiki mostra só
+  os nodes, a chance e a faixa de horas.
+- **Miniboss e chefe são firmes** (Firmeza, metade do Dreno de Mana, os
+  bônus "contra chefes" dos equipamentos). Elite não.
+- **Números** (ajustados no simulador, cenários `sandbox/elite-*` e
+  `sandbox/miniboss-*`, contra uma party do nível do mapa): o Elite vence a
+  party ~5–15% das vezes (HP ~4–9× e Atk ~1,3–2× do comum mais forte do
+  mapa, EXP ×4 e Kalds ×4 do comum de mais EXP, uma peça Rare da faixa
+  5–8%); o Miniboss ~25–30% (EXP ×10, Kalds ×8, uma peça Epic 15–25%).
+
+| Mapa | Elite (nível) | Miniboss (nível, nodes) |
+| --- | --- | --- |
+| Burrowood | Lobo Dorso-de-Espinho (7) | — |
+| Covil Escuro | Matriarca Asa-Sombria (11) | — |
+| Rio Subterrâneo | Troll Dorso-de-Musgo (17) | — |
+| Esgoto 2 | Mãe-Sarna (19) | Leviatã do Esgoto (22; Poço das Sanguessugas, Canal de Lama, Corredor dos Rastejadores) |
+| Galerias Gradeadas | Lodo de Bile (20) | — |
+| Planícies | Touro Chifre-de-Ferro (20) | — |
+| Ravinas | Harpia Crista-de-Tempestade (29) | Velho Bico-de-Granito (32; Trilha do Vento, Beira do Penhasco, Crista Leste) |
 
 ### Experiência em party
 

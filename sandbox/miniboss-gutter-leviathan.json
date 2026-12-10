@@ -1,0 +1,48 @@
+{
+  "campaign": {
+    "party": [
+      {
+        "hero": "tauryen",
+        "level": 9,
+        "gear": {
+          "right_hand": "bronze-sword",
+          "left_hand": "bronze-round-shield",
+          "head": "copper-helm",
+          "chest": "bronze-cuirass",
+          "legs": "copper-greaves",
+          "feet": "bronze-boots"
+        }
+      },
+      {
+        "hero": "lyra",
+        "level": 9,
+        "gear": {
+          "right_hand": "ash-bow",
+          "left_hand": "wicker-buckler",
+          "head": "leather-cap",
+          "chest": "leather-jerkin",
+          "legs": "leather-leggings",
+          "feet": "leather-boots"
+        }
+      },
+      {
+        "hero": "merrick",
+        "level": 20,
+        "guest": true
+      },
+      {
+        "hero": "tobin",
+        "level": 10,
+        "guest": true
+      }
+    ],
+    "enemies": [
+      "gutter-leviathan",
+      "giant-leech"
+    ],
+    "inventory": {
+      "health-potion": 3,
+      "strong-health-potion": 2
+    }
+  }
+}

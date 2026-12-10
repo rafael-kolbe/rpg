@@ -24,6 +24,8 @@ function combatant(
     statuses: [],
     fled: false,
     playerControlled: side === 'party',
+    rank: 'common',
+    summoned: false,
     intent: target && { command: { type: 'action', id: 'bite' }, target },
     attack: 'attack',
     actions: [],

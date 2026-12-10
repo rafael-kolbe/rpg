@@ -72,6 +72,8 @@ function combatant(id: number, side: 'party' | 'enemies', hp = 100): CombatantSt
     statuses: [],
     fled: false,
     playerControlled: side === 'party',
+    rank: 'common',
+    summoned: false,
     intent: null,
     attack: 'attack',
     actions: ['fire', 'twin-cleave'],

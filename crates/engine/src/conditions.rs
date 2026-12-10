@@ -342,11 +342,12 @@ impl Battle {
         true
     }
 
-    /// A sturdy boss shrugs off `kind` for a while after it ended.
+    /// A sturdy foe (a miniboss or a boss) shrugs off `kind` for a while
+    /// after it ended.
     fn firm_against(&mut self, target: CombatantId, kind: StatusKind) {
         let until = self.tick + STURDY_TICKS;
         let combatant = self.combatant_mut(target);
-        if combatant.sturdy && firmness_counts(kind) {
+        if combatant.rank.is_sturdy() && firmness_counts(kind) {
             combatant.sturdy_until.insert(kind, until);
         }
     }
@@ -632,7 +633,7 @@ mod tests {
     #[test]
     fn a_sturdy_boss_shrugs_off_a_status_for_a_while_after_it_ends() {
         let mut battle = battle();
-        battle.combatant_mut(WOLF).sturdy = true;
+        battle.combatant_mut(WOLF).rank = crate::setup::MonsterRank::Boss;
         let mut events = Vec::new();
         battle.place_status(WOLF, sure(StatusKind::Slow, 100), false, &mut events);
         battle.end_status(WOLF, StatusKind::Slow, StatusEndReason::Cured, &mut events);

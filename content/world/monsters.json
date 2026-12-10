@@ -834,7 +834,7 @@
           ]
         }
       },
-      "sturdy": true
+      "rank": "boss"
     },
     "xp": 300,
     "kalds": [
@@ -1853,7 +1853,7 @@
       "hp": 4945,
       "leader": true,
       "size": "large",
-      "sturdy": true
+      "rank": "boss"
     },
     "xp": 30000,
     "kalds": [
@@ -5074,7 +5074,7 @@
         "poison",
         "sleep"
       ],
-      "sturdy": true
+      "rank": "boss"
     },
     "xp": 9000,
     "kalds": [
@@ -5259,7 +5259,7 @@
         }
       },
       "size": "large",
-      "sturdy": true
+      "rank": "boss"
     },
     "xp": 70000,
     "kalds": [
@@ -5429,7 +5429,7 @@
         }
       },
       "size": "large",
-      "sturdy": true
+      "rank": "boss"
     },
     "xp": 70000,
     "kalds": [
@@ -5491,5 +5491,990 @@
       }
     ],
     "wikiTag": "campaign"
+  },
+  "thornback-wolf": {
+    "battle": {
+      "name": "monster-thornback-wolf",
+      "race": "beast",
+      "stats": {
+        "level": 7,
+        "maxHp": 3760,
+        "maxMp": 50,
+        "attributes": {
+          "strength": 14,
+          "dexterity": 16,
+          "agility": 19,
+          "vitality": 8,
+          "magic": 5,
+          "spirit": 8,
+          "luck": 13
+        },
+        "equipment": {
+          "weaponAttack": 45,
+          "precision": 3,
+          "evasion": 1
+        }
+      },
+      "attack": "bite",
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "lunge"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  },
+                  "weight": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "actions": [
+        "lunge"
+      ],
+      "rank": "elite"
+    },
+    "xp": 240,
+    "kalds": [
+      64,
+      128
+    ],
+    "drops": [
+      {
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "fur-cape",
+        "chance": "8%"
+      },
+      {
+        "id": "woodsman-axe",
+        "chance": "5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "wolf-pelt",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "wolf-fang",
+        "chance": "100%",
+        "count": [
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  "gloomwing-matriarch": {
+    "battle": {
+      "name": "monster-gloomwing-matriarch",
+      "race": "beast",
+      "stats": {
+        "level": 11,
+        "maxHp": 2520,
+        "maxMp": 40,
+        "attributes": {
+          "strength": 15,
+          "dexterity": 22,
+          "agility": 26,
+          "vitality": 6,
+          "magic": 3,
+          "spirit": 6,
+          "luck": 16
+        },
+        "equipment": {
+          "weaponAttack": 52,
+          "precision": 4,
+          "evasion": 2
+        }
+      },
+      "attack": "bite",
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "wing-flurry"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  },
+                  "weight": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "actions": [
+        "wing-flurry"
+      ],
+      "size": "medium",
+      "rank": "elite"
+    },
+    "xp": 1680,
+    "kalds": [
+      120,
+      228
+    ],
+    "drops": [
+      {
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      },
+      {
+        "item": "waking-salts",
+        "chance": "5%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "hare-foot-charm",
+        "chance": "8%"
+      },
+      {
+        "id": "skylark-bow",
+        "chance": "5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "bat-wing",
+        "chance": "100%",
+        "count": [
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  "mossback-troll": {
+    "battle": {
+      "name": "monster-mossback-troll",
+      "race": "humanoid",
+      "stats": {
+        "level": 17,
+        "maxHp": 13440,
+        "maxMp": 70,
+        "attributes": {
+          "strength": 68,
+          "dexterity": 24,
+          "agility": 26,
+          "vitality": 38,
+          "magic": 4,
+          "spirit": 12,
+          "luck": 24
+        },
+        "equipment": {
+          "weaponAttack": 142,
+          "armorDefense": 9,
+          "precision": 7,
+          "evasion": 3
+        }
+      },
+      "attack": "attack",
+      "actions": [
+        "crushing-blow"
+      ],
+      "element": {
+        "kind": "earth"
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "crushing-blow"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "size": "large",
+      "rank": "elite"
+    },
+    "xp": 4200,
+    "kalds": [
+      200,
+      376
+    ],
+    "drops": [
+      {
+        "item": "light-health-potion",
+        "chance": "12%"
+      },
+      {
+        "item": "light-mana-potion",
+        "chance": "8%"
+      },
+      {
+        "item": "health-potion",
+        "chance": "3%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "troll-knuckle",
+        "chance": "8%"
+      },
+      {
+        "id": "stonesplitter",
+        "chance": "5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "troll-hide",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "troll-tooth",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "scabmother": {
+    "battle": {
+      "name": "monster-scabmother",
+      "race": "beast",
+      "stats": {
+        "level": 19,
+        "maxHp": 12000,
+        "maxMp": 50,
+        "attributes": {
+          "strength": 32,
+          "dexterity": 34,
+          "agility": 37,
+          "vitality": 23,
+          "magic": 5,
+          "spirit": 14,
+          "luck": 26
+        },
+        "equipment": {
+          "weaponAttack": 280,
+          "precision": 8,
+          "evasion": 4
+        }
+      },
+      "attack": "bite",
+      "actions": [
+        "poison-fang"
+      ],
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "poison-fang"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 3,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "size": "medium",
+      "rank": "elite"
+    },
+    "xp": 5200,
+    "kalds": [
+      224,
+      428
+    ],
+    "drops": [
+      {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "viper-fang",
+        "chance": "8%"
+      },
+      {
+        "id": "shadow-cape",
+        "chance": "5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "rat-fur",
+        "chance": "100%",
+        "count": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": "mutated-tooth",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "glowing-gland",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "bile-ooze": {
+    "battle": {
+      "name": "monster-bile-ooze",
+      "race": "amorphous",
+      "stats": {
+        "level": 20,
+        "maxHp": 14860,
+        "maxMp": 250,
+        "attributes": {
+          "strength": 32,
+          "dexterity": 24,
+          "agility": 30,
+          "vitality": 38,
+          "magic": 15,
+          "spirit": 27,
+          "luck": 27
+        },
+        "equipment": {
+          "weaponAttack": 173,
+          "armorMagicDefense": 29,
+          "precision": 8,
+          "evasion": 4
+        }
+      },
+      "attack": "attack",
+      "actions": [
+        "venom-sting"
+      ],
+      "element": {
+        "kind": "water"
+      },
+      "statusImmunities": [
+        "poison"
+      ],
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "venom-sting"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "rank": "elite",
+      "size": "large"
+    },
+    "xp": 8000,
+    "kalds": [
+      236,
+      452
+    ],
+    "drops": [
+      {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      },
+      {
+        "item": "antidote",
+        "chance": "10%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "water-amulet",
+        "chance": "8%"
+      },
+      {
+        "id": "windchime-staff",
+        "chance": "5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "slime-jelly",
+        "chance": "100%",
+        "count": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": "acid-vial",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "slime-core",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "ironhorn-bull": {
+    "battle": {
+      "name": "monster-ironhorn-bull",
+      "race": "beast",
+      "stats": {
+        "level": 20,
+        "maxHp": 10650,
+        "maxMp": 240,
+        "attributes": {
+          "strength": 43,
+          "dexterity": 24,
+          "agility": 30,
+          "vitality": 34,
+          "magic": 3,
+          "spirit": 14,
+          "luck": 27
+        },
+        "equipment": {
+          "weaponAttack": 129,
+          "precision": 8,
+          "evasion": 4
+        }
+      },
+      "attack": "attack",
+      "actions": [
+        "horn-charge"
+      ],
+      "element": {
+        "kind": "earth"
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "horn-charge"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "size": "large",
+      "rank": "elite"
+    },
+    "xp": 6000,
+    "kalds": [
+      236,
+      452
+    ],
+    "drops": [
+      {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "ramhorn-axe",
+        "chance": "8%"
+      },
+      {
+        "id": "sunrise-charm",
+        "chance": "5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "ram-wool",
+        "chance": "100%",
+        "count": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": "ram-horn",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "stormcrest-harpy": {
+    "battle": {
+      "name": "monster-stormcrest-harpy",
+      "race": "winged_beast",
+      "stats": {
+        "level": 29,
+        "maxHp": 14860,
+        "maxMp": 200,
+        "attributes": {
+          "strength": 66,
+          "dexterity": 45,
+          "agility": 46,
+          "vitality": 19,
+          "magic": 14,
+          "spirit": 16,
+          "luck": 37
+        },
+        "equipment": {
+          "weaponAttack": 285,
+          "precision": 12,
+          "evasion": 6
+        }
+      },
+      "attack": "claw",
+      "actions": [
+        "talon-rend"
+      ],
+      "element": {
+        "kind": "wind",
+        "level": 2
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "talon-rend"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "rank": "elite"
+    },
+    "xp": 12800,
+    "kalds": [
+      356,
+      680
+    ],
+    "drops": [
+      {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "harpy-plume",
+        "chance": "8%"
+      },
+      {
+        "id": "skyhook-spear",
+        "chance": "5%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "harpy-feather",
+        "chance": "100%",
+        "count": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": "harpy-talon",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "gutter-leviathan": {
+    "battle": {
+      "name": "monster-gutter-leviathan",
+      "race": "insect",
+      "stats": {
+        "level": 22,
+        "maxHp": 19330,
+        "maxMp": 75,
+        "attributes": {
+          "strength": 40,
+          "dexterity": 32,
+          "agility": 33,
+          "vitality": 41,
+          "magic": 7,
+          "spirit": 23,
+          "luck": 29
+        },
+        "equipment": {
+          "weaponAttack": 229,
+          "armorMagicDefense": 15,
+          "precision": 9,
+          "evasion": 4
+        }
+      },
+      "attack": "bite",
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "numbing-bite"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  },
+                  "weight": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "actions": [
+        "numbing-bite"
+      ],
+      "size": "large",
+      "rank": "miniboss"
+    },
+    "xp": 13000,
+    "kalds": [
+      448,
+      856
+    ],
+    "drops": [
+      {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "tidecaller-staff",
+        "chance": "25%"
+      },
+      {
+        "id": "mistthorn",
+        "chance": "15%"
+      },
+      {
+        "id": "water-amulet",
+        "chance": "40%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "leech-sac",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "old-granitebeak": {
+    "battle": {
+      "name": "monster-old-granitebeak",
+      "race": "winged_beast",
+      "stats": {
+        "level": 32,
+        "maxHp": 18910,
+        "maxMp": 315,
+        "attributes": {
+          "strength": 75,
+          "dexterity": 45,
+          "agility": 48,
+          "vitality": 26,
+          "magic": 7,
+          "spirit": 19,
+          "luck": 40
+        },
+        "equipment": {
+          "weaponAttack": 283,
+          "precision": 13,
+          "evasion": 6
+        }
+      },
+      "attack": "claw",
+      "actions": [
+        "talon-rend"
+      ],
+      "element": {
+        "kind": "wind",
+        "level": 2
+      },
+      "ai": {
+        "script": {
+          "phases": [
+            {
+              "fromHpPercent": 100,
+              "rules": [
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "talon-rend"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "attack"
+                  },
+                  "target": {
+                    "type": "lowest_hp_opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "rank": "miniboss",
+      "size": "large"
+    },
+    "xp": 32000,
+    "kalds": [
+      712,
+      1360
+    ],
+    "drops": [
+      {
+        "item": "health-potion",
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      }
+    ],
+    "equipmentDrops": [
+      {
+        "id": "galeheart-bow",
+        "chance": "25%"
+      },
+      {
+        "id": "stormtine",
+        "chance": "15%"
+      },
+      {
+        "id": "harpy-plume",
+        "chance": "40%"
+      }
+    ],
+    "loot": [
+      {
+        "id": "vulture-feather",
+        "chance": "100%",
+        "count": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": "vulture-beak",
+        "chance": "100%",
+        "count": [
+          1,
+          3
+        ]
+      }
+    ]
   }
 }

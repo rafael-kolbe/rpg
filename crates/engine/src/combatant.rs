@@ -65,8 +65,11 @@ pub struct Combatant {
     pub(crate) skills: BTreeMap<ActionId, crate::action::ActionDef>,
     /// Its body size ([`CombatantSetup::size`]).
     pub(crate) size: crate::size::Size,
-    /// A boss's firmness ([`CombatantSetup::sturdy`]).
-    pub(crate) sturdy: bool,
+    /// What kind of foe it is ([`CombatantSetup::rank`]).
+    pub(crate) rank: crate::setup::MonsterRank,
+    /// Called into the battle by another (a summon, a raised body): it
+    /// leaves no experience and no loot.
+    pub(crate) summoned: bool,
     /// What kind of being it is ([`CombatantSetup::race`]).
     pub(crate) race: Option<crate::race::Race>,
     /// Fights from afar ([`CombatantSetup::ranged`]).
@@ -141,7 +144,8 @@ impl Combatant {
             leader: setup.leader,
             skills: setup.skills,
             size: setup.size,
-            sturdy: setup.sturdy,
+            rank: setup.rank,
+            summoned: false,
             race: setup.race,
             ranged: setup.ranged,
             initial_max_mp: setup.stats.max_mp,
@@ -231,6 +235,19 @@ impl Combatant {
             },
             None => self.element,
         }
+    }
+
+    /// What kind of foe it is.
+    #[must_use]
+    pub fn rank(&self) -> crate::setup::MonsterRank {
+        self.rank
+    }
+
+    /// Called into the battle by another: it leaves no experience and no
+    /// loot.
+    #[must_use]
+    pub fn summoned(&self) -> bool {
+        self.summoned
     }
 
     /// How big it is.

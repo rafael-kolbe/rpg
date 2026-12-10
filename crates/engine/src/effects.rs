@@ -410,7 +410,8 @@ impl Battle {
                     return;
                 };
                 let side = self.combatants[usize::from(target.0)].side;
-                let raised = crate::combatant::Combatant::new(target, side, form, false);
+                let mut raised = crate::combatant::Combatant::new(target, side, form, false);
+                raised.summoned = true;
                 let hp = raised.hp;
                 self.combatants[usize::from(target.0)] = raised;
                 self.start_waits_of(target);
@@ -566,7 +567,8 @@ impl Battle {
         u8::try_from(self.combatants.len()).ok().map(CombatantId)
     }
 
-    /// Brings the encounter's form `form` into the battle on `actor`'s side.
+    /// Brings the encounter's form `form` into the battle on `actor`'s side,
+    /// marked as summoned.
     fn summon(&mut self, actor: CombatantId, form: &str, up_to: u8, events: &mut Vec<BattleEvent>) {
         // Forms were checked when the battle was set up.
         let (Some(place), Some(setup)) = (self.summon_place(actor, up_to), self.forms.get(form))
@@ -574,7 +576,8 @@ impl Battle {
             return;
         };
         let side = self.combatants[usize::from(actor.0)].side;
-        let called = crate::combatant::Combatant::new(place, side, setup.clone(), false);
+        let mut called = crate::combatant::Combatant::new(place, side, setup.clone(), false);
+        called.summoned = true;
         if usize::from(place.0) < self.combatants.len() {
             self.combatants[usize::from(place.0)] = called;
         } else {
@@ -694,11 +697,11 @@ impl Battle {
     ) {
         let tick = self.tick;
         let victim = self.combatant_mut(target);
-        if victim.sturdy && tick < victim.drained_until {
+        if victim.rank.is_sturdy() && tick < victim.drained_until {
             events.push(BattleEvent::Missed { target });
             return;
         }
-        let amount = if victim.sturdy {
+        let amount = if victim.rank.is_sturdy() {
             victim.drained_until = tick + crate::conditions::STURDY_TICKS;
             amount / 2
         } else {
@@ -1233,7 +1236,7 @@ impl Battle {
                 Some(*percent)
             }
             Passive::DamageVsSize { size, percent } if defender.size == *size => Some(*percent),
-            Passive::DamageVsBoss { percent } if defender.sturdy => Some(*percent),
+            Passive::DamageVsBoss { percent } if defender.rank.is_sturdy() => Some(*percent),
             _ => None,
         }));
         u64::try_from(bonus.max(0)).unwrap_or(0)
@@ -1941,7 +1944,7 @@ mod tests {
         ];
 
         assert_eq!(battle.damage_bonus(HERO, WOLF, true, None), 130);
-        battle.combatant_mut(WOLF).sturdy = true;
+        battle.combatant_mut(WOLF).rank = crate::setup::MonsterRank::Boss;
         assert_eq!(battle.damage_bonus(HERO, WOLF, true, None), 135);
     }
 
@@ -2834,7 +2837,7 @@ mod tests {
         assert_eq!(battle.combatant(PACK_WOLF).unwrap().mp(), 30);
         assert_eq!(battle.combatant(CombatantId(0)).unwrap().mp(), 20);
 
-        battle.combatant_mut(OTHER_WOLF).sturdy = true;
+        battle.combatant_mut(OTHER_WOLF).rank = crate::setup::MonsterRank::Boss;
         battle.apply_effect(
             CombatantId(0),
             OTHER_WOLF,

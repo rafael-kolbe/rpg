@@ -67,10 +67,6 @@ pub enum Opening {
 /// One combatant as it enters the battle.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "independent yes/no traits from content, not states of a machine"
-)]
 pub struct CombatantSetup {
     /// Fluent message id of the display name (e.g. `monster-forest-wolf`).
     pub name: String,
@@ -116,10 +112,10 @@ pub struct CombatantSetup {
     /// ward against it. None in a written test battle.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub race: Option<crate::race::Race>,
-    /// A boss's firmness: when a hostile status ends on it, the same status
-    /// cannot take hold again for 30 s (and a Mana Drain takes half).
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub sturdy: bool,
+    /// What kind of foe it is ([`MonsterRank`]); a Miniboss or a Boss is
+    /// firm ([`MonsterRank::is_sturdy`]).
+    #[serde(default, skip_serializing_if = "MonsterRank::is_common")]
+    pub rank: MonsterRank,
     /// Fights from afar (a bow, an elemental staff): while a close-range ally
     /// stands, foes pick it less often.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -155,6 +151,42 @@ pub struct CombatantSetup {
     /// out, the enemies it commands fall with it.
     #[serde(default)]
     pub leader: bool,
+}
+
+/// What kind of foe a monster is (`PLAN.md`, Categorias de monstro). One
+/// that another calls into the battle is a summon on top of its rank
+/// ([`crate::Combatant::summoned`]).
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[derive(
+    Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum MonsterRank {
+    /// Met in any fight of its place.
+    #[default]
+    Common,
+    /// One a place's fights draw now and then, stronger than its commons.
+    Elite,
+    /// A rare foe of a few spots of a place, back hours after it falls.
+    Miniboss,
+    /// The story's foes, and the ones met at a fixed spot.
+    Boss,
+}
+
+impl MonsterRank {
+    /// Whether it is a plain foe.
+    #[must_use]
+    pub fn is_common(&self) -> bool {
+        *self == Self::Common
+    }
+
+    /// A Miniboss's or a Boss's firmness: when a hostile status ends on it,
+    /// the same status cannot take hold again for 30 s, a Mana Drain takes
+    /// half, and skills against bosses count.
+    #[must_use]
+    pub fn is_sturdy(self) -> bool {
+        matches!(self, Self::Miniboss | Self::Boss)
+    }
 }
 
 /// A line said in battle about a foe ([`CombatantSetup::lines`]): when it

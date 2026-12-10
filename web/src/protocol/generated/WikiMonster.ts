@@ -8,11 +8,13 @@ import type { InstanceId } from "./InstanceId";
 import type { ItemId } from "./ItemId";
 import type { KaldsRange } from "./KaldsRange";
 import type { MonsterId } from "./MonsterId";
+import type { MonsterRank } from "./MonsterRank";
 import type { Race } from "./Race";
 import type { Rank } from "./Rank";
 import type { Size } from "./Size";
 import type { StatusKind } from "./StatusKind";
 import type { WikiDrop } from "./WikiDrop";
+import type { WikiRare } from "./WikiRare";
 
 /**
  * A monster kind.
@@ -101,9 +103,13 @@ kalds: KaldsRange,
  */
 loot: Array<WikiDrop>, 
 /**
- * A boss: met in a boss fight.
+ * What kind of foe it is: common, Elite, Miniboss or Boss.
  */
-boss: boolean, 
+category: MonsterRank, 
+/**
+ * Where it waits as a rare foe, if it is one.
+ */
+rare: WikiRare | null, 
 /**
  * What kind of being it is.
  */

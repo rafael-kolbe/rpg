@@ -1,0 +1,36 @@
+{
+  "campaign": {
+    "party": [
+      {
+        "hero": "tauryen",
+        "level": 8,
+        "gear": {
+          "right_hand": "copper-sword",
+          "left_hand": "wooden-round-shield",
+          "head": "copper-helm",
+          "chest": "copper-cuirass",
+          "legs": "copper-greaves",
+          "feet": "copper-boots"
+        }
+      },
+      {
+        "hero": "lyra",
+        "level": 8,
+        "gear": {
+          "right_hand": "willow-bow",
+          "head": "hide-cap",
+          "chest": "leather-jerkin",
+          "legs": "hide-leggings",
+          "feet": "hide-boots"
+        }
+      }
+    ],
+    "enemies": [
+      "gloomwing-matriarch",
+      "cave-bat"
+    ],
+    "inventory": {
+      "health-potion": 3
+    }
+  }
+}
