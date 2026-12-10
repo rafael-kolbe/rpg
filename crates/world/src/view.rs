@@ -341,6 +341,9 @@ pub struct HeroStatsView {
     pub evasion: u16,
     /// Chance of a perfect dodge, in basis points.
     pub perfect_dodge_bp: u16,
+    /// Chance of a critical against a foe of its level, in percent
+    /// ([`engine::Stats::critical_percent`]).
+    pub critical_percent: u8,
     /// ATB speed, evasion.
     pub agility: u16,
     /// Criticals, status resistance.
@@ -644,6 +647,7 @@ impl Game {
                             precision: stats.precision(0),
                             evasion: stats.evasion(0),
                             perfect_dodge_bp: stats.perfect_dodge_bp(),
+                            critical_percent: stats.critical_percent(),
                             agility: stats.attributes.agility,
                             luck: stats.attributes.luck,
                         },

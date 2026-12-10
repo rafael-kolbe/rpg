@@ -274,6 +274,7 @@ ui-stat-magic-defense = Def. Mágica
 ui-stat-precision = Precisão
 ui-stat-evasion = Esquiva
 ui-stat-perfect-dodge = Esquiva perfeita
+ui-stat-critical-chance = Chance de crítico
 ui-stat-agility = Agilidade
 ui-stat-luck = Sorte
 ui-game-error-busy = Agora não.

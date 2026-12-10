@@ -94,6 +94,10 @@ export function StatusScreen({ party, hero, pieces, onSwitch, onBack }: Props) {
             <dt>{t('ui-stat-perfect-dodge')}</dt>
             <dd>{basisPointsAsPercent(member.stats.perfectDodgeBp)}</dd>
           </div>
+          <div>
+            <dt>{t('ui-stat-critical-chance')}</dt>
+            <dd>{member.stats.criticalPercent}%</dd>
+          </div>
         </dl>
         <h3>{t('ui-menu-abilities')}</h3>
         <p className="status__actions">

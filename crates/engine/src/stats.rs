@@ -328,6 +328,18 @@ impl Stats {
             .saturating_add(extra)
     }
 
+    /// Chance of a critical against a foe of the same level, in percent:
+    /// Luck and the gear's (a higher or lower target moves it in battle).
+    #[must_use]
+    pub fn critical_percent(&self) -> u8 {
+        crate::damage::critical_chance(
+            self.attributes.luck,
+            self.level,
+            self.level,
+            self.equipment.critical_chance,
+        )
+    }
+
     /// Chance of a perfect dodge, in basis points: Luck and the gear's.
     #[must_use]
     pub fn perfect_dodge_bp(&self) -> u16 {
@@ -426,6 +438,15 @@ mod tests {
         assert_eq!(s.precision(0), 340);
         s.equipment.weapon = crate::size::WeaponKind::Dagger;
         assert_eq!(s.precision(0), 440);
+    }
+
+    #[test]
+    fn the_critical_chance_shown_is_against_a_foe_of_the_same_level() {
+        let mut s = stats(10, 50);
+        s.attributes.luck = 40;
+        s.equipment.critical_chance = 3;
+        // 40 / 4 + 3.
+        assert_eq!(s.critical_percent(), 13);
     }
 
     #[test]

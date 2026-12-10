@@ -35,6 +35,11 @@ evasion: number,
  */
 perfectDodgeBp: number, 
 /**
+ * Chance of a critical against a foe of its level, in percent
+ * ([`engine::Stats::critical_percent`]).
+ */
+criticalPercent: number, 
+/**
  * ATB speed, evasion.
  */
 agility: number, 
