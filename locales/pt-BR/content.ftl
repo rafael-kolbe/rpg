@@ -475,6 +475,7 @@ action-holy-light = { skill-holy-light }
     .description = { skill-holy-light.description }
 action-judgment = { skill-judgment }
     .description = { skill-judgment.description }
+    .stats = { skill-judgment.stats }
 action-consecration = { skill-consecration }
     .description = { skill-consecration.description }
     .stats = { skill-consecration.stats }

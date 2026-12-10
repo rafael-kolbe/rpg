@@ -633,7 +633,7 @@
       "race": "humanoid",
       "stats": {
         "level": 10,
-        "maxHp": 1930,
+        "maxHp": 2410,
         "maxMp": 155,
         "attributes": {
           "strength": 19,
@@ -1729,7 +1729,7 @@
       "race": "undead",
       "stats": {
         "level": 56,
-        "maxHp": 9160,
+        "maxHp": 11450,
         "maxMp": 1375,
         "attributes": {
           "strength": 21,
@@ -1850,7 +1850,7 @@
           ]
         }
       },
-      "hp": 4945,
+      "hp": 6180,
       "leader": true,
       "size": "large",
       "rank": "boss"
@@ -4727,7 +4727,7 @@
       "race": "winged_beast",
       "stats": {
         "level": 28,
-        "maxHp": 16555,
+        "maxHp": 20690,
         "maxMp": 1325,
         "attributes": {
           "strength": 40,
@@ -5330,7 +5330,7 @@
       "race": "elemental",
       "stats": {
         "level": 33,
-        "maxHp": 8585,
+        "maxHp": 9870,
         "maxMp": 1290,
         "attributes": {
           "strength": 10,
@@ -5497,7 +5497,7 @@
       "race": "beast",
       "stats": {
         "level": 7,
-        "maxHp": 4100,
+        "maxHp": 4720,
         "maxMp": 50,
         "attributes": {
           "strength": 14,
@@ -5604,7 +5604,7 @@
       "race": "beast",
       "stats": {
         "level": 11,
-        "maxHp": 2520,
+        "maxHp": 3150,
         "maxMp": 40,
         "attributes": {
           "strength": 15,
@@ -5708,7 +5708,7 @@
       "race": "humanoid",
       "stats": {
         "level": 17,
-        "maxHp": 14660,
+        "maxHp": 16130,
         "maxMp": 70,
         "attributes": {
           "strength": 68,
@@ -5820,7 +5820,7 @@
       "race": "beast",
       "stats": {
         "level": 19,
-        "maxHp": 12500,
+        "maxHp": 15620,
         "maxMp": 50,
         "attributes": {
           "strength": 32,
@@ -5932,7 +5932,7 @@
       "race": "amorphous",
       "stats": {
         "level": 20,
-        "maxHp": 15520,
+        "maxHp": 17380,
         "maxMp": 250,
         "attributes": {
           "strength": 32,
@@ -6055,7 +6055,7 @@
       "race": "beast",
       "stats": {
         "level": 20,
-        "maxHp": 10650,
+        "maxHp": 12780,
         "maxMp": 240,
         "attributes": {
           "strength": 43,
@@ -6162,7 +6162,7 @@
       "race": "winged_beast",
       "stats": {
         "level": 29,
-        "maxHp": 16200,
+        "maxHp": 20250,
         "maxMp": 200,
         "attributes": {
           "strength": 66,
@@ -6269,7 +6269,7 @@
       "race": "insect",
       "stats": {
         "level": 22,
-        "maxHp": 21080,
+        "maxHp": 22770,
         "maxMp": 75,
         "attributes": {
           "strength": 40,
@@ -6370,7 +6370,7 @@
       "race": "winged_beast",
       "stats": {
         "level": 32,
-        "maxHp": 18910,
+        "maxHp": 23640,
         "maxMp": 315,
         "attributes": {
           "strength": 75,

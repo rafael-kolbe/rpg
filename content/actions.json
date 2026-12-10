@@ -432,7 +432,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 10,
-    "effect": {"type": "physical_damage", "power": 2},
+    "effect": {"type": "physical_damage", "power": 8},
     "shape": {"sureHit": true}
   },
   "disarm": {
@@ -440,7 +440,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 15,
-    "effect": {"type": "physical_damage", "power": 1},
+    "effect": {"type": "physical_damage", "power": 5},
     "also": {"type": "apply_status", "status": "weakened", "durationTicks": 200, "accuracy": 60}
   },
   "smashing-blow": {
@@ -448,7 +448,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 20,
-    "effect": {"type": "physical_damage", "power": 8},
+    "effect": {"type": "physical_damage", "power": 12},
     "also": {"type": "apply_status", "status": "stun", "durationTicks": 30, "accuracy": 55}
   },
   "master-art": {
@@ -456,7 +456,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 35,
-    "effect": {"type": "physical_damage", "power": 12},
+    "effect": {"type": "physical_damage", "power": 25},
     "shape": {"ignoreSize": true, "masteryPower": 1}
   },
   "heavy-strike": {
@@ -464,14 +464,14 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 10,
-    "effect": {"type": "physical_damage", "power": 5}
+    "effect": {"type": "physical_damage", "power": 10}
   },
   "armor-break": {
     "category": "technic",
     "target": "single_enemy",
     "melee": true,
     "mpCost": 15,
-    "effect": {"type": "physical_damage", "power": 2},
+    "effect": {"type": "physical_damage", "power": 6},
     "also": {"type": "apply_status", "status": "break", "accuracy": 70}
   },
   "onslaught": {
@@ -479,7 +479,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 15,
-    "effect": {"type": "physical_damage", "power": 6},
+    "effect": {"type": "physical_damage", "power": 10},
     "shape": {"gaugeAfter": 30}
   },
   "twin-cleave": {
@@ -488,7 +488,7 @@
     "melee": true,
     "mpCost": 20,
     "hits": 2,
-    "effect": {"type": "physical_damage", "power": 5}
+    "effect": {"type": "physical_damage", "power": 6}
   },
   "provoke": {
     "category": "technic",
@@ -507,7 +507,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 40,
-    "effect": {"type": "physical_damage", "power": 15},
+    "effect": {"type": "physical_damage", "power": 35},
     "shape": {"pierce": true}
   },
   "elemental-cut": {
@@ -515,7 +515,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 12,
-    "effect": {"type": "physical_damage", "power": 4},
+    "effect": {"type": "physical_damage", "power": 10},
     "secondary": {"attribute": "magic", "boosts": "damage"},
     "shape": {"weaponElement": true}
   },
@@ -524,7 +524,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 18,
-    "effect": {"type": "physical_damage", "power": 9},
+    "effect": {"type": "physical_damage", "power": 18},
     "secondary": {"attribute": "magic", "boosts": "damage"},
     "shape": {"weaponElement": true}
   },
@@ -539,7 +539,7 @@
     "category": "magic",
     "target": "single_enemy",
     "mpCost": 20,
-    "effect": {"type": "magical_damage", "power": 12},
+    "effect": {"type": "magical_damage", "power": 14},
     "shape": {"weaponElement": true}
   },
   "resonant-blade": {
@@ -547,7 +547,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 20,
-    "effect": {"type": "physical_damage", "power": 6},
+    "effect": {"type": "physical_damage", "power": 12},
     "secondary": {"attribute": "magic", "boosts": "damage"},
     "shape": {"weaponElement": true, "weaknessBonus": 20}
   },
@@ -557,22 +557,22 @@
     "melee": true,
     "mpCost": 40,
     "hits": 3,
-    "effect": {"type": "physical_damage", "power": 0},
+    "effect": {"type": "physical_damage", "power": 5},
     "shape": {"weaponElement": true}
   },
   "precise-shot": {
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 10,
-    "effect": {"type": "physical_damage", "power": 4},
-    "shape": {"weapons": ["bow"]}
+    "effect": {"type": "physical_damage", "power": 10},
+    "shape": {"criticalBonus": 15, "weapons": ["bow"]}
   },
   "double-arrow": {
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 18,
     "hits": 2,
-    "effect": {"type": "physical_damage", "power": 0},
+    "effect": {"type": "physical_damage", "power": 5},
     "shape": {"weapons": ["bow"]}
   },
   "arrow-rain": {
@@ -580,15 +580,15 @@
     "target": "random_enemies",
     "mpCost": 20,
     "hits": 3,
-    "effect": {"type": "physical_damage", "power": 0},
+    "effect": {"type": "physical_damage", "power": 4},
     "shape": {"weapons": ["bow"]}
   },
   "piercing-arrow": {
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 16,
-    "effect": {"type": "physical_damage", "power": 5},
-    "shape": {"weapons": ["bow"]}
+    "effect": {"type": "physical_damage", "power": 14},
+    "shape": {"ignoreDefense": 30, "weapons": ["bow"]}
   },
   "eagle-eye": {
     "category": "technic",
@@ -600,7 +600,7 @@
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 18,
-    "effect": {"type": "physical_damage", "power": 1},
+    "effect": {"type": "physical_damage", "power": 8},
     "shape": {"weapons": ["bow"]}
   },
   "celestial-rain": {
@@ -608,14 +608,14 @@
     "target": "random_enemies",
     "mpCost": 40,
     "hits": 5,
-    "effect": {"type": "physical_damage", "power": 0},
+    "effect": {"type": "physical_damage", "power": 6},
     "shape": {"weapons": ["bow"]}
   },
   "heavy-bolt": {
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 12,
-    "effect": {"type": "physical_damage", "power": 9},
+    "effect": {"type": "physical_damage", "power": 14},
     "shape": {"weapons": ["crossbow"]}
   },
   "double-bolt": {
@@ -623,14 +623,14 @@
     "target": "single_enemy",
     "mpCost": 22,
     "hits": 2,
-    "effect": {"type": "physical_damage", "power": 4},
+    "effect": {"type": "physical_damage", "power": 7},
     "shape": {"weapons": ["crossbow"]}
   },
   "piercing-bolt": {
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 18,
-    "effect": {"type": "physical_damage", "power": 8},
+    "effect": {"type": "physical_damage", "power": 10},
     "also": {"type": "apply_status", "status": "break", "accuracy": 70},
     "shape": {"weapons": ["crossbow"]}
   },
@@ -645,14 +645,14 @@
     "target": "single_enemy",
     "mpCost": 30,
     "hits": 3,
-    "effect": {"type": "physical_damage", "power": 2},
+    "effect": {"type": "physical_damage", "power": 6},
     "shape": {"weapons": ["crossbow"]}
   },
   "ballista": {
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 45,
-    "effect": {"type": "physical_damage", "power": 21},
+    "effect": {"type": "physical_damage", "power": 35},
     "shape": {"weapons": ["crossbow"], "ignoreDefense": 50}
   },
   "steady-aim": {
@@ -671,7 +671,7 @@
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 16,
-    "effect": {"type": "physical_damage", "power": 5},
+    "effect": {"type": "physical_damage", "power": 8},
     "also": {"type": "apply_status", "status": "bleeding", "durationTicks": 300, "accuracy": 60},
     "shape": {"weapons": ["crossbow"]}
   },
@@ -679,7 +679,7 @@
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 10,
-    "effect": {"type": "physical_damage", "power": 0},
+    "effect": {"type": "physical_damage", "power": 3},
     "also": {"type": "apply_status", "status": "poison", "durationTicks": 600, "accuracy": 70},
     "shape": {"weapons": ["blowpipe"]}
   },
@@ -687,7 +687,7 @@
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 14,
-    "effect": {"type": "physical_damage", "power": 0},
+    "effect": {"type": "physical_damage", "power": 3},
     "also": {"type": "apply_status", "status": "sleep", "durationTicks": 200, "accuracy": 55},
     "shape": {"weapons": ["blowpipe"]}
   },
@@ -695,7 +695,7 @@
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 18,
-    "effect": {"type": "physical_damage", "power": 0},
+    "effect": {"type": "physical_damage", "power": 3},
     "also": {"type": "apply_status", "status": "paralyze", "durationTicks": 150, "accuracy": 45},
     "shape": {"weapons": ["blowpipe"]}
   },
@@ -703,7 +703,7 @@
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 14,
-    "effect": {"type": "physical_damage", "power": 0},
+    "effect": {"type": "physical_damage", "power": 3},
     "also": {"type": "apply_status", "status": "silence", "durationTicks": 300, "accuracy": 60},
     "shape": {"weapons": ["blowpipe"]}
   },
@@ -711,7 +711,7 @@
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 14,
-    "effect": {"type": "physical_damage", "power": 0},
+    "effect": {"type": "physical_damage", "power": 3},
     "also": {"type": "apply_status", "status": "exhaust", "durationTicks": 300, "accuracy": 60},
     "shape": {"weapons": ["blowpipe"]}
   },
@@ -719,7 +719,7 @@
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 35,
-    "effect": {"type": "physical_damage", "power": 0},
+    "effect": {"type": "physical_damage", "power": 5},
     "also": {"type": "apply_random_statuses", "statuses": ["poison", "sleep", "silence", "paralyze", "exhaust"], "count": 2, "durationTicks": 200, "accuracy": 50},
     "shape": {"weapons": ["blowpipe"]}
   },
@@ -733,7 +733,7 @@
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 16,
-    "effect": {"type": "physical_damage", "power": 0},
+    "effect": {"type": "physical_damage", "power": 3},
     "also": {"type": "apply_status", "status": "disease", "durationTicks": 1200, "accuracy": 60},
     "shape": {"weapons": ["blowpipe"]}
   },
@@ -748,7 +748,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 14,
-    "effect": {"type": "physical_damage", "power": 4},
+    "effect": {"type": "physical_damage", "power": 8},
     "also": {"type": "apply_status", "status": "stun", "durationTicks": 30, "accuracy": 45},
     "secondary": {"attribute": "vitality", "boosts": "damage"},
     "shape": {"needsShield": true}
@@ -781,7 +781,8 @@
     "category": "magic",
     "target": "single_enemy",
     "mpCost": 25,
-    "effect": {"type": "magical_damage", "power": 25, "element": "holy"}
+    "shape": {"weaknessBonus": 30},
+    "effect": {"type": "magical_damage", "power": 22, "element": "holy"}
   },
   "consecration": {
     "category": "magic",
@@ -807,7 +808,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 15,
-    "effect": {"type": "physical_damage", "power": 5, "element": "holy"},
+    "effect": {"type": "physical_damage", "power": 10, "element": "holy"},
     "secondary": {"attribute": "magic", "boosts": "damage"}
   },
   "purifying-strike": {
@@ -815,13 +816,14 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 18,
-    "effect": {"type": "physical_damage", "power": 4, "element": "holy"},
+    "effect": {"type": "physical_damage", "power": 8, "element": "holy"},
     "also": {"type": "dispel", "count": 1, "accuracy": 60}
   },
   "light-lance": {
     "category": "magic",
     "target": "single_enemy",
     "mpCost": 20,
+    "shape": {"pierce": true},
     "effect": {"type": "magical_damage", "power": 20, "element": "holy"}
   },
   "grace": {
@@ -871,12 +873,13 @@
     "target": "single_enemy",
     "mpCost": 18,
     "hits": 2,
-    "effect": {"type": "magical_damage", "power": 5, "element": "fire"}
+    "effect": {"type": "magical_damage", "power": 6, "element": "fire"}
   },
   "explosion": {
     "category": "magic",
     "target": "single_enemy",
     "mpCost": 22,
+    "shape": {"extraTargets": 1},
     "effect": {"type": "magical_damage", "power": 15, "element": "fire"}
   },
   "eruption": {
@@ -905,13 +908,13 @@
     "target": "single_enemy",
     "mpCost": 18,
     "hits": 2,
-    "effect": {"type": "magical_damage", "power": 5, "element": "water"}
+    "effect": {"type": "magical_damage", "power": 6, "element": "water"}
   },
   "torrent": {
     "category": "magic",
     "target": "single_enemy",
     "mpCost": 20,
-    "effect": {"type": "magical_damage", "power": 5, "element": "water"},
+    "effect": {"type": "magical_damage", "power": 8, "element": "water"},
     "also": {"type": "apply_status", "status": "slow", "durationTicks": 150, "accuracy": 55}
   },
   "ice-shard": {
@@ -940,13 +943,14 @@
     "target": "single_enemy",
     "mpCost": 20,
     "hits": 3,
-    "effect": {"type": "magical_damage", "power": 2, "element": "wind"}
+    "effect": {"type": "magical_damage", "power": 4, "element": "wind"}
   },
   "gale": {
     "category": "magic",
     "target": "single_enemy",
     "mpCost": 20,
-    "effect": {"type": "magical_damage", "power": 8, "element": "wind"}
+    "shape": {"gaugeAfter": 30},
+    "effect": {"type": "magical_damage", "power": 12, "element": "wind"}
   },
   "thunderbolt": {
     "category": "magic",
@@ -974,13 +978,13 @@
     "target": "single_enemy",
     "mpCost": 18,
     "hits": 2,
-    "effect": {"type": "magical_damage", "power": 5, "element": "earth"}
+    "effect": {"type": "magical_damage", "power": 6, "element": "earth"}
   },
   "quake": {
     "category": "magic",
     "target": "single_enemy",
     "mpCost": 20,
-    "effect": {"type": "magical_damage", "power": 5, "element": "earth"},
+    "effect": {"type": "magical_damage", "power": 8, "element": "earth"},
     "also": {"type": "apply_status", "status": "break", "accuracy": 60}
   },
   "shadow-grasp": {
@@ -1041,7 +1045,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 15,
-    "effect": {"type": "physical_damage", "power": 4},
+    "effect": {"type": "physical_damage", "power": 12},
     "shape": {"ignoreDefense": 20}
   },
   "spellbreaker": {
@@ -1049,7 +1053,7 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 15,
-    "effect": {"type": "physical_damage", "power": 2},
+    "effect": {"type": "physical_damage", "power": 6},
     "also": {"type": "dispel", "count": 1, "accuracy": 70}
   },
   "study-foe": {
@@ -1062,7 +1066,7 @@
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 14,
-    "effect": {"type": "physical_damage", "power": 6},
+    "effect": {"type": "physical_damage", "power": 10},
     "also": {"type": "remove_status", "statuses": ["flight"]}
   },
   "sweeping-blow": {
@@ -1070,7 +1074,7 @@
     "target": "all_enemies",
     "melee": true,
     "mpCost": 20,
-    "effect": {"type": "physical_damage", "power": 2}
+    "effect": {"type": "physical_damage", "power": 4}
   },
   "steadfast-cry": {
     "category": "technic",
@@ -1083,14 +1087,14 @@
     "target": "single_enemy",
     "melee": true,
     "mpCost": 15,
-    "effect": {"type": "physical_damage", "power": 5},
+    "effect": {"type": "physical_damage", "power": 12},
     "shape": {"lowerDefense": true}
   },
   "homing-arrow": {
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 12,
-    "effect": {"type": "physical_damage", "power": 4},
+    "effect": {"type": "physical_damage", "power": 8},
     "shape": {"weapons": ["bow"], "sureHit": true, "pierce": true}
   },
   "mark-prey": {
@@ -1103,7 +1107,7 @@
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 16,
-    "effect": {"type": "physical_damage", "power": 6},
+    "effect": {"type": "physical_damage", "power": 8},
     "also": {"type": "apply_status", "status": "stun", "durationTicks": 30, "accuracy": 50},
     "shape": {"weapons": ["crossbow"]}
   },
@@ -1111,7 +1115,7 @@
     "category": "technic",
     "target": "single_enemy",
     "mpCost": 12,
-    "effect": {"type": "physical_damage", "power": 1},
+    "effect": {"type": "physical_damage", "power": 4},
     "also": {"type": "apply_status", "status": "break", "accuracy": 70},
     "shape": {"weapons": ["blowpipe"]}
   },

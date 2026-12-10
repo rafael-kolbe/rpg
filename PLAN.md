@@ -769,10 +769,23 @@ Os **monstros** usam as mesmas fórmulas: a "arma" deles é **natural**
 Veneno e a Queimadura não usam o Attack.
 
 - **Poder:** quanto a ação multiplica o Attack: cada ponto soma 10% (Ataque
-  básico 0 = o Attack; Golpe Pesado 5 = ×1,5; Golpe Devastador 15 = ×2,5;
-  Fire Bolt 10 = ×2; Raio 20 = ×3). Vale igual em qualquer nível. Ações que
-  batiam menos que o Ataque básico (dardos, chuvas de flechas de vários
-  golpes) ficam em 0: cada golpe vale um Ataque básico.
+  básico 0 = o Attack; Golpe Pesado 10 = ×2; Golpe Devastador 35 = ×4,5;
+  Fire Bolt 10 = ×2; Raio 20 = ×3). Vale igual em qualquer nível. Cada
+  habilidade de dano tem um **papel**, e o papel dá a faixa de Poder do
+  nível 1:
+
+  | Papel | Poder | Exemplos |
+  | --- | --- | --- |
+  | Golpe básico da árvore | 10 | Golpe Pesado, Disparo Preciso (+15% de crítico), Corte Elemental, Lâmina Sagrada, as magias "bolt" |
+  | Com efeito forte (status, debuff) | 5–8 | Quebra-Armadura, Desarmar, Golpe do Escudo, Torrente, Tremor |
+  | Especialista (uma regra própria) | 8–14 | Golpe Certeiro (nunca erra), Golpe Rachador e Flecha Perfurante (ignoram Defesa), Vendaval (barra em 30%), Explosão (+1 vizinho), Lança de Luz (perfura) |
+  | Vários golpes (por golpe) | 4–7 | Flecha Dupla, Chuva de Flechas, Rajada Tripla, Ciclone |
+  | Pesado | 18–25 | Carga Elemental, Julgamento (+30% contra fraqueza), magias combinadas |
+  | Final da árvore | 25–45 | Golpe Devastador, Arte do Mestre, Balista, Julgamento Divino |
+  | Dardos (o forte é o status) | 3–5 | todos os dardos |
+
+  Duas habilidades do mesmo tipo (dano num alvo) nunca são iguais: cada uma
+  faz algo que a outra não faz.
 - **Defesa** (pontos) = **Vitality × peso da classe + Armor × 6**; a
   **Defesa Mágica** = **Spirit × peso + Resistance × 6**. Armor e
   Resistance são a soma das peças (`defense` e `magicDefense`), e cada tipo

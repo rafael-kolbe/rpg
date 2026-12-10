@@ -207,6 +207,7 @@ skill-ethereal-cut = Ethereal Cut
 skill-precise-shot = Precise Shot
     .description = Draws slowly and looses one well-aimed arrow at a single foe.
     .stats =
+        Critical chance +15%
         Element of the arrow
 skill-bow-mastery = Bow Mastery
     .description = Years at the bow train the hand to draw harder and the eye to find the mark.
@@ -227,6 +228,7 @@ skill-arrow-rain = Arrow Rain
 skill-piercing-arrow = Piercing Arrow
     .description = A shot drawn so hard the arrow passes through its target and into the foe beside it.
     .stats =
+        Defense ignored 30%
         Hits the foe beside the target
 skill-eagle-eye = Eagle Eye
     .description = Steadies the breath and narrows the gaze until every weak spot stands out.
@@ -475,6 +477,8 @@ skill-holy-blade = Holy Blade
         Magic adds to the blow
 skill-judgment = Judgment
     .description = The Paladin passes Holy judgment on a foe, and the light strikes it down.
+    .stats =
+        Damage on a weakness +30%
 skill-consecration = Consecration
     .description = The Paladin hallows the ground under a foe, and the Holy light chokes its voice.
     .stats =
@@ -557,6 +561,7 @@ skill-purifying-strike = Purifying Strike
 skill-light-lance = Light Lance
     .description = The Paladin hurls a lance of Holy light that pierces through the foes behind.
     .stats =
+        Ignores Guard and Barrier
         Each extra target: one foe behind
 skill-blinding-flash = Blinding Flash
     .description = The Paladin lets loose a burst of Holy light that sears a foe's eyes.
@@ -636,6 +641,7 @@ skill-fire-burst = Fire Burst
 skill-explosion = Explosion
     .description = A heavy blast of fire that can catch the foes standing beside the target.
     .stats =
+        Also hits a foe beside it
         Element: Fire
         Each extra target: a foe beside it
 skill-eruption = Eruption
@@ -711,6 +717,7 @@ skill-cyclone = Cyclone
 skill-gale = Gale
     .description = A gale tears into a foe and can catch those beside it.
     .stats =
+        Gauge restarts at 30%
         Each extra target: a foe beside it
 skill-thunderbolt = Thunderbolt
     .description = A bolt of lightning strikes a foe and can leave it charged, lashing its allies whenever it is hit.

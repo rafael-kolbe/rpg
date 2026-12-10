@@ -207,6 +207,7 @@ skill-ethereal-cut = Corte Etéreo
 skill-precise-shot = Disparo Preciso
     .description = Puxa a corda com calma e solta uma única flecha bem mirada num inimigo.
     .stats =
+        Chance de crítico +15%
         Elemento da flecha
 skill-bow-mastery = Maestria de Arco
     .description = Anos de arco treinam a mão a puxar mais forte e o olho a achar o alvo.
@@ -227,6 +228,7 @@ skill-arrow-rain = Chuva de Flechas
 skill-piercing-arrow = Flecha Perfurante
     .description = Um tiro tão forte que a flecha atravessa o alvo e acerta o inimigo ao lado.
     .stats =
+        Defesa ignorada 30%
         Acerta o vizinho do alvo
 skill-eagle-eye = Olho de Águia
     .description = Firma a respiração e estreita o olhar até cada ponto fraco saltar aos olhos.
@@ -475,6 +477,8 @@ skill-holy-blade = Lâmina Sagrada
         Magia soma ao golpe
 skill-judgment = Julgamento
     .description = O Paladin pronuncia o julgamento Sagrado sobre um inimigo, e a luz desce sobre ele.
+    .stats =
+        Dano contra fraqueza +30%
 skill-consecration = Consagração
     .description = O Paladin consagra o chão sob um inimigo, e a luz Sagrada sufoca a voz dele.
     .stats =
@@ -557,6 +561,7 @@ skill-purifying-strike = Golpe Purificador
 skill-light-lance = Lança de Luz
     .description = O Paladin arremessa uma lança de luz Sagrada que atravessa os inimigos de trás.
     .stats =
+        Ignora Guarda e Barreira
         Cada alvo extra: um inimigo atrás
 skill-blinding-flash = Clarão Ofuscante
     .description = O Paladin solta um clarão de luz Sagrada que queima os olhos do inimigo.
@@ -636,6 +641,7 @@ skill-fire-burst = Rajada de Fogo
 skill-explosion = Explosão
     .description = Uma explosão pesada de fogo que pode pegar os inimigos ao lado do alvo.
     .stats =
+        Acerta também um inimigo vizinho
         Elemento: Fogo
         Cada alvo extra: um inimigo vizinho
 skill-eruption = Erupção
@@ -711,6 +717,7 @@ skill-cyclone = Ciclone
 skill-gale = Vendaval
     .description = Um vendaval atinge um inimigo e pode pegar os que estão ao lado.
     .stats =
+        Barra recomeça em 30%
         Cada alvo extra: um inimigo vizinho
 skill-thunderbolt = Relâmpago
     .description = Um raio atinge um inimigo e pode deixá-lo carregado, açoitando os aliados dele a cada golpe que recebe.
