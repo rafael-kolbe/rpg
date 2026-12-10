@@ -45,7 +45,9 @@ into a battle was no different from one met there.
 ## Consequences
 
 - Hobgoblins stay commons in the data; the bosses are Grosk, the Injured
-  Lich, the Silver Harpy and both Water Elementals.
+  Lich, the Silver Harpy and the story's Water Elemental
+  (`plains-water-elemental`). The other Water Elemental is a common,
+  with no spawn yet.
 - The wiki shows a monster's category and, for a rare foe, its spots,
   chance and respawn range, never the time left.
 - Two players beating the same rare together both get the rewards; the
