@@ -345,10 +345,14 @@ party): à esquerda a janela **Ação**, com o nome do herói que escolhe e os
 comandos; à direita a janela **Descrição**, com o que faz a entrada sob o
 cursor e o custo (MP de magias e técnicas, quantidade de um item), com o
 **Poder** ao lado do MP nas habilidades de dano ou cura ("20 MP · Poder 24 ×
-2"; a descrição só conta como a habilidade funciona, sem o Poder; a tela de
-Habilidades e a wiki mostram o Poder do mesmo jeito); abaixo do
-MP, em verde, o que os traits escolhidos mudaram desde o nível 1, cada número
-uma vez e somado ("+8 de Poder", "+1 Alvos", "−3 MP"). Abre para o
+2"; a tela de Habilidades e a wiki mostram o Poder do mesmo jeito). O texto de
+uma habilidade, em todo lugar (batalha, tela de Habilidades, wiki), tem duas
+partes: a **descrição**, o que ela é no mundo do jogo, sem números
+("Condiciona a mente a sempre retribuir o atacante com um golpe quando for
+atacado"); e abaixo, **em verde**, uma linha por número ou regra, já com o que
+os traits escolhidos somaram ("Contra-ataque +32%", "Atordoamento 3 s",
+"Exige arma elemental"), mais o que não cabe nelas ("Alvos +1", "Chance de
+crítico +20%"). Poder e MP ficam no canto, nunca nas linhas. Abre para o
 **primeiro herói da lista sem ação escolhida**; o herói que escolhe fica
 destacado no campo.
 

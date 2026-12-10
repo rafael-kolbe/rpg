@@ -42,13 +42,35 @@ const bundles: Record<Locale, FluentBundle> = {
  * id, so it is visible on screen instead of silently blank.
  */
 export function translate(locale: Locale, id: string, args?: TranslationArgs): string {
+  return format(locale, id, args) ?? id
+}
+
+/**
+ * The lines of message `id` (one fact per line, as a skill's `.stats`), or
+ * none when it has no such message: not every action has stats.
+ */
+export function translateLines(locale: Locale, id: string, args?: TranslationArgs): string[] {
+  const text = format(locale, id, args, false)
+  if (text === undefined) return []
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+}
+
+function format(
+  locale: Locale,
+  id: string,
+  args: TranslationArgs | undefined,
+  required = true,
+): string | undefined {
   const bundle = bundles[locale]
   const [messageId = id, attribute] = id.split('.', 2)
   const message = bundle.getMessage(messageId)
   const pattern = attribute === undefined ? message?.value : message?.attributes[attribute]
   if (pattern == null) {
-    console.error(`[i18n] missing message "${id}" for ${locale}`)
-    return id
+    if (required) console.error(`[i18n] missing message "${id}" for ${locale}`)
+    return undefined
   }
   const errors: Error[] = []
   const text = bundle.formatPattern(pattern, args ?? null, errors)

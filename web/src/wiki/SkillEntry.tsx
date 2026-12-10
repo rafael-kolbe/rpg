@@ -3,16 +3,17 @@ import { useTranslation } from '../i18n/use-translation.ts'
 import { classNames } from '../utils/class-names.ts'
 import { skillFacts } from './skill-text.ts'
 import { TraitChip } from './TraitChip.tsx'
+import { StatLines } from '../ui/StatLines.tsx'
 
 /**
  * One skill of a class page, as a card: its name with its kind (and a mark
  * for a main skill), its description, its facts (power and MP, or what each
  * level of a passive adds) beside what it needs, and its five levels side by
- * side, each with its cost in points and its choices. A passive's
- * description holds its numbers.
+ * side, each with its cost in points and its choices. Its numbers at level 1
+ * stand in green under the description.
  */
 export function SkillEntry({ skill }: { skill: WikiSkill }) {
-  const { t } = useTranslation()
+  const { t, lines } = useTranslation()
   const first = skill.levels[0]?.[0]?.numbers ?? {}
   const facts = skillFacts(t, skill)
   return (
@@ -24,7 +25,8 @@ export function SkillEntry({ skill }: { skill: WikiSkill }) {
         </span>
         {skill.core && <span className="wk-pill wk-pill--core">{t('ui-wiki-skill-core')}</span>}
       </header>
-      <p className="wk-skillcard__about">{t(`skill-${skill.id}.description`, first)}</p>
+      <p className="wk-skillcard__about">{t(`skill-${skill.id}.description`)}</p>
+      <StatLines lines={lines(`skill-${skill.id}.stats`, first)} />
       {(facts.length > 0 || skill.requires.length > 0) && (
         <div className="wk-skillcard__facts">
           {facts.map((fact) => (

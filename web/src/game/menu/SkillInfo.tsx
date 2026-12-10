@@ -9,8 +9,10 @@ import {
   optionTag,
   optionText,
   skillNumbersAt,
+  traitExtras,
   traitFamily,
 } from '../../wiki/skill-text.ts'
+import { StatLines } from '../../ui/StatLines.tsx'
 import { TraitIcon } from '../../wiki/TraitIcon.tsx'
 
 interface Props {
@@ -44,7 +46,7 @@ export function SkillInfo({
   needsShown,
   onShowNeeds,
 }: Props) {
-  const { t } = useTranslation()
+  const { t, lines } = useTranslation()
   const level = picks.length
   const known = hero.skills[skill.id]?.length ?? 0
   // The numbers at the level reached, staged choices included; level 1's
@@ -65,7 +67,16 @@ export function SkillInfo({
           </span>
         )}
       </header>
-      <p className="skill-info__about">{t(`skill-${skill.id}.description`, numbers)}</p>
+      <p className="skill-info__about">{t(`skill-${skill.id}.description`)}</p>
+      <StatLines
+        lines={[
+          ...lines(`skill-${skill.id}.stats`, numbers),
+          ...Object.entries(traitExtras(skill, picks)).map(([name, value]) =>
+            t(`ui-modifier-${name}`, { value: `+${value}` }),
+          ),
+        ]}
+        testId="skill-stats"
+      />
       {skill.requires.length > 0 && (
         <Button onClick={onShowNeeds} testId="skill-show-needs">
           {t(needsShown ? 'ui-skills-hide-needs' : 'ui-skills-show-needs')}

@@ -1,293 +1,618 @@
-# Habilidades da Mastery Tree: nomes, o que cada uma faz (números do nível 1)
-# e, nas que sobem um efeito por nível, esse efeito.
+# Habilidades da Mastery Tree: nomes, o que cada uma é no mundo do jogo
+# (`.description`, sem números), seus números e regras, um por linha
+# (`.stats`, em verde) e, nas que sobem um efeito por nível, esse efeito.
 
 ## Warrior
 
 skill-blade-mastery = Maestria de Lâminas
-    .description = Com adagas e espadas: +{ $percent }% de dano e +{ $accuracy } de Precisão.
+    .description = Anos de adaga e espada deixam cada corte mais certeiro e mais fundo.
+    .stats =
+        Só adagas e espadas
+        Dano +{ $percent }%
+        Precisão +{ $accuracy }
     .effect = +{ $percent }% de dano, +{ $accuracy } de Precisão
 skill-polearm-mastery = Maestria de Hastes
-    .description = Com lanças: +{ $percent }% de dano e +{ $accuracy } de Precisão.
+    .description = Longos treinos com a lança ensinam ao corpo o alcance e o tempo da estocada.
+    .stats =
+        Só lanças
+        Dano +{ $percent }%
+        Precisão +{ $accuracy }
     .effect = +{ $percent }% de dano, +{ $accuracy } de Precisão
 skill-axe-mastery = Maestria de Machados
-    .description = Com machados: +{ $percent }% de dano e +{ $accuracy } de Precisão.
+    .description = Brandir o machado até o peso dele virar parte do braço.
+    .stats =
+        Só machados
+        Dano +{ $percent }%
+        Precisão +{ $accuracy }
     .effect = +{ $percent }% de dano, +{ $accuracy } de Precisão
 skill-impact-mastery = Maestria de Impacto
-    .description = Com maças, soqueiras e cajados neutros: +{ $percent }% de dano e +{ $accuracy } de Precisão.
+    .description = Treina o braço a pôr o corpo inteiro atrás de cada golpe de impacto.
+    .stats =
+        Só maças, soqueiras e cajados neutros
+        Dano +{ $percent }%
+        Precisão +{ $accuracy }
     .effect = +{ $percent }% de dano, +{ $accuracy } de Precisão
 skill-true-strike = Golpe Certeiro
-    .description = Um golpe que não erra: ignora a esquiva.
+    .description = Um golpe tão bem mirado que nenhum inimigo consegue escapar dele.
+    .stats =
+        Nunca erra
+        Ignora Esquiva
 skill-size-reading = Leitura de Porte
-    .description = Qualquer arma contra qualquer inimigo: a penalidade de tamanho da arma fica { $points } pontos menor.
+    .description = Ensina o olho a ajustar qualquer arma a qualquer inimigo, grande ou pequeno.
+    .stats =
+        Qualquer arma, qualquer inimigo
+        Penalidade de tamanho −{ $points } pontos
     .effect = penalidades de tamanho { $points } pontos menores
 skill-smashing-blow = Golpe Esmagador
-    .description = Um golpe pesado com { $percent }% de chance de atordoar por { $seconds } s.
+    .description = Um golpe pesado e esmagador que pode deixar o inimigo zonzo.
+    .stats =
+        Chance de Atordoar { $percent }%
+        Atordoamento { $seconds } s
     .effect = +{ $seconds } s de atordoamento
 skill-master-art = Arte do Mestre
-    .description = O golpe do mestre de armas: +{ $per } de poder por nível da maestria da arma em mãos, e o tamanho do inimigo não importa.
+    .description = O golpe do mestre de armas, em que cada ano com a arma em mãos aparece.
+    .stats =
+        Poder +{ $per } por nível de maestria
+        Maestria da arma em mãos
+        Ignora o tamanho do inimigo
 skill-heavy-strike = Golpe Pesado
     .description = Um golpe forte e simples.
 skill-provoke = Provocar
-    .description = { $percent }% de chance de o inimigo atacar só o Warrior por { $seconds } s, mesmo com um Cover no caminho.
+    .description = Provoca um inimigo até ele só ter olhos para o Warrior.
+    .stats =
+        Chance de Provocar { $percent }%
+        Provocado { $seconds } s
+        Passa por cima de Proteção
     .effect = +{ $seconds } s
 skill-iron-skin = Pele de Ferro
-    .description = +{ $percent }% de Defense.
+    .description = Endurece o corpo até os golpes resvalarem na pele calejada.
+    .stats =
+        Defesa +{ $percent }%
     .effect = +{ $percent }% de Defense
 skill-twin-cleave = Golpe Gêmeo
-    .description = Dois golpes no mesmo inimigo.
+    .description = Dois cortes rápidos no mesmo inimigo, um logo atrás do outro.
 skill-armor-break = Quebra-Armadura
-    .description = Um golpe com { $percent }% de chance de somar um Break: −6% de Defense cada, até 5, até o fim da batalha.
+    .description = Um golpe mirado na armadura do inimigo, rachando-a para os próximos golpes entrarem mais fundo.
+    .stats =
+        Chance de Break { $percent }%
+        Break −6% de Defesa por acúmulo
+        Até 5 acúmulos
+        Dura a batalha inteira
 skill-battle-cry = Grito de Guerra
-    .description = Um grito: +{ $percent }% de dano físico por { $seconds } s.
+    .description = Um grito de guerra que inflama o espírito de luta.
+    .stats =
+        Dano físico +{ $percent }%
+        Dura { $seconds } s
     .effect = +{ $percent }% a mais de dano físico
 skill-devastating-blow = Golpe Devastador
-    .description = O golpe mais pesado do Warrior: nem a Guarda nem a Barreira o amortecem.
+    .description = O golpe mais pesado do Warrior, desferido com o corpo inteiro.
+    .stats =
+        Ignora Guarda e Barreira
 skill-elemental-cut = Corte Elemental
-    .description = Um corte com o elemento da arma. Magic soma ao poder. Exige arma com elemento.
+    .description = Um corte que leva o elemento da arma.
+    .stats =
+        Magia soma ao poder
+        Exige arma elemental
 skill-elemental-affinity = Afinidade Elemental
-    .description = +{ $percent }% de dano com o elemento da arma.
+    .description = Afina o corpo com o elemento da arma, que passa mais forte por cada golpe.
+    .stats =
+        Dano do elemento da arma +{ $percent }%
     .effect = +{ $percent }% de dano do elemento da arma
 skill-elemental-charge = Investida Elemental
-    .description = Uma investida forte com o elemento da arma. Magic soma ao poder. Exige arma com elemento.
+    .description = Uma investida forte envolta no elemento da arma.
+    .stats =
+        Magia soma ao poder
+        Exige arma elemental
 skill-elemental-ward = Guarda Elemental
-    .description = −{ $percent }% de dano recebido do elemento da arma.
+    .description = Conviver com o elemento da arma ensina o corpo a resistir a ele.
+    .stats =
+        Dano recebido do elemento da arma −{ $percent }%
     .effect = −{ $percent }% de dano recebido do elemento da arma
 skill-discipline = Disciplina
-    .description = +{ $percent }% de MP máximo.
+    .description = O treino constante da mente aprofunda a reserva de energia interior.
+    .stats =
+        MP máximo +{ $percent }%
     .effect = +{ $percent }% de MP máximo
 skill-cutting-wave = Onda Cortante
-    .description = Uma onda do elemento da arma lançada de longe. Alcança inimigos voando. Exige arma com elemento.
+    .description = Brande a arma e lança pelo ar uma onda do elemento dela contra um inimigo distante.
+    .stats =
+        Alcança inimigos voando
+        Exige arma elemental
 skill-resonant-blade = Lâmina Ressonante
-    .description = Um golpe do elemento da arma que fere um inimigo fraco a ele { $percent }% a mais ainda. Exige arma com elemento.
+    .description = Um golpe cujo elemento ressoa contra um inimigo fraco a ele.
+    .stats =
+        Dano contra fraqueza +{ $percent }%
+        Exige arma elemental
     .effect = +{ $percent }% a mais contra fraqueza
 skill-elemental-tempest = Tempestade Elemental
-    .description = { $hits } golpes do elemento da arma em inimigos ao acaso, o mesmo talvez duas vezes. Exige arma com elemento.
+    .description = Uma tempestade de golpes do elemento da arma, caindo em inimigos ao acaso.
+    .stats =
+        Alvos ao acaso, talvez repetidos
+        Exige arma elemental
 skill-disarm = Desarmar
-    .description = Um golpe com { $percent }% de chance de enfraquecer em 20% o dano físico do inimigo por { $seconds } s.
+    .description = Um golpe na mão armada do inimigo que tira a força dos ataques dele.
+    .stats =
+        Chance de Fraqueza { $percent }%
+        Dano físico do inimigo −20%
+        Fraqueza { $seconds } s
     .effect = +{ $seconds } s de fraqueza
 skill-onslaught = Investida
-    .description = Um golpe em arrancada: a barra do Warrior recomeça em { $percent }% em vez de vazia.
+    .description = Um golpe em arrancada que deixa o Warrior já partindo para o próximo.
+    .stats =
+        Barra recomeça em { $percent }%
     .effect = barra recomeça +{ $percent }% mais cheia
 skill-battle-vigor = Vigor de Batalha
-    .description = +{ $percent }% de HP máximo.
+    .description = O treino duro forma um corpo que aguenta mais castigo antes de cair.
+    .stats =
+        HP máximo +{ $percent }%
     .effect = +{ $percent }% de HP máximo
 skill-counterattack = Contra-ataque
-    .description = Quando um golpe físico acerta o Warrior, { $percent }% de chance de revidar na hora com o ataque.
+    .description = Condiciona a mente a sempre retribuir o atacante com um golpe quando for atacado.
+    .stats =
+        Contra-ataque +{ $percent }%
     .effect = { $percent }% de chance
 skill-elemental-seal = Selo Elemental
-    .description = Marca um inimigo por { $seconds } s: todo golpe do elemento da arma do Warrior, de qualquer um, o acerta { $percent }% mais forte. Exige arma com elemento.
+    .description = Marca um inimigo para o elemento da arma do Warrior entrar mais fundo nele, venha de quem vier.
+    .stats =
+        Dano do elemento da arma +{ $percent }%
+        De qualquer atacante
+        Marca { $seconds } s
+        Exige arma elemental
     .effect = +{ $percent }% desse elemento
 
 skill-sundering-blow = Golpe Rachador
-    .description = Um golpe que ignora { $percent }% da Defense do inimigo.
+    .description = Um golpe que encontra as brechas na armadura do inimigo.
+    .stats =
+        Defesa ignorada { $percent }%
     .effect = +{ $percent }% da Defense ignorada
 skill-spellbreaker = Quebra-Encanto
-    .description = Um golpe com { $percent }% de chance de tirar um buff do inimigo.
+    .description = Um golpe que estilhaça a magia que protege o inimigo.
+    .stats =
+        Chance de tirar um buff { $percent }%
 skill-study-foe = Estudar o Inimigo
-    .description = Lê a guarda de um inimigo por { $seconds } s: o dano de qualquer um o acerta { $percent }% mais forte.
+    .description = Observa um inimigo de perto e expõe as brechas da guarda dele para todos.
+    .stats =
+        Dano recebido +{ $percent }%
+        De qualquer atacante
+        Dura { $seconds } s
     .effect = +{ $percent }% de dano recebido
 skill-takedown = Derrubar
-    .description = Um golpe com salto que alcança quem voa e o derruba (o Voo acaba).
+    .description = Um golpe com salto que alcança um inimigo no ar e o traz ao chão.
+    .stats =
+        Alcança inimigos voando
+        Encerra o Voo
 skill-sweeping-blow = Varredura
     .description = Um golpe largo que acerta todos os inimigos ao alcance.
 skill-second-wind = Segundo Fôlego
-    .description = Derrubar um inimigo recupera { $percent }% do HP máximo.
+    .description = Cada inimigo que cai enche o Warrior de fôlego novo.
+    .stats =
+        Cura ao derrubar { $percent }% do HP máx.
     .effect = { $percent }% do HP máximo ao derrubar
 skill-steadfast-cry = Brado Firme
-    .description = Um brado para a party inteira: +{ $percent }% de Defense e Magic Defense, e status hostis pegam { $percent }% menos vezes, por { $seconds } s.
+    .description = Um brado que firma a party inteira contra golpes e males.
+    .stats =
+        Party inteira
+        Defesa +{ $percent }%
+        Def. Mágica +{ $percent }%
+        Chance de status hostil −{ $percent }%
+        Dura { $seconds } s
     .effect = +{ $percent }% de Defense e de resistência a status
 skill-ethereal-cut = Corte Etéreo
-    .description = Um golpe que acerta a menor entre a Defense e a Magic Defense do inimigo.
+    .description = Um corte que passa pela guarda mais fraca, a armadura ou a proteção contra magia.
+    .stats =
+        Usa a menor: Defesa ou Def. Mágica
 
 ## Archer
 
 skill-precise-shot = Disparo Preciso
-    .description = Uma flecha bem mirada, do elemento da flecha.
+    .description = Puxa a corda com calma e solta uma única flecha bem mirada num inimigo.
+    .stats =
+        Elemento da flecha
 skill-bow-mastery = Maestria de Arco
-    .description = Com arcos: +{ $percent }% de dano e +{ $accuracy } de Precisão.
+    .description = Anos de arco treinam a mão a puxar mais forte e o olho a achar o alvo.
+    .stats =
+        Só arcos
+        Dano +{ $percent }%
+        Precisão +{ $accuracy }
     .effect = +{ $percent }% de dano, +{ $accuracy } de Precisão
 skill-double-arrow = Flecha Dupla
-    .description = { $hits } flechas no mesmo inimigo.
+    .description = Encaixa duas flechas de uma vez e solta as duas juntas no mesmo inimigo.
+    .stats =
+        Todas as flechas num só inimigo
 skill-arrow-rain = Chuva de Flechas
-    .description = { $hits } flechas em inimigos ao acaso; um alvo a mais é uma flecha a mais.
+    .description = Solta um leque de flechas para o alto, que caem entre os inimigos.
+    .stats =
+        Inimigos ao acaso
+        Cada alvo a mais: +1 flecha
 skill-piercing-arrow = Flecha Perfurante
-    .description = Uma flecha que atravessa o alvo e acerta o vizinho dele.
+    .description = Um tiro tão forte que a flecha atravessa o alvo e acerta o inimigo ao lado.
+    .stats =
+        Acerta o vizinho do alvo
 skill-eagle-eye = Olho de Águia
-    .description = Buff só no Archer: +{ $percent }% de chance de crítico e +{ $accuracy } de Precisão por { $seconds } s. Vale com qualquer arma.
+    .description = Firma a respiração e estreita o olhar até cada ponto fraco saltar aos olhos.
+    .stats =
+        Só no Archer
+        Chance de crítico +{ $percent }%
+        Precisão +{ $accuracy }
+        Duração { $seconds } s
+        Qualquer arma
     .effect = +{ $percent }% de chance de crítico, +{ $accuracy } de Precisão
 skill-celestial-rain = Chuva Celeste
-    .description = { $hits } flechas do elemento da flecha em inimigos ao acaso, o mesmo talvez de novo.
+    .description = Esvazia a aljava para o céu; as flechas caem como estrelas sobre os inimigos.
+    .stats =
+        Elemento da flecha
+        Inimigos ao acaso, podem repetir
 skill-heavy-bolt = Virote Pesado
-    .description = Um tiro pesado de besta.
+    .description = Arma a besta até o limite e dispara um virote pesado.
 skill-crossbow-mastery = Maestria de Besta
-    .description = Com bestas: +{ $percent }% de dano e +{ $accuracy } de Precisão.
+    .description = A prática com a besta deixa a carga ágil e a mira firme.
+    .stats =
+        Só bestas
+        Dano +{ $percent }%
+        Precisão +{ $accuracy }
     .effect = +{ $percent }% de dano, +{ $accuracy } de Precisão
 skill-double-bolt = Disparo Duplo
-    .description = { $hits } virotes ao mesmo tempo no mesmo inimigo.
+    .description = Carrega dois virotes lado a lado e dispara os dois de uma vez no mesmo inimigo.
+    .stats =
+        Todos os virotes num só inimigo
 skill-quick-reload = Recarga Rápida
-    .description = Buff só no Archer: a barra ATB enche { $percent }% mais rápido por { $seconds } s. Vale com qualquer arma.
+    .description = Entra num ritmo em que as mãos recarregam sem pensar.
+    .stats =
+        Só no Archer
+        Velocidade ATB +{ $percent }%
+        Duração { $seconds } s
+        Qualquer arma
     .effect = barra +{ $percent }% mais rápida
 skill-piercing-bolt = Virote Perfurante
-    .description = Um virote com { $percent }% de chance de somar um Break.
+    .description = Um virote de ponta endurecida que racha a armadura do inimigo.
+    .stats =
+        Chance de Break { $percent }%
 skill-steady-aim = Mira Firme
-    .description = Buff só no Archer: +{ $percent }% de dano por { $seconds } s. Vale com qualquer arma.
+    .description = Firma os pés e deixa o mundo parar antes de cada tiro.
+    .stats =
+        Só no Archer
+        Dano +{ $percent }%
+        Duração { $seconds } s
+        Qualquer arma
     .effect = +{ $percent }% de dano
 skill-triple-volley = Rajada Tripla
-    .description = { $hits } virotes no mesmo inimigo.
+    .description = Dispara virote atrás de virote no mesmo inimigo sem baixar a besta.
+    .stats =
+        Todos os virotes num só inimigo
 skill-ballista = Balestra
-    .description = O virote mais pesado: ignora { $percent }% da Defense do alvo.
+    .description = Dispara o virote mais pesado, que fura armaduras.
+    .stats =
+        Ignora { $percent }% da Defesa
 skill-poison-dart = Dardo Venenoso
-    .description = Um dardo com { $percent }% de chance de envenenar por { $seconds } s.
+    .description = Sopra um dardo embebido em veneno.
+    .stats =
+        Chance de Veneno { $percent }%
+        Veneno { $seconds } s
     .effect = veneno +{ $seconds } s
 skill-blowpipe-mastery = Maestria de Zarabatana
-    .description = Com zarabatanas: +{ $percent }% de chance de status e +{ $accuracy } de Precisão.
+    .description = A prática com a zarabatana treina o fôlego a mandar cada dardo certeiro e fundo.
+    .stats =
+        Só zarabatanas
+        Chance de status +{ $percent }%
+        Precisão +{ $accuracy }
     .effect = +{ $percent }% de chance de status, +{ $accuracy } de Precisão
 skill-sleep-dart = Dardo Sonífero
-    .description = Um dardo com { $percent }% de chance de fazer dormir por { $seconds } s.
+    .description = Sopra um dardo com uma seiva que dá sono.
+    .stats =
+        Chance de Sono { $percent }%
+        Sono { $seconds } s
     .effect = sono +{ $seconds } s
 skill-silence-dart = Dardo Silenciador
-    .description = Um dardo com { $percent }% de chance de silenciar por { $seconds } s.
+    .description = Sopra um dardo cujo veneno adormece a garganta.
+    .stats =
+        Chance de Silêncio { $percent }%
+        Silêncio { $seconds } s
     .effect = silêncio +{ $seconds } s
 skill-paralysis-dart = Dardo Paralisante
-    .description = Um dardo com { $percent }% de chance de paralisar por { $seconds } s.
+    .description = Sopra um dardo cujo veneno trava os músculos.
+    .stats =
+        Chance de Paralisia { $percent }%
+        Paralisia { $seconds } s
     .effect = paralisia +{ $seconds } s
 skill-exhaust-dart = Dardo Exaustivo
-    .description = Um dardo com { $percent }% de chance de deixar exausto por { $seconds } s.
+    .description = Sopra um dardo cujo veneno esgota as forças do inimigo.
+    .stats =
+        Chance de Exaustão { $percent }%
+        Exaustão { $seconds } s
     .effect = exaustão +{ $seconds } s
 skill-camouflage = Camuflagem
-    .description = Buff só no Archer: os inimigos o escolhem com { $percent }% da chance normal por { $seconds } s. Vale com qualquer arma.
+    .description = Se mistura ao ambiente, e os inimigos perdem o Archer de vista.
+    .stats =
+        Só no Archer
+        Chance de ser escolhido { $percent }%
+        Duração { $seconds } s
+        Qualquer arma
     .effect = escolhido com { $fewer } pontos a menos da chance normal
 skill-toxic-cocktail = Coquetel Tóxico
-    .description = Um dardo que tenta { $statuses } status sorteados entre os da zarabatana (veneno, sono, silêncio, paralisia, exaustão), { $percent }% cada.
+    .description = Sopra um dardo encharcado numa mistura de todos os venenos da bolsa.
+    .stats =
+        Status tentados { $statuses }
+        Chance de cada { $percent }%
+        Sorteados entre os da zarabatana
+        (veneno, sono, silêncio,
+        paralisia, exaustão)
     .effect = +{ $statuses } status
 skill-explosive-arrow = Flecha Explosiva
-    .description = Uma flecha do elemento da flecha que explode no alvo; um alvo a mais é um inimigo vizinho a mais.
+    .description = Solta uma flecha que explode no impacto e pega os inimigos por perto.
+    .stats =
+        Elemento da flecha
+        Cada alvo a mais: +1 vizinho
 skill-light-step = Passo Leve
-    .description = Buff só no Archer: +{ $percent } de Esquiva por { $seconds } s. Vale com qualquer arma.
+    .description = Anda na ponta dos pés, pronto para escapar de qualquer golpe.
+    .stats =
+        Só no Archer
+        Esquiva +{ $percent }
+        Duração { $seconds } s
+        Qualquer arma
     .effect = +{ $percent } de Esquiva
 skill-serrated-bolt = Virote Serrilhado
-    .description = Um virote com { $percent }% de chance de fazer o inimigo sangrar por { $seconds } s.
+    .description = Dispara um virote de ponta farpada que rasga a ferida.
+    .stats =
+        Chance de Sangramento { $percent }%
+        Sangramento { $seconds } s
     .effect = +{ $seconds } s de sangramento
 skill-plague-dart = Dardo da Peste
-    .description = Um dardo com { $percent }% de chance de Doença por { $seconds } s: a Luck dele não resiste mais a status, e até status a que ele é imune pegam, com { $share }% do tempo.
+    .description = Sopra um dardo com uma doença que derruba as defesas naturais do inimigo.
+    .stats =
+        Chance de Doença { $percent }%
+        Doença { $seconds } s
+        Sorte não resiste mais a status
+        Imunidades pegam com { $share }%
     .effect = +{ $percent }% do tempo contra imunidade
 skill-patient-hunter = Caçador Paciente
-    .description = +{ $percent }% de dano num inimigo com algum status hostil.
+    .description = Treina o caçador a esperar a presa enfraquecer e então golpear mais forte.
+    .stats =
+        Dano contra status hostil +{ $percent }%
     .effect = +{ $percent }% de dano
 
 skill-homing-arrow = Flecha Rastreadora
-    .description = Uma flecha que não erra, e nem Guarda nem Barreira a amortecem.
+    .description = Solta uma flecha que se curva no ar até o alvo.
+    .stats =
+        Nunca erra
+        Ignora Guarda e Barreira
 skill-mark-prey = Marcar Presa
-    .description = Marca um inimigo por { $seconds } s: golpes à distância, de qualquer um, o acertam { $percent }% mais forte. Vale com qualquer arma.
+    .description = Marca um inimigo para que todo o grupo saiba onde mirar de longe.
+    .stats =
+        Dano à distância recebido +{ $percent }%
+        De qualquer um
+        Marca { $seconds } s
+        Qualquer arma
     .effect = +{ $percent }% de dano recebido à distância
 skill-keen-eye = Olhar Atento
-    .description = +{ $percent }% de chance de crítico com qualquer arma.
+    .description = Treina o olho a achar a brecha na guarda do inimigo.
+    .stats =
+        Chance de crítico +{ $percent }%
+        Qualquer arma
     .effect = +{ $percent }% de chance de crítico
 skill-stunning-bolt = Virote Atordoante
-    .description = Um virote pesado com { $percent }% de chance de atordoar por 3 s.
+    .description = Dispara um virote pesado que tira o fôlego do inimigo.
+    .stats =
+        Chance de Atordoar { $percent }%
+        Atordoamento 3 s
 skill-corrosive-dart = Dardo Corrosivo
-    .description = Um dardo com { $percent }% de chance de somar um Break: −6% de Defense cada, até 5, até o fim da batalha.
+    .description = Sopra um dardo de ácido que corrói a armadura do inimigo.
+    .stats =
+        Chance de Break { $percent }%
+        Defesa −6% por Break
+        Até 5 acúmulos
+        Dura a batalha toda
 
 ## Paladin
 
 skill-shield-mastery = Maestria de Escudo
-    .description = Com escudo: +{ $percent }% de Defense e Magic Defense.
+    .description = Anos atrás de um escudo ensinam o Paladin a receber nele todo golpe, de aço ou de magia.
+    .stats =
+        Defesa +{ $percent }%
+        Defesa Mágica +{ $percent }%
+        Exige escudo
     .effect = +{ $percent }% de Defense e Magic Defense
 skill-cover = Cobrir
-    .description = Por { $seconds } s, um golpe mirado num aliado tem { $percent }% de chance de acertar o Paladin no lugar.
+    .description = O Paladin vigia a party e se joga na frente dos golpes mirados num aliado.
+    .stats =
+        Proteção { $seconds } s
+        Chance de tomar o golpe { $percent }%
     .effect = +{ $seconds } s
 skill-heavy-armor = Armadura Pesada
-    .description = +{ $percent }% de HP máximo.
+    .description = O corpo se acostuma ao peso da armadura e aguenta muito mais castigo.
+    .stats =
+        HP máximo +{ $percent }%
     .effect = +{ $percent }% de HP máximo
 skill-shield-block = Bloqueio com Escudo
-    .description = Com escudo, um golpe físico recebido tem { $percent }% de chance de causar só metade.
+    .description = O Paladin ergue o escudo bem a tempo de desviar parte de um golpe.
+    .stats =
+        Chance de Bloqueio { $percent }%
+        Golpe bloqueado: metade do dano
+        Só golpes físicos
+        Exige escudo
     .effect = { $percent }% de chance
 skill-shield-bash = Golpe de Escudo
-    .description = Um golpe de escudo com { $percent }% de chance de atordoar por { $seconds } s. Vitality soma a ele.
+    .description = O Paladin acerta o inimigo com o escudo, forte o bastante para deixá-lo zonzo.
+    .stats =
+        Chance de Atordoar { $percent }%
+        Atordoamento { $seconds } s
+        Vitalidade soma ao golpe
     .effect = +{ $seconds } s de atordoamento
 skill-fortress = Fortaleza
-    .description = Buff só no Paladin: +{ $percent }% de Defense e Magic Defense por { $seconds } s.
+    .description = O Paladin finca os pés no chão e fecha cada brecha da guarda.
+    .stats =
+        Defesa +{ $percent }%
+        Defesa Mágica +{ $percent }%
+        Duração { $seconds } s
+        Só em si mesmo
     .effect = +{ $percent }% de Defense e Magic Defense
 skill-redemption = Redenção
-    .description = Buff num aliado, nunca no próprio Paladin: por { $seconds } s, todo dano que o aliado recebe, pela Defense dele, vai para o Paladin no lugar. Não acumula.
+    .description = O Paladin jura carregar as feridas de um aliado, e cada golpe que o aliado recebe cai sobre o Paladin no lugar.
+    .stats =
+        Duração { $seconds } s
+        Dano do aliado vai ao Paladin
+        Pelo que a Defesa do aliado deixa passar
+        Um aliado, nunca o Paladin
+        Não acumula
     .effect = o Paladin recebe { $percent }% a menos
 skill-holy-light = Luz Sagrada
-    .description = Um feixe de luz Sagrada.
+    .description = O Paladin faz descer um feixe de luz Sagrada sobre um inimigo.
 skill-devotion = Devoção
-    .description = +{ $percent }% de dano Sagrado.
+    .description = A fé afia cada prece e cada golpe feitos em nome da luz.
+    .stats =
+        Dano Sagrado +{ $percent }%
     .effect = +{ $percent }% de dano Sagrado
 skill-sacred-weapon = Arma Sagrada
-    .description = Buff só no Paladin: o ataque e os golpes viram Sagrados por { $seconds } s, { $percent }% mais fortes.
+    .description = O Paladin consagra a arma, e cada golpe que ela acerta arde com luz Sagrada.
+    .stats =
+        Ataque e golpes: Sagrado
+        Dano Sagrado +{ $percent }%
+        Duração { $seconds } s
+        Só em si mesmo
     .effect = +{ $percent }% de dano Sagrado
 skill-holy-blade = Lâmina Sagrada
-    .description = Um golpe Sagrado com a arma; Magic soma a ele.
+    .description = O Paladin golpeia com a lâmina envolta em luz Sagrada.
+    .stats =
+        Magia soma ao golpe
 skill-judgment = Julgamento
-    .description = O julgamento Sagrado sobre um inimigo.
+    .description = O Paladin pronuncia o julgamento Sagrado sobre um inimigo, e a luz desce sobre ele.
 skill-consecration = Consagração
-    .description = Solo Sagrado sob um inimigo com { $percent }% de chance de silenciá-lo por { $seconds } s.
+    .description = O Paladin consagra o chão sob um inimigo, e a luz Sagrada sufoca a voz dele.
+    .stats =
+        Chance de Silenciar { $percent }%
+        Silêncio { $seconds } s
     .effect = +{ $seconds } s de silêncio
 skill-divine-judgment = Juízo Divino
-    .description = O golpe Sagrado mais pesado.
+    .description = O Paladin faz cair todo o peso do juízo Sagrado, o golpe mais pesado que a luz conhece.
 skill-grace = Graça
-    .description = Só no Paladin: cura forte.
+    .description = O Paladin reza sobre as próprias feridas, e a luz as fecha a fundo.
+    .stats =
+        Só em si mesmo
 skill-blessed-vigor = Vigor Abençoado
-    .description = +{ $percent }% de cura recebida, de qualquer fonte.
+    .description = Um corpo abençoado pela fé aproveita melhor toda cura, venha de quem vier.
+    .stats =
+        Cura recebida +{ $percent }%
+        De qualquer fonte
     .effect = +{ $percent }% de cura recebida
 skill-resolve = Determinação
-    .description = Status hostis pegam { $percent }% menos vezes.
+    .description = Uma vontade temperada pela fé resiste ao que tenta envenená-la, prendê-la ou quebrá-la.
+    .stats =
+        Chance de status hostil −{ $percent }%
     .effect = −{ $percent }% de chance de status hostis
 skill-mending = Remendo
-    .description = Cura fraca num aliado, para quando não sobrar outra saída.
+    .description = Uma prece simples que fecha as feridas leves de um aliado, para quando não sobrar outra saída.
 skill-blessing = Bênção
-    .description = +{ $points } de Vitality e Spirit (passando de 255 se for o caso) por { $seconds } s.
+    .description = A bênção do Paladin fortalece o corpo e o espírito além dos limites naturais.
+    .stats =
+        Vitalidade +{ $points }
+        Espírito +{ $points }
+        Pode passar de 255
+        Duração { $seconds } s
     .effect = +{ $points } de Vitality e Spirit
 skill-reflect-shield = Escudo Refletor
-    .description = Buff só no Paladin: { $percent }% do dano recebido volta para quem atacou como dano Neutro, por { $seconds } s.
+    .description = Um manto de luz ao redor do Paladin devolve parte de cada golpe a quem o desferiu.
+    .stats =
+        Dano refletido { $percent }%
+        Volta como dano Neutro
+        Duração { $seconds } s
+        Só em si mesmo
     .effect = +{ $percent }% refletido
 skill-aegis = Égide
-    .description = Só no Paladin, dura até agir: drena { $drain } MP a cada 5 s e não pode ser desligada. Um golpe mortal deixa o Paladin com 1 HP (o resto daquela ação causa 0) e custa { $percent }% do MP máximo inicial até o fim da batalha: uma terceira vez zeraria o MP máximo, e viria a Morte.
+    .description = O último voto do Paladin: quando a morte chega, a luz a segura, a um preço pago em força da mente.
+    .stats =
+        Dreno de MP −{ $drain } a cada 5 s
+        Dura até salvar o Paladin
+        Não pode ser desligada
+        Só em si mesmo
+        Golpe mortal deixa 1 HP
+        O resto daquela ação causa 0
+        Por vez: MP máximo inicial −{ $percent }%
+        Perdido até o fim da batalha
+        Terceira vez: sem MP máximo, Morte
     .effect = −{ $drain } MP drenado a cada 5 s
 skill-protective-aura = Aura de Proteção
-    .description = Enquanto o Paladin está de pé, os aliados recebem −{ $percent }% de dano.
+    .description = A presença do Paladin firma a party, e os golpes pesam menos em quem está ao lado dele.
+    .stats =
+        Dano recebido pelos aliados −{ $percent }%
+        Enquanto o Paladin estiver de pé
     .effect = aliados recebem −{ $percent }% de dano
 skill-unbreakable-oath = Juramento Inabalável
-    .description = Buff só no Paladin: nenhum status hostil pega por { $seconds } s, e ele recebe { $percent }% menos dano enquanto isso.
+    .description = O Paladin faz um juramento que nada dobra, e corpo e vontade se mantêm firmes contra tudo.
+    .stats =
+        Imune a status hostis
+        Dano recebido −{ $percent }%
+        Duração { $seconds } s
+        Só em si mesmo
     .effect = −{ $percent }% de dano recebido
 skill-martyrdom = Martírio
-    .description = Abaixo de metade do HP, o Paladin ganha +{ $percent }% de Defense e Magic Defense.
+    .description = Quanto mais perto de cair, mais a fé firma a guarda do Paladin.
+    .stats =
+        Defesa +{ $percent }%
+        Defesa Mágica +{ $percent }%
+        Abaixo de metade do HP
     .effect = +{ $percent }% de Defense e Magic Defense
 skill-purifying-strike = Golpe Purificador
-    .description = Um golpe Sagrado com { $percent }% de chance de tirar um buff do inimigo.
+    .description = Um golpe Sagrado que queima as bênçãos atrás das quais o inimigo se esconde.
+    .stats =
+        Chance de tirar um buff { $percent }%
 skill-light-lance = Lança de Luz
-    .description = Uma lança de luz Sagrada; um alvo a mais é um inimigo a mais atrás dele.
+    .description = O Paladin arremessa uma lança de luz Sagrada que atravessa os inimigos de trás.
+    .stats =
+        Cada alvo extra: um inimigo atrás
 skill-blinding-flash = Clarão Ofuscante
-    .description = Um clarão Sagrado com { $percent }% de chance de cegar um inimigo por { $seconds } s: os ataques e as técnicas dele erram muito mais. Magias não são afetadas.
+    .description = O Paladin solta um clarão de luz Sagrada que queima os olhos do inimigo.
+    .stats =
+        Chance de Cegar { $percent }%
+        Cegueira { $seconds } s
+        Ataques e técnicas erram muito mais
+        Magias não são afetadas
     .effect = +{ $seconds } s de cegueira
 skill-bane-of-darkness = Flagelo das Trevas
-    .description = +{ $percent }% de dano em inimigos do elemento Trevas.
+    .description = A fé do Paladin arde mais forte contra as criaturas das trevas.
+    .stats =
+        Dano em inimigos de Trevas +{ $percent }%
     .effect = +{ $percent }% de dano em inimigos de Trevas
 
 skill-meditation = Meditação
-    .description = O Paladin firma a respiração e recupera { $amount } de MP.
+    .description = O Paladin firma a respiração e recolhe de volta as forças da mente.
+    .stats =
+        MP +{ $amount }
     .effect = +{ $amount } de MP
 skill-merciful-blade = Lâmina Piedosa
-    .description = { $percent }% do dano físico causado volta como HP.
+    .description = Cada ferida que a lâmina do Paladin abre lhe devolve um pouco de vida.
+    .stats =
+        Dano físico em HP { $percent }%
     .effect = { $percent }% do dano em HP
 skill-serene-prayer = Prece Serena
-    .description = A party inteira recupera { $percent }% do MP máximo a cada 3 s por { $seconds } s.
+    .description = Uma prece tranquila acalma a mente de toda a party e renova aos poucos suas forças.
+    .stats =
+        MP máximo por pulso +{ $percent }%
+        Pulso a cada 3 s
+        Duração { $seconds } s
+        Party inteira
     .effect = +{ $percent }% do MP máximo por pulso
 skill-purification = Purificação
-    .description = Cura os status hostis de um aliado (menos Break e Morte) e o cura um pouco.
+    .description = O toque do Paladin expulsa o que aflige um aliado e alivia a ferida que fica.
+    .stats =
+        Cura status hostis
+        Exceto Break e Morte
+        Cura um pouco
 skill-balm = Bálsamo
-    .description = Uma cura média em todos os aliados.
+    .description = Uma luz suave se espalha pela party e alivia as feridas de todos.
+    .stats =
+        Cura todos os aliados
 skill-restoring-light = Luz Restauradora
-    .description = Regen na party inteira por { $seconds } s: 5% do HP máximo a cada 3 s.
+    .description = Uma luz morna paira sobre a party e fecha as feridas aos poucos.
+    .stats =
+        Regen { $seconds } s
+        HP máximo a cada 3 s +5%
+        Party inteira
     .effect = +{ $seconds } s
 skill-sacred-veil = Véu Sagrado
-    .description = Um aliado ganha { $charges } { $charges ->
-        [one] carga
-       *[other] cargas
-    }: cada uma bloqueia o próximo status hostil. Até 4 cargas.
+    .description = Um véu de luz envolve um aliado e desvia as maldições lançadas contra ele.
+    .stats =
+        Cargas +{ $charges }
+        Cada uma bloqueia um status hostil
+        Até 4 cargas
     .effect = +{ $charges } { $charges ->
         [one] carga
        *[other] cargas
@@ -296,123 +621,272 @@ skill-sacred-veil = Véu Sagrado
 ## Mage
 
 skill-fire-bolt = Bola de Fogo
-    .description = Um disparo de Fogo.
+    .description = O mago lança um disparo de fogo num inimigo.
+    .stats =
+        Elemento: Fogo
 skill-fire-mastery = Maestria de Fogo
-    .description = +{ $percent }% de dano de Fogo e Lava.
+    .description = Treina a mente para moldar fogo e lava com mais força.
+    .stats =
+        Dano de Fogo e Lava +{ $percent }%
     .effect = +{ $percent }% de dano de Fogo e Lava
 skill-fire-burst = Rajada de Fogo
-    .description = { $hits } explosões de Fogo num inimigo.
+    .description = Explosões de fogo estouram uma atrás da outra num só inimigo.
+    .stats =
+        Elemento: Fogo
 skill-explosion = Explosão
-    .description = Uma explosão pesada de Fogo; um alvo a mais é um inimigo vizinho a mais.
+    .description = Uma explosão pesada de fogo que pode pegar os inimigos ao lado do alvo.
+    .stats =
+        Elemento: Fogo
+        Cada alvo extra: um inimigo vizinho
 skill-eruption = Erupção
-    .description = Lava do chão com { $percent }% de chance de queimar por { $seconds } s: a cada 3 s, { $burn }% de (200 + 2× o nível + 3× a Magic do Mage) de dano de Fogo (a Magic Defense do alvo reduz), e menos Magic Defense.
+    .description = A lava irrompe do chão sob um inimigo e pode deixá-lo em chamas.
+    .stats =
+        Chance de Queimadura { $percent }%
+        Queimadura { $seconds } s
+        Queimadura a cada 3 s: { $burn }% de (200 + 2× nível + 3× Magic) de Fogo
+        A Magic Defense do alvo reduz
+        Queimadura baixa a Magic Defense
     .effect = +{ $burn } de queimadura a cada vez
 skill-combustion = Combustão
-    .description = As queimaduras do Mage ferem { $percent }% mais e baixam mais a Magic Defense.
+    .description = As chamas do mago grudam e corroem mais fundo o que queimam.
+    .stats =
+        Dano da Queimadura +{ $percent }%
+        Queimadura baixa mais a Magic Def.
     .effect = +{ $percent }% de queimadura
 skill-volcano = Vulcão
-    .description = { $hits } explosões de Lava em inimigos ao acaso, cada uma com { $percent }% de chance de queimar por { $seconds } s.
+    .description = O chão se abre e explosões de lava caem por todo o campo de batalha.
+    .stats =
+        Elemento: Lava
+        Cada golpe atinge um inimigo ao acaso
+        Chance de Queimadura { $percent }%
+        Queimadura { $seconds } s
 skill-water-bolt = Jato d'Água
-    .description = Um disparo de Água.
+    .description = O mago dispara um jato d'água num inimigo.
+    .stats =
+        Elemento: Água
 skill-water-mastery = Maestria de Água
-    .description = +{ $percent }% de dano de Água e Gelo.
+    .description = Treina a mente para moldar água e gelo com mais força.
+    .stats =
+        Dano de Água e Gelo +{ $percent }%
     .effect = +{ $percent }% de dano de Água e Gelo
 skill-tidal-pulse = Pulso de Maré
-    .description = { $hits } ondas num inimigo.
+    .description = Onda após onda arrebenta sobre um só inimigo.
 skill-torrent = Torrente
-    .description = Uma torrente de Água com { $percent }% de chance de deixar lento por { $seconds } s; um alvo a mais é um inimigo vizinho a mais.
+    .description = Uma torrente d'água atinge um inimigo e pode pesar seus passos, pegando os que estão ao lado.
+    .stats =
+        Elemento: Água
+        Chance de Lentidão { $percent }%
+        Lentidão { $seconds } s
+        Cada alvo extra: um inimigo vizinho
 skill-ice-shard = Estilhaço de Gelo
-    .description = Um estilhaço de Gelo com { $percent }% de chance de congelar por 20 s: a barra para, e o próximo golpe recebido causa o triplo de dano.
+    .description = Um estilhaço de gelo perfura um inimigo e pode prendê-lo na geada, frágil ao próximo golpe.
+    .stats =
+        Elemento: Gelo
+        Chance de congelar { $percent }%
+        Congelado 20 s
+        Congelado: a barra para
+        Próximo golpe recebido: dano triplo
 skill-glacial-heart = Coração Glacial
-    .description = O golpe que quebra o congelamento fere { $percent }% a mais.
+    .description = Treina a mente para golpear mais forte no instante em que o gelo se parte.
+    .stats =
+        Golpe que quebra o gelo +{ $percent }%
     .effect = +{ $percent }% num inimigo congelado
 skill-blizzard = Nevasca
-    .description = { $hits } rajadas de Gelo em inimigos ao acaso, cada uma com { $percent }% de chance de congelar.
+    .description = Uma tempestade uivante de gelo varre o campo de batalha.
+    .stats =
+        Elemento: Gelo
+        Cada golpe atinge um inimigo ao acaso
+        Chance de congelar { $percent }%
 skill-wind-bolt = Lâmina de Vento
-    .description = Uma lâmina de Vento.
+    .description = O mago corta um inimigo com uma lâmina de vento.
+    .stats =
+        Elemento: Vento
 skill-wind-mastery = Maestria de Vento
-    .description = +{ $percent }% de dano de Vento e Raio.
+    .description = Treina a mente para moldar vento e raio com mais força.
+    .stats =
+        Dano de Vento e Raio +{ $percent }%
     .effect = +{ $percent }% de dano de Vento e Raio
 skill-cyclone = Ciclone
-    .description = { $hits } rajadas num inimigo.
+    .description = Rajada após rajada castiga um só inimigo.
 skill-gale = Vendaval
-    .description = Um vendaval; um alvo a mais é um inimigo vizinho a mais.
+    .description = Um vendaval atinge um inimigo e pode pegar os que estão ao lado.
+    .stats =
+        Cada alvo extra: um inimigo vizinho
 skill-thunderbolt = Relâmpago
-    .description = Um raio com { $percent }% de chance de eletrificar por 60 s: todo golpe que o inimigo recebe dispara um raio, pela Magic do Mage, em outro inimigo ao acaso.
+    .description = Um raio atinge um inimigo e pode deixá-lo carregado, açoitando os aliados dele a cada golpe que recebe.
+    .stats =
+        Elemento: Raio
+        Chance de eletrificar { $percent }%
+        Eletrificado 60 s
+        Cada golpe recebido: um raio em outro inimigo ao acaso
+        O raio usa a Magic do Mage
 skill-conductivity = Condutividade
-    .description = Os raios de um inimigo eletrificado ferem { $percent }% mais.
+    .description = Treina a mente para conduzir mais força pelos raios que um inimigo carregado solta.
+    .stats =
+        Raios da eletrificação +{ $percent }%
     .effect = +{ $percent }% nos raios da eletrificação
 skill-thunderstorm = Tempestade de Raios
-    .description = { $hits } raios em inimigos ao acaso, cada um com { $percent }% de chance de eletrificar.
+    .description = Uma tempestade desaba e raios caem por todo o campo de batalha.
+    .stats =
+        Elemento: Raio
+        Cada golpe atinge um inimigo ao acaso
+        Chance de eletrificar { $percent }%
 skill-stone-bolt = Pedrada
-    .description = Uma pedra de Terra arremessada.
+    .description = O mago arremessa num inimigo uma pedra arrancada da terra.
+    .stats =
+        Elemento: Terra
 skill-earth-mastery = Maestria de Terra
-    .description = +{ $percent }% de dano de Terra e Sombra.
+    .description = Treina a mente para moldar terra e sombra com mais força.
+    .stats =
+        Dano de Terra e Sombra +{ $percent }%
     .effect = +{ $percent }% de dano de Terra e Sombra
 skill-stone-spikes = Espinhos de Pedra
-    .description = { $hits } espinhos de Terra sob um inimigo.
+    .description = Espinhos de pedra brotam do chão sob um só inimigo.
+    .stats =
+        Elemento: Terra
 skill-quake = Tremor
-    .description = O chão treme com { $percent }% de chance de somar um Break; um alvo a mais é um inimigo vizinho a mais.
+    .description = O chão treme sob um inimigo e pode rachar sua guarda, chegando aos que estão ao lado.
+    .stats =
+        Chance de Break { $percent }%
+        Cada alvo extra: um inimigo vizinho
 skill-shadow-grasp = Garra das Sombras
-    .description = Mãos de Sombra com { $percent }% de chance de Elo Sombrio por 60 s: o dano causado num inimigo preso chega a todos os outros presos com { $share }%, 10% a menos a cada golpe seguinte da mesma ação.
+    .description = Mãos de sombra agarram um inimigo e podem prendê-lo aos outros que seguram, e a ferida de um é sentida por todos.
+    .stats =
+        Elemento: Sombra
+        Chance de Elo Sombrio { $percent }%
+        Elo Sombrio 60 s
+        Dano dividido entre presos { $share }%
+        −10% a cada golpe seguinte da mesma ação
     .effect = +{ $share }% do dano compartilhado
 skill-deep-bond = Vínculo Profundo
-    .description = +{ $percent }% de dano em inimigos com Elo Sombrio.
+    .description = Treina a mente para golpear mais forte os inimigos presos pela sombra.
+    .stats =
+        Dano em quem tem Elo Sombrio +{ $percent }%
     .effect = +{ $percent }% nos inimigos presos
 skill-abyss = Abismo
-    .description = { $hits } ondas de Sombra em inimigos ao acaso, cada uma com { $percent }% de chance de Elo Sombrio.
+    .description = Ondas de sombra sobem do fundo e rolam por todo o campo de batalha.
+    .stats =
+        Elemento: Sombra
+        Cada golpe atinge um inimigo ao acaso
+        Chance de Elo Sombrio { $percent }%
 skill-vast-mind = Mente Vasta
-    .description = +{ $percent }% de MP máximo.
+    .description = O estudo alarga a mente, que passa a guardar mais energia mágica.
+    .stats =
+        MP máximo +{ $percent }%
     .effect = +{ $percent }% de MP máximo
 skill-mana-drain = Dreno de Mana
-    .description = Tira { $amount } de MP de um inimigo para o Mage (metade de um chefe, e um chefe recém-drenado resiste a outro por um tempo).
+    .description = O mago arranca a energia mágica de um inimigo e a toma para si.
+    .stats =
+        MP tomado { $amount }
+        Metade de um chefe
+        Um chefe drenado resiste a outro dreno por um tempo
     .effect = +{ $amount } de MP drenado
 skill-arcane-barrier = Barreira Arcana
-    .description = Só no Mage: { $percent }% menos dano recebido por { $seconds } s, drenando { $drain } MP a cada 5 s.
+    .description = O mago ergue ao redor de si uma casca de força arcana, alimentada pela própria energia.
+    .stats =
+        Só no próprio mago
+        Dano recebido −{ $percent }%
+        Duração { $seconds } s
+        MP drenado { $drain } a cada 5 s
     .effect = −{ $drain } MP drenado a cada 5 s
 skill-mana-transfer = Transferir Mana
-    .description = Dá { $amount } de MP a um aliado.
+    .description = O mago derrama a própria energia mágica num aliado.
+    .stats =
+        MP dado { $amount }
     .effect = +{ $amount } de MP dado
 skill-arcane-focus = Foco Arcano
-    .description = Só no Mage: +{ $percent }% de dano mágico por { $seconds } s.
+    .description = O mago concentra a mente inteira na magia que vai lançar.
+    .stats =
+        Só no próprio mago
+        Dano mágico +{ $percent }%
+        Duração { $seconds } s
     .effect = +{ $percent }% de dano mágico
 skill-mind-elevation = Elevar a Mente
-    .description = +{ $points } de Magic num aliado por { $seconds } s.
+    .description = O mago eleva a mente de um aliado e aguça a magia dele.
+    .stats =
+        Magic +{ $points }
+        Duração { $seconds } s
     .effect = +{ $points } de Magic
 skill-resonance = Ressonância
-    .description = As magias ecoam { $percent }% mais vezes.
+    .description = Treina a mente para deixar cada magia ressoar e se lançar outra vez.
+    .stats =
+        Chance de eco +{ $percent }%
     .effect = +{ $percent }% de chance de eco
 skill-meteor-shower = Chuva de Meteoros
-    .description = { $hits } meteoros Neutros em inimigos ao acaso, cada um com { $percent }% de chance de atordoar por { $seconds } s.
+    .description = O mago chama pedras do céu para castigar o campo de batalha.
+    .stats =
+        Elemento: Neutro
+        Cada golpe atinge um inimigo ao acaso
+        Chance de Atordoamento { $percent }%
+        Atordoamento { $seconds } s
 skill-ember-aura = Aura Ígnea
-    .description = Buff só no Mage por { $seconds } s: defende com Fogo e ataca com ele, e magias de Fogo e Lava causam { $percent }% a mais. Uma aura por vez.
+    .description = O mago se envolve em brasas, defendendo e atacando com ele, e suas magias de Fogo e Lava ficam mais ferozes.
+    .stats =
+        Só no próprio mago
+        Duração { $seconds } s
+        Defende e ataca com Fogo
+        Magias de Fogo e Lava +{ $percent }%
+        Uma aura por vez
     .effect = +{ $percent }% de dano
 skill-tide-aura = Aura das Marés
-    .description = Buff só no Mage por { $seconds } s: defende com Água e ataca com ele, e magias de Água e Gelo causam { $percent }% a mais. Uma aura por vez.
+    .description = O mago se envolve em maré, defendendo e atacando com ele, e suas magias de Água e Gelo ficam mais ferozes.
+    .stats =
+        Só no próprio mago
+        Duração { $seconds } s
+        Defende e ataca com Água
+        Magias de Água e Gelo +{ $percent }%
+        Uma aura por vez
     .effect = +{ $percent }% de dano
 skill-gale-aura = Aura dos Ventos
-    .description = Buff só no Mage por { $seconds } s: defende com Vento e ataca com ele, e magias de Vento e Raio causam { $percent }% a mais. Uma aura por vez.
+    .description = O mago se envolve em vento, defendendo e atacando com ele, e suas magias de Vento e Raio ficam mais ferozes.
+    .stats =
+        Só no próprio mago
+        Duração { $seconds } s
+        Defende e ataca com Vento
+        Magias de Vento e Raio +{ $percent }%
+        Uma aura por vez
     .effect = +{ $percent }% de dano
 skill-stone-aura = Aura Telúrica
-    .description = Buff só no Mage por { $seconds } s: defende com Terra e ataca com ele, e magias de Terra e Sombra causam { $percent }% a mais. Uma aura por vez.
+    .description = O mago se envolve em pedra, defendendo e atacando com ele, e suas magias de Terra e Sombra ficam mais ferozes.
+    .stats =
+        Só no próprio mago
+        Duração { $seconds } s
+        Defende e ataca com Terra
+        Magias de Terra e Sombra +{ $percent }%
+        Uma aura por vez
     .effect = +{ $percent }% de dano
 skill-ignite = Incendiar
-    .description = Uma explosão de Fogo; num inimigo queimando, acaba com a Queimadura e soma ao golpe { $percent }% do dano que ela ainda causaria. Sem Queimadura, causa metade.
+    .description = Uma explosão de fogo que faz as chamas de um inimigo queimando arderem todas de uma vez.
+    .stats =
+        Elemento: Fogo
+        Acaba com a Queimadura do alvo
+        Soma { $percent }% da Queimadura restante
+        Sem Queimadura: metade do dano
     .effect = +{ $percent }% da Queimadura restante
 skill-healing-mist = Névoa Curativa
-    .description = Cura um pouco um aliado e lhe dá Regen por 30 s.
+    .description = Uma névoa suave envolve um aliado, fechando feridas e o aliviando por um tempo.
+    .stats =
+        Cura um pouco
+        Regen 30 s
 skill-updraft = Corrente Ascendente
-    .description = Ímpeto num aliado: { $charges } { $charges ->
-        [one] carga
-       *[other] cargas
-    }, cada uma um turno de ATB em velocidade dobrada, contado a partir da próxima barra vazia (a do próprio mago, na hora). Até 4 cargas.
+    .description = Uma corrente de vento ergue um aliado e acelera seus próximos turnos.
+    .stats =
+        Cargas de Ímpeto { $charges }
+        Cada: um turno de ATB a 2× velocidade
+        Conta da próxima barra vazia (a do próprio mago, na hora)
+        Até 4 cargas
     .effect = +{ $charges } { $charges ->
         [one] carga
        *[other] cargas
     }
 skill-stoneskin = Pele de Pedra
-    .description = Barreira num aliado por { $seconds } s: dano físico pela metade.
+    .description = O mago endurece a pele de um aliado como pedra contra os golpes.
+    .stats =
+        Barreira { $seconds } s
+        Dano físico recebido −50%
     .effect = +{ $seconds } s
 skill-channeling = Canalizar
-    .description = { $percent }% de chance de uma ação custar metade do MP.
+    .description = Treina a mente para tirar a mesma magia de menos energia mágica.
+    .stats =
+        Chance de metade do MP { $percent }%
     .effect = { $percent }% de chance de metade do MP

@@ -889,16 +889,9 @@ ui-wiki-node-unseen = { $count ->
     [one] 1 ainda não vista
    *[other] { $count } ainda não vistas
 }
-ui-modifier-power = { $value } de Poder
-ui-modifier-targets = { $value } Alvos
-ui-modifier-hits = { $value } Golpes
-ui-modifier-mp = { $value } MP
-ui-modifier-critical = { $value }% de Chance de Crítico
-ui-modifier-echo = { $value }% de Eco
-ui-modifier-percent = { $value }% de Efeito
-ui-modifier-seconds = { $value } s de Duração
-ui-modifier-amount = { $value } de Quantidade
-ui-modifier-statuses = { $value } Status
+ui-modifier-targets = Alvos { $value }
+ui-modifier-critical = Chance de crítico { $value }%
+ui-modifier-echo = Chance de eco { $value }%
 ui-shop-category-items = Itens
 ui-shop-category-armor = Armaduras
 ui-shop-category-accessories = Acessórios

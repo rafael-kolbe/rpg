@@ -9,6 +9,7 @@ import {
   optionText,
   skillFacts,
   skillNumbersAt,
+  traitExtras,
   traitFamily,
 } from './skill-text.ts'
 
@@ -130,5 +131,29 @@ describe('skillNumbersAt', () => {
       hits: 2,
     })
     expect(skillNumbersAt(provoke, [0, 0, 0, 0, 1])).toEqual({ mp: 15, percent: 70, seconds: 30 })
+  })
+})
+
+describe('traitExtras', () => {
+  const skill: Pick<WikiSkill, 'levels'> = {
+    levels: [
+      [{ trait: 'unlock', numbers: { power: 5 } }],
+      [{ trait: 'damage', numbers: { power: 5 } }],
+      [
+        { trait: 'target', numbers: { mp: 5 } },
+        { trait: 'critical', numbers: { percent: 10 } },
+      ],
+      [{ trait: 'damage', numbers: { power: 5 } }],
+      [
+        { trait: 'more_target', numbers: { mp: 10 } },
+        { trait: 'more_critical', numbers: { percent: 20 } },
+      ],
+    ],
+  }
+
+  test('sums the targets and the critical chance the choices add', () => {
+    expect(traitExtras(skill, [0, 0, 0, 0, 0])).toEqual({ targets: 3 })
+    expect(traitExtras(skill, [0, 0, 1, 0, 1])).toEqual({ critical: 30 })
+    expect(traitExtras(skill, [0])).toEqual({})
   })
 })

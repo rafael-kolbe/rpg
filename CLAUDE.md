@@ -83,7 +83,7 @@ change.
 | Mode choice, game screen, instance map and the Move list (keyboard walking to any neighbor), dialogue, shop, trainer, world map and mission board windows, mission tracker | `web/src/game/` |
 | The game menu (party, commands) and its screens: items, skills (the Mastery Tree as icons, each skill's own in `skill-icons.ts`), equip, status, config (and its credits); the hero carousel; a piece's effects and set (`GearEffects`, `passive-text.ts`) | `web/src/game/menu/` |
 | Generic TypeScript helpers (classNames, percentOf, fetchJson…) | `web/src/utils/` |
-| Shared UI components (Window, MenuList as a list or a grid, Gauge, Button, Select…), menu keyboard keys (`useMenuKeys`) and grid cursor moves | `web/src/ui/` |
+| Shared UI components (Window, MenuList as a list or a grid, Gauge, Button, Select, StatLines: a thing's numbers in green…), menu keyboard keys (`useMenuKeys`) and grid cursor moves | `web/src/ui/` |
 | App-level components (language picker) | `web/src/components/` |
 | Portraits: one SVG per name message id (`hero-…`, `npc-…`, `monster-…`, `sandbox-…`), the `Portrait` disc that shows it (or the initials) | `web/src/avatars/` (drawings in `art/`) |
 | Battle screen, command panel (Action and Description windows, packed spell grids), HP/MP/ATB bars under the avatars, a foe's rank frame around its portrait (`RankFrame`), intents, chosen commands and target lines, the preview over the aimed target, the withdraw (C) flow, the line box, which sound each event plays, WebSocket hook | `web/src/battle/` |

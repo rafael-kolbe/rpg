@@ -176,3 +176,40 @@ export function skillNumbersAt(
   }
   return numbers
 }
+
+/**
+ * What the options in `picks` add that a skill's numbers do not show, as
+ * the battle names them (`targets`, `critical`, `echo`): more targets, a
+ * technic's critical chance, a spell's echo chance.
+ */
+export function traitExtras(
+  skill: Pick<WikiSkill, 'levels'>,
+  picks: readonly number[],
+): Record<string, number> {
+  const extras: Record<string, number> = {}
+  const add = (name: string, value: number) => {
+    extras[name] = (extras[name] ?? 0) + value
+  }
+  for (let level = 1; level < picks.length; level++) {
+    const option = skill.levels[level]?.[picks[level] ?? 0]
+    switch (option?.trait) {
+      case 'target':
+        add('targets', 1)
+        break
+      case 'more_target':
+        add('targets', 2)
+        break
+      case 'critical':
+      case 'more_critical':
+        add('critical', option.numbers.percent ?? 0)
+        break
+      case 'echo':
+      case 'more_echo':
+        add('echo', option.numbers.percent ?? 0)
+        break
+      default:
+        break
+    }
+  }
+  return extras
+}

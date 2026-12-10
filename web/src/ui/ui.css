@@ -141,3 +141,18 @@
   stroke-linejoin: round;
   stroke-width: 1.6;
 }
+
+/* A thing's numbers and rules under its description, one per line. */
+.stat-lines {
+  display: grid;
+  gap: 1px 24px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #9be89b;
+  font-size: 0.85rem;
+}
+
+.stat-lines--wide {
+  grid-template-columns: repeat(2, max-content);
+}

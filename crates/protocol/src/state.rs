@@ -177,18 +177,14 @@ pub struct ActionInfo {
     /// `amount` (HP or MP restored), `percent` (HP of a revival), `seconds`
     /// (how long a status lasts).
     pub numbers: BTreeMap<String, u32>,
-    /// What the hero's chosen traits changed from the skill's level 1, each
-    /// number once and summed ([`MODIFIERS`]): `power`, `targets`, `hits`,
-    /// `mp`, `critical` (a technic's), `echo` (a spell's), `percent`,
-    /// `seconds`, `amount`, `statuses`. Empty for anything else.
+    /// What the hero's chosen traits added since the skill's level 1 that
+    /// its numbers do not show ([`MODIFIERS`]): `targets`, `critical` (a
+    /// technic's), `echo` (a spell's). Empty for anything else.
     pub modifiers: BTreeMap<String, i32>,
 }
 
 /// The numbers a trait can change, as [`ActionInfo::modifiers`] names them.
-pub const MODIFIERS: [&str; 10] = [
-    "power", "targets", "hits", "mp", "critical", "echo", "percent", "seconds", "amount",
-    "statuses",
-];
+pub const MODIFIERS: [&str; 3] = ["targets", "critical", "echo"];
 
 /// What `own` (a hero's version of a skill) changed from `base`.
 fn modifiers_of(own: &engine::ActionDef, base: &engine::ActionDef) -> BTreeMap<String, i32> {
@@ -535,12 +531,7 @@ mod tests {
 
         assert_eq!(
             changes,
-            BTreeMap::from([
-                ("critical".to_owned(), 20),
-                ("mp".to_owned(), -3),
-                ("power".to_owned(), 8),
-                ("targets".to_owned(), 1),
-            ])
+            BTreeMap::from([("critical".to_owned(), 20), ("targets".to_owned(), 1)])
         );
     }
 

@@ -1,6 +1,7 @@
 import type { Wiki } from '../protocol/generated/Wiki.ts'
 import { powerOf } from '../battle/commands.ts'
 import { useTranslation } from '../i18n/use-translation.ts'
+import { StatLines } from '../ui/StatLines.tsx'
 import { InfoTable } from './InfoTable.tsx'
 import { rawText } from './raw-text.ts'
 import { wikiHref } from './wiki-route.ts'
@@ -8,7 +9,7 @@ import { MonsterName } from './MonsterName.tsx'
 
 /** An action's entry: what it does, its numbers, and who uses it. */
 export function ActionPage({ id, wiki, whole }: { id: string; wiki: Wiki; whole: boolean }) {
-  const { t } = useTranslation()
+  const { t, lines } = useTranslation()
   const action = wiki.actions.find((a) => a.id === id)
   if (action === undefined) return <p>{t('ui-wiki-not-found')}</p>
   const name = t(`action-${id}`)
@@ -23,6 +24,7 @@ export function ActionPage({ id, wiki, whole }: { id: string; wiki: Wiki; whole:
         {name} <small>({id})</small>
       </h1>
       <p>{t(`action-${id}.description`, action.numbers)}</p>
+      <StatLines lines={lines(`action-${id}.stats`, action.numbers)} />
       <InfoTable
         fields={[
           [t('ui-wiki-col-category'), t(`ui-wiki-category-${action.category}`)],

@@ -43,9 +43,8 @@ melee: boolean,
  */
 numbers: { [key in string]: number }, 
 /**
- * What the hero's chosen traits changed from the skill's level 1, each
- * number once and summed ([`MODIFIERS`]): `power`, `targets`, `hits`,
- * `mp`, `critical` (a technic's), `echo` (a spell's), `percent`,
- * `seconds`, `amount`, `statuses`. Empty for anything else.
+ * What the hero's chosen traits added since the skill's level 1 that
+ * its numbers do not show ([`MODIFIERS`]): `targets`, `critical` (a
+ * technic's), `echo` (a spell's). Empty for anything else.
  */
 modifiers: { [key in string]: number }, };

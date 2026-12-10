@@ -59,7 +59,7 @@ type Entry = MenuEntry & { help: Help }
  * command is being withdrawn.
  */
 export function CommandMenu(props: Props) {
-  const { t } = useTranslation()
+  const { t, lines } = useTranslation()
   const { actor, withdrawing, pending, level, remembered, catalog, onCancel, onLevel, listening } =
     props
   const [focused, setFocused] = useState<string | null>(null)
@@ -109,7 +109,7 @@ export function CommandMenu(props: Props) {
       ? rootEntries(props, actor, t)
       : level === 'item'
         ? itemEntries(props, actor, t)
-        : actionEntries(props, actor, level, t)
+        : actionEntries(props, actor, level, t, lines)
   const columns = level === 'root' ? 1 : GRID_COLUMNS
   const help = entries.find((entry) => entry?.key === focused)?.help ?? {}
 
@@ -139,6 +139,7 @@ export function CommandMenu(props: Props) {
 }
 
 type Translate = ReturnType<typeof useTranslation>['t']
+type Lines = ReturnType<typeof useTranslation>['lines']
 
 function rootEntries(props: Props, actor: CombatantState, t: Translate): Entry[] {
   const { catalog, onChoose, onLevel } = props
@@ -179,6 +180,7 @@ function actionEntries(
   actor: CombatantState,
   category: 'magic' | 'technic',
   t: Translate,
+  lines: Lines,
 ): (Entry | null)[] {
   const known = actor.actions.filter((id) => catalog.actions[id]?.category === category)
   return menuOrder(catalog.menu[category], known).map((id: ActionId) => {
@@ -199,9 +201,12 @@ function actionEntries(
                 cost: action.mpCost,
               }),
         power: powerOf(t, action.numbers),
-        modifiers: Object.entries(action.modifiers).map(([name, change]) =>
-          t(`ui-modifier-${name}`, { value: change > 0 ? `+${change}` : `${change}` }),
-        ),
+        stats: [
+          ...lines(`action-${id}.stats`, action.numbers),
+          ...Object.entries(action.modifiers).map(([name, change]) =>
+            t(`ui-modifier-${name}`, { value: change > 0 ? `+${change}` : `${change}` }),
+          ),
+        ],
       },
     }
   })
