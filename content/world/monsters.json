@@ -1728,9 +1728,9 @@
       "name": "monster-injured-lich",
       "race": "undead",
       "stats": {
-        "level": 56,
-        "maxHp": 11450,
-        "maxMp": 1375,
+        "level": 53,
+        "maxHp": 60000,
+        "maxMp": 2500,
         "attributes": {
           "strength": 21,
           "dexterity": 28,
@@ -1851,6 +1851,7 @@
         }
       },
       "hp": 6180,
+      "mp": 1375,
       "leader": true,
       "size": "large",
       "rank": "boss"
