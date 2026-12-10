@@ -334,19 +334,6 @@ impl Stats {
         crate::damage::perfect_dodge_bp(self.attributes.luck, self.equipment.perfect_dodge)
     }
 
-    /// The share of a blow its Defense takes off, in basis points (the
-    /// gear and the attributes; buffs and passives in battle add to it).
-    #[must_use]
-    pub fn defense_cut_bp(&self) -> u16 {
-        u16::try_from(crate::damage::reduction_bp(self.defense())).unwrap_or(u16::MAX)
-    }
-
-    /// The share of a spell its Magic Defense takes off, in basis points.
-    #[must_use]
-    pub fn magic_defense_cut_bp(&self) -> u16 {
-        u16::try_from(crate::damage::reduction_bp(self.magic_defense())).unwrap_or(u16::MAX)
-    }
-
     /// The Attack of a spell: Magic, Spirit, the level and the weapon's
     /// M.Atk, as [`Stats::attack`] for blows.
     #[must_use]

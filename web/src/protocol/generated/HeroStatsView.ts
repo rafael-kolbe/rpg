@@ -23,14 +23,6 @@ magicAttack: number,
  */
 magicDefense: number, 
 /**
- * Share of a blow the Defense takes off, in basis points.
- */
-defenseCutBp: number, 
-/**
- * Share of a spell the Magic Defense takes off, in basis points.
- */
-magicDefenseCutBp: number, 
-/**
  * Precision with the weapon in hand ([`engine::Stats::precision`]).
  */
 precision: number, 

@@ -91,14 +91,6 @@ export function StatusScreen({ party, hero, pieces, onSwitch, onBack }: Props) {
             </div>
           ))}
           <div>
-            <dt>{t('ui-stat-defense-cut')}</dt>
-            <dd>{basisPointsAsPercent(member.stats.defenseCutBp)}</dd>
-          </div>
-          <div>
-            <dt>{t('ui-stat-magic-defense-cut')}</dt>
-            <dd>{basisPointsAsPercent(member.stats.magicDefenseCutBp)}</dd>
-          </div>
-          <div>
             <dt>{t('ui-stat-perfect-dodge')}</dt>
             <dd>{basisPointsAsPercent(member.stats.perfectDodgeBp)}</dd>
           </div>
