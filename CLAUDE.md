@@ -86,7 +86,7 @@ change.
 | Shared UI components (Window, MenuList as a list or a grid, Gauge, Button, Select…), menu keyboard keys (`useMenuKeys`) and grid cursor moves | `web/src/ui/` |
 | App-level components (language picker) | `web/src/components/` |
 | Portraits: one SVG per name message id (`hero-…`, `npc-…`, `monster-…`, `sandbox-…`), the `Portrait` disc that shows it (or the initials) | `web/src/avatars/` (drawings in `art/`) |
-| Battle screen, command panel (Action and Description windows, packed spell grids), HP/MP/ATB bars under the avatars, intents, chosen commands and target lines, the preview over the aimed target, the withdraw (C) flow, the line box, which sound each event plays, WebSocket hook | `web/src/battle/` |
+| Battle screen, command panel (Action and Description windows, packed spell grids), HP/MP/ATB bars under the avatars, a foe's rank frame around its portrait (`RankFrame`), intents, chosen commands and target lines, the preview over the aimed target, the withdraw (C) flow, the line box, which sound each event plays, WebSocket hook | `web/src/battle/` |
 | Audio in the client: the output and its buses (music, effects), the volumes, the battle sounds, the looping music and the rain ambience | `web/src/audio/`; what plays in the game: `web/src/game/use-game-audio.ts` |
 | Audio files: music (`<id>.ogg` + loop `<id>.json`, named by content `music`), sound effects | `web/public/music/`, `web/public/sfx/` (rendered from `audio/effects.json` by `make sounds`; music by `make music`, from the sound-composer) |
 | Sandbox page, battle setup screen and debug panel | `web/src/sandbox/` |

@@ -7,6 +7,7 @@ import { classNames } from '../utils/class-names.ts'
 import { isText, wordOf, type Popup, type Strike } from './popups.ts'
 import { StatusIcon } from './StatusIcon.tsx'
 import { Vitals } from './Vitals.tsx'
+import { RankFrame, type FoeKind } from './RankFrame.tsx'
 
 interface Props {
   combatant: CombatantState
@@ -24,8 +25,8 @@ interface Props {
   onTarget: () => void
 }
 
-/** The kind of foe to mark over its level: a summon, or a rank above common. */
-function foeKind(combatant: CombatantState): string | null {
+/** The kind of foe its frame shows: a summon, or a rank above common. */
+function foeKind(combatant: CombatantState): FoeKind | null {
   if (combatant.summoned) return 'summon'
   return combatant.rank === 'common' ? null : combatant.rank
 }
@@ -54,6 +55,7 @@ export function CombatantView({
     })
   }
   const name = t(combatant.name)
+  const kind = foeKind(combatant)
   const className = classNames(
     'combatant',
     `combatant--${combatant.side}`,
@@ -76,6 +78,7 @@ export function CombatantView({
     >
       <span className="combatant__avatar" aria-hidden="true" data-avatar={combatant.id}>
         <Portrait nameId={combatant.name} />
+        {kind !== null && <RankFrame kind={kind} />}
         {combatant.analysis !== null && <AnalysisIcons analysis={combatant.analysis} />}
         {strikes.map((strike) => (
           <span key={strike.key} className={`strike strike--${strike.kind}`} />
@@ -83,11 +86,6 @@ export function CombatantView({
       </span>
       <span className="combatant__level" data-testid="combatant-level">
         {t('ui-menu-level', { level: combatant.level })}
-        {foeKind(combatant) !== null && (
-          <span className={`combatant__rank combatant__rank--${foeKind(combatant)}`}>
-            {t(`ui-foe-${foeKind(combatant)}`)}
-          </span>
-        )}
       </span>
       <span className="combatant__name">{name}</span>
       <span className="combatant__vitals">

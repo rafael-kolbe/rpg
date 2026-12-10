@@ -2168,8 +2168,9 @@ e onde se ganha muito loot costuma dar pouca experiência.
 ### Categorias de monstro
 
 Todo monstro tem uma categoria (`rank` no conteúdo, `engine::MonsterRank`;
-comum por padrão). A batalha mostra um selo ao lado do nível e a wiki diz a
-categoria. Decisão em `docs/decisions/0068-monster-categories-and-rare-spawns.md`.
+comum por padrão). Na batalha, o aro do retrato mostra a categoria (Elite:
+duplo prateado com 4 pedras; Miniboss: roxo com 8 pontas; Chefe: dourado com
+12 pontas e gemas; Invocado: tracejado) e a wiki diz a categoria. Decisão em `docs/decisions/0068-monster-categories-and-rare-spawns.md`.
 
 | Categoria | Onde | Chance | Volta |
 | --- | --- | --- | --- |
