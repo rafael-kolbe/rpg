@@ -1016,11 +1016,11 @@
         "at": [0, 2],
         "passive": {"type": "protective_aura"},
         "levels": [
-          [{"trait": "effect", "percent": 16}],
-          [{"trait": "effect", "percent": 24}],
-          [{"trait": "effect", "percent": 32}],
-          [{"trait": "effect", "percent": 40}],
-          [{"trait": "effect", "percent": 48}]
+          [{"trait": "effect", "percent": 8}],
+          [{"trait": "effect", "percent": 11}],
+          [{"trait": "effect", "percent": 14}],
+          [{"trait": "effect", "percent": 17}],
+          [{"trait": "effect", "percent": 20}]
         ]
       },
       "unbreakable-oath": {

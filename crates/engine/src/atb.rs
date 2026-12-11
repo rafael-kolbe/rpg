@@ -25,13 +25,20 @@ pub(crate) fn gain_per_tick(agility: u16, speed_percent: u32) -> u32 {
 }
 
 /// The gauge speed the statuses a combatant `has` leave, in percent: Haste
-/// doubles it, Slow takes half of the normal speed away and Paralysis a
+/// doubles it, a night at the inn (Well Rested) raises it by half when no
+/// Haste does more, Slow takes half of the normal speed away and Paralysis a
 /// quarter (the two add up), Sleep, Stun and Freeze stop it.
 pub(crate) fn speed_percent(has: impl Fn(StatusKind) -> bool) -> u32 {
     if has(StatusKind::Sleep) || has(StatusKind::Stun) || has(StatusKind::Freeze) {
         return 0;
     }
-    let mut percent: u32 = if has(StatusKind::Haste) { 200 } else { 100 };
+    let mut percent: u32 = if has(StatusKind::Haste) {
+        200
+    } else if has(StatusKind::WellRested) {
+        150
+    } else {
+        100
+    };
     if has(StatusKind::Slow) {
         percent -= 50;
     }
@@ -78,6 +85,16 @@ mod tests {
     fn haste_doubles_and_slow_halves_the_speed() {
         assert_eq!(ticks_to_fill(50, 200), 40);
         assert_eq!(ticks_to_fill(50, 50), 162); // 62.5 per tick, truncated
+    }
+
+    #[test]
+    fn a_rest_raises_the_speed_by_half_and_a_haste_wins_over_it() {
+        let with = |held: &'static [StatusKind]| move |status| held.contains(&status);
+        assert_eq!(speed_percent(with(&[StatusKind::WellRested])), 150);
+        assert_eq!(
+            speed_percent(with(&[StatusKind::WellRested, StatusKind::Haste])),
+            200
+        );
     }
 
     #[test]

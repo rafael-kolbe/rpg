@@ -1,0 +1,9 @@
+{
+  "id": "dark-den",
+  "title": "Dark Den",
+  "sampleRate": 48000,
+  "loopStart": 640000,
+  "loopEnd": 5120000,
+  "loopStartSeconds": 13.333333333333334,
+  "loopEndSeconds": 106.66666666666667
+}

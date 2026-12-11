@@ -153,6 +153,21 @@ pub struct CombatantSetup {
     pub leader: bool,
 }
 
+impl CombatantSetup {
+    /// Every status it never takes: its own immunities and its rank's
+    /// ([`MonsterRank::status_immunities`]).
+    #[must_use]
+    pub fn all_status_immunities(&self) -> Vec<StatusKind> {
+        let mut all = self.status_immunities.clone();
+        for &status in self.rank.status_immunities() {
+            if !all.contains(&status) {
+                all.push(status);
+            }
+        }
+        all
+    }
+}
+
 /// What kind of foe a monster is (`PLAN.md`, Categorias de monstro). One
 /// that another calls into the battle is a summon on top of its rank
 /// ([`crate::Combatant::summoned`]).
@@ -186,6 +201,17 @@ impl MonsterRank {
     #[must_use]
     pub fn is_sturdy(self) -> bool {
         matches!(self, Self::Miniboss | Self::Boss)
+    }
+
+    /// The statuses its rank never takes, on top of its own immunities: a
+    /// Boss is never Stunned, Silenced or Exhausted, since any of them
+    /// would settle the fight at once. Not even a Disease lets them through.
+    #[must_use]
+    pub fn status_immunities(self) -> &'static [StatusKind] {
+        match self {
+            Self::Boss => &[StatusKind::Stun, StatusKind::Silence, StatusKind::Exhaust],
+            Self::Common | Self::Elite | Self::Miniboss => &[],
+        }
     }
 }
 
@@ -545,6 +571,13 @@ impl BattleSetup {
                     {
                         return Err(invalid(format!(
                             "everyFewActions needs 1 <= min <= max, got {min}..={max}"
+                        )));
+                    }
+                    if let Condition::Opening { percent } = *condition
+                        && !(1..100).contains(&percent)
+                    {
+                        return Err(invalid(format!(
+                            "opening needs a chance of 1 to 99%, got {percent}"
                         )));
                     }
                 }

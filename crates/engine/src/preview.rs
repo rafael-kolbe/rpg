@@ -255,7 +255,7 @@ fn damage_preview(
     };
     let modifiers = Modifiers {
         elemental,
-        barrier: target.behind(barrier),
+        barrier: target.has_status(barrier),
         distracted: target.has_status(StatusKind::Distracted),
         ..Modifiers::default()
     };

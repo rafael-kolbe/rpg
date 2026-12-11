@@ -649,8 +649,7 @@ skill-eruption = Eruption
     .stats =
         Burn chance { $percent }%
         Burn { $seconds } s
-        Burn every 3 s: { $burn }% of (200 + 2× level + 3× Magic) Fire
-        Foe's Magic Defense softens Burn
+        Burn damage { $burn }%
         Burn lowers Magic Defense
     .effect = +{ $burn } burn damage each time
 skill-combustion = Combustion

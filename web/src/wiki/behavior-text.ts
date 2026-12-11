@@ -39,6 +39,7 @@ export function conditionText(condition: Condition, t: Translate): string | null
       return t(`ui-wiki-when-${condition.type}`, { name: t(condition.name) })
     case 'user_hp_below':
     case 'ally_hp_below':
+    case 'opening':
       return t(`ui-wiki-when-${condition.type}`, { percent: condition.percent })
     case 'every_few_actions':
       return condition.min === condition.max

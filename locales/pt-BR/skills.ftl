@@ -649,8 +649,7 @@ skill-eruption = Erupção
     .stats =
         Chance de Queimadura { $percent }%
         Queimadura { $seconds } s
-        Queimadura a cada 3 s: { $burn }% de (200 + 2× nível + 3× Magic) de Fogo
-        A Magic Defense do alvo reduz
+        Dano da Queimadura { $burn }%
         Queimadura baixa a Magic Defense
     .effect = +{ $burn } de queimadura a cada vez
 skill-combustion = Combustão

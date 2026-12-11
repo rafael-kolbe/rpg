@@ -1,6 +1,6 @@
 //! A combatant's state during a battle.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -97,6 +97,8 @@ pub struct Combatant {
     pub(crate) devoured: bool,
     /// Waits of its script's once-every-few-actions rules, by action.
     pub(crate) waits: BTreeMap<ActionId, Wait>,
+    /// The actions of its script's opening rules whose chance came up.
+    pub(crate) opens_with: BTreeSet<ActionId>,
     /// Its lines not said yet ([`CombatantSetup::lines`]).
     pub(crate) lines: Vec<crate::setup::FoeLine>,
     /// Its escape offer, until made ([`CombatantSetup::escape_offer`]).
@@ -128,6 +130,7 @@ impl Combatant {
         setup: CombatantSetup,
         player_controlled: bool,
     ) -> Self {
+        let status_immunities = setup.all_status_immunities();
         Self {
             id,
             side,
@@ -138,7 +141,7 @@ impl Combatant {
             attack: setup.attack,
             actions: setup.actions,
             element: setup.element,
-            status_immunities: setup.status_immunities,
+            status_immunities,
             passives: setup.passives,
             ai: setup.ai,
             leader: setup.leader,
@@ -171,6 +174,7 @@ impl Combatant {
             stolen: Vec::new(),
             devoured: false,
             waits: BTreeMap::new(),
+            opens_with: BTreeSet::new(),
             lines: setup.lines,
             escape_offer: setup.escape_offer,
             immune_to: setup.immune_to,
@@ -355,11 +359,10 @@ impl Combatant {
             .flatten()
     }
 
-    /// Whether its gauge fills at Haste speed now: under a Haste, Well
-    /// Rested, or while an Impetus charge runs.
+    /// Whether its gauge fills at Haste speed now: under a Haste, or while
+    /// an Impetus charge runs.
     pub(crate) fn hasted(&self) -> bool {
         self.has_status(StatusKind::Haste)
-            || self.has_status(StatusKind::WellRested)
             || self
                 .status(StatusKind::Impetus)
                 .is_some_and(|impetus| impetus.counting)
@@ -369,13 +372,6 @@ impl Combatant {
     #[must_use]
     pub fn has_status(&self, kind: StatusKind) -> bool {
         self.statuses.iter().any(|status| status.kind == kind)
-    }
-
-    /// Whether a barrier of `kind` ([`StatusKind::Barrier`] or
-    /// [`StatusKind::MagicBarrier`]) halves what it takes: its own, or a
-    /// night at the inn.
-    pub(crate) fn behind(&self, kind: StatusKind) -> bool {
-        self.has_status(kind) || self.has_status(StatusKind::WellRested)
     }
 
     /// Ticks left of a night at the inn; none once it ended.

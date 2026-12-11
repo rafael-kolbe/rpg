@@ -106,7 +106,8 @@ impl Battle {
         }
         let diseased = defender.has_status(StatusKind::Disease);
         let immune = defender.status_immunities.contains(&status);
-        if immune && !(diseased && status != StatusKind::Disease) {
+        let by_rank = defender.rank.status_immunities().contains(&status);
+        if immune && (by_rank || !(diseased && status != StatusKind::Disease)) {
             events.push(BattleEvent::StatusImmune { target, status });
             return;
         }
@@ -724,6 +725,22 @@ mod tests {
         let mut watery = battle();
         watery.combatant_mut(WOLF).element = crate::test_support::attuned(Element::Water);
         assert!(pulse(&mut watery).0 < softened);
+    }
+
+    #[test]
+    fn a_boss_never_takes_stun_silence_or_exhaust_even_when_diseased() {
+        let mut boss = fighter("wolf");
+        boss.rank = crate::setup::MonsterRank::Boss;
+        let setup = catalog_setup(vec![fighter("hero")], vec![boss]);
+        let mut battle = Battle::new(setup, 9, PartyControl::Player).unwrap();
+        let mut events = Vec::new();
+        battle.place_status(WOLF, sure(StatusKind::Disease, 600), false, &mut events);
+        for status in [StatusKind::Stun, StatusKind::Silence, StatusKind::Exhaust] {
+            battle.inflict(HERO, WOLF, sure(status, 100), 255, &mut events);
+            assert!(!battle.combatant(WOLF).unwrap().has_status(status));
+        }
+        battle.inflict(HERO, WOLF, sure(StatusKind::Slow, 100), 255, &mut events);
+        assert!(battle.combatant(WOLF).unwrap().has_status(StatusKind::Slow));
     }
 
     #[test]

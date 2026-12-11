@@ -3,26 +3,31 @@
     "party": [
       {
         "hero": "tauryen",
-        "level": 6,
+        "level": 21,
         "gear": {
-          "right_hand": "copper-sword",
-          "left_hand": "wooden-round-shield",
-          "head": "copper-helm",
-          "chest": "copper-cuirass",
-          "legs": "copper-greaves",
-          "feet": "copper-boots"
+          "right_hand": "darksteel-sword",
+          "left_hand": "steel-round-shield",
+          "head": "steel-helm",
+          "chest": "darksteel-cuirass",
+          "legs": "steel-greaves",
+          "feet": "darksteel-boots"
         }
       },
       {
         "hero": "lyra",
-        "level": 6,
+        "level": 21,
         "gear": {
-          "right_hand": "willow-bow",
-          "head": "hide-cap",
-          "chest": "leather-jerkin",
-          "legs": "hide-leggings",
-          "feet": "hide-boots"
+          "right_hand": "ironwood-bow",
+          "left_hand": "steel-buckler",
+          "head": "studded-cap",
+          "chest": "crocodile-jerkin",
+          "legs": "studded-leggings",
+          "feet": "crocodile-boots"
         }
+      },
+      {
+        "hero": "merrick",
+        "level": 21
       }
     ],
     "enemies": [
@@ -30,7 +35,7 @@
       "hobgoblin"
     ],
     "inventory": {
-      "health-potion": 3,
+      "health-potion": 4,
       "strong-health-potion": 1
     }
   }

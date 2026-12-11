@@ -792,7 +792,7 @@ fn monster_entry(
         rank: Rank::of_level(setup.stats.level),
         damage_taken: damage_taken(setup.element),
         immune_to: setup.immune_to.clone(),
-        status_immunities: setup.status_immunities.clone(),
+        status_immunities: setup.all_status_immunities(),
         items: setup.items.clone(),
         script: match &setup.ai {
             Some(Ai::Script(profile)) => Some(profile.clone()),

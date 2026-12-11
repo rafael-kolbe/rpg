@@ -47,8 +47,8 @@ pub enum StatusKind {
     Barrier,
     /// Magical damage taken is halved.
     MagicBarrier,
-    /// A night at the inn: works as a Barrier, a Magic Barrier and a Haste
-    /// together. It goes from battle to battle; its time runs only in
+    /// A night at the inn: the gauge fills 50% faster (a Haste wins over
+    /// it). It goes from battle to battle; its time runs only in
     /// battle.
     WellRested,
     /// Turned away: the next hit taken deals 150%. Ends on that hit or when

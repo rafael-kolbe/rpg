@@ -36,7 +36,11 @@ min: number,
 /**
  * Most actions in a cycle.
  */
-max: number, } | { "type": "alone" } | { "type": "holds_loot" } | { "type": "used_fewer_than", 
+max: number, } | { "type": "opening", 
+/**
+ * Chance, in percent.
+ */
+percent: number, } | { "type": "alone" } | { "type": "holds_loot" } | { "type": "used_fewer_than", 
 /**
  * Uses allowed.
  */

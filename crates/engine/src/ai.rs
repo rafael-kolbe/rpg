@@ -133,6 +133,12 @@ pub enum Condition {
         /// Most actions in a cycle.
         max: u8,
     },
+    /// Its very first action in the battle, on a `percent` chance drawn as
+    /// it enters (a foe that often, never always, opens with its trick).
+    Opening {
+        /// Chance, in percent.
+        percent: u8,
+    },
     /// No other ally stands: the combatant fights alone.
     Alone,
     /// It holds something it stole (time to run away with it).
@@ -452,15 +458,16 @@ impl Battle {
         on_itself && self.combatants[usize::from(actor.0)].has_status(status)
     }
 
-    /// Starts the waits of every `EveryFewActions` rule of the scripts.
+    /// Starts the waits of every `EveryFewActions` rule of the scripts and
+    /// draws their `Opening` rules.
     pub(crate) fn start_waits(&mut self) {
         for index in 0..self.combatants.len() {
             self.start_waits_of(self.combatants[index].id);
         }
     }
 
-    /// Starts the waits of one combatant's `EveryFewActions` rules (at the
-    /// start, or as it enters the battle).
+    /// Starts the waits of one combatant's `EveryFewActions` rules and draws
+    /// its `Opening` rules (at the start, or as it enters the battle).
     pub(crate) fn start_waits_of(&mut self, id: CombatantId) {
         let index = usize::from(id.0);
         let Some(Ai::Script(profile)) = self.combatants[index].ai.clone() else {
@@ -470,6 +477,12 @@ impl Battle {
             for condition in rule.when.parts() {
                 if let Condition::LacksStatusFor { status, actions } = *condition {
                     self.combatants[index].without.insert(status, actions);
+                }
+                if let Condition::Opening { percent } = *condition
+                    && self.rng.chance_percent(percent)
+                {
+                    let (action, _) = self.action_of(id, &rule.act.command());
+                    self.combatants[index].opens_with.insert(action);
                 }
                 if let Condition::EveryFewActions { min, max } = *condition {
                     let (action, _) = self.action_of(id, &rule.act.command());
@@ -611,6 +624,10 @@ impl Battle {
             Condition::EveryFewActions { .. } => {
                 let (action, _) = self.action_of(actor, &act.command());
                 me.waits.get(&action).is_some_and(|wait| wait.left == 0)
+            }
+            Condition::Opening { .. } => {
+                let (action, _) = self.action_of(actor, &act.command());
+                me.used.is_empty() && me.opens_with.contains(&action)
             }
             Condition::Alone => !allies().any(|c| c.id != actor && !c.is_out()),
             Condition::HoldsLoot => !me.stolen.is_empty(),
@@ -897,6 +914,36 @@ mod tests {
                 id: ActionId::new("fire")
             }
         );
+    }
+
+    #[test]
+    fn an_opening_rule_comes_up_on_its_chance_and_only_as_the_first_action() {
+        let fire = AiAct::Action {
+            id: ActionId::new("fire"),
+        };
+        let mut opened = 0;
+        for seed in 0..200 {
+            let mage = mage_with(vec![
+                rule(
+                    Condition::Opening { percent: 50 },
+                    fire.clone(),
+                    TargetPick::RandomOpponent,
+                ),
+                rule(Condition::Always, AiAct::Attack, TargetPick::RandomOpponent),
+            ]);
+            let setup = catalog_setup(vec![fighter("hero")], vec![mage]);
+            let mut battle = Battle::new(setup, seed, PartyControl::Player).unwrap();
+            let mage = CombatantId(1);
+            let first = battle.decide(mage).0;
+            if first == fire.command() {
+                opened += 1;
+                battle.count_action(mage, &ActionId::new("fire"));
+            } else {
+                battle.count_action(mage, &ActionId::new("attack"));
+            }
+            assert_eq!(battle.decide(mage).0, CommandKind::Attack);
+        }
+        assert!((70..=130).contains(&opened), "{opened} of 200");
     }
 
     #[test]

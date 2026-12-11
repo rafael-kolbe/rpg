@@ -1,6 +1,7 @@
 {
   "region": "burrowood",
   "terrain": "crypt",
+  "music": "dark-den",
   "nodes": {
     "mouth": {
       "x": 500,
@@ -84,7 +85,7 @@
         {"weight": 3, "monsters": ["hobgoblin"]},
         {"weight": 3, "monsters": ["hobgoblin", "cave-bat"]},
         {"weight": 1, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
-        {"weight": 1, "monsters": ["hobgoblin", "goblin-archer", "goblin"]}
+        {"weight": 1, "monsters": ["hobgoblin", "hobgoblin", "cave-bat"]}
       ]
     },
     {
@@ -97,7 +98,7 @@
         {"weight": 3, "monsters": ["hobgoblin"]},
         {"weight": 3, "monsters": ["hobgoblin", "cave-bat"]},
         {"weight": 1, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
-        {"weight": 1, "monsters": ["hobgoblin", "goblin-archer", "goblin"]}
+        {"weight": 1, "monsters": ["hobgoblin", "hobgoblin", "cave-bat"]}
       ]
     },
     {
@@ -110,7 +111,7 @@
         {"weight": 3, "monsters": ["hobgoblin"]},
         {"weight": 3, "monsters": ["hobgoblin", "cave-bat"]},
         {"weight": 1, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
-        {"weight": 1, "monsters": ["hobgoblin", "goblin-archer", "goblin"]}
+        {"weight": 1, "monsters": ["hobgoblin", "hobgoblin", "cave-bat"]}
       ]
     },
     {
@@ -123,7 +124,7 @@
         {"weight": 3, "monsters": ["hobgoblin"]},
         {"weight": 3, "monsters": ["hobgoblin", "cave-bat"]},
         {"weight": 1, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
-        {"weight": 1, "monsters": ["hobgoblin", "goblin-archer", "goblin"]}
+        {"weight": 1, "monsters": ["hobgoblin", "hobgoblin", "cave-bat"]}
       ]
     },
     {"a": "crossing", "b": "still-pool"},
@@ -137,7 +138,7 @@
         {"weight": 3, "monsters": ["hobgoblin"]},
         {"weight": 3, "monsters": ["hobgoblin", "cave-bat"]},
         {"weight": 1, "monsters": ["cave-bat", "cave-bat", "cave-bat"]},
-        {"weight": 1, "monsters": ["hobgoblin", "goblin-archer", "goblin"]}
+        {"weight": 1, "monsters": ["hobgoblin", "hobgoblin", "cave-bat"]}
       ]
     },
     {

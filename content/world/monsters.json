@@ -31,9 +31,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "sand-toss"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 5
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -112,6 +125,18 @@
       {
         "id": "copper-cuirass",
         "chance": "3%"
+      },
+      {
+        "id": "bronze-mace",
+        "chance": "3%"
+      },
+      {
+        "id": "copper-axe",
+        "chance": "3%"
+      },
+      {
+        "id": "bronze-helm",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -162,9 +187,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "pinning-shot"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 4
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -250,6 +288,18 @@
       {
         "id": "skylark-bow",
         "chance": "0.4%"
+      },
+      {
+        "id": "yew-crossbow",
+        "chance": "3%"
+      },
+      {
+        "id": "leather-boots",
+        "chance": "2%"
+      },
+      {
+        "id": "ironjaw-crossbow",
+        "chance": "0.5%"
       }
     ],
     "loot": [
@@ -286,8 +336,8 @@
           "luck": 9
         },
         "equipment": {
-          "weaponMagicAttack": 23,
-          "weaponAttack": 11,
+          "weaponMagicAttack": 25,
+          "weaponAttack": 12,
           "armorMagicDefense": 6,
           "precision": 2,
           "evasion": 1
@@ -415,6 +465,14 @@
       {
         "id": "linen-robe",
         "chance": "3%"
+      },
+      {
+        "id": "whisperreed",
+        "chance": "0.5%"
+      },
+      {
+        "id": "leather-buckler",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -451,7 +509,7 @@
           "luck": 9
         },
         "equipment": {
-          "weaponAttack": 11,
+          "weaponAttack": 12,
           "precision": 1,
           "evasion": 1
         }
@@ -465,9 +523,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "howl"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 5,
-                    "max": 7
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -564,6 +635,10 @@
       {
         "id": "hide-jerkin",
         "chance": "3%"
+      },
+      {
+        "id": "bronze-greaves",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -621,6 +696,16 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "smoke-bomb"
+                  }
+                },
+                {
+                  "when": {
                     "type": "holds_loot"
                   },
                   "act": {
@@ -633,8 +718,18 @@
                 },
                 {
                   "when": {
-                    "type": "used_fewer_than",
-                    "times": 1
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "every_few_actions",
+                        "min": 2,
+                        "max": 3
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
                   },
                   "act": {
                     "type": "action",
@@ -731,6 +826,22 @@
       {
         "id": "ash-bow",
         "chance": "3%"
+      },
+      {
+        "id": "wooden-round-shield",
+        "chance": "3%"
+      },
+      {
+        "id": "copper-tower-shield",
+        "chance": "3%"
+      },
+      {
+        "id": "guard-ring",
+        "chance": "1%"
+      },
+      {
+        "id": "oathbound-shield",
+        "chance": "0.5%"
       }
     ],
     "loot": [
@@ -763,7 +874,7 @@
           "luck": 12
         },
         "equipment": {
-          "weaponAttack": 48,
+          "weaponAttack": 53,
           "armorDefense": 5,
           "precision": 4,
           "evasion": 2
@@ -1047,7 +1158,7 @@
           "luck": 9
         },
         "equipment": {
-          "weaponAttack": 22,
+          "weaponAttack": 24,
           "precision": 2,
           "evasion": 1
         }
@@ -1059,6 +1170,19 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "filthy-bite"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -1170,7 +1294,7 @@
           "luck": 11
         },
         "equipment": {
-          "weaponAttack": 15,
+          "weaponAttack": 16,
           "precision": 3,
           "evasion": 2
         }
@@ -1186,6 +1310,19 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "filthy-bite"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -1269,6 +1406,14 @@
       {
         "id": "copper-greaves",
         "chance": "3%"
+      },
+      {
+        "id": "iron-helm",
+        "chance": "4%"
+      },
+      {
+        "id": "bronze-tower-shield",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1305,8 +1450,8 @@
           "luck": 11
         },
         "equipment": {
-          "weaponMagicAttack": 38,
-          "weaponAttack": 22,
+          "weaponMagicAttack": 42,
+          "weaponAttack": 24,
           "armorMagicDefense": 9,
           "precision": 3,
           "evasion": 1
@@ -1327,9 +1472,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "sticky-glob"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 4
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -1448,7 +1606,7 @@
           "luck": 12
         },
         "equipment": {
-          "weaponAttack": 14,
+          "weaponAttack": 15,
           "armorDefense": 8,
           "precision": 4,
           "evasion": 2
@@ -1461,6 +1619,19 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "skitter"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
                 {
                   "when": {
                     "type": "lacks_status_for",
@@ -1552,6 +1723,14 @@
       {
         "id": "copper-boots",
         "chance": "3%"
+      },
+      {
+        "id": "iron-greatsword",
+        "chance": "5%"
+      },
+      {
+        "id": "iron-tower-shield",
+        "chance": "3%"
       }
     ],
     "loot": [
@@ -1588,7 +1767,7 @@
           "luck": 17
         },
         "equipment": {
-          "weaponAttack": 31,
+          "weaponAttack": 34,
           "precision": 6,
           "evasion": 3
         }
@@ -1605,6 +1784,19 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "poison-fang"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "when": {
                     "type": "all_of",
@@ -1750,7 +1942,7 @@
           "luck": 16
         },
         "equipment": {
-          "weaponAttack": 34,
+          "weaponAttack": 37,
           "armorMagicDefense": 7,
           "precision": 6,
           "evasion": 3
@@ -1765,9 +1957,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "latch"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 4
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -1878,7 +2083,7 @@
           "luck": 19
         },
         "equipment": {
-          "weaponAttack": 26,
+          "weaponAttack": 29,
           "armorDefense": 9,
           "precision": 7,
           "evasion": 3
@@ -1898,9 +2103,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "web"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 5
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -2028,7 +2246,7 @@
           "luck": 24
         },
         "equipment": {
-          "weaponMagicAttack": 126,
+          "weaponMagicAttack": 85,
           "weaponAttack": 1,
           "armorMagicDefense": 17,
           "precision": 22,
@@ -2048,8 +2266,7 @@
       },
       "statusImmunities": [
         "poison",
-        "sleep",
-        "silence"
+        "sleep"
       ],
       "ai": {
         "script": {
@@ -2254,9 +2471,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "infected-bite"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 6
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -2377,7 +2607,7 @@
           "luck": 23
         },
         "equipment": {
-          "weaponAttack": 28,
+          "weaponAttack": 31,
           "armorDefense": 10,
           "precision": 9,
           "evasion": 4
@@ -2403,6 +2633,16 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "bone-storm"
+                  }
+                },
+                {
+                  "when": {
                     "type": "user_lacks_status",
                     "status": "cover"
                   },
@@ -2417,8 +2657,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 6
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -2481,23 +2721,23 @@
       "name": "monster-hobgoblin",
       "race": "humanoid",
       "stats": {
-        "level": 7,
-        "maxHp": 410,
-        "maxMp": 35,
+        "level": 18,
+        "maxHp": 1450,
+        "maxMp": 100,
         "attributes": {
-          "strength": 26,
-          "dexterity": 16,
-          "agility": 18,
-          "vitality": 11,
-          "magic": 3,
-          "spirit": 7,
-          "luck": 11
+          "strength": 47,
+          "dexterity": 30,
+          "agility": 30,
+          "vitality": 24,
+          "magic": 4,
+          "spirit": 11,
+          "luck": 19
         },
         "equipment": {
-          "weaponAttack": 12,
-          "armorDefense": 5,
-          "precision": 3,
-          "evasion": 1
+          "weaponAttack": 70,
+          "armorDefense": 10,
+          "precision": 7,
+          "evasion": 4
         }
       },
       "attack": "attack",
@@ -2513,9 +2753,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "headbutt"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 5
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -2550,22 +2803,22 @@
         }
       }
     },
-    "xp": 400,
+    "xp": 3800,
     "kalds": [
-      23,
-      44
+      57,
+      110
     ],
     "drops": [
       {
-        "item": "light-health-potion",
-        "chance": "12%"
-      },
-      {
-        "item": "light-mana-potion",
-        "chance": "8%"
-      },
-      {
         "item": "health-potion",
+        "chance": "10%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      },
+      {
+        "item": "strong-health-potion",
         "chance": "3%"
       },
       {
@@ -2575,35 +2828,19 @@
     ],
     "equipmentDrops": [
       {
-        "id": "bronze-mace",
+        "id": "steel-axe",
+        "chance": "5%"
+      },
+      {
+        "id": "steel-greaves",
+        "chance": "5%"
+      },
+      {
+        "id": "steel-tower-shield",
         "chance": "3%"
       },
       {
-        "id": "bronze-greaves",
-        "chance": "3%"
-      },
-      {
-        "id": "wooden-round-shield",
-        "chance": "3%"
-      },
-      {
-        "id": "oathbound-shield",
-        "chance": "0.5%"
-      },
-      {
-        "id": "bronze-tower-shield",
-        "chance": "3%"
-      },
-      {
-        "id": "yew-crossbow",
-        "chance": "3%"
-      },
-      {
-        "id": "copper-axe",
-        "chance": "3%"
-      },
-      {
-        "id": "copper-tower-shield",
+        "id": "runed-steel-greaves",
         "chance": "3%"
       }
     ],
@@ -2624,22 +2861,22 @@
       "name": "monster-cave-bat",
       "race": "beast",
       "stats": {
-        "level": 6,
-        "maxHp": 320,
-        "maxMp": 20,
+        "level": 15,
+        "maxHp": 780,
+        "maxMp": 50,
         "attributes": {
-          "strength": 10,
-          "dexterity": 15,
-          "agility": 17,
-          "vitality": 4,
-          "magic": 2,
-          "spirit": 4,
-          "luck": 9
+          "strength": 18,
+          "dexterity": 29,
+          "agility": 35,
+          "vitality": 11,
+          "magic": 3,
+          "spirit": 8,
+          "luck": 17
         },
         "equipment": {
-          "weaponAttack": 24,
-          "precision": 2,
-          "evasion": 1
+          "weaponAttack": 72,
+          "precision": 6,
+          "evasion": 3
         }
       },
       "attack": "bite",
@@ -2651,9 +2888,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "echo-shriek"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 5
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -2690,23 +2940,19 @@
       ],
       "size": "small"
     },
-    "xp": 180,
+    "xp": 1900,
     "kalds": [
-      20,
-      38
+      48,
+      92
     ],
     "drops": [
       {
-        "item": "light-health-potion",
-        "chance": "12%"
-      },
-      {
-        "item": "light-mana-potion",
-        "chance": "8%"
-      },
-      {
         "item": "health-potion",
-        "chance": "3%"
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
       },
       {
         "item": "waking-salts",
@@ -2719,19 +2965,19 @@
     ],
     "equipmentDrops": [
       {
-        "id": "leather-boots",
+        "id": "hardened-cap",
         "chance": "2%"
       },
       {
-        "id": "whisperreed",
+        "id": "thornwood-bow",
         "chance": "0.5%"
       },
       {
-        "id": "iron-tower-shield",
+        "id": "cotton-trousers",
         "chance": "3%"
       },
       {
-        "id": "bronze-helm",
+        "id": "yew-bow",
         "chance": "3%"
       }
     ],
@@ -2752,23 +2998,23 @@
       "name": "monster-cave-troll",
       "race": "humanoid",
       "stats": {
-        "level": 9,
-        "maxHp": 570,
-        "maxMp": 50,
+        "level": 23,
+        "maxHp": 2600,
+        "maxMp": 150,
         "attributes": {
-          "strength": 39,
-          "dexterity": 14,
-          "agility": 15,
-          "vitality": 21,
-          "magic": 2,
-          "spirit": 7,
-          "luck": 12
+          "strength": 68,
+          "dexterity": 26,
+          "agility": 30,
+          "vitality": 38,
+          "magic": 3,
+          "spirit": 12,
+          "luck": 24
         },
         "equipment": {
-          "weaponAttack": 1,
-          "armorDefense": 4,
-          "precision": 4,
-          "evasion": 2
+          "weaponAttack": 175,
+          "armorDefense": 18,
+          "precision": 9,
+          "evasion": 5
         }
       },
       "attack": "attack",
@@ -2786,6 +3032,16 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "ground-pound"
+                  }
+                },
                 {
                   "when": {
                     "type": "all_of",
@@ -2811,8 +3067,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 5
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -2845,57 +3101,57 @@
       },
       "size": "large"
     },
-    "xp": 840,
+    "xp": 4800,
     "kalds": [
-      30,
-      57
+      78,
+      150
     ],
     "drops": [
       {
-        "item": "light-health-potion",
-        "chance": "12%"
-      },
-      {
-        "item": "light-mana-potion",
-        "chance": "8%"
-      },
-      {
         "item": "health-potion",
+        "chance": "10%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
+      },
+      {
+        "item": "strong-health-potion",
         "chance": "3%"
       },
       {
         "item": "soothing-salve",
-        "chance": "5%"
+        "chance": "6%"
       },
       {
         "item": "ironbark-salve",
-        "chance": "2%"
+        "chance": "3%"
       }
     ],
     "equipmentDrops": [
       {
-        "id": "iron-greatsword",
-        "chance": "8%"
+        "id": "darksteel-axe",
+        "chance": "1.5%"
       },
       {
-        "id": "iron-helm",
-        "chance": "6%"
-      },
-      {
-        "id": "guard-ring",
-        "chance": "1%"
+        "id": "steel-greatsword",
+        "chance": "3%"
       },
       {
         "id": "trollhewer",
         "chance": "2%"
       },
       {
-        "id": "ironjaw-crossbow",
-        "chance": "0.5%"
+        "id": "troll-knuckle",
+        "chance": "1%"
       },
       {
-        "id": "leather-buckler",
+        "id": "runed-darksteel-greaves",
         "chance": "3%"
+      },
+      {
+        "id": "darksteel-tower-shield",
+        "chance": "1%"
       }
     ],
     "loot": [
@@ -2928,7 +3184,7 @@
           "luck": 16
         },
         "equipment": {
-          "weaponAttack": 56,
+          "weaponAttack": 62,
           "precision": 6,
           "evasion": 3
         }
@@ -2942,9 +3198,19 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "screech"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 6
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -3064,7 +3330,7 @@
           "luck": 17
         },
         "equipment": {
-          "weaponAttack": 77,
+          "weaponAttack": 85,
           "armorMagicDefense": 18,
           "precision": 6,
           "evasion": 3
@@ -3090,9 +3356,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "acid-splash"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 5
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -3224,7 +3503,7 @@
           "luck": 19
         },
         "equipment": {
-          "weaponAttack": 54,
+          "weaponAttack": 59,
           "armorDefense": 8,
           "precision": 7,
           "evasion": 4
@@ -3246,6 +3525,16 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "ground-pound"
+                  }
+                },
                 {
                   "when": {
                     "type": "all_of",
@@ -3285,8 +3574,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 5
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -3418,7 +3707,7 @@
           "luck": 19
         },
         "equipment": {
-          "weaponAttack": 90,
+          "weaponAttack": 99,
           "armorDefense": 14,
           "precision": 7,
           "evasion": 3
@@ -3439,6 +3728,16 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "tail-swipe"
+                  }
+                },
                 {
                   "when": {
                     "type": "all_of",
@@ -3464,8 +3763,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 5
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -3601,7 +3900,7 @@
           "luck": 17
         },
         "equipment": {
-          "weaponAttack": 97,
+          "weaponAttack": 107,
           "armorDefense": 20,
           "precision": 6,
           "evasion": 3
@@ -3619,6 +3918,19 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "pincer-crush"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "lacks_status_for",
                     "status": "guard",
                     "actions": 3
@@ -3634,8 +3946,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 4
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -3756,7 +4068,7 @@
           "luck": 16
         },
         "equipment": {
-          "weaponAttack": 100,
+          "weaponAttack": 110,
           "precision": 6,
           "evasion": 3
         }
@@ -3777,9 +4089,19 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "croak"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 5,
-                    "max": 7
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -3914,7 +4236,7 @@
           "luck": 18
         },
         "equipment": {
-          "weaponAttack": 92,
+          "weaponAttack": 101,
           "precision": 6,
           "evasion": 3
         }
@@ -3931,6 +4253,19 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "trample"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "when": {
                     "type": "all_of",
@@ -3956,8 +4291,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 5
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -4092,7 +4427,7 @@
           "luck": 17
         },
         "equipment": {
-          "weaponAttack": 101,
+          "weaponAttack": 111,
           "precision": 6,
           "evasion": 3
         }
@@ -4114,6 +4449,19 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "dive-talon"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "lacks_status_for",
                     "status": "flight",
                     "actions": 6
@@ -4129,8 +4477,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 4
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -4265,7 +4613,7 @@
           "luck": 16
         },
         "equipment": {
-          "weaponAttack": 100,
+          "weaponAttack": 110,
           "precision": 6,
           "evasion": 3
         }
@@ -4289,9 +4637,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "venom-coil"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 5
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -4430,7 +4791,7 @@
           "luck": 19
         },
         "equipment": {
-          "weaponAttack": 89,
+          "weaponAttack": 98,
           "precision": 7,
           "evasion": 4
         }
@@ -4451,9 +4812,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "headbutt"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 5
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -4592,7 +4966,7 @@
           "luck": 22
         },
         "equipment": {
-          "weaponAttack": 120,
+          "weaponAttack": 132,
           "precision": 8,
           "evasion": 4
         }
@@ -4616,6 +4990,19 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "hush"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "lacks_status_for",
                     "status": "flight",
                     "actions": 6
@@ -4631,8 +5018,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 6
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -4776,7 +5163,7 @@
           "luck": 21
         },
         "equipment": {
-          "weaponAttack": 120,
+          "weaponAttack": 132,
           "armorDefense": 20,
           "precision": 8,
           "evasion": 4
@@ -4798,6 +5185,16 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "tail-swipe"
+                  }
+                },
                 {
                   "when": {
                     "type": "all_of",
@@ -4823,8 +5220,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 5
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -4951,7 +5348,7 @@
           "luck": 23
         },
         "equipment": {
-          "weaponAttack": 143,
+          "weaponAttack": 157,
           "precision": 9,
           "evasion": 4
         }
@@ -4974,9 +5371,22 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "dive-talon"
+                  },
+                  "target": {
+                    "type": "lowest_hp_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 4
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -5116,7 +5526,7 @@
           "luck": 24
         },
         "equipment": {
-          "weaponAttack": 136,
+          "weaponAttack": 150,
           "armorDefense": 18,
           "precision": 9,
           "evasion": 5
@@ -5138,6 +5548,19 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "headbutt"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "when": {
                     "type": "all_of",
@@ -5163,8 +5586,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 4
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -5307,7 +5730,7 @@
           "luck": 27
         },
         "equipment": {
-          "weaponAttack": 159,
+          "weaponAttack": 175,
           "armorDefense": 31,
           "precision": 10,
           "evasion": 5
@@ -5335,6 +5758,19 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "stone-gaze"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "when": {
                     "type": "all_of",
                     "conditions": [
                       {
@@ -5358,8 +5794,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 4
+                    "min": 2,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -5502,8 +5938,8 @@
           "luck": 28
         },
         "equipment": {
-          "weaponMagicAttack": 73,
-          "weaponAttack": 200,
+          "weaponMagicAttack": 80,
+          "weaponAttack": 220,
           "armorMagicDefense": 31,
           "precision": 11,
           "evasion": 5
@@ -5530,6 +5966,19 @@
               "rules": [
                 {
                   "when": {
+                    "type": "opening",
+                    "percent": 50
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "haste"
+                  },
+                  "target": {
+                    "type": "lowest_hp_ally"
+                  }
+                },
+                {
+                  "when": {
                     "type": "all_of",
                     "conditions": [
                       {
@@ -5538,8 +5987,8 @@
                       },
                       {
                         "type": "every_few_actions",
-                        "min": 4,
-                        "max": 5
+                        "min": 2,
+                        "max": 3
                       }
                     ]
                   },
@@ -5694,8 +6143,8 @@
           "luck": 28
         },
         "equipment": {
-          "weaponMagicAttack": 206,
-          "weaponAttack": 140,
+          "weaponMagicAttack": 227,
+          "weaponAttack": 154,
           "armorMagicDefense": 19,
           "precision": 11,
           "evasion": 6
@@ -6133,8 +6582,8 @@
           "luck": 33
         },
         "equipment": {
-          "weaponMagicAttack": 177,
-          "weaponAttack": 33,
+          "weaponMagicAttack": 195,
+          "weaponAttack": 36,
           "armorMagicDefense": 24,
           "precision": 13,
           "evasion": 7
@@ -6297,8 +6746,8 @@
           "luck": 33
         },
         "equipment": {
-          "weaponMagicAttack": 221,
-          "weaponAttack": 41,
+          "weaponMagicAttack": 195,
+          "weaponAttack": 45,
           "armorMagicDefense": 24,
           "precision": 13,
           "evasion": 7
@@ -6464,7 +6913,7 @@
           "luck": 13
         },
         "equipment": {
-          "weaponAttack": 21,
+          "weaponAttack": 23,
           "precision": 3,
           "evasion": 1
         }
@@ -6604,22 +7053,22 @@
       "name": "monster-gloomwing-matriarch",
       "race": "beast",
       "stats": {
-        "level": 11,
-        "maxHp": 2360,
-        "maxMp": 60,
+        "level": 25,
+        "maxHp": 12500,
+        "maxMp": 200,
         "attributes": {
-          "strength": 15,
-          "dexterity": 22,
-          "agility": 26,
-          "vitality": 6,
-          "magic": 3,
-          "spirit": 6,
-          "luck": 16
+          "strength": 48,
+          "dexterity": 40,
+          "agility": 42,
+          "vitality": 15,
+          "magic": 5,
+          "spirit": 13,
+          "luck": 32
         },
         "equipment": {
-          "weaponAttack": 82,
-          "precision": 4,
-          "evasion": 2
+          "weaponAttack": 600,
+          "precision": 10,
+          "evasion": 5
         }
       },
       "attack": "bite",
@@ -6686,23 +7135,19 @@
       "size": "medium",
       "rank": "elite"
     },
-    "xp": 3360,
+    "xp": 20000,
     "kalds": [
-      120,
-      228
+      300,
+      570
     ],
     "drops": [
       {
-        "item": "light-health-potion",
-        "chance": "12%"
-      },
-      {
-        "item": "light-mana-potion",
-        "chance": "8%"
-      },
-      {
         "item": "health-potion",
-        "chance": "3%"
+        "chance": "7%"
+      },
+      {
+        "item": "mana-potion",
+        "chance": "4%"
       },
       {
         "item": "waking-salts",
@@ -6923,7 +7368,7 @@
           "luck": 26
         },
         "equipment": {
-          "weaponAttack": 256,
+          "weaponAttack": 248,
           "precision": 8,
           "evasion": 4
         }
@@ -7084,7 +7529,7 @@
           "luck": 27
         },
         "equipment": {
-          "weaponAttack": 651,
+          "weaponAttack": 620,
           "armorMagicDefense": 29,
           "precision": 8,
           "evasion": 4
@@ -7253,7 +7698,7 @@
           "luck": 27
         },
         "equipment": {
-          "weaponAttack": 80,
+          "weaponAttack": 78,
           "precision": 8,
           "evasion": 4
         }
@@ -7414,7 +7859,7 @@
           "luck": 37
         },
         "equipment": {
-          "weaponAttack": 426,
+          "weaponAttack": 410,
           "precision": 12,
           "evasion": 6
         }
@@ -7567,7 +8012,7 @@
           "luck": 29
         },
         "equipment": {
-          "weaponAttack": 185,
+          "weaponAttack": 158,
           "armorMagicDefense": 15,
           "precision": 9,
           "evasion": 4
@@ -7714,7 +8159,7 @@
           "luck": 40
         },
         "equipment": {
-          "weaponAttack": 238,
+          "weaponAttack": 220,
           "precision": 13,
           "evasion": 6
         }
