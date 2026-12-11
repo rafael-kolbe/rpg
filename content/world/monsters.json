@@ -5,7 +5,7 @@
       "race": "humanoid",
       "stats": {
         "level": 2,
-        "maxHp": 250,
+        "maxHp": 200,
         "maxMp": 10,
         "attributes": {
           "strength": 11,
@@ -110,7 +110,7 @@
       "race": "humanoid",
       "stats": {
         "level": 3,
-        "maxHp": 255,
+        "maxHp": 205,
         "maxMp": 15,
         "attributes": {
           "strength": 11,
@@ -233,7 +233,7 @@
       "race": "humanoid",
       "stats": {
         "level": 5,
-        "maxHp": 465,
+        "maxHp": 370,
         "maxMp": 70,
         "attributes": {
           "strength": 8,
@@ -370,7 +370,7 @@
       "race": "beast",
       "stats": {
         "level": 3,
-        "maxHp": 470,
+        "maxHp": 375,
         "maxMp": 25,
         "attributes": {
           "strength": 9,
@@ -489,7 +489,7 @@
       "race": "humanoid",
       "stats": {
         "level": 5,
-        "maxHp": 465,
+        "maxHp": 370,
         "maxMp": 25,
         "attributes": {
           "strength": 19,
@@ -633,7 +633,7 @@
       "race": "humanoid",
       "stats": {
         "level": 10,
-        "maxHp": 2410,
+        "maxHp": 1810,
         "maxMp": 155,
         "attributes": {
           "strength": 19,
@@ -645,7 +645,7 @@
           "luck": 12
         },
         "equipment": {
-          "weaponAttack": 15,
+          "weaponAttack": 48,
           "armorDefense": 5,
           "precision": 4,
           "evasion": 2
@@ -917,7 +917,7 @@
       "race": "beast",
       "stats": {
         "level": 6,
-        "maxHp": 390,
+        "maxHp": 310,
         "maxMp": 20,
         "attributes": {
           "strength": 13,
@@ -1025,7 +1025,7 @@
       "race": "beast",
       "stats": {
         "level": 8,
-        "maxHp": 385,
+        "maxHp": 310,
         "maxMp": 20,
         "attributes": {
           "strength": 19,
@@ -1145,7 +1145,7 @@
       "race": "amorphous",
       "stats": {
         "level": 7,
-        "maxHp": 370,
+        "maxHp": 295,
         "maxMp": 30,
         "attributes": {
           "strength": 15,
@@ -1269,7 +1269,7 @@
       "race": "insect",
       "stats": {
         "level": 9,
-        "maxHp": 425,
+        "maxHp": 340,
         "maxMp": 20,
         "attributes": {
           "strength": 18,
@@ -1388,7 +1388,7 @@
       "race": "beast",
       "stats": {
         "level": 15,
-        "maxHp": 490,
+        "maxHp": 390,
         "maxMp": 25,
         "attributes": {
           "strength": 26,
@@ -1508,7 +1508,7 @@
       "race": "insect",
       "stats": {
         "level": 14,
-        "maxHp": 470,
+        "maxHp": 375,
         "maxMp": 25,
         "attributes": {
           "strength": 27,
@@ -1613,7 +1613,7 @@
       "race": "insect",
       "stats": {
         "level": 17,
-        "maxHp": 630,
+        "maxHp": 505,
         "maxMp": 30,
         "attributes": {
           "strength": 31,
@@ -1741,7 +1741,7 @@
           "luck": 24
         },
         "equipment": {
-          "weaponMagicAttack": 90,
+          "weaponMagicAttack": 126,
           "weaponAttack": 1,
           "armorMagicDefense": 17,
           "precision": 22,
@@ -1850,7 +1850,7 @@
           ]
         }
       },
-      "hp": 6180,
+      "hp": 4640,
       "mp": 1375,
       "leader": true,
       "size": "large",
@@ -1934,7 +1934,7 @@
       "race": "undead",
       "stats": {
         "level": 22,
-        "maxHp": 1190,
+        "maxHp": 950,
         "maxMp": 60,
         "attributes": {
           "strength": 26,
@@ -2055,7 +2055,7 @@
       "race": "undead",
       "stats": {
         "level": 22,
-        "maxHp": 1010,
+        "maxHp": 810,
         "maxMp": 50,
         "attributes": {
           "strength": 34,
@@ -2160,7 +2160,7 @@
       "race": "humanoid",
       "stats": {
         "level": 7,
-        "maxHp": 515,
+        "maxHp": 410,
         "maxMp": 25,
         "attributes": {
           "strength": 26,
@@ -2284,7 +2284,7 @@
       "race": "beast",
       "stats": {
         "level": 6,
-        "maxHp": 400,
+        "maxHp": 320,
         "maxMp": 20,
         "attributes": {
           "strength": 10,
@@ -2396,7 +2396,7 @@
       "race": "humanoid",
       "stats": {
         "level": 9,
-        "maxHp": 710,
+        "maxHp": 570,
         "maxMp": 35,
         "attributes": {
           "strength": 39,
@@ -2516,7 +2516,7 @@
       "race": "beast",
       "stats": {
         "level": 14,
-        "maxHp": 905,
+        "maxHp": 725,
         "maxMp": 45,
         "attributes": {
           "strength": 17,
@@ -2624,7 +2624,7 @@
       "race": "amorphous",
       "stats": {
         "level": 15,
-        "maxHp": 1540,
+        "maxHp": 1230,
         "maxMp": 125,
         "attributes": {
           "strength": 25,
@@ -2750,7 +2750,7 @@
       "race": "humanoid",
       "stats": {
         "level": 18,
-        "maxHp": 2025,
+        "maxHp": 1620,
         "maxMp": 100,
         "attributes": {
           "strength": 49,
@@ -2900,7 +2900,7 @@
       "race": "reptile",
       "stats": {
         "level": 17,
-        "maxHp": 2465,
+        "maxHp": 1970,
         "maxMp": 125,
         "attributes": {
           "strength": 39,
@@ -3040,7 +3040,7 @@
       "race": "aquatic",
       "stats": {
         "level": 15,
-        "maxHp": 2005,
+        "maxHp": 1605,
         "maxMp": 100,
         "attributes": {
           "strength": 32,
@@ -3174,7 +3174,7 @@
       "race": "aquatic",
       "stats": {
         "level": 14,
-        "maxHp": 1780,
+        "maxHp": 1425,
         "maxMp": 90,
         "attributes": {
           "strength": 28,
@@ -3316,7 +3316,7 @@
       "race": "beast",
       "stats": {
         "level": 16,
-        "maxHp": 2520,
+        "maxHp": 2015,
         "maxMp": 125,
         "attributes": {
           "strength": 36,
@@ -3448,7 +3448,7 @@
       "race": "winged_beast",
       "stats": {
         "level": 15,
-        "maxHp": 1385,
+        "maxHp": 1110,
         "maxMp": 70,
         "attributes": {
           "strength": 26,
@@ -3587,7 +3587,7 @@
       "race": "reptile",
       "stats": {
         "level": 14,
-        "maxHp": 1365,
+        "maxHp": 1090,
         "maxMp": 70,
         "attributes": {
           "strength": 26,
@@ -3733,7 +3733,7 @@
       "race": "beast",
       "stats": {
         "level": 18,
-        "maxHp": 2445,
+        "maxHp": 1955,
         "maxMp": 120,
         "attributes": {
           "strength": 40,
@@ -3872,7 +3872,7 @@
       "race": "winged_beast",
       "stats": {
         "level": 20,
-        "maxHp": 2050,
+        "maxHp": 1640,
         "maxMp": 100,
         "attributes": {
           "strength": 46,
@@ -4007,7 +4007,7 @@
       "race": "reptile",
       "stats": {
         "level": 19,
-        "maxHp": 1925,
+        "maxHp": 1540,
         "maxMp": 95,
         "attributes": {
           "strength": 52,
@@ -4139,7 +4139,7 @@
       "race": "winged_beast",
       "stats": {
         "level": 22,
-        "maxHp": 2065,
+        "maxHp": 1650,
         "maxMp": 105,
         "attributes": {
           "strength": 52,
@@ -4270,7 +4270,7 @@
       "race": "beast",
       "stats": {
         "level": 23,
-        "maxHp": 2865,
+        "maxHp": 2290,
         "maxMp": 145,
         "attributes": {
           "strength": 64,
@@ -4415,7 +4415,7 @@
       "race": "construct",
       "stats": {
         "level": 26,
-        "maxHp": 2750,
+        "maxHp": 2200,
         "maxMp": 140,
         "attributes": {
           "strength": 54,
@@ -4579,7 +4579,7 @@
       "race": "elemental",
       "stats": {
         "level": 27,
-        "maxHp": 1570,
+        "maxHp": 1255,
         "maxMp": 235,
         "attributes": {
           "strength": 10,
@@ -4728,7 +4728,7 @@
       "race": "winged_beast",
       "stats": {
         "level": 28,
-        "maxHp": 20690,
+        "maxHp": 15520,
         "maxMp": 1325,
         "attributes": {
           "strength": 40,
@@ -5167,7 +5167,7 @@
       "race": "elemental",
       "stats": {
         "level": 33,
-        "maxHp": 8585,
+        "maxHp": 6870,
         "maxMp": 1290,
         "attributes": {
           "strength": 10,
@@ -5331,7 +5331,7 @@
       "race": "elemental",
       "stats": {
         "level": 33,
-        "maxHp": 9870,
+        "maxHp": 7400,
         "maxMp": 1290,
         "attributes": {
           "strength": 10,
@@ -5343,8 +5343,8 @@
           "luck": 33
         },
         "equipment": {
-          "weaponMagicAttack": 177,
-          "weaponAttack": 33,
+          "weaponMagicAttack": 221,
+          "weaponAttack": 41,
           "armorMagicDefense": 24,
           "precision": 13,
           "evasion": 7
@@ -5498,7 +5498,7 @@
       "race": "beast",
       "stats": {
         "level": 7,
-        "maxHp": 4720,
+        "maxHp": 3540,
         "maxMp": 50,
         "attributes": {
           "strength": 14,
@@ -5510,7 +5510,7 @@
           "luck": 13
         },
         "equipment": {
-          "weaponAttack": 47,
+          "weaponAttack": 61,
           "precision": 3,
           "evasion": 1
         }
@@ -5605,7 +5605,7 @@
       "race": "beast",
       "stats": {
         "level": 11,
-        "maxHp": 3150,
+        "maxHp": 2360,
         "maxMp": 40,
         "attributes": {
           "strength": 15,
@@ -5617,7 +5617,7 @@
           "luck": 16
         },
         "equipment": {
-          "weaponAttack": 52,
+          "weaponAttack": 92,
           "precision": 4,
           "evasion": 2
         }
@@ -5709,7 +5709,7 @@
       "race": "humanoid",
       "stats": {
         "level": 17,
-        "maxHp": 16130,
+        "maxHp": 12100,
         "maxMp": 70,
         "attributes": {
           "strength": 68,
@@ -5721,7 +5721,7 @@
           "luck": 24
         },
         "equipment": {
-          "weaponAttack": 148,
+          "weaponAttack": 207,
           "armorDefense": 9,
           "precision": 7,
           "evasion": 3
@@ -5821,7 +5821,7 @@
       "race": "beast",
       "stats": {
         "level": 19,
-        "maxHp": 15620,
+        "maxHp": 11715,
         "maxMp": 50,
         "attributes": {
           "strength": 32,
@@ -5833,7 +5833,7 @@
           "luck": 26
         },
         "equipment": {
-          "weaponAttack": 285,
+          "weaponAttack": 342,
           "precision": 8,
           "evasion": 4
         }
@@ -5933,7 +5933,7 @@
       "race": "amorphous",
       "stats": {
         "level": 20,
-        "maxHp": 17380,
+        "maxHp": 13035,
         "maxMp": 250,
         "attributes": {
           "strength": 32,
@@ -5945,7 +5945,7 @@
           "luck": 27
         },
         "equipment": {
-          "weaponAttack": 177,
+          "weaponAttack": 355,
           "armorMagicDefense": 29,
           "precision": 8,
           "evasion": 4
@@ -6056,7 +6056,7 @@
       "race": "beast",
       "stats": {
         "level": 20,
-        "maxHp": 12780,
+        "maxHp": 9585,
         "maxMp": 240,
         "attributes": {
           "strength": 43,
@@ -6068,7 +6068,7 @@
           "luck": 27
         },
         "equipment": {
-          "weaponAttack": 129,
+          "weaponAttack": 181,
           "precision": 8,
           "evasion": 4
         }
@@ -6163,7 +6163,7 @@
       "race": "winged_beast",
       "stats": {
         "level": 29,
-        "maxHp": 20250,
+        "maxHp": 15190,
         "maxMp": 200,
         "attributes": {
           "strength": 66,
@@ -6175,7 +6175,7 @@
           "luck": 37
         },
         "equipment": {
-          "weaponAttack": 298,
+          "weaponAttack": 358,
           "precision": 12,
           "evasion": 6
         }
@@ -6270,7 +6270,7 @@
       "race": "insect",
       "stats": {
         "level": 22,
-        "maxHp": 22770,
+        "maxHp": 17080,
         "maxMp": 75,
         "attributes": {
           "strength": 40,
@@ -6282,7 +6282,7 @@
           "luck": 29
         },
         "equipment": {
-          "weaponAttack": 239,
+          "weaponAttack": 341,
           "armorMagicDefense": 15,
           "precision": 9,
           "evasion": 4
@@ -6371,7 +6371,7 @@
       "race": "winged_beast",
       "stats": {
         "level": 32,
-        "maxHp": 23640,
+        "maxHp": 17730,
         "maxMp": 315,
         "attributes": {
           "strength": 75,
@@ -6383,7 +6383,7 @@
           "luck": 40
         },
         "equipment": {
-          "weaponAttack": 283,
+          "weaponAttack": 368,
           "precision": 13,
           "evasion": 6
         }
