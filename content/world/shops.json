@@ -68,20 +68,9 @@
   "valcrest-apothecary": {
     "items": [
       "light-health-potion",
-      "health-potion",
       "light-mana-potion",
-      "mana-potion",
       "antidote",
-      "revival-stone",
-      "twin-tonic",
-      "mending-incense",
-      "waking-salts",
-      "honey-lozenge",
-      "clear-eye-drops",
-      "cleansing-draught",
-      "soothing-salve",
-      "ironbark-salve",
-      "quicksilver-draught"
+      "revival-stone"
     ]
   },
   "valcrest-tool-store": {

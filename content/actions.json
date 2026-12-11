@@ -73,12 +73,12 @@
   "health-potion": {
     "category": "item",
     "target": "single_ally",
-    "effect": {"type": "restore_hp", "amount": 500, "upTo": 700}
+    "effect": {"type": "restore_hp", "amount": 400, "upTo": 560}
   },
   "strong-health-potion": {
     "category": "item",
     "target": "single_ally",
-    "effect": {"type": "restore_hp", "amount": 1500, "upTo": 2000}
+    "effect": {"type": "restore_hp", "amount": 1200, "upTo": 1600}
   },
   "light-mana-potion": {
     "category": "item",
@@ -1272,5 +1272,39 @@
     "target": "single_enemy",
     "mpCost": 8,
     "effect": {"type": "apply_status", "status": "bleeding", "durationTicks": 300, "accuracy": 100}
-  }
+  },
+  "sand-toss": {"category": "technic", "target": "single_enemy", "mpCost": 3, "effect": {"type": "apply_status", "status": "blind", "durationTicks": 150, "accuracy": 55}},
+  "pinning-shot": {"category": "technic", "target": "single_enemy", "mpCost": 4, "effect": {"type": "physical_damage", "power": 2}, "also": {"type": "apply_status", "status": "slow", "durationTicks": 100, "accuracy": 45}},
+  "howl": {"category": "technic", "target": "user", "mpCost": 6, "effect": {"type": "apply_status", "status": "haste", "durationTicks": 200}},
+  "rending-fang": {"category": "technic", "target": "single_enemy", "melee": true, "mpCost": 5, "effect": {"type": "physical_damage", "power": 2}, "also": {"type": "apply_status", "status": "bleeding", "durationTicks": 200, "accuracy": 40}},
+  "smoke-bomb": {"category": "technic", "target": "all_enemies", "mpCost": 8, "effect": {"type": "apply_status", "status": "blind", "durationTicks": 150, "accuracy": 35}},
+  "headbutt": {"category": "technic", "target": "single_enemy", "melee": true, "mpCost": 6, "effect": {"type": "physical_damage", "power": 3}, "also": {"type": "apply_status", "status": "stun", "durationTicks": 30, "accuracy": 30}},
+  "ground-pound": {"category": "technic", "target": "all_enemies", "melee": true, "mpCost": 10, "effect": {"type": "physical_damage", "power": 2}},
+  "echo-shriek": {"category": "technic", "target": "single_enemy", "mpCost": 4, "effect": {"type": "apply_status", "status": "blind", "durationTicks": 150, "accuracy": 50}},
+  "filthy-bite": {"category": "technic", "target": "single_enemy", "melee": true, "mpCost": 4, "effect": {"type": "physical_damage", "power": 1}, "also": {"type": "apply_status", "status": "poison", "durationTicks": 400, "accuracy": 35}},
+  "sticky-glob": {"category": "magic", "target": "single_enemy", "mpCost": 5, "effect": {"type": "apply_status", "status": "slow", "durationTicks": 150, "accuracy": 55}},
+  "skitter": {"category": "technic", "target": "user", "mpCost": 4, "effect": {"type": "apply_status", "status": "haste", "durationTicks": 150}},
+  "latch": {"category": "technic", "target": "single_enemy", "melee": true, "mpCost": 6, "effect": {"type": "physical_damage", "power": 1}, "also": {"type": "apply_status", "status": "bleeding", "durationTicks": 300, "accuracy": 45}},
+  "mandible-crush": {"category": "technic", "target": "single_enemy", "melee": true, "mpCost": 8, "effect": {"type": "physical_damage", "power": 3}, "also": {"type": "apply_status", "status": "break", "accuracy": 50}},
+  "acid-splash": {"category": "magic", "target": "single_enemy", "mpCost": 10, "effect": {"type": "magical_damage", "power": 6}, "also": {"type": "apply_status", "status": "break", "accuracy": 40}},
+  "infected-bite": {"category": "technic", "target": "single_enemy", "melee": true, "mpCost": 10, "effect": {"type": "physical_damage", "power": 2}, "also": {"type": "apply_status", "status": "disease", "durationTicks": 900, "accuracy": 30}},
+  "tail-swipe": {"category": "technic", "target": "all_enemies", "melee": true, "mpCost": 12, "effect": {"type": "physical_damage", "power": 2}},
+  "pincer-crush": {"category": "technic", "target": "single_enemy", "melee": true, "mpCost": 10, "effect": {"type": "physical_damage", "power": 3}, "also": {"type": "apply_status", "status": "break", "accuracy": 60}},
+  "croak": {"category": "magic", "target": "all_enemies", "mpCost": 12, "effect": {"type": "apply_status", "status": "silence", "durationTicks": 150, "accuracy": 30}},
+  "trample": {"category": "technic", "target": "single_enemy", "melee": true, "mpCost": 12, "effect": {"type": "physical_damage", "power": 5}, "also": {"type": "apply_status", "status": "stun", "durationTicks": 20, "accuracy": 30}},
+  "dive-talon": {"category": "technic", "target": "single_enemy", "mpCost": 12, "effect": {"type": "physical_damage", "power": 7}},
+  "venom-coil": {"category": "technic", "target": "single_enemy", "melee": true, "mpCost": 10, "effect": {"type": "physical_damage", "power": 1}, "also": {"type": "apply_status", "status": "paralyze", "durationTicks": 100, "accuracy": 30}},
+  "thorn-volley": {"category": "technic", "target": "random_enemies", "hits": 3, "mpCost": 8, "effect": {"type": "physical_damage", "power": 1}, "also": {"type": "apply_status", "status": "bleeding", "durationTicks": 150, "accuracy": 25}},
+  "swarm-call": {"category": "technic", "target": "user", "mpCost": 12, "effect": {"type": "summon", "forms": ["cave-bat"], "upTo": 4, "count": 2}},
+  "spore-cloud": {"category": "magic", "target": "all_enemies", "mpCost": 14, "effect": {"type": "apply_status", "status": "poison", "durationTicks": 400, "accuracy": 35}},
+  "call-brood": {"category": "technic", "target": "user", "mpCost": 15, "effect": {"type": "summon", "forms": ["mutant-rat"], "upTo": 4, "count": 2}},
+  "bile-burst": {"category": "magic", "target": "all_enemies", "mpCost": 20, "effect": {"type": "magical_damage", "power": 6}, "also": {"type": "apply_status", "status": "poison", "durationTicks": 400, "accuracy": 30}},
+  "stampede": {"category": "technic", "target": "all_enemies", "melee": true, "mpCost": 20, "effect": {"type": "physical_damage", "power": 6}},
+  "storm-call": {"category": "magic", "target": "all_enemies", "mpCost": 30, "effect": {"type": "magical_damage", "power": 8, "element": "lightning"}, "also": {"type": "apply_status", "status": "paralyze", "durationTicks": 100, "accuracy": 20}},
+  "constrict": {"category": "technic", "target": "single_enemy", "melee": true, "mpCost": 14, "effect": {"type": "physical_damage", "power": 4}, "also": {"type": "apply_status", "status": "stun", "durationTicks": 30, "accuracy": 50}},
+  "tidal-thrash": {"category": "technic", "target": "all_enemies", "melee": true, "mpCost": 18, "effect": {"type": "physical_damage", "power": 5, "element": "water"}},
+  "rockfall": {"category": "technic", "target": "all_enemies", "mpCost": 25, "effect": {"type": "physical_damage", "power": 6, "element": "earth"}},
+  "troll-blood": {"category": "technic", "target": "user", "mpCost": 8, "effect": {"type": "apply_status", "status": "regen", "durationTicks": 120}},
+  "sun-bask": {"category": "technic", "target": "user", "mpCost": 8, "effect": {"type": "apply_status", "status": "regen", "durationTicks": 120}},
+  "take-wing": {"category": "technic", "target": "user", "mpCost": 6, "effect": {"type": "apply_status", "status": "flight", "durationTicks": 150}}
 }

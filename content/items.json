@@ -8,14 +8,14 @@
   "antidote": {"action": "antidote", "price": 30},
   "revival-stone": {"action": "revival-stone", "price": 500},
   "healing-pills": {"action": "healing-pills"},
-  "twin-tonic": {"action": "twin-tonic", "price": 150},
+  "twin-tonic": {"action": "twin-tonic", "price": 150, "rarity": "rare"},
   "waking-salts": {"action": "waking-salts", "price": 40},
   "honey-lozenge": {"action": "honey-lozenge", "price": 40},
   "clear-eye-drops": {"action": "clear-eye-drops", "price": 30},
   "cleansing-draught": {"action": "cleansing-draught", "price": 220, "rarity": "rare"},
-  "quicksilver-draught": {"action": "quicksilver-draught", "price": 180},
-  "ironbark-salve": {"action": "ironbark-salve", "price": 150},
+  "quicksilver-draught": {"action": "quicksilver-draught", "price": 180, "rarity": "rare"},
+  "ironbark-salve": {"action": "ironbark-salve", "price": 150, "rarity": "rare"},
   "soothing-salve": {"action": "soothing-salve", "price": 70},
-  "mending-incense": {"action": "mending-incense", "price": 260},
+  "mending-incense": {"action": "mending-incense", "price": 260, "rarity": "rare"},
   "dawnstone": {"action": "dawnstone", "price": 1500, "rarity": "rare"}
 }

@@ -541,29 +541,34 @@ ferramentas.
 **Consumíveis** (`content/items.json`; cada poção cura um valor sorteado na
 faixa, mais o bônus de Vitality ou Spirit de quem recebe):
 
-| Item | Efeito | Onde |
-| --- | --- | --- |
-| Light Health Potion | +200~300 HP | Monstros fracos (frequente), lojas; o Tauryen começa com 8 |
-| Health Potion | +500~700 HP | Monstros (pouco frequente), lojas |
-| Strong Health Potion | +1500~2000 HP | Chefes (frequente), alguns monstros fortes (raro) |
-| Light Mana Potion | +35~50 MP (50 Kalds) | Monstros fracos, lojas; o Tauryen começa com 4 |
-| Mana Potion | +80~120 MP (150 Kalds) | Monstros (raro), lojas |
-| Strong Mana Potion | +200~280 MP (650 Kalds) | Chefes |
-| Antidote | Cura Veneno | Monstros venenosos, lojas |
-| Revival Stone | Revive com 15% do HP | Chefes, lojas |
-| Twin Tonic | +300~400 HP e +30~45 MP | Lojas, sapos gigantes |
-| Mending Incense | +250~350 HP em toda a party | Lojas |
-| Waking Salts | Cura Sono, Paralisia e Atordoamento | Lojas, morcegos |
-| Honey Lozenge | Cura Silêncio e Exaustão | Lojas, xamãs goblins |
-| Clear-Eye Drops | Cura Cegueira | Lojas |
-| Cleansing Draught | Cura todos os males persistentes | Lojas, víboras (raro) |
-| Soothing Salve | Regen por 45 s | Lojas |
-| Ironbark Salve | Barreira por 30 s | Lojas |
-| Quicksilver Draught | Pressa por 30 s | Lojas |
-| Dawnstone | Revive com 60% do HP | Chefes (10%) |
+| Item | Efeito | Raridade | Onde |
+| --- | --- | --- | --- |
+| Light Health Potion | +200~300 HP | Comum | Lojas, monstros fracos; o Tauryen começa com 8 |
+| Health Potion | +400~560 HP | Comum | Monstros (pouco frequente) |
+| Strong Health Potion | +1200~1600 HP | Rara | Chefes (frequente), alguns monstros fortes |
+| Light Mana Potion | +35~50 MP (50 Kalds) | Comum | Lojas, monstros fracos; o Tauryen começa com 4 |
+| Mana Potion | +80~120 MP | Comum | Monstros |
+| Strong Mana Potion | +200~280 MP | Rara | Chefes |
+| Antidote | Cura Veneno | Comum | Lojas, monstros venenosos |
+| Revival Stone | Revive com 15% do HP | Comum | Lojas, chefes |
+| Twin Tonic | +300~400 HP e +50~75 MP | Rara | Sapos, ratos mutantes, crocodilos, carneiros, Elites |
+| Mending Incense | +250~350 HP em toda a party | Rara | Trolls, javalis, lagartos, Elites e Minibosses |
+| Waking Salts | Cura Sono, Paralisia e Atordoamento | Comum | Hobgoblins, víboras, javalis, carneiros, Elites |
+| Honey Lozenge | Cura Silêncio e Exaustão | Comum | Morcegos do esgoto, sapos, harpias, espíritos |
+| Clear-Eye Drops | Cura Cegueira | Comum | Goblins, saqueadores, morcegos, Matriarca |
+| Cleansing Draught | Cura todos os males persistentes | Rara | Gosmas ácidas, zumbis, abutres, Elites e Minibosses |
+| Soothing Salve | Regen por 45 s | Comum | Lobos, trolls, sanguessugas, lagartos, abutres |
+| Ironbark Salve | Barreira por 30 s | Rara | Caranguejos, trolls, gárgulas, rastejadores |
+| Quicksilver Draught | Pressa por 30 s | Rara | Gaviões, harpias, gárgulas, espíritos, gosmas |
+| Dawnstone | Revive com 60% do HP | Rara | Chefes (10%) |
+
+O **Boticário** vende só o básico: Light Health Potion, Light Mana Potion,
+Antidote e Revival Stone. O resto vem dos monstros, e cada um tende a deixar
+o remédio do que ele mesmo causa (quem cega deixa colírio, quem atordoa deixa
+sais); os Elites e Minibosses deixam os raros com mais frequência.
 
 As poções de HP curam na escala do HP dos heróis: a leve dá ~40% de um
-guerreiro no nível 1 e ~20% no 10; a média, ~45% no 10; a forte, ~75% no 17.
+guerreiro no nível 1 e ~20% no 10; a média, ~35% no 10; a forte, ~60% no 17.
 
 As **Healing Pills** continuam: são item de missão (o Grosk as usa e a
 história as entrega). A **Revival Stone** traz o aliado de volta com o MP que
@@ -695,6 +700,18 @@ entram na Mastery Tree.
     menos, e o HP efetivo contra golpes físicos fica em ~40–47% (Archer) e
     ~28% (Mage) do Warrior, ~71% do Mage contra magia. Os NPCs Guard e
     Soldier usam números de Warrior (o Guard um pouco acima).
+- **Golpes dos monstros:** cada monstro comum tem de 2 a 4 golpes do seu
+  tema, além do ataque, para que cada luta tenha cara própria: o goblin joga
+  terra nos olhos, o morcego cega com um guincho, o rato morde sujo e
+  envenena, o troll se regenera ferido (Sangue de Troll, uma vez, ~20%) e
+  esmurra o chão, a gosma gruda e deixa lento, o crocodilo varre com a
+  cauda, o sapo coaxa e silencia, o javali atropela e atordoa, o gavião
+  alça voo (15 s fora do alcance do corpo a corpo) e mergulha, o abutre
+  persegue o mais ferido. Os golpes especiais vêm em ciclos ("a cada 3–5
+  ações") ou uma vez, quando o monstro está ferido; o ataque básico continua
+  o mais comum. Elites e Minibosses têm o seu golpe em área e o seu truque
+  (a Matriarca chama o bando, a Mãe-Sarna a ninhada, a Harpia Crista-de-
+  Tempestade chama raios, o Leviatã se enrola e atordoa).
 - **Monstros por regra** (`content/world/monsters.json`; os números de cada
   um saem dela, conferida no bot e nos cenários `sandbox/ch1-*`). A
   referência é o herói da linha de frente (Warrior com o equipamento da loja
@@ -727,9 +744,9 @@ entram na Mastery Tree.
   - **EXP:** o dobro da que a curva de níveis pedia de início, para a
     história seguir sem farmar muito antes dos chefes (vale para a EXP de
     base e a de Mastery, que é a mesma quantia).
-  - **Resultado (bot, 8 seeds):** o arco termina em todas; 0 a 1 derrota
-    por campanha; ~70 a 90 batalhas e ~16 a 34 min de batalha; termina no
-    nível 16–18.
+  - **Resultado (bot, 8 seeds):** o arco termina em todas; 0 a 5 derrotas
+    por campanha (o bot só compra poções leves); ~70 a 115 batalhas e ~21 a
+    51 min de batalha; termina no nível 16–18.
 - **Sources** (itens que dão +1 permanente num atributo, como no FF7): só no
   **late game, depois do nível 99**, e com **limite** por atributo e total,
   calculado para não repetir o "farm até 255 em tudo" do FF7. É uma atividade a

@@ -6,7 +6,7 @@
       "stats": {
         "level": 2,
         "maxHp": 200,
-        "maxMp": 10,
+        "maxMp": 15,
         "attributes": {
           "strength": 11,
           "dexterity": 10,
@@ -30,6 +30,21 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "sand-toss"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
                   "act": {
                     "type": "attack"
                   },
@@ -41,7 +56,10 @@
             }
           ]
         }
-      }
+      },
+      "actions": [
+        "sand-toss"
+      ]
     },
     "xp": 56,
     "kalds": [
@@ -60,6 +78,10 @@
       {
         "item": "health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "clear-eye-drops",
+        "chance": "6%"
       }
     ],
     "equipmentDrops": [
@@ -111,7 +133,7 @@
       "stats": {
         "level": 3,
         "maxHp": 205,
-        "maxMp": 15,
+        "maxMp": 20,
         "attributes": {
           "strength": 11,
           "dexterity": 11,
@@ -129,7 +151,8 @@
       },
       "attack": "arrow-shot",
       "actions": [
-        "aimed-shot"
+        "aimed-shot",
+        "pinning-shot"
       ],
       "ai": {
         "script": {
@@ -137,6 +160,20 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "pinning-shot"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -148,7 +185,7 @@
                   }
                 },
                 {
-                  "weight": 3,
+                  "weight": 2,
                   "act": {
                     "type": "attack"
                   },
@@ -179,6 +216,10 @@
       {
         "item": "health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "quicksilver-draught",
+        "chance": "1%"
       }
     ],
     "equipmentDrops": [
@@ -254,7 +295,8 @@
       },
       "attack": "attack",
       "actions": [
-        "fire"
+        "fire",
+        "cure"
       ],
       "ai": {
         "script": {
@@ -262,6 +304,29 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "ally_hp_below",
+                        "percent": 50
+                      },
+                      {
+                        "type": "every_few_actions",
+                        "min": 2,
+                        "max": 3
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "cure"
+                  },
+                  "target": {
+                    "type": "lowest_hp_ally"
+                  }
+                },
                 {
                   "weight": 2,
                   "act": {
@@ -312,6 +377,10 @@
       {
         "item": "honey-lozenge",
         "chance": "6%"
+      },
+      {
+        "item": "soothing-salve",
+        "chance": "4%"
       }
     ],
     "equipmentDrops": [
@@ -371,7 +440,7 @@
       "stats": {
         "level": 3,
         "maxHp": 375,
-        "maxMp": 25,
+        "maxMp": 30,
         "attributes": {
           "strength": 9,
           "dexterity": 11,
@@ -395,6 +464,30 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 5,
+                    "max": 7
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "howl"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "rending-fang"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "weight": 1,
                   "act": {
                     "type": "action",
@@ -405,13 +498,13 @@
                   }
                 },
                 {
+                  "weight": 2,
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  },
-                  "weight": 3
+                  }
                 }
               ]
             }
@@ -419,7 +512,9 @@
         }
       },
       "actions": [
-        "lunge"
+        "lunge",
+        "rending-fang",
+        "howl"
       ]
     },
     "xp": 64,
@@ -439,6 +534,10 @@
       {
         "item": "health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "soothing-salve",
+        "chance": "4%"
       }
     ],
     "equipmentDrops": [
@@ -490,7 +589,7 @@
       "stats": {
         "level": 5,
         "maxHp": 370,
-        "maxMp": 25,
+        "maxMp": 40,
         "attributes": {
           "strength": 19,
           "dexterity": 14,
@@ -511,7 +610,8 @@
       "actions": [
         "crushing-blow",
         "steal",
-        "run-away"
+        "run-away",
+        "smoke-bomb"
       ],
       "ai": {
         "script": {
@@ -529,6 +629,16 @@
                   },
                   "target": {
                     "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "used_fewer_than",
+                    "times": 1
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "smoke-bomb"
                   }
                 },
                 {
@@ -583,6 +693,14 @@
       {
         "item": "health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "clear-eye-drops",
+        "chance": "8%"
+      },
+      {
+        "item": "quicksilver-draught",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -945,6 +1063,16 @@
                   "weight": 1,
                   "act": {
                     "type": "action",
+                    "id": "filthy-bite"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
                     "id": "gnaw"
                   },
                   "target": {
@@ -952,13 +1080,13 @@
                   }
                 },
                 {
+                  "weight": 2,
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  },
-                  "weight": 3
+                  }
                 }
               ]
             }
@@ -966,7 +1094,8 @@
         }
       },
       "actions": [
-        "gnaw"
+        "gnaw",
+        "filthy-bite"
       ],
       "size": "small"
     },
@@ -987,6 +1116,10 @@
       {
         "item": "health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "antidote",
+        "chance": "8%"
       }
     ],
     "equipmentDrops": [
@@ -1044,7 +1177,8 @@
       },
       "attack": "bite",
       "actions": [
-        "frenzied-bite"
+        "frenzied-bite",
+        "filthy-bite"
       ],
       "ai": {
         "script": {
@@ -1056,6 +1190,16 @@
                   "weight": 1,
                   "act": {
                     "type": "action",
+                    "id": "filthy-bite"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
                     "id": "frenzied-bite"
                   },
                   "target": {
@@ -1063,7 +1207,7 @@
                   }
                 },
                 {
-                  "weight": 3,
+                  "weight": 2,
                   "act": {
                     "type": "attack"
                   },
@@ -1099,6 +1243,10 @@
       {
         "item": "antidote",
         "chance": "10%"
+      },
+      {
+        "item": "soothing-salve",
+        "chance": "3%"
       }
     ],
     "equipmentDrops": [
@@ -1178,6 +1326,20 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "sticky-glob"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "weight": 1,
                   "act": {
                     "type": "action",
@@ -1188,13 +1350,13 @@
                   }
                 },
                 {
+                  "weight": 2,
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  },
-                  "weight": 3
+                  }
                 }
               ]
             }
@@ -1202,7 +1364,8 @@
         }
       },
       "actions": [
-        "slime-spit"
+        "slime-spit",
+        "sticky-glob"
       ],
       "size": "small"
     },
@@ -1223,6 +1386,10 @@
       {
         "item": "health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "quicksilver-draught",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -1296,8 +1463,9 @@
               "rules": [
                 {
                   "when": {
-                    "type": "user_lacks_status",
-                    "status": "barrier"
+                    "type": "lacks_status_for",
+                    "status": "barrier",
+                    "actions": 3
                   },
                   "act": {
                     "type": "action",
@@ -1308,6 +1476,21 @@
                   }
                 },
                 {
+                  "when": {
+                    "type": "lacks_status_for",
+                    "status": "haste",
+                    "actions": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "skitter"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "weight": 1,
                   "act": {
                     "type": "attack"
                   },
@@ -1321,7 +1504,8 @@
         }
       },
       "actions": [
-        "hard-shell"
+        "hard-shell",
+        "skitter"
       ],
       "size": "small"
     },
@@ -1342,6 +1526,10 @@
       {
         "item": "health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "ironbark-salve",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -1389,7 +1577,7 @@
       "stats": {
         "level": 15,
         "maxHp": 390,
-        "maxMp": 25,
+        "maxMp": 100,
         "attributes": {
           "strength": 26,
           "dexterity": 28,
@@ -1407,7 +1595,9 @@
       },
       "attack": "bite",
       "actions": [
-        "poison-fang"
+        "poison-fang",
+        "frenzied-bite",
+        "war-cry"
       ],
       "ai": {
         "script": {
@@ -1415,6 +1605,28 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_hp_below",
+                        "percent": 40
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "war-cry"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -1426,7 +1638,17 @@
                   }
                 },
                 {
-                  "weight": 3,
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "frenzied-bite"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
                   "act": {
                     "type": "attack"
                   },
@@ -1454,6 +1676,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "antidote",
+        "chance": "10%"
+      },
+      {
+        "item": "twin-tonic",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -1509,7 +1739,7 @@
       "stats": {
         "level": 14,
         "maxHp": 375,
-        "maxMp": 25,
+        "maxMp": 30,
         "attributes": {
           "strength": 27,
           "dexterity": 22,
@@ -1534,6 +1764,20 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "latch"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "weight": 1,
                   "act": {
                     "type": "action",
@@ -1544,13 +1788,13 @@
                   }
                 },
                 {
+                  "weight": 2,
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  },
-                  "weight": 3
+                  }
                 }
               ]
             }
@@ -1558,7 +1802,8 @@
         }
       },
       "actions": [
-        "numbing-bite"
+        "numbing-bite",
+        "latch"
       ],
       "size": "small"
     },
@@ -1575,6 +1820,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "soothing-salve",
+        "chance": "6%"
+      },
+      {
+        "item": "quicksilver-draught",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -1614,7 +1867,7 @@
       "stats": {
         "level": 17,
         "maxHp": 505,
-        "maxMp": 30,
+        "maxMp": 40,
         "attributes": {
           "strength": 31,
           "dexterity": 27,
@@ -1633,7 +1886,9 @@
       },
       "attack": "attack",
       "actions": [
-        "crushing-blow"
+        "crushing-blow",
+        "web",
+        "mandible-crush"
       ],
       "ai": {
         "script": {
@@ -1641,6 +1896,30 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "web"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "mandible-crush"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -1679,6 +1958,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "ironbark-salve",
+        "chance": "3%"
+      },
+      {
+        "item": "quicksilver-draught",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -1966,6 +2253,20 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "infected-bite"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "weight": 1,
                   "act": {
                     "type": "action",
@@ -1976,13 +2277,13 @@
                   }
                 },
                 {
+                  "weight": 2,
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  },
-                  "weight": 3
+                  }
                 }
               ]
             }
@@ -1990,7 +2291,8 @@
         }
       },
       "actions": [
-        "rotten-grasp"
+        "rotten-grasp",
+        "infected-bite"
       ]
     },
     "xp": 1200,
@@ -2006,6 +2308,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "cleansing-draught",
+        "chance": "2%"
+      },
+      {
+        "item": "antidote",
+        "chance": "8%"
       }
     ],
     "loot": [
@@ -2056,7 +2366,7 @@
       "stats": {
         "level": 22,
         "maxHp": 810,
-        "maxMp": 50,
+        "maxMp": 60,
         "attributes": {
           "strength": 34,
           "dexterity": 26,
@@ -2075,7 +2385,8 @@
       },
       "attack": "attack",
       "actions": [
-        "cover"
+        "cover",
+        "bone-storm"
       ],
       "element": {
         "kind": "dark"
@@ -2101,6 +2412,17 @@
                   },
                   "target": {
                     "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "bone-storm"
                   }
                 },
                 {
@@ -2161,7 +2483,7 @@
       "stats": {
         "level": 7,
         "maxHp": 410,
-        "maxMp": 25,
+        "maxMp": 35,
         "attributes": {
           "strength": 26,
           "dexterity": 16,
@@ -2180,7 +2502,8 @@
       },
       "attack": "attack",
       "actions": [
-        "crushing-blow"
+        "crushing-blow",
+        "headbutt"
       ],
       "ai": {
         "script": {
@@ -2188,6 +2511,20 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "headbutt"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -2199,12 +2536,12 @@
                   }
                 },
                 {
-                  "weight": 3,
+                  "weight": 2,
                   "act": {
                     "type": "attack"
                   },
                   "target": {
-                    "type": "lowest_hp_opponent"
+                    "type": "random_opponent"
                   }
                 }
               ]
@@ -2230,6 +2567,10 @@
       {
         "item": "health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "waking-salts",
+        "chance": "6%"
       }
     ],
     "equipmentDrops": [
@@ -2309,23 +2650,34 @@
               "fromHpPercent": 100,
               "rules": [
                 {
-                  "weight": 1,
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 5
+                  },
                   "act": {
                     "type": "action",
-                    "id": "wing-flurry"
+                    "id": "echo-shriek"
                   },
                   "target": {
                     "type": "random_opponent"
                   }
                 },
                 {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "wing-flurry"
+                  }
+                },
+                {
+                  "weight": 1,
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  },
-                  "weight": 3
+                  }
                 }
               ]
             }
@@ -2333,7 +2685,8 @@
         }
       },
       "actions": [
-        "wing-flurry"
+        "wing-flurry",
+        "echo-shriek"
       ],
       "size": "small"
     },
@@ -2358,6 +2711,10 @@
       {
         "item": "waking-salts",
         "chance": "5%"
+      },
+      {
+        "item": "clear-eye-drops",
+        "chance": "8%"
       }
     ],
     "equipmentDrops": [
@@ -2397,7 +2754,7 @@
       "stats": {
         "level": 9,
         "maxHp": 570,
-        "maxMp": 35,
+        "maxMp": 50,
         "attributes": {
           "strength": 39,
           "dexterity": 14,
@@ -2416,7 +2773,9 @@
       },
       "attack": "attack",
       "actions": [
-        "crushing-blow"
+        "crushing-blow",
+        "ground-pound",
+        "troll-blood"
       ],
       "element": {
         "kind": "earth"
@@ -2427,6 +2786,39 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_hp_below",
+                        "percent": 50
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "troll-blood"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "ground-pound"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -2470,6 +2862,14 @@
       {
         "item": "health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "soothing-salve",
+        "chance": "5%"
+      },
+      {
+        "item": "ironbark-salve",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -2541,23 +2941,41 @@
               "fromHpPercent": 100,
               "rules": [
                 {
-                  "weight": 1,
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 6
+                  },
                   "act": {
                     "type": "action",
                     "id": "screech"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "echo-shriek"
                   },
                   "target": {
                     "type": "random_opponent"
                   }
                 },
                 {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "wing-flurry"
+                  }
+                },
+                {
+                  "weight": 1,
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  },
-                  "weight": 3
+                  }
                 }
               ]
             }
@@ -2565,7 +2983,9 @@
         }
       },
       "actions": [
-        "screech"
+        "screech",
+        "wing-flurry",
+        "echo-shriek"
       ],
       "size": "small"
     },
@@ -2582,6 +3002,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "clear-eye-drops",
+        "chance": "8%"
+      },
+      {
+        "item": "honey-lozenge",
+        "chance": "6%"
       }
     ],
     "equipmentDrops": [
@@ -2644,7 +3072,9 @@
       },
       "attack": "attack",
       "actions": [
-        "venom-sting"
+        "venom-sting",
+        "acid-splash",
+        "sticky-glob"
       ],
       "element": {
         "kind": "water"
@@ -2658,6 +3088,30 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "sticky-glob"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "acid-splash"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -2700,6 +3154,14 @@
       {
         "item": "antidote",
         "chance": "10%"
+      },
+      {
+        "item": "ironbark-salve",
+        "chance": "3%"
+      },
+      {
+        "item": "cleansing-draught",
+        "chance": "1%"
       }
     ],
     "equipmentDrops": [
@@ -2771,7 +3233,9 @@
       "attack": "attack",
       "actions": [
         "crushing-blow",
-        "war-cry"
+        "war-cry",
+        "ground-pound",
+        "troll-blood"
       ],
       "element": {
         "kind": "earth"
@@ -2784,8 +3248,31 @@
               "rules": [
                 {
                   "when": {
-                    "type": "user_lacks_status",
-                    "status": "haste"
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_hp_below",
+                        "percent": 50
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "troll-blood"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "lacks_status_for",
+                    "status": "haste",
+                    "actions": 5
                   },
                   "act": {
                     "type": "action",
@@ -2793,6 +3280,17 @@
                   },
                   "target": {
                     "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "ground-pound"
                   }
                 },
                 {
@@ -2838,6 +3336,14 @@
       {
         "item": "strong-health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "soothing-salve",
+        "chance": "6%"
+      },
+      {
+        "item": "mending-incense",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -2920,7 +3426,9 @@
       },
       "attack": "bite",
       "actions": [
-        "death-roll"
+        "death-roll",
+        "tail-swipe",
+        "guard-stance"
       ],
       "element": {
         "kind": "water"
@@ -2931,6 +3439,39 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_hp_below",
+                        "percent": 50
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "guard-stance"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "tail-swipe"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -2970,6 +3511,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "ironbark-salve",
+        "chance": "3%"
+      },
+      {
+        "item": "twin-tonic",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -3070,8 +3619,9 @@
               "rules": [
                 {
                   "when": {
-                    "type": "user_lacks_status",
-                    "status": "guard"
+                    "type": "lacks_status_for",
+                    "status": "guard",
+                    "actions": 3
                   },
                   "act": {
                     "type": "action",
@@ -3079,6 +3629,20 @@
                   },
                   "target": {
                     "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "pincer-crush"
+                  },
+                  "target": {
+                    "type": "random_opponent"
                   }
                 },
                 {
@@ -3096,7 +3660,9 @@
         }
       },
       "actions": [
-        "guard-stance"
+        "guard-stance",
+        "pincer-crush",
+        "hard-shell"
       ]
     },
     "xp": 1900,
@@ -3112,6 +3678,10 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "ironbark-salve",
+        "chance": "5%"
       }
     ],
     "equipmentDrops": [
@@ -3193,7 +3763,8 @@
       },
       "attack": "bite",
       "actions": [
-        "poison-fang"
+        "poison-fang",
+        "croak"
       ],
       "element": {
         "kind": "water"
@@ -3204,6 +3775,17 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 5,
+                    "max": 7
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "croak"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -3250,6 +3832,10 @@
       {
         "item": "twin-tonic",
         "chance": "4%"
+      },
+      {
+        "item": "honey-lozenge",
+        "chance": "8%"
       }
     ],
     "equipmentDrops": [
@@ -3335,7 +3921,9 @@
       },
       "attack": "attack",
       "actions": [
-        "crushing-blow"
+        "crushing-blow",
+        "trample",
+        "war-cry"
       ],
       "ai": {
         "script": {
@@ -3343,6 +3931,42 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_hp_below",
+                        "percent": 35
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "war-cry"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "trample"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -3382,6 +4006,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "waking-salts",
+        "chance": "6%"
+      },
+      {
+        "item": "mending-incense",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -3467,7 +4099,9 @@
       },
       "attack": "claw",
       "actions": [
-        "gust"
+        "gust",
+        "take-wing",
+        "dive-talon"
       ],
       "element": {
         "kind": "wind"
@@ -3478,6 +4112,34 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "lacks_status_for",
+                    "status": "flight",
+                    "actions": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "take-wing"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "dive-talon"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -3517,6 +4179,10 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "quicksilver-draught",
+        "chance": "3%"
       }
     ],
     "equipmentDrops": [
@@ -3606,7 +4272,8 @@
       },
       "attack": "bite",
       "actions": [
-        "poison-fang"
+        "poison-fang",
+        "venom-coil"
       ],
       "element": {
         "kind": "earth"
@@ -3620,6 +4287,20 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "venom-coil"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -3667,6 +4348,10 @@
       {
         "item": "cleansing-draught",
         "chance": "2%"
+      },
+      {
+        "item": "waking-salts",
+        "chance": "6%"
       }
     ],
     "equipmentDrops": [
@@ -3752,7 +4437,8 @@
       },
       "attack": "attack",
       "actions": [
-        "horn-charge"
+        "horn-charge",
+        "headbutt"
       ],
       "element": {
         "kind": "earth"
@@ -3763,6 +4449,20 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "headbutt"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -3802,6 +4502,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "waking-salts",
+        "chance": "6%"
+      },
+      {
+        "item": "twin-tonic",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -3891,7 +4599,10 @@
       },
       "attack": "claw",
       "actions": [
-        "talon-rend"
+        "talon-rend",
+        "gust",
+        "take-wing",
+        "hush"
       ],
       "element": {
         "kind": "wind",
@@ -3903,6 +4614,44 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "lacks_status_for",
+                    "status": "flight",
+                    "actions": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "take-wing"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "hush"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "gust"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -3941,6 +4690,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "honey-lozenge",
+        "chance": "8%"
+      },
+      {
+        "item": "quicksilver-draught",
+        "chance": "3%"
       }
     ],
     "equipmentDrops": [
@@ -4027,7 +4784,9 @@
       },
       "attack": "bite",
       "actions": [
-        "crushing-blow"
+        "crushing-blow",
+        "tail-swipe",
+        "sun-bask"
       ],
       "element": {
         "kind": "earth",
@@ -4039,6 +4798,39 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_hp_below",
+                        "percent": 50
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "sun-bask"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "tail-swipe"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -4077,6 +4869,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "soothing-salve",
+        "chance": "6%"
+      },
+      {
+        "item": "mending-incense",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -4158,7 +4958,9 @@
       },
       "attack": "claw",
       "actions": [
-        "talon-rend"
+        "talon-rend",
+        "rend",
+        "dive-talon"
       ],
       "element": {
         "kind": "wind",
@@ -4170,6 +4972,30 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "dive-talon"
+                  },
+                  "target": {
+                    "type": "lowest_hp_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "rend"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -4208,6 +5034,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "soothing-salve",
+        "chance": "6%"
+      },
+      {
+        "item": "cleansing-draught",
+        "chance": "2%"
       }
     ],
     "equipmentDrops": [
@@ -4290,7 +5124,9 @@
       },
       "attack": "bite",
       "actions": [
-        "ram-charge"
+        "ram-charge",
+        "headbutt",
+        "guard-stance"
       ],
       "element": {
         "kind": "earth",
@@ -4302,6 +5138,42 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_hp_below",
+                        "percent": 40
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "guard-stance"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "headbutt"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -4341,6 +5213,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "waking-salts",
+        "chance": "6%"
+      },
+      {
+        "item": "ironbark-salve",
+        "chance": "3%"
       }
     ],
     "equipmentDrops": [
@@ -4436,7 +5316,8 @@
       "attack": "claw",
       "actions": [
         "crushing-blow",
-        "stone-gaze"
+        "stone-gaze",
+        "hard-shell"
       ],
       "element": {
         "kind": "earth",
@@ -4452,6 +5333,28 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_hp_below",
+                        "percent": 60
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "hard-shell"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
                 {
                   "when": {
                     "type": "every_few_actions",
@@ -4509,6 +5412,14 @@
       {
         "item": "strong-health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "quicksilver-draught",
+        "chance": "4%"
+      },
+      {
+        "item": "ironbark-salve",
+        "chance": "4%"
       }
     ],
     "equipmentDrops": [
@@ -4600,7 +5511,9 @@
       },
       "attack": "buffet",
       "actions": [
-        "wind-blade"
+        "wind-blade",
+        "gust",
+        "haste"
       ],
       "element": {
         "kind": "wind",
@@ -4616,7 +5529,40 @@
               "fromHpPercent": 100,
               "rules": [
                 {
-                  "weight": 3,
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "ally_hp_below",
+                        "percent": 101
+                      },
+                      {
+                        "type": "every_few_actions",
+                        "min": 4,
+                        "max": 5
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "haste"
+                  },
+                  "target": {
+                    "type": "lowest_hp_ally"
+                  }
+                },
+                {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "gust"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
                   "act": {
                     "type": "action",
                     "id": "wind-blade"
@@ -4658,6 +5604,14 @@
       {
         "item": "strong-health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "honey-lozenge",
+        "chance": "6%"
+      },
+      {
+        "item": "quicksilver-draught",
+        "chance": "4%"
       }
     ],
     "equipmentDrops": [
@@ -5510,7 +6464,7 @@
           "luck": 13
         },
         "equipment": {
-          "weaponAttack": 61,
+          "weaponAttack": 21,
           "precision": 3,
           "evasion": 1
         }
@@ -5523,6 +6477,41 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 5,
+                    "max": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "howl"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "thorn-volley"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "rending-fang"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "weight": 1,
                   "act": {
                     "type": "action",
@@ -5533,13 +6522,13 @@
                   }
                 },
                 {
+                  "weight": 2,
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  },
-                  "weight": 3
+                  }
                 }
               ]
             }
@@ -5547,7 +6536,10 @@
         }
       },
       "actions": [
-        "lunge"
+        "lunge",
+        "thorn-volley",
+        "howl",
+        "rending-fang"
       ],
       "rank": "elite"
     },
@@ -5568,6 +6560,14 @@
       {
         "item": "health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "soothing-salve",
+        "chance": "40%"
+      },
+      {
+        "item": "twin-tonic",
+        "chance": "15%"
       }
     ],
     "equipmentDrops": [
@@ -5606,7 +6606,7 @@
       "stats": {
         "level": 11,
         "maxHp": 2360,
-        "maxMp": 40,
+        "maxMp": 60,
         "attributes": {
           "strength": 15,
           "dexterity": 22,
@@ -5617,7 +6617,7 @@
           "luck": 16
         },
         "equipment": {
-          "weaponAttack": 92,
+          "weaponAttack": 82,
           "precision": 4,
           "evasion": 2
         }
@@ -5630,23 +6630,48 @@
               "fromHpPercent": 100,
               "rules": [
                 {
-                  "weight": 1,
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 6,
+                    "max": 8
+                  },
                   "act": {
                     "type": "action",
-                    "id": "wing-flurry"
+                    "id": "swarm-call"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "echo-shriek"
                   },
                   "target": {
                     "type": "random_opponent"
                   }
                 },
                 {
+                  "weight": 2,
+                  "act": {
+                    "type": "action",
+                    "id": "wing-flurry"
+                  }
+                },
+                {
+                  "weight": 1,
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  },
-                  "weight": 3
+                  }
                 }
               ]
             }
@@ -5654,7 +6679,9 @@
         }
       },
       "actions": [
-        "wing-flurry"
+        "wing-flurry",
+        "echo-shriek",
+        "swarm-call"
       ],
       "size": "medium",
       "rank": "elite"
@@ -5680,6 +6707,14 @@
       {
         "item": "waking-salts",
         "chance": "5%"
+      },
+      {
+        "item": "clear-eye-drops",
+        "chance": "50%"
+      },
+      {
+        "item": "mending-incense",
+        "chance": "15%"
       }
     ],
     "equipmentDrops": [
@@ -5709,7 +6744,7 @@
       "race": "humanoid",
       "stats": {
         "level": 17,
-        "maxHp": 12100,
+        "maxHp": 9920,
         "maxMp": 70,
         "attributes": {
           "strength": 68,
@@ -5721,7 +6756,7 @@
           "luck": 24
         },
         "equipment": {
-          "weaponAttack": 207,
+          "weaponAttack": 183,
           "armorDefense": 9,
           "precision": 7,
           "evasion": 3
@@ -5729,7 +6764,10 @@
       },
       "attack": "attack",
       "actions": [
-        "crushing-blow"
+        "crushing-blow",
+        "ground-pound",
+        "troll-blood",
+        "spore-cloud"
       ],
       "element": {
         "kind": "earth"
@@ -5740,6 +6778,50 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_hp_below",
+                        "percent": 50
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "troll-blood"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 5,
+                    "max": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "spore-cloud"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "ground-pound"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -5784,6 +6866,14 @@
       {
         "item": "health-potion",
         "chance": "3%"
+      },
+      {
+        "item": "mending-incense",
+        "chance": "25%"
+      },
+      {
+        "item": "cleansing-draught",
+        "chance": "15%"
       }
     ],
     "equipmentDrops": [
@@ -5822,7 +6912,7 @@
       "stats": {
         "level": 19,
         "maxHp": 11715,
-        "maxMp": 50,
+        "maxMp": 75,
         "attributes": {
           "strength": 32,
           "dexterity": 34,
@@ -5833,14 +6923,17 @@
           "luck": 26
         },
         "equipment": {
-          "weaponAttack": 342,
+          "weaponAttack": 256,
           "precision": 8,
           "evasion": 4
         }
       },
       "attack": "bite",
       "actions": [
-        "poison-fang"
+        "poison-fang",
+        "frenzied-bite",
+        "infected-bite",
+        "call-brood"
       ],
       "ai": {
         "script": {
@@ -5848,6 +6941,34 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 6,
+                    "max": 8
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "call-brood"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "infected-bite"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -5859,7 +6980,17 @@
                   }
                 },
                 {
-                  "weight": 3,
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "frenzied-bite"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 2,
                   "act": {
                     "type": "attack"
                   },
@@ -5888,6 +7019,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "cleansing-draught",
+        "chance": "25%"
+      },
+      {
+        "item": "twin-tonic",
+        "chance": "20%"
       }
     ],
     "equipmentDrops": [
@@ -5945,7 +7084,7 @@
           "luck": 27
         },
         "equipment": {
-          "weaponAttack": 355,
+          "weaponAttack": 651,
           "armorMagicDefense": 29,
           "precision": 8,
           "evasion": 4
@@ -5953,7 +7092,10 @@
       },
       "attack": "attack",
       "actions": [
-        "venom-sting"
+        "venom-sting",
+        "acid-splash",
+        "sticky-glob",
+        "bile-burst"
       ],
       "element": {
         "kind": "water"
@@ -5967,6 +7109,41 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "bile-burst"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 4
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "sticky-glob"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "acid-splash"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -6011,6 +7188,14 @@
       {
         "item": "antidote",
         "chance": "10%"
+      },
+      {
+        "item": "cleansing-draught",
+        "chance": "30%"
+      },
+      {
+        "item": "ironbark-salve",
+        "chance": "20%"
       }
     ],
     "equipmentDrops": [
@@ -6068,14 +7253,17 @@
           "luck": 27
         },
         "equipment": {
-          "weaponAttack": 181,
+          "weaponAttack": 80,
           "precision": 8,
           "evasion": 4
         }
       },
       "attack": "attack",
       "actions": [
-        "horn-charge"
+        "horn-charge",
+        "trample",
+        "stampede",
+        "war-cry"
       ],
       "element": {
         "kind": "earth"
@@ -6086,6 +7274,49 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "user_hp_below",
+                        "percent": 50
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "war-cry"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "stampede"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "trample"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -6126,6 +7357,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "waking-salts",
+        "chance": "50%"
+      },
+      {
+        "item": "quicksilver-draught",
+        "chance": "20%"
       }
     ],
     "equipmentDrops": [
@@ -6175,14 +7414,17 @@
           "luck": 37
         },
         "equipment": {
-          "weaponAttack": 358,
+          "weaponAttack": 426,
           "precision": 12,
           "evasion": 6
         }
       },
       "attack": "claw",
       "actions": [
-        "talon-rend"
+        "talon-rend",
+        "gust",
+        "take-wing",
+        "storm-call"
       ],
       "element": {
         "kind": "wind",
@@ -6194,6 +7436,41 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "lacks_status_for",
+                    "status": "flight",
+                    "actions": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "take-wing"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "storm-call"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "gust"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -6233,6 +7510,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "waking-salts",
+        "chance": "50%"
+      },
+      {
+        "item": "quicksilver-draught",
+        "chance": "25%"
       }
     ],
     "equipmentDrops": [
@@ -6271,7 +7556,7 @@
       "stats": {
         "level": 22,
         "maxHp": 17080,
-        "maxMp": 75,
+        "maxMp": 90,
         "attributes": {
           "strength": 40,
           "dexterity": 32,
@@ -6282,7 +7567,7 @@
           "luck": 29
         },
         "equipment": {
-          "weaponAttack": 341,
+          "weaponAttack": 185,
           "armorMagicDefense": 15,
           "precision": 9,
           "evasion": 4
@@ -6296,6 +7581,41 @@
               "fromHpPercent": 100,
               "rules": [
                 {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "tidal-thrash"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 3,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "constrict"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "latch"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "weight": 1,
                   "act": {
                     "type": "action",
@@ -6306,13 +7626,13 @@
                   }
                 },
                 {
+                  "weight": 2,
                   "act": {
                     "type": "attack"
                   },
                   "target": {
                     "type": "random_opponent"
-                  },
-                  "weight": 3
+                  }
                 }
               ]
             }
@@ -6320,7 +7640,10 @@
         }
       },
       "actions": [
-        "numbing-bite"
+        "numbing-bite",
+        "constrict",
+        "tidal-thrash",
+        "latch"
       ],
       "size": "large",
       "rank": "miniboss"
@@ -6338,6 +7661,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "mending-incense",
+        "chance": "40%"
+      },
+      {
+        "item": "cleansing-draught",
+        "chance": "30%"
       }
     ],
     "equipmentDrops": [
@@ -6383,14 +7714,17 @@
           "luck": 40
         },
         "equipment": {
-          "weaponAttack": 368,
+          "weaponAttack": 238,
           "precision": 13,
           "evasion": 6
         }
       },
       "attack": "claw",
       "actions": [
-        "talon-rend"
+        "talon-rend",
+        "rockfall",
+        "take-wing",
+        "dive-talon"
       ],
       "element": {
         "kind": "wind",
@@ -6402,6 +7736,41 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "every_few_actions",
+                    "min": 4,
+                    "max": 5
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "rockfall"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "lacks_status_for",
+                    "status": "flight",
+                    "actions": 6
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "take-wing"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "dive-talon"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
                 {
                   "weight": 1,
                   "act": {
@@ -6418,7 +7787,7 @@
                     "type": "attack"
                   },
                   "target": {
-                    "type": "lowest_hp_opponent"
+                    "type": "random_opponent"
                   }
                 }
               ]
@@ -6442,6 +7811,14 @@
       {
         "item": "mana-potion",
         "chance": "4%"
+      },
+      {
+        "item": "ironbark-salve",
+        "chance": "50%"
+      },
+      {
+        "item": "mending-incense",
+        "chance": "40%"
       }
     ],
     "equipmentDrops": [

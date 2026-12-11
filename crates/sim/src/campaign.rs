@@ -900,11 +900,9 @@ impl Bot {
         self.equip_best()?;
         // Then consumables.
         for (item, wanted) in [
-            ("health-potion", 8_u16),
-            ("light-health-potion", 6),
+            ("light-health-potion", 16_u16),
             ("antidote", 3),
-            ("mana-potion", 20),
-            ("light-mana-potion", 10),
+            ("light-mana-potion", 30),
         ] {
             let good = ShopGood::Item {
                 id: ItemId::new(item),
