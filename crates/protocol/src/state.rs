@@ -377,6 +377,7 @@ pub(crate) fn numbers_of_action(def: &engine::ActionDef) -> BTreeMap<String, u32
     for (name, value) in [
         ("percent", shape.ignore_defense),
         ("percent", shape.gauge_after),
+        ("slow", shape.slow_after),
         ("percent", shape.weakness_bonus),
         ("per", shape.mastery_power),
     ] {

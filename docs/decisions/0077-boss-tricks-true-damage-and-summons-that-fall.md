@@ -25,10 +25,20 @@ goblins whose chief was already dead.
 - **Injured Lich.**
   - Its M.Atk goes from 85 to 125.
   - New spell, **Cursed Breath**. It comes once per battle, after both
-    raised Skeletons fall.
+    raised Skeletons fall. The party sees it coming (an intent aimed at
+    everyone), so the player can swap the heroes' commands for potions
+    that land right after it.
     - It deals True Damage of 80% of each hero's current HP.
     - It also brings Slow, Silence and Exhaust for 30 s. Each status has its
       own roll, resisted by Luck (`apply_random_statuses`, all three drawn).
+    - It leaves the Lich winded: its next gauge fill is 75% slower
+      (`Shape::slow_after`), the heroes' chance to recover.
+- **Guests choose again after every action** that resolves (their intent is
+  dropped and decided anew on the next tick). A guest who chose to attack
+  just before the Breath now heals instead, while it still has a potion.
+  The sim bot's own heroes keep their choice until their turn, so the
+  baselines of every other scenario stay comparable. Monsters keep the
+  intent they announced.
 - **Summons fall with their caller.**
   - `Combatant::summoner` (who called or raised it) replaces the old
     boolean.
@@ -38,14 +48,15 @@ goblins whose chief was already dead.
   the caller's may stand at a time. While one does, the draw skips that
   form.
 - **Grosk.**
-  - Call Reinforcements now comes every 4 actions (was 3).
+  - Call Reinforcements still comes every 3 actions. Every 4 was tried
+    (96% party wins against 86–90%) and dropped.
   - It may now also call a Goblin Shaman, one at a time.
   - Two new passives:
     - `Frenzy { percent: 15 }`: each ally that falls adds a Frenzy stack,
       +15% physical damage each, up to 10. The stacks never end.
     - `Forlorn { percent: 50 }`: −50% ATB while no ally stands.
-  - In 300 simulated fights, 15% and 10% gave the same result (96% party
-    wins). Grosk seldom gets past 2–3 stacks, so 15% stays.
+  - In 300 simulated fights, 15% and 10% gave the same result. Grosk
+    seldom gets past 2–3 stacks, so 15% stays.
 - **Water Elemental (story).**
   - New AI condition `escape_turned_down`: an escape was offered and the
     party stayed.
@@ -82,16 +93,19 @@ Simulated results, 200 runs each (party wins):
 
 | Fight | Before | After |
 | --- | --- | --- |
-| Injured Lich | 85% | ~8% (42% with the higher M.Atk alone) |
+| Injured Lich | 85% | ~35% (~65% if the heroes also react like a player) |
 | Silver Harpy | 100% | 81% |
-| Grosk | 94% | 96% |
+| Grosk | 94% | ~86–90% |
 | Water Elemental | 25% | 32% |
 
-- **Injured Lich.** Cursed Breath, not the higher M.Atk, makes the fight this
-  hard. Thirty seconds of Silence and Exhaust leave the bot party unable to
-  heal. Using the Breath every 4–5 actions dropped the scenario to 1%.
-- **Campaign bot.** All 8 seeds still finish. It now loses 41 fights (was
-  31), 7 of them in the Lich's hall, where it trains and tries again.
+- **Injured Lich.** Cursed Breath, not the higher M.Atk, makes the fight
+  hard. Thirty seconds of Silence and Exhaust leave the party able to heal
+  only with items. The scenario went from 8% (Breath alone) to ~35% with
+  the winded gauge and guests that react. A bot whose heroes also react
+  wins ~65%; that is closer to a player who answers the Breath.
+- **Campaign bot.** All 8 seeds still finish. It now loses 14 fights (was
+  31), one in the Lich's hall: guests who react help in every fight they
+  join.
 - **Bleeding.** Every Bleeding source changed: the Ranger's bolts and the
   monsters' bleeding blows now deal damage by the striker's body, not the
   target's max HP.

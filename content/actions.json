@@ -183,6 +183,7 @@
     "category": "magic",
     "target": "all_enemies",
     "mpCost": 120,
+    "shape": {"slowAfter": 75},
     "effect": {"type": "true_damage", "percent": 80},
     "also": {"type": "apply_random_statuses", "statuses": ["slow", "silence", "exhaust"], "count": 3, "durationTicks": 300, "accuracy": 100}
   },

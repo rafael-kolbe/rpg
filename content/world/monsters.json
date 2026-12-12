@@ -913,8 +913,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 4
+                    "min": 3,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",
@@ -996,8 +996,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 4,
-                    "max": 4
+                    "min": 3,
+                    "max": 3
                   },
                   "act": {
                     "type": "action",

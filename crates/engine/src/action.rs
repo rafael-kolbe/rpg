@@ -72,6 +72,9 @@ pub struct Shape {
     pub critical_bonus: u8,
     /// After it, the user's gauge starts at this percent instead of empty.
     pub gauge_after: u8,
+    /// After it, the user's next gauge fill is this percent slower: the
+    /// price of a great blow, the foe's chance to recover.
+    pub slow_after: u8,
     /// Needs a shield in hand.
     pub needs_shield: bool,
     /// Weapons it needs in hand; empty for any.

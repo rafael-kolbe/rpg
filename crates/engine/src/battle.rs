@@ -1078,12 +1078,14 @@ impl Battle {
             if alone {
                 gain = gain * (100 - forlorn) / 100;
             }
+            gain = gain * (100 - u32::from(combatant.winded)) / 100;
             combatant.atb = (combatant.atb + gain).min(ATB_FULL);
             if combatant.atb < ATB_FULL {
                 continue;
             }
 
             let id = combatant.id;
+            combatant.winded = 0;
             self.spend_impetus_charge(id, events);
             let combatant = &mut self.combatants[index];
             if combatant.remove_status(StatusKind::Distracted) {
@@ -1300,10 +1302,25 @@ impl Battle {
         {
             self.echo(actor, def, aimed, reached, delivery, events);
         }
+        if def.shape.slow_after > 0 {
+            self.combatant_mut(actor).winded = def.shape.slow_after.min(99);
+        }
         if def.shape.gauge_after > 0 {
             let combatant = self.combatant_mut(actor);
             if !combatant.is_out() {
                 combatant.atb = ATB_FULL * u32::from(def.shape.gauge_after.min(99)) / 100;
+            }
+        }
+        self.rethink_gambits();
+    }
+
+    /// An action changed the field: a guest chooses again on its next
+    /// tick, so a blow that leaves an ally low is answered at once, as the
+    /// player would answer it. A monster keeps the intent it announced.
+    fn rethink_gambits(&mut self) {
+        for combatant in &mut self.combatants {
+            if combatant.guest {
+                combatant.intent = None;
             }
         }
     }
@@ -2744,6 +2761,55 @@ mod tests {
                 .count();
             assert!(zombies <= 1, "seed {seed}: {zombies} zombies");
         }
+    }
+
+    #[test]
+    fn a_great_blow_leaves_its_user_winded_for_one_gauge_fill() {
+        let caster = with_rule(
+            "caster",
+            Condition::Always,
+            "fire",
+            TargetPick::RandomOpponent,
+        );
+        let mut setup = catalog_setup(vec![fighter("hero")], vec![caster]);
+        if let Some(fire) = setup.actions.get_mut(&ActionId::new("fire")) {
+            fire.shape.slow_after = 75;
+        }
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let caster = CombatantId(1);
+        let gain = |battle: &mut Battle| {
+            battle.combatant_mut(caster).atb = 0;
+            battle.fill_gauges(&mut Vec::new());
+            battle.combatant(caster).unwrap().atb
+        };
+        let rested = gain(&mut battle);
+
+        run_until(&mut battle, |e| {
+            matches!(e, BattleEvent::ActionStarted { actor, action, .. }
+                if *actor == caster && action.as_str() == "fire")
+        });
+
+        assert_eq!(battle.combatant(caster).unwrap().winded, 75);
+        assert_eq!(gain(&mut battle), rested / 4);
+        battle.combatant_mut(caster).atb = ATB_FULL - 1;
+        battle.fill_gauges(&mut Vec::new());
+        assert_eq!(battle.combatant(caster).unwrap().winded, 0, "one fill only");
+    }
+
+    #[test]
+    fn a_guest_chooses_again_after_an_action_but_a_foe_keeps_its_intent() {
+        let mut guest = fighter("guard");
+        guest.guest = true;
+        let setup = catalog_setup(vec![fighter("hero"), guest], vec![fighter("wolf")]);
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let (guest, wolf) = (CombatantId(1), CombatantId(2));
+        battle.refresh_intent(guest);
+        battle.refresh_intent(wolf);
+
+        battle.rethink_gambits();
+
+        assert!(battle.combatant(guest).unwrap().intent.is_none());
+        assert!(battle.combatant(wolf).unwrap().intent.is_some());
     }
 
     #[test]

@@ -70,6 +70,11 @@ pub struct Combatant {
     /// Who called it into the battle (a summon, a raised body): it leaves
     /// no experience and no loot, and falls with its caller.
     pub(crate) summoner: Option<CombatantId>,
+    /// Percent slower its gauge fills until it is full again, after an
+    /// action that leaves it winded ([`crate::action::Shape::slow_after`]).
+    pub(crate) winded: u8,
+    /// A guest in the party ([`CombatantSetup::guest`]).
+    pub(crate) guest: bool,
     /// What kind of being it is ([`CombatantSetup::race`]).
     pub(crate) race: Option<crate::race::Race>,
     /// Fights from afar ([`CombatantSetup::ranged`]).
@@ -149,6 +154,8 @@ impl Combatant {
             size: setup.size,
             rank: setup.rank,
             summoner: None,
+            winded: 0,
+            guest: setup.guest,
             race: setup.race,
             ranged: setup.ranged,
             initial_max_mp: setup.stats.max_mp,

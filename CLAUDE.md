@@ -17,7 +17,7 @@ change.
 
 | Concept | Location |
 | --- | --- |
-| Battle loop: ticks, commands given while charging, withdrawing, actions resolving as gauges fill, an escape offered and turned down (`stay`), lines said in battle (time stops until read), knockouts (summons fall with their caller, a Frenzy's stacks), end of battle | `crates/engine/src/battle.rs` |
+| Battle loop: ticks, commands given while charging, withdrawing, actions resolving as gauges fill, an escape offered and turned down (`stay`), a guest choosing again after each action, a great blow leaving its user winded, lines said in battle (time stops until read), knockouts (summons fall with their caller, a Frenzy's stacks), end of battle | `crates/engine/src/battle.rs` |
 | Applying action effects (a blow's numbers before its rolls, then the rolls; True Damage; an Elemental Barrier stopping a blow; healing, statuses, a spell's status passive; summons, one of a single form at a time), what carries them (reach, secondary attribute), a spell's echo | `crates/engine/src/effects.rs` |
 | Damage and healing formulas (pure math: the Defense curve, the hit chance, the perfect dodge; the monsters' reduced Attack) | `crates/engine/src/damage.rs` |
 | The elemental table: elements, tiers, relations and minor weaknesses, the defender's level, what a blow does (pure math) | `crates/engine/src/element.rs` |
