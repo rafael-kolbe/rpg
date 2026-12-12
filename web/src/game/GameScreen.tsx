@@ -190,6 +190,7 @@ export function GameScreen({ mode }: Props) {
           outcomeLabel={t('ui-continue')}
           onOutcome={() => setClosedBattle(battle)}
           onTimeMode={changeTimeMode}
+          sky={game.sky}
         />
       ) : (
         <div className="game__stage">

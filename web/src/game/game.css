@@ -139,24 +139,6 @@
   pointer-events: none;
 }
 
-/* Rain: a pattern of streaks sliding down exactly one tile, so it loops. */
-.instance-map__rain {
-  pointer-events: none;
-  animation: rain-fall 0.5s linear infinite;
-}
-
-.instance-map__rain path {
-  stroke: rgb(190 210 255 / 55%);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-@keyframes rain-fall {
-  to {
-    transform: translateY(60px);
-  }
-}
-
 .instance-map--fields .instance-map__ground {
   fill: var(--terrain-fields);
 }

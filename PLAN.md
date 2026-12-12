@@ -1961,7 +1961,7 @@ dela o lugar fica aberto, sem a luta (a Harpia de Prata no ninho só durante a
 caça).
 
 **Céu:** a história muda o céu do mapa (limpo, chuva, noite e chuva); o mapa
-mostra a chuva e o escuro. À noite, as saídas da cidade fecham por flag: os
+mostra a chuva e o escuro, e a chuva cai também sobre a tela de batalha. À noite, as saídas da cidade fecham por flag: os
 portões sul e oeste devolvem o jogador para dentro (um node pode ter vários
 eventos de chegada; vale o primeiro cuja condição vale), e o esgoto segue
 fechado.

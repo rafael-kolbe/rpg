@@ -874,3 +874,13 @@
 
 /* What the hero's traits added to a skill, under its MP cost; a long list
    fills two columns. */
+
+/* The sky's weather over the field, above the fighters, letting clicks through. */
+.battle__weather {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}

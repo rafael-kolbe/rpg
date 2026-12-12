@@ -28,6 +28,8 @@ import { moveTarget } from './target-cursor.ts'
 import { canTarget, needsTarget } from './targeting.ts'
 import { intentMessage, targetLines } from './intents.ts'
 import { TargetLines } from './TargetLines.tsx'
+import { RainStreaks } from '../ui/RainStreaks.tsx'
+import type { Sky } from '../protocol/generated/Sky.ts'
 import { useActionMemory } from './use-action-memory.ts'
 import type { Battle, BattleSocket } from './use-battle.ts'
 import './battle.css'
@@ -57,6 +59,8 @@ interface Props {
   onOutcome: () => void
   /** T switches between Active and Wait; the owner keeps the choice. */
   onTimeMode: (mode: TimeMode) => void
+  /** The sky over the place the battle is in: rain falls over the field. */
+  sky?: Sky
 }
 
 /** A hero the player commands, standing, its gauge still charging. */
@@ -68,7 +72,8 @@ function charging(c: CombatantState): boolean {
  * The battle screen: party left, enemies right, each with its bars under
  * the avatar; the command panel at the bottom. A hero's command is chosen
  * any time while its gauge charges and runs when it fills; C takes one back
- * (press once to pick the hero, again to confirm).
+ * (press once to pick the hero, again to confirm). When the place's sky
+ * rains, rain falls over the field as it does over the map.
  */
 export function BattleScreen({
   battle,
@@ -78,6 +83,7 @@ export function BattleScreen({
   outcomeLabel,
   onOutcome,
   onTimeMode,
+  sky = 'clear',
 }: Props) {
   const { t } = useTranslation()
   const { state, catalog } = battle
@@ -384,6 +390,11 @@ export function BattleScreen({
         <TargetLines lines={over ? [] : targetLines(state.combatants)} />
         <div className="battle__side battle__side--party">{party.map(view)}</div>
         <div className="battle__side battle__side--enemies">{enemies.map(view)}</div>
+        {sky !== 'clear' && (
+          <svg className="battle__weather" aria-hidden="true">
+            <RainStreaks />
+          </svg>
+        )}
         {!over && state.opening !== 'normal' && state.tick < AMBUSH_BANNER_TICKS && (
           <p className={`battle__banner battle__banner--${state.opening}`} data-testid="ambush">
             {t(`ui-opening-${state.opening}`)}

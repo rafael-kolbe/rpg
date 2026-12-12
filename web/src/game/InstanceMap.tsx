@@ -6,6 +6,7 @@ import { classNames } from '../utils/class-names.ts'
 import { neighborsOf } from './map-nav.ts'
 import { nodeName } from './node-name.ts'
 import { NodeIcon } from './NodeIcon.tsx'
+import { RainStreaks } from '../ui/RainStreaks.tsx'
 
 interface Props {
   instance: InstanceView
@@ -93,21 +94,7 @@ export function InstanceMap({ instance, position, aimed, sky, onMove, onInteract
       })}
       <rect className="instance-map__fog" width="1000" height="1000" mask={`url(#${fogId})`} />
       {sky === 'night_rain' && <rect className="instance-map__night" width="1000" height="1000" />}
-      {sky !== 'clear' && (
-        <g className="instance-map__rain" data-testid="rain">
-          <defs>
-            <pattern
-              id={`rain-${instance.id}`}
-              width="60"
-              height="60"
-              patternUnits="userSpaceOnUse"
-            >
-              <path d="M10 0 L4 18 M40 25 L34 43" />
-            </pattern>
-          </defs>
-          <rect x="-60" y="-60" width="1120" height="1120" fill={`url(#rain-${instance.id})`} />
-        </g>
-      )}
+      {sky !== 'clear' && <RainStreaks />}
       {instance.nodes.map((node) => {
         const here = node.id === position
         const canWalk = reachable.has(node.id) && node.fog !== 'barrier'
