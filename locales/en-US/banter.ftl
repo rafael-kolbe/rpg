@@ -137,18 +137,15 @@ dialogue-banter-ravines-training-6 = But now I’ve got you two. Will you show m
 dialogue-banter-ravines-training-7 = When we get back, we’ll train together. Every day, if you want.
 dialogue-banter-ravines-training-8 = Careful, Tauryen. He takes “every day” seriously.
 
-dialogue-banter-ravines-together-1 = We did it... The Silver Harpy. The three of us.
-dialogue-banter-ravines-together-2 = I didn’t expect us to manage it this soon.
-dialogue-banter-ravines-together-3 = It’s because we fought together. On my own I wouldn’t have made it halfway up the ravine.
-dialogue-banter-ravines-together-4 = Aldren, Rain... do you want to keep going like this? The three of us?
-dialogue-banter-ravines-together-5 = I... need to think. Looking after Rain is already...
-dialogue-banter-ravines-together-6 = We accept.
-dialogue-banter-ravines-together-7 = Rain!
-dialogue-banter-ravines-together-8 = You were going to say yes anyway. It would just take you three days.
-dialogue-banter-ravines-together-9 = ...Then it’s settled. I’ll look after you both.
-dialogue-banter-ravines-together-10 = Hey, I can look after myself too!
-dialogue-banter-ravines-together-11 = Once Delia gives us Silver, come celebrate at our place. Our parents will want to meet you.
-dialogue-banter-ravines-together-12 = Really? I’m in!
+dialogue-banter-ravines-together-1 = Phew! I thought that was the end of us.
+dialogue-banter-ravines-together-2 = Everyone gave their best, that’s why we made it.
+dialogue-banter-ravines-together-3 = You two are amazing!
+dialogue-banter-ravines-together-4 = We couldn’t have done it without you either, Rain.
+dialogue-banter-ravines-together-5 = It’s not over yet. We still have to go back and hand the mission in to Delia.
+dialogue-banter-ravines-together-6 = Silver rank is only the beginning!
+dialogue-banter-ravines-together-7 = How about coming to celebrate with us at home, Tauryen?
+dialogue-banter-ravines-together-8 = Thank you! I’ll be there for sure, I want to meet your parents.
+dialogue-banter-ravines-together-9 = Then it’s settled! Let’s go, everyone.
 
 dialogue-banter-ravines-bread-1 = Out of the wind, Tauryen takes a hard loaf wrapped in a cloth from his bag.
 dialogue-banter-ravines-bread-2 = It’s the last of the bread my mother packed for me. Let’s share it.

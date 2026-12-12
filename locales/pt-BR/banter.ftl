@@ -137,18 +137,15 @@ dialogue-banter-ravines-training-6 = Mas agora eu tenho vocês. Me mostra como v
 dialogue-banter-ravines-training-7 = Quando a gente voltar, treinamos juntos. Todo dia, se você quiser.
 dialogue-banter-ravines-training-8 = Cuidado, Tauryen. Ele leva “todo dia” a sério.
 
-dialogue-banter-ravines-together-1 = Conseguimos... A Harpia de Prata. Nós três.
-dialogue-banter-ravines-together-2 = Eu não esperava que a gente fosse conseguir tão cedo.
-dialogue-banter-ravines-together-3 = Foi porque a gente lutou junto. Sozinho eu não teria chegado nem no meio da ravina.
-dialogue-banter-ravines-together-4 = Aldren, Rain... vocês querem continuar assim? Nós três?
-dialogue-banter-ravines-together-5 = Eu... preciso pensar. Cuidar da Rain já é...
-dialogue-banter-ravines-together-6 = A gente aceita.
-dialogue-banter-ravines-together-7 = Rain!
-dialogue-banter-ravines-together-8 = Você ia dizer sim de qualquer jeito. Só ia demorar três dias.
-dialogue-banter-ravines-together-9 = ...Então está decidido. Eu cuido de vocês dois.
-dialogue-banter-ravines-together-10 = Ei, eu também sei me cuidar!
-dialogue-banter-ravines-together-11 = Quando a Delia der o Prata pra gente, vem lá em casa comemorar. Nossos pais vão querer te conhecer.
-dialogue-banter-ravines-together-12 = Sério? Eu vou!
+dialogue-banter-ravines-together-1 = Ufa! Pensei que fosse o nosso fim.
+dialogue-banter-ravines-together-2 = Todos deram o seu melhor, por isso sobrevivemos.
+dialogue-banter-ravines-together-3 = Vocês dois são incríveis!
+dialogue-banter-ravines-together-4 = Não teríamos conseguido sem você também, Rain.
+dialogue-banter-ravines-together-5 = Ainda não acabou, precisamos voltar e entregar a missão pra Delia.
+dialogue-banter-ravines-together-6 = O rank de Prata é só o começo!
+dialogue-banter-ravines-together-7 = O que acha de vir comemorar com a gente em casa, Tauryen?
+dialogue-banter-ravines-together-8 = Obrigado! Eu vou com certeza, quero conhecer os pais de vocês.
+dialogue-banter-ravines-together-9 = Então tá combinado! Vamos nessa, pessoal.
 
 dialogue-banter-ravines-bread-1 = Na pausa do vento, Tauryen tira da bolsa um pão duro, embrulhado num pano.
 dialogue-banter-ravines-bread-2 = É o último pedaço do pão que minha mãe pôs na bagagem. Vamos dividir.

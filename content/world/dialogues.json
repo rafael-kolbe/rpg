@@ -252,7 +252,7 @@
   "banter-ravines-stronger": {"lines": ["hero-rain", "hero-tauryen", "hero-aldren", "hero-tauryen", "hero-rain", "hero-tauryen", "hero-rain", "hero-aldren"]},
   "banter-ravines-ranks": {"lines": ["hero-tauryen", "hero-aldren", "hero-rain", "hero-tauryen", "hero-aldren", "hero-tauryen", "hero-rain", "hero-aldren", "hero-tauryen"]},
   "banter-ravines-training": {"lines": ["hero-aldren", "hero-tauryen", "hero-rain", "hero-tauryen", "hero-aldren", "hero-tauryen", "hero-aldren", "hero-rain"]},
-  "banter-ravines-together": {"lines": ["hero-rain", "hero-aldren", "hero-tauryen", "hero-tauryen", "hero-aldren", "hero-rain", "hero-aldren", "hero-rain", "hero-aldren", "hero-tauryen", "hero-aldren", "hero-tauryen"]},
+  "banter-ravines-together": {"lines": ["hero-aldren", "hero-tauryen", "hero-rain", "hero-tauryen", "hero-aldren", "hero-tauryen", "hero-rain", "hero-tauryen", "hero-aldren"]},
   "banter-ravines-bread": {"lines": [null, "hero-tauryen", "hero-rain", "hero-tauryen", "hero-rain"]},
   "banter-burrowood-wellmere": {"lines": ["hero-tauryen", "hero-aldren", "hero-rain", "hero-tauryen", "hero-aldren", "hero-tauryen", "hero-tauryen", "hero-rain"]}
 }
