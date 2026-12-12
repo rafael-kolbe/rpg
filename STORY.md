@@ -1120,7 +1120,11 @@ o autor aprovar jogando. Detalhes novos que entraram com eles:
   pergunta desde que idade Rain sabe usar magia, para comparar com a irmã, e
   fala de Tessa. A nobreza procura talentos de magia (ideia B1), e é disso que
   os pais Ashby esconderam a Rain: ela empalidece, e o jogador só entende
-  quando descobrir o dom.
+  quando descobrir o dom. No jantar, os pais perguntam se os três vão formar
+  uma equipe a partir de hoje, e é ali que decidem ficar juntos (Aldren
+  hesita por ter de cuidar da Rain, Rain aceita por ele: "você ia dizer sim
+  de qualquer jeito"; a ideia da conversa antiga das Ravinas, aprovada pelo
+  autor para esta cena).
 - **A rota do rio (decidido):** o Rio Subterrâneo e as Galerias Gradeadas já
   existem, mas o acesso só abre **depois do Lich e de uma quest futura** (ainda
   não escrita): investigar a passagem secreta no Covil Escuro da floresta. A
