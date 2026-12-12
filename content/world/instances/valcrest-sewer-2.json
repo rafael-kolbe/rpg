@@ -393,6 +393,6 @@
   ],
   "elite": {"monster": "scabmother"},
   "rares": [
-    {"monster": "gutter-leviathan", "nodes": ["leech-pool", "mud-channel", "crawler-run"], "chance": "1%", "respawnHours": [2, 3]}
+    {"monster": "mirecoil", "nodes": ["leech-pool", "mud-channel", "crawler-run"], "chance": "1%", "respawnHours": [2, 3]}
   ]
 }

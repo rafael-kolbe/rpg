@@ -2279,7 +2279,7 @@ duplo prateado com 4 pedras; Miniboss: roxo com 8 pontas; Chefe: dourado com
 | Burrowood | Lobo Dorso-de-Espinho (7) | — |
 | Covil Escuro | Matriarca Asa-Sombria (25) | — |
 | Rio Subterrâneo | Troll Dorso-de-Musgo (17) | — |
-| Esgoto 2 | Mãe-Sarna (19) | Serpe do Lodo (22, id `gutter-leviathan`; Poço das Sanguessugas, Canal de Lama, Corredor dos Rastejadores) |
+| Esgoto 2 | Mãe-Sarna (19) | Serpe do Lodo (22; Poço das Sanguessugas, Canal de Lama, Corredor dos Rastejadores) |
 | Galerias Gradeadas | Lodo de Bile (20) | — |
 | Planícies | Touro Chifre-de-Ferro (20) | — |
 | Ravinas | Harpia Crista-de-Tempestade (29) | Velho Bico-de-Granito (32; Trilha do Vento, Beira do Penhasco, Crista Leste) |

@@ -8156,9 +8156,9 @@
       }
     ]
   },
-  "gutter-leviathan": {
+  "mirecoil": {
     "battle": {
-      "name": "monster-gutter-leviathan",
+      "name": "monster-mirecoil",
       "race": "insect",
       "stats": {
         "level": 22,
