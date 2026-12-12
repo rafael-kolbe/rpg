@@ -638,6 +638,12 @@ fn validate_action(id: &ActionId, action: &ActionDef) -> Result<(), SetupError> 
         {
             invalid("upTo and count must be 1..=8")
         }
+        Effect::Summon { forms, single, .. } if single.iter().any(|f| !forms.contains(f)) => {
+            invalid("a single form must be one of the forms")
+        }
+        Effect::TrueDamage { percent } if !(1..=100).contains(percent) => {
+            invalid("percent must be 1..=100")
+        }
         Effect::Flee if action.target != TargetRule::User => invalid("flee targets the user"),
         Effect::Steal { .. } if action.target != TargetRule::SingleEnemy => {
             invalid("steal targets a single enemy")

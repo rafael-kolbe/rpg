@@ -231,7 +231,8 @@ pub struct StatusState {
     pub harmful: bool,
     /// Time left; `None` for statuses that end on an event.
     pub timer: Option<StatusTimer>,
-    /// Charges left, on the statuses that count them (Sacred Veil, Impetus).
+    /// Charges left, on the statuses that count them (Sacred Veil, Impetus,
+    /// Elemental Barrier), or stacks (Break, Frenzy).
     #[ts(optional)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub charges: Option<u16>,
@@ -404,6 +405,7 @@ fn numbers_of(effect: &Effect, own_side: bool) -> BTreeMap<String, u32> {
         }
         Effect::Revive { hp_percent } => pairs.push(("percent", u32::from(*hp_percent))),
         Effect::Steal { chance } => pairs.push(("percent", u32::from(*chance))),
+        Effect::TrueDamage { percent } => pairs.push(("percent", u32::from(*percent))),
         Effect::PhysicalDamage { power, .. }
         | Effect::MagicalDamage { power, .. }
         | Effect::Heal { power } => pairs.push(("power", u32::from(*power))),

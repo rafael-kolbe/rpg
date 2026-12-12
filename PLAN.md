@@ -937,8 +937,23 @@ capítulo 1; a wiki descreve cada um):
   Rato Mutante, Sapo, Víbora, Gosma Ácida): no esgoto, sozinho, o veneno
   pesava demais. O Rato Gigante usa a **Mordida Frenética** (dois golpes de
   ataque básico no mesmo alvo).
-- **Sangramento** (Bleeding, virotes): tira 10% do HP máximo a cada pulso
-  (3 s), no máximo 50 de dano por pulso, e a cura recebida cai 50%.
+- **Sangramento** (Bleeding, virotes, as magias de Vento da Harpia de
+  Prata): a fórmula do Veneno com o corpo no lugar da Magia, `5 + Nível / 2
+  + 3 × (Força + Destreza) / 2` de quem cortou, a cada 2 s, e a cura
+  recebida cai 50%.
+- **Dano Verdadeiro** (True Damage): um tipo de dano à parte, fora da
+  tabela elemental (nem Neutro nem elemental). Nada o muda: elemento,
+  defesa, barreiras, cortes, imunidades e rolagens não contam, e ele nunca
+  erra. Hoje só o Sopro Amaldiçoado do Lich (80% do HP atual).
+- **Barreira Elemental** (Elemental Barrier): cargas (10) que detêm um
+  golpe elemental cada, contra qualquer um do lado de quem a tem: o golpe
+  dá 0 de dano, gasta a carga e não traz nada (nem cura um corpo do mesmo
+  elemento, nem status). Um golpe de 5 acertos elementais gasta 5; um
+  ataque básico elemental (pela arma ou por um buff) também conta. Golpes
+  Neutros e Dano Verdadeiro passam. Sem tempo: acaba com a última carga.
+- **Frenesi** (Frenzy): cada acúmulo dá +15% de dano físico, até 10
+  (+150%); nunca acaba sozinho. Vem da passiva Frenesi: um acúmulo a cada
+  aliado que cai.
 - **Doença** (Disease, dardos): a resistência a status hostis que vem da
   Luck do alvo some (100%) por 120 s, e até as **imunidades** a status deixam
   de valer (salvo imunidade à própria Doença): o status pega, mas dura só 25%
@@ -1110,7 +1125,8 @@ batalha pausa, a caixa mostra quem fala e a frase, e Z, Enter ou um clique
 continuam; só pausa quando o jogador comanda a party. Um monstro
 pode **oferecer uma fuga**: ao cair até X% do HP, aparece uma faixa ("É nossa
 chance de escapar!") com contagem de N segundos e os botões Fugir (F) /
-Continuar; a batalha segue correndo, e a contagem da fuga tem **relógio
+Continuar (que fecha a oferta no servidor na hora: o monstro sabe que a party
+ficou); a batalha segue correndo, e a contagem da fuga tem **relógio
 próprio**: corre também quando o Wait pausa a batalha esperando comandos (a
 batalha continua parada; só os segundos da fuga andam); fugir encerra a luta sem XP nem drop e
 toca o que a história preparou (`on_escape`). Uma ação pode
@@ -1156,7 +1172,10 @@ a próxima: o monstro nunca gasta a vez renovando o que já tem.
 Um monstro pode **chamar reforços**: uma técnica traz uma criatura nova para o
 lado dele, sorteada da lista de criaturas da técnica, com HP cheio, enquanto houver menos de N de pé (o próprio
 incluído). Ela ocupa o lugar de um aliado caído (a formação não muda) ou um
-lugar novo. Cada monstro deixa **Kalds numa faixa sorteada** pelo nível (cerca
+lugar novo. Uma técnica pode limitar uma criatura a **uma de pé por vez**
+(`single`: o Goblin Xamã do Grosk); enquanto ela está de pé, o sorteio a
+pula. **Quando quem chamou cai, tudo o que ele chamou ou ergueu cai junto**,
+de qualquer monstro (o que veio no começo da luta fica). Cada monstro deixa **Kalds numa faixa sorteada** pelo nível (cerca
 de 3,3× a 6,3× o nível; o Carneiro dos Penhascos, nível 23, deixa 76–145;
 chefes, 10×). O **MP máximo** dos monstros acompanha o HP: 5% nos brutos, 8%
 nos híbridos (Grosk, Harpia de Prata, gosmas), 15% nos conjuradores (Goblin
@@ -1175,13 +1194,20 @@ em ordem de prioridade:
    que Lyra entrega a Garrick no relatório.
 2. Abaixo de metade do HP, **uma vez por luta**: **Urro da Horda**, 3 Goblins
    de uma vez (até o limite de 5 de pé).
-3. A cada **3ª ação**: **Chamar Reforços**, mais um Goblin (nível 2) ou um
-   Goblin Arqueiro (nível 3), sorteado, até 5 monstros de pé (ele e mais 4). Sem espaço, tenta de novo na ação seguinte.
+3. A cada **4ª ação**: **Chamar Reforços**, mais um Goblin (nível 2), um
+   Goblin Arqueiro (nível 3) ou um Goblin Xamã (nível 5, só um de pé por
+   vez), sorteado, até 5 monstros de pé (ele e mais 4). Sem espaço, tenta de novo na ação seguinte.
 4. **Sozinho** (nenhum goblin de pé) e com a regra pronta (intervalo de **5
    ações**): **Varredura Brutal**, cerca de 50 de dano físico em todos os
    heróis.
 5. Senão: ataque, Golpe Esmagador e, abaixo de metade do HP, Postura de
    Guarda.
+
+Passivas do Grosk: **Frenesi** (+15% de dano físico a cada goblin que cai,
+até 10 acúmulos, para sempre) e **Desamparo** (Forlorn: ATB −50% enquanto
+nenhum aliado está de pé). No simulador (300 lutas), 15% e 10% dão o mesmo
+(96% de vitória da party): ele raramente passa de 2–3 acúmulos; o ATB lento
+sozinho e o reforço mais raro pesam mais (sem as duas passivas, 88%).
 
 ### IA dos heróis: Gambits
 
@@ -1764,9 +1790,9 @@ A história, a linha do tempo, as fichas e o enredo cena a cena estão em
 | --- | --- | --- |
 | **Brookhollow** (início) | O vilarejo: casa de Tauryen, praça, trigais, moinho, cemitério da colina; dois baús para quem explora antes de sair (no carvalho velho, o Pé de Lebre e 50 Kalds; na foz do rio, 3 Light Health Potions, 2 Light Mana Potions e 100 Kalds) | Nenhum: a primeira luta é na floresta |
 | **Floresta de Burrowood** | A estrada (mais segura), a toca escondida, a nascente, a margem do riacho, o toco velho, o carvalho caído, o mirante, a mata fechada e o **acampamento goblin** de **Grosk Dente-Quebrado** (o chefe hobgoblin; abre quando Lyra entra); a **Ravina**, entrada das Ravinas de Burrowood (precisa da Corda, vendida na Loja de Ferramentas de Valcrest); secreto: o **Covil Escuro** (Lanterna; música *Dark Den*), uma instância própria e opcional, bem mais forte que a floresta: Morcegos da Caverna (15), Hobgoblins comuns (18) e Trolls da Caverna (23), que também vivem no Rio Subterrâneo, salão e covil com lutas fixas, poço de descanso no meio e tesouro no fim | Goblin, Goblin Arqueiro, Goblin Xamã (níveis 2–5), Lobo da Floresta, Saqueador; chefe **Hobgoblin** (nível 10, com 2 goblins) |
-| **Valcrest** (cidade de fronteira) | A cidade (Guilda, quadro de missões, Arsenal, Boticário, Loja de Ferramentas, Pousada, Templo; Mercado e lojas de Magias e Técnicas fechados até serem reformulados, Taverna e Castelo fechados por ora; na chegada com Lyra, só o posto do exército até o relatório: ela avisa ao tentar outro caminho) e o **Esgoto de Valcrest**, 2 instâncias subterrâneas (guardas barram a entrada até a caçada aos ratos começar) | Nível 1 (Bronze, 6–9): ratos, gosma, barata; nível 2 (Prata iniciante, 14–18): rato mutante, sanguessuga, rastejador; chefe **Lich Ferido** (nível 53; HP e MP de um Elite do nível 53, 60000 e 2500, mas ferido: atributos −65% e começa com 4640 HP e 1375 MP; Raio Sombrio poder 26, Onda Sombria poder 13 em todos: a party vence ~90%, com ~35% do HP), com dois Zumbis. Esgoto 1: depósito, tanque de transbordo, sala das goteiras e o **cano antigo** secreto (Pé de Cabra). Esgoto 2: casa de bombas, galeria alagada, a **parede quebrada** (zona segura, sem monstros), descanso no meio do nível, a secreta **cisterna escura** (Lanterna) e a **grade enferrujada** (Pé de Cabra, só depois do Lich; antes, um lembrete do objetivo) que leva às **Galerias Gradeadas** (Morcegos do Esgoto, Gosmas Ácidas, Troll do Esgoto; altar de descanso no meio, tesouro no fim). Um **Rio Subterrâneo** secreto liga as Galerias ao Covil Escuro da floresta, nos dois sentidos; como o esgoto fecha depois do Lich, o rio é a entrada das Galerias, e só abre **depois do Lich e de uma quest futura** (investigar a passagem secreta do Covil, flag `den-passage-quest`), que ainda não existe. Encontros no esgoto: média de ~2 monstros, grupos de 4 raros; ratos deixam Poções |
+| **Valcrest** (cidade de fronteira) | A cidade (Guilda, quadro de missões, Arsenal, Boticário, Loja de Ferramentas, Pousada, Templo; Mercado e lojas de Magias e Técnicas fechados até serem reformulados, Taverna e Castelo fechados por ora; na chegada com Lyra, só o posto do exército até o relatório: ela avisa ao tentar outro caminho) e o **Esgoto de Valcrest**, 2 instâncias subterrâneas (guardas barram a entrada até a caçada aos ratos começar) | Nível 1 (Bronze, 6–9): ratos, gosma, barata; nível 2 (Prata iniciante, 14–18): rato mutante, sanguessuga, rastejador; chefe **Lich Ferido** (nível 53; HP e MP de um Elite do nível 53, 60000 e 2500, mas ferido: atributos −65% e começa com 4640 HP e 1375 MP; M.Atk 125; Raio Sombrio poder 26, Onda Sombria poder 13 em todos; quando os dois Esqueletos (os Zumbis erguidos) caem, usa **uma vez** o **Sopro Amaldiçoado**: Dano Verdadeiro de 80% do HP atual de cada herói, mais Slow, Silence e Exhaust por 30 s, cada um com a sua rolagem de resistência), com dois Zumbis. No simulador, a party do cenário vence ~8% (o M.Atk 125 sozinho deixa 42%); o bot da campanha, que treina antes, passa. Esgoto 1: depósito, tanque de transbordo, sala das goteiras e o **cano antigo** secreto (Pé de Cabra). Esgoto 2: casa de bombas, galeria alagada, a **parede quebrada** (zona segura, sem monstros), descanso no meio do nível, a secreta **cisterna escura** (Lanterna) e a **grade enferrujada** (Pé de Cabra, só depois do Lich; antes, um lembrete do objetivo) que leva às **Galerias Gradeadas** (Morcegos do Esgoto, Gosmas Ácidas, Troll do Esgoto; altar de descanso no meio, tesouro no fim). Um **Rio Subterrâneo** secreto liga as Galerias ao Covil Escuro da floresta, nos dois sentidos; como o esgoto fecha depois do Lich, o rio é a entrada das Galerias, e só abre **depois do Lich e de uma quest futura** (investigar a passagem secreta do Covil, flag `den-passage-quest`), que ainda não existe. Encontros no esgoto: média de ~2 monstros, grupos de 4 raros; ratos deixam Poções |
 | **Planícies de Valcrest** (oeste da cidade) | Entrada pelo **portão oeste** de Valcrest (os guardas barram até a missão das ervas: alguém importante está chegando). O **rio** ao sul, com 4 nodes seguindo para oeste (a margem das ervas entre eles); a **bifurcação** no centro, com saídas para oeste e noroeste (cidades futuras; fechadas: "Ainda tenho negócios em Valcrest"); ao norte/nordeste a entrada do **pântano** (fechada durante a missão: "O rio fica para o sul"; a instância vem depois) | 3 tipos de rio (crocodilo e outros; o crocodilo é o mais comum: ~metade dos grupos nas trilhas do rio, 70% na margem das ervas) e 4 de campo, níveis ~14–18; o **Elemental da Água** (nível 33) vem com a história: é um monstro à parte do Elemental comum (id `plains-water-elemental`, mesmo nome e retrato), com **metade do dano** (Magic 5 em vez de 42) e a oferta de fuga da Rain; é o chefe (categoria Boss). O Elemental comum (`water-elemental`, categoria Comum, nível 33), de spawn ainda não definido, bate inteiro e não oferece fuga |
-| **Ravinas de Burrowood** (entrada no node Ravina da floresta, com Corda) | 18 nodes subindo: a trilha se divide em 2 ramos, um deles em mais 2, e o mais longo fecha um círculo; o **ninho** no alto (sempre aberto; a Harpia só aparece nele durante a caça); descanso no meio, baús | 6 tipos, níveis 19–28, mais fortes conforme se sobe; chefe **Harpia de Prata** (nível 28, 7595 HP, sozinha, imune a Terra): Splendid Barrier (Barrier + Magic Barrier 60 s, renova 3 turnos depois de acabar), Harpie Shriek (Silêncio em todos, 30 s), Flight (Voo 45 s aos 70% e aos 30% do HP; não renova enquanto ainda voa), Cross-cutter (2 alvos, só voando, a cada ~3 turnos), Thunderous Feather (Raio num alvo + Paralisia 15 s), Vendaval Cortante (Vento em todos + Slow 15 s, uma vez, com HP ≤ 20%) |
+| **Ravinas de Burrowood** (entrada no node Ravina da floresta, com Corda) | 18 nodes subindo: a trilha se divide em 2 ramos, um deles em mais 2, e o mais longo fecha um círculo; o **ninho** no alto (sempre aberto; a Harpia só aparece nele durante a caça); descanso no meio, baús | 6 tipos, níveis 19–28, mais fortes conforme se sobe; chefe **Harpia de Prata** (nível 28, 7595 HP, sozinha, imune a Terra): Splendid Barrier (Barrier + Magic Barrier 60 s, renova 3 turnos depois de acabar), Harpie Shriek (Silêncio em todos, 30 s), Flight (Voo 20 s aos 70% e aos 30% do HP; não renova enquanto ainda voa), Cross-cutter (2 alvos, só voando, a cada ~3 turnos), Thunderous Feather (Raio num alvo + Paralisia 15 s), Vendaval Cortante (Vento em todos + Slow 15 s, uma vez, com HP ≤ 20%), Lâmina de Vento (Vento num alvo); passivas **Contra-ataque 48%** (o do Guerreiro no nível 5: revida golpes físicos com o ataque básico) e **Sangramento** em 60% das magias de Vento que acertam (15 s) |
 
 As **Catacumbas** (sob o castelo; Platina a Diamante) aparecem só como "???"
 no salão do esgoto; a instância vem depois.
@@ -1778,7 +1804,8 @@ dos irmãos Ashby, em `STORY.md`): conselho de Delia e a regra de subir de rank,
 a coleta de ervas (2–4 por coleta, cada uma com uma batalha sem emboscada;
 chuva a partir de 6), o Elemental da Água (ataca só com magia, mas golpes
 físicos o ferem normalmente, sem imunidade; Focus; fuga com timer de 15 s ao
-perder 30% do HP), o quarto na Guilda e o pesadelo, e a caça
+perder 30% do HP; se a party fica, seja pelo botão Continuar ou pelo fim do
+prazo, a próxima ação dele é a **Barreira Elemental**, uma vez por luta), o quarto na Guilda e o pesadelo, e a caça
 da Harpia de Prata.
 
 **Heróis e convidados:**
@@ -2215,7 +2242,7 @@ duplo prateado com 4 pedras; Miniboss: roxo com 8 pontas; Chefe: dourado com
 | **Elite** | Um por mapa com encontros (`elite`; no Esgoto, só no nível 2) | 5% de qualquer encontro sorteado do mapa: um monstro do grupo vira o Elite (o grupo não cresce; nunca 2) | Sempre |
 | **Miniboss** | 2–3 nodes do mapa, nunca descanso (`rares`) | 1% ao chegar a um deles, no lugar de um comum do grupo da trilha | 2–3 h reais depois de cair, para **todos** |
 | **Chefe** | Lutas de história; os de respawn num node fixo (nenhum ainda) | História: a luta; respawn: 100% | 6–8 h (os de respawn) |
-| **Invocado** | Quem entra na batalha por Invocar ou Reanimar | — | Não dá EXP nem loot |
+| **Invocado** | Quem entra na batalha por Invocar ou Reanimar | — | Não dá EXP nem loot; cai junto com quem o chamou |
 
 - **Lutas de história** nunca ganham Elite nem raro.
 - **Modo História:** o mapa pode segurar o Elite por uma condição (`when`);

@@ -141,7 +141,8 @@ pub enum BattleEvent {
         /// Points lost (of both).
         amount: u16,
     },
-    /// The escape offer closed unused.
+    /// The escape offer closed unused: the party stayed, or its time ran
+    /// out.
     EscapeClosed,
     /// Someone says a line in battle ([`crate::setup::FoeLine`]).
     LineSaid {
@@ -199,6 +200,14 @@ pub enum BattleEvent {
     Dodged {
         /// Who dodged it.
         target: CombatantId,
+    },
+    /// An Elemental Barrier took an elemental blow aimed at the target: it
+    /// dealt and brought nothing.
+    ElementBlocked {
+        /// Who the blow was aimed at.
+        target: CombatantId,
+        /// The blow's element.
+        element: Element,
     },
     /// A hostile status failed against the target's Luck (shown as "Resist").
     StatusResisted {

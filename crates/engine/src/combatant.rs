@@ -67,9 +67,9 @@ pub struct Combatant {
     pub(crate) size: crate::size::Size,
     /// What kind of foe it is ([`CombatantSetup::rank`]).
     pub(crate) rank: crate::setup::MonsterRank,
-    /// Called into the battle by another (a summon, a raised body): it
-    /// leaves no experience and no loot.
-    pub(crate) summoned: bool,
+    /// Who called it into the battle (a summon, a raised body): it leaves
+    /// no experience and no loot, and falls with its caller.
+    pub(crate) summoner: Option<CombatantId>,
     /// What kind of being it is ([`CombatantSetup::race`]).
     pub(crate) race: Option<crate::race::Race>,
     /// Fights from afar ([`CombatantSetup::ranged`]).
@@ -148,7 +148,7 @@ impl Combatant {
             skills: setup.skills,
             size: setup.size,
             rank: setup.rank,
-            summoned: false,
+            summoner: None,
             race: setup.race,
             ranged: setup.ranged,
             initial_max_mp: setup.stats.max_mp,
@@ -251,7 +251,7 @@ impl Combatant {
     /// loot.
     #[must_use]
     pub fn summoned(&self) -> bool {
-        self.summoned
+        self.summoner.is_some()
     }
 
     /// How big it is.
@@ -351,12 +351,18 @@ impl Combatant {
     }
 
     /// The charges left on a status that counts them (a Sacred Veil, an
-    /// Impetus); `None` for the others.
+    /// Impetus, an Elemental Barrier), or the stacks of one that piles up
+    /// (Break, Frenzy); `None` for the others.
     #[must_use]
     pub fn charges(&self, kind: StatusKind) -> Option<u16> {
-        matches!(kind, StatusKind::SacredVeil | StatusKind::Impetus)
-            .then(|| self.status(kind).map(|status| status.potency))
-            .flatten()
+        let status = self.status(kind)?;
+        match kind {
+            StatusKind::SacredVeil | StatusKind::Impetus | StatusKind::ElementalBarrier => {
+                Some(status.potency)
+            }
+            StatusKind::Break | StatusKind::Frenzy => Some(u16::from(status.stacks)),
+            _ => None,
+        }
     }
 
     /// Whether its gauge fills at Haste speed now: under a Haste, or while

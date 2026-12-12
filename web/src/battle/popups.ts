@@ -38,6 +38,7 @@ interface TextPopup {
   kind:
     | 'miss'
     | 'dodge'
+    | 'blocked'
     | 'weak'
     | 'resist'
     | 'immune'
@@ -50,7 +51,7 @@ interface TextPopup {
     | 'echo'
   /** The status named, for `status`, `status-resisted` and `status-immune`. */
   status?: StatusKind
-  /** Element of the hit, for `weak`, `resist` and `immune`: picks the color. */
+  /** Element of the hit, for `weak`, `resist`, `immune` and `blocked`: picks the color. */
   element?: Element
   /** The item taken or taken back, for `stolen` and `recovered`. */
   item?: ItemId
@@ -189,6 +190,9 @@ export function effectsOf(
         break
       case 'dodged':
         popups.push({ key, target: event.target, kind: 'dodge' })
+        break
+      case 'element_blocked':
+        popups.push({ key, target: event.target, kind: 'blocked', element: event.element })
         break
       case 'status_applied':
         popups.push({ key, target: event.target, kind: 'status', status: event.status })

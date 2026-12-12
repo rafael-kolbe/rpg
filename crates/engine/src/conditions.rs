@@ -21,15 +21,13 @@ pub(crate) const STURDY_TICKS: u32 = 300;
 const DRAIN_INTERVAL_TICKS: u16 = 50;
 /// Most Break stacks.
 pub(crate) const MAX_BREAK_STACKS: u8 = 5;
+/// Most Frenzy stacks.
+pub(crate) const MAX_FRENZY_STACKS: u8 = 10;
 /// Defense a Break stack takes, percent.
 pub(crate) const BREAK_PERCENT: u16 = 6;
 /// Share of a status's time a Diseased target immune to it still suffers,
 /// before a Plague Dart's +effect, percent.
 const DISEASE_SHARE: u16 = 25;
-/// Most damage of one Bleeding pulse.
-const MAX_BLEED: u32 = 50;
-/// Max HP one Bleeding pulse takes, percent (twice Poison's).
-const BLEED_PERCENT: u32 = 10;
 
 /// A status about to be placed, with what it carries.
 #[derive(Debug, Clone, Copy)]
@@ -193,7 +191,7 @@ impl Battle {
 
     /// Puts a status on `target`: what it does the moment it lands, and the
     /// event. A re-applied status refreshes instead of stacking, except
-    /// Break, which piles up. `past_immunity` places it although the target
+    /// Break and Frenzy, which pile up. `past_immunity` places it although the target
     /// is immune (Disease).
     pub(crate) fn place_status(
         &mut self,
@@ -210,13 +208,14 @@ impl Battle {
             .sturdy_until
             .get(&status)
             .is_some_and(|&until| tick < until);
-        let stacks = if status == StatusKind::Break {
-            combatant
-                .status(StatusKind::Break)
-                .map_or(1, |s| (s.stacks + 1).min(MAX_BREAK_STACKS))
-        } else {
-            1
+        let most = match status {
+            StatusKind::Break => MAX_BREAK_STACKS,
+            StatusKind::Frenzy => MAX_FRENZY_STACKS,
+            _ => 1,
         };
+        let stacks = combatant
+            .status(status)
+            .map_or(1, |s| (s.stacks + 1).min(most));
         if immune || firm {
             events.push(BattleEvent::StatusImmune { target, status });
             return;
@@ -245,6 +244,14 @@ impl Battle {
                     .potency
                     .saturating_add(placement.by.map_or(POISON_BASE, |by| {
                         poison_pulse(&self.combatants[usize::from(by.0)].stats)
+                    }))
+            }
+            // A bleeding's pulse: the same, by the body of whoever cut.
+            StatusKind::Bleeding => {
+                placement
+                    .potency
+                    .saturating_add(placement.by.map_or(POISON_BASE, |by| {
+                        bleed_pulse(&self.combatants[usize::from(by.0)].stats)
                     }))
             }
             StatusKind::Burn => self.burn_pulse(&placement),
@@ -453,7 +460,7 @@ impl Battle {
                     status.pulse_ticks += 1;
                     let every = if drains_mp {
                         DRAIN_INTERVAL_TICKS
-                    } else if status.kind == StatusKind::Poison {
+                    } else if matches!(status.kind, StatusKind::Poison | StatusKind::Bleeding) {
                         POISON_INTERVAL_TICKS
                     } else {
                         PULSE_INTERVAL_TICKS
@@ -500,8 +507,8 @@ impl Battle {
         }
     }
 
-    /// One pulse: Poison takes what it carries (no element, no defense),
-    /// Bleeding a share of max HP, Burn strikes with Fire what it carries,
+    /// One pulse: Poison and Bleeding take what they carry (no element, no
+    /// defense), Burn strikes with Fire what it carries,
     /// Regen gives HP, Serenity MP.
     fn pulse(
         &mut self,
@@ -517,8 +524,7 @@ impl Battle {
         let max = combatant.stats.max_hp;
         let fifth = (max * u32::from(PULSE_PERCENT) / 100).max(1);
         let pulse_damage = match kind {
-            StatusKind::Poison => u32::from(potency).max(1),
-            StatusKind::Bleeding => (max * BLEED_PERCENT / 100).clamp(1, MAX_BLEED),
+            StatusKind::Poison | StatusKind::Bleeding => u32::from(potency).max(1),
             StatusKind::Burn => {
                 self.burn(id, potency, events);
                 return;
@@ -561,6 +567,17 @@ pub(crate) fn poison_pulse(poisoner: &crate::stats::Stats) -> u16 {
     POISON_BASE
         .saturating_add(u16::from(poisoner.level / 2))
         .saturating_add(poisoner.attributes.magic.saturating_mul(3))
+}
+
+/// What a Bleeding takes each pulse when `cutter` gives it: Poison's
+/// pulse ([`poison_pulse`]) with the mean of Strength and Dexterity in
+/// place of Magic, so a blade cuts as deep as a spell poisons.
+pub(crate) fn bleed_pulse(cutter: &crate::stats::Stats) -> u16 {
+    let body =
+        (u32::from(cutter.attributes.strength) + u32::from(cutter.attributes.dexterity)) * 3 / 2;
+    POISON_BASE
+        .saturating_add(u16::from(cutter.level / 2))
+        .saturating_add(u16::try_from(body).unwrap_or(u16::MAX))
 }
 
 /// Whether a status hurts or heals on its own every few seconds.
@@ -649,15 +666,28 @@ mod tests {
     }
 
     #[test]
-    fn bleeding_takes_a_tenth_of_max_hp_but_at_most_50() {
+    fn bleeding_takes_poison_s_pulse_by_the_cutter_s_strength_and_dexterity() {
         let mut battle = battle();
+        battle.combatant_mut(HERO).stats.level = 10;
+        battle.combatant_mut(HERO).stats.attributes.strength = 20;
+        battle.combatant_mut(HERO).stats.attributes.dexterity = 10;
+        battle.combatant_mut(HERO).stats.attributes.magic = 0;
         let mut events = Vec::new();
-        battle.pulse(WOLF, StatusKind::Bleeding, 0, &mut events);
-        assert_eq!(battle.combatant(WOLF).unwrap().hp(), 270);
-
-        battle.combatant_mut(WOLF).stats.max_hp = 5000;
-        battle.pulse(WOLF, StatusKind::Bleeding, 0, &mut events);
-        assert_eq!(battle.combatant(WOLF).unwrap().hp(), 220);
+        battle.place_status(
+            WOLF,
+            Placement {
+                by: Some(HERO),
+                ..sure(StatusKind::Bleeding, 100)
+            },
+            false,
+            &mut events,
+        );
+        let hp = battle.combatant(WOLF).unwrap().hp();
+        for _ in 0..POISON_INTERVAL_TICKS {
+            battle.tick_statuses(&mut events);
+        }
+        // 5 + 10 / 2 + 3 × (20 + 10) / 2
+        assert_eq!(hp - battle.combatant(WOLF).unwrap().hp(), 55);
     }
 
     #[test]

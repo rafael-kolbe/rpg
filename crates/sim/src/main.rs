@@ -147,6 +147,9 @@ fn describe_rare(battle: &Battle, event: &BattleEvent) -> Option<String> {
             format!("the party may run for {seconds} s")
         }
         BattleEvent::EscapeClosed => "the chance to run is gone".to_owned(),
+        BattleEvent::ElementBlocked { target, element } => {
+            format!("  a barrier stops the {element:?} blow at {}", n(*target))
+        }
         BattleEvent::AgilityLost { target, amount } => {
             format!("{} loses {amount} Agility", n(*target))
         }

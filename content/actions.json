@@ -179,6 +179,13 @@
     "effect": {"type": "restore_hp", "amount": 250}
   },
   "devour": {"category": "magic", "target": "single_ally", "mpCost": 32, "effect": {"type": "devour"}},
+  "cursed-breath": {
+    "category": "magic",
+    "target": "all_enemies",
+    "mpCost": 120,
+    "effect": {"type": "true_damage", "percent": 80},
+    "also": {"type": "apply_random_statuses", "statuses": ["slow", "silence", "exhaust"], "count": 3, "durationTicks": 300, "accuracy": 100}
+  },
   "raise-dead": {
     "category": "magic",
     "target": "all_allies",
@@ -201,7 +208,7 @@
     "category": "technic",
     "target": "user",
     "mpCost": 10,
-    "effect": {"type": "summon", "forms": ["goblin", "goblin-archer"], "upTo": 5}
+    "effect": {"type": "summon", "forms": ["goblin", "goblin-archer", "goblin-shaman"], "upTo": 5, "single": ["goblin-shaman"]}
   },
   "brutal-sweep": {
     "category": "technic",
@@ -293,6 +300,12 @@
     "mpCost": 47,
     "effect": {"type": "magical_damage", "power": 12, "element": "wind"}
   },
+  "elemental-barrier": {
+    "category": "magic",
+    "target": "user",
+    "mpCost": 60,
+    "effect": {"type": "apply_status", "status": "elemental_barrier", "potency": 10}
+  },
   "splendid-barrier": {
     "category": "magic",
     "target": "user",
@@ -310,7 +323,7 @@
     "category": "technic",
     "target": "user",
     "mpCost": 6,
-    "effect": {"type": "apply_status", "status": "flight", "durationTicks": 450}
+    "effect": {"type": "apply_status", "status": "flight", "durationTicks": 200}
   },
   "cross-cutter": {
     "category": "technic",

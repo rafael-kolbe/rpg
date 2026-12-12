@@ -417,7 +417,7 @@ impl Battle {
                 };
                 let side = self.combatants[usize::from(target.0)].side;
                 let mut raised = crate::combatant::Combatant::new(target, side, form, false);
-                raised.summoned = true;
+                raised.summoner = Some(actor);
                 let hp = raised.hp;
                 self.combatants[usize::from(target.0)] = raised;
                 self.start_waits_of(target);
@@ -427,15 +427,21 @@ impl Battle {
                 forms,
                 up_to,
                 count,
+                single,
             } => {
                 for _ in 0..*count {
-                    let index = self.rng.below(forms.len() as u64);
-                    if let Some(form) = usize::try_from(index).ok().and_then(|i| forms.get(i)) {
-                        let form = form.clone();
+                    let open: Vec<&String> = forms
+                        .iter()
+                        .filter(|form| !single.contains(form) || !self.stands_called(actor, form))
+                        .collect();
+                    let index = self.rng.below(open.len() as u64);
+                    if let Some(form) = usize::try_from(index).ok().and_then(|i| open.get(i)) {
+                        let form = (*form).clone();
                         self.summon(actor, &form, *up_to, events);
                     }
                 }
             }
+            Effect::TrueDamage { percent } => self.true_damage(target, *percent, events),
         }
     }
 
@@ -470,7 +476,7 @@ impl Battle {
         let before = events.len();
         self.apply_effect(actor, target, &def.effect, delivery, events);
         let missed = events[before..].iter().any(|event| {
-            matches!(event, BattleEvent::Missed { target: t } | BattleEvent::Dodged { target: t } if *t == target)
+            matches!(event, BattleEvent::Missed { target: t } | BattleEvent::Dodged { target: t } | BattleEvent::ElementBlocked { target: t, .. } if *t == target)
         });
         if let Some(also) = def.also.as_deref()
             && !missed
@@ -573,6 +579,37 @@ impl Battle {
         u8::try_from(self.combatants.len()).ok().map(CombatantId)
     }
 
+    /// Whether one that `actor` called as the form `form` still stands.
+    fn stands_called(&self, actor: CombatantId, form: &str) -> bool {
+        self.forms.get(form).is_some_and(|setup| {
+            self.combatants
+                .iter()
+                .any(|c| c.summoner == Some(actor) && !c.is_out() && c.name == setup.name)
+        })
+    }
+
+    /// True Damage: `percent` of the target's current HP, past everything
+    /// a blow meets (element, defense, barriers, cuts, rolls).
+    fn true_damage(&mut self, target: CombatantId, percent: u8, events: &mut Vec<BattleEvent>) {
+        let combatant = self.combatant_mut(target);
+        let amount = u32::try_from(u64::from(combatant.hp) * u64::from(percent) / 100)
+            .unwrap_or(u32::MAX)
+            .min(combatant.hp);
+        combatant.hp -= amount;
+        events.push(BattleEvent::Damaged {
+            target,
+            amount,
+            critical: false,
+            distracted: false,
+            guarded: false,
+            affinity: None,
+            element: None,
+        });
+        if self.combatants[usize::from(target.0)].hp == 0 {
+            self.knock_out(target, events);
+        }
+    }
+
     /// Brings the encounter's form `form` into the battle on `actor`'s side,
     /// marked as summoned.
     fn summon(&mut self, actor: CombatantId, form: &str, up_to: u8, events: &mut Vec<BattleEvent>) {
@@ -583,7 +620,7 @@ impl Battle {
         };
         let side = self.combatants[usize::from(actor.0)].side;
         let mut called = crate::combatant::Combatant::new(place, side, setup.clone(), false);
-        called.summoned = true;
+        called.summoner = Some(actor);
         if usize::from(place.0) < self.combatants.len() {
             self.combatants[usize::from(place.0)] = called;
         } else {
@@ -802,6 +839,11 @@ impl Battle {
         events: &mut Vec<BattleEvent>,
     ) {
         let math = self.blow_math(actor, target, blow, delivery);
+        if let Some(element) = math.element
+            && self.blocks_element(target, element, events)
+        {
+            return;
+        }
         let mut modifiers = math.modifiers;
         if math.physical && !delivery.sure_hit && !self.lands(actor, target, modifiers.distracted) {
             events.push(BattleEvent::Missed { target });
@@ -855,6 +897,89 @@ impl Battle {
         }
         if let Some(element) = math.element {
             self.after_elemental_hit(actor, target, element, dealt, events);
+            if !math.physical && !delivery.secondary {
+                self.spell_status(actor, target, element, events);
+            }
+        }
+    }
+
+    /// An Elemental Barrier on `target`'s side (its own first) takes an
+    /// elemental blow aimed at it: one charge spent, and the blow deals
+    /// and brings nothing. Whether it did.
+    fn blocks_element(
+        &mut self,
+        target: CombatantId,
+        element: Element,
+        events: &mut Vec<BattleEvent>,
+    ) -> bool {
+        let side = self.combatants[usize::from(target.0)].side;
+        let Some(holder) = self
+            .combatants
+            .iter()
+            .filter(|c| c.side == side && !c.is_out())
+            .filter(|c| c.potency(StatusKind::ElementalBarrier) > 0)
+            .min_by_key(|c| (c.id != target, c.id))
+            .map(|c| c.id)
+        else {
+            return false;
+        };
+        let left = self
+            .combatant_mut(holder)
+            .statuses
+            .iter_mut()
+            .find(|s| s.kind == StatusKind::ElementalBarrier)
+            .map_or(0, |barrier| {
+                barrier.potency = barrier.potency.saturating_sub(1);
+                barrier.potency
+            });
+        events.push(BattleEvent::ElementBlocked { target, element });
+        if left == 0 {
+            self.end_status(
+                holder,
+                StatusKind::ElementalBarrier,
+                StatusEndReason::Spent,
+                events,
+            );
+        }
+        true
+    }
+
+    /// The statuses `actor`'s spells of `element` bring on a foe they hurt
+    /// ([`Passive::SpellStatus`]).
+    fn spell_status(
+        &mut self,
+        actor: CombatantId,
+        target: CombatantId,
+        element: Element,
+        events: &mut Vec<BattleEvent>,
+    ) {
+        let user = &self.combatants[usize::from(actor.0)];
+        if self.combatants[usize::from(target.0)].side == user.side {
+            return;
+        }
+        let brought: Vec<(StatusKind, u8, u16)> = user
+            .passives
+            .iter()
+            .filter_map(|p| match p {
+                Passive::SpellStatus {
+                    element: of,
+                    status,
+                    accuracy,
+                    duration_ticks,
+                } if *of == element => Some((*status, *accuracy, *duration_ticks)),
+                _ => None,
+            })
+            .collect();
+        for (status, accuracy, ticks) in brought {
+            if self.combatant(target).is_some_and(|c| !c.is_out()) {
+                self.inflict(
+                    actor,
+                    target,
+                    Placement::plain(status, Some(ticks)),
+                    accuracy,
+                    events,
+                );
+            }
         }
     }
 
@@ -1211,6 +1336,9 @@ impl Battle {
         if physical {
             bonus += i64::from(user.stats.equipment.damage_percent);
             bonus += i64::from(user.potency(StatusKind::BattleCry));
+            if let Some(frenzy) = user.status(StatusKind::Frenzy) {
+                bonus += i64::from(frenzy.potency) * i64::from(frenzy.stacks);
+            }
             if user.has_status(StatusKind::SacredWeapon) && element == Some(Element::Holy) {
                 bonus += i64::from(user.potency(StatusKind::SacredWeapon));
             }
@@ -2699,6 +2827,164 @@ mod tests {
             by,
             ..Placement::plain(kind, Some(600))
         }
+    }
+
+    fn charges(potency: u16, kind: StatusKind) -> Placement {
+        Placement {
+            potency,
+            ..Placement::plain(kind, None)
+        }
+    }
+
+    #[test]
+    fn an_elemental_barrier_stops_elemental_blows_at_its_side_and_lets_neutral_ones_pass() {
+        let mut battle = pack();
+        let other = CombatantId(3);
+        give(&mut battle, other, charges(2, StatusKind::ElementalBarrier));
+        let mut fire = battle.actions[&ActionId::new("fire")].clone();
+        fire.also = Some(Box::new(Effect::ApplyStatus {
+            status: StatusKind::Poison,
+            duration_ticks: Some(100),
+            accuracy: 100,
+            potency: 0,
+        }));
+        let mut events = Vec::new();
+
+        battle.land(CombatantId(0), PACK_WOLF, &fire, sure(), &mut events);
+
+        assert_eq!(hp_lost(&battle, PACK_WOLF), 0);
+        assert!(
+            !battle
+                .combatant(PACK_WOLF)
+                .unwrap()
+                .has_status(StatusKind::Poison)
+        );
+        assert!(events.contains(&BattleEvent::ElementBlocked {
+            target: PACK_WOLF,
+            element: Element::Fire,
+        }));
+        assert_eq!(
+            battle
+                .combatant(other)
+                .unwrap()
+                .charges(StatusKind::ElementalBarrier),
+            Some(1)
+        );
+
+        strike_once(&mut battle, CombatantId(0), PACK_WOLF);
+        assert!(hp_lost(&battle, PACK_WOLF) > 0, "a neutral blow passes");
+
+        battle.land(CombatantId(0), PACK_WOLF, &fire, sure(), &mut events);
+        assert!(
+            !battle
+                .combatant(other)
+                .unwrap()
+                .has_status(StatusKind::ElementalBarrier)
+        );
+    }
+
+    #[test]
+    fn a_frenzy_piles_up_a_stack_for_each_ally_fallen_up_to_ten() {
+        let mut chief = fighter("chief");
+        chief.passives = vec![Passive::Frenzy { percent: 15 }];
+        let setup = catalog_setup(vec![fighter("hero")], vec![chief, fighter("goblin")]);
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let (chief, goblin) = (CombatantId(1), CombatantId(2));
+        let mut events = Vec::new();
+
+        battle.knock_out(goblin, &mut events);
+        assert_eq!(
+            battle.combatant(chief).unwrap().charges(StatusKind::Frenzy),
+            Some(1)
+        );
+        assert_eq!(battle.damage_bonus(chief, CombatantId(0), true, None), 115);
+        assert_eq!(battle.damage_bonus(chief, CombatantId(0), false, None), 100);
+
+        for _ in 0..12 {
+            battle.knock_out(goblin, &mut events);
+        }
+        assert_eq!(
+            battle.combatant(chief).unwrap().charges(StatusKind::Frenzy),
+            Some(10)
+        );
+        assert_eq!(battle.damage_bonus(chief, CombatantId(0), true, None), 250);
+    }
+
+    #[test]
+    fn true_damage_takes_its_share_of_the_current_hp_past_everything() {
+        let mut battle = pack();
+        battle.combatant_mut(PACK_WOLF).hp = 200;
+        give(
+            &mut battle,
+            PACK_WOLF,
+            status(StatusKind::MagicBarrier, 0, None),
+        );
+        give(&mut battle, PACK_WOLF, status(StatusKind::Barrier, 0, None));
+        give(
+            &mut battle,
+            PACK_WOLF,
+            charges(3, StatusKind::ElementalBarrier),
+        );
+        battle.combatant_mut(PACK_WOLF).stats.attributes.vitality = 200;
+        let mut events = Vec::new();
+
+        battle.apply_effect(
+            CombatantId(0),
+            PACK_WOLF,
+            &Effect::TrueDamage { percent: 80 },
+            Delivery::default(),
+            &mut events,
+        );
+
+        assert_eq!(battle.combatant(PACK_WOLF).unwrap().hp(), 40);
+        assert_eq!(
+            battle
+                .combatant(PACK_WOLF)
+                .unwrap()
+                .charges(StatusKind::ElementalBarrier),
+            Some(3)
+        );
+    }
+
+    #[test]
+    fn a_spell_of_its_element_brings_the_passive_s_status() {
+        let mut battle = pack();
+        battle.combatant_mut(CombatantId(0)).passives = vec![Passive::SpellStatus {
+            element: Element::Wind,
+            status: StatusKind::Bleeding,
+            accuracy: 100,
+            duration_ticks: 100,
+        }];
+        let mut events = Vec::new();
+        let wind = |element| Effect::MagicalDamage { power: 8, element };
+
+        battle.apply_effect(
+            CombatantId(0),
+            PACK_WOLF,
+            &wind(Some(Element::Fire)),
+            sure(),
+            &mut events,
+        );
+        assert!(
+            !battle
+                .combatant(PACK_WOLF)
+                .unwrap()
+                .has_status(StatusKind::Bleeding)
+        );
+
+        battle.apply_effect(
+            CombatantId(0),
+            PACK_WOLF,
+            &wind(Some(Element::Wind)),
+            sure(),
+            &mut events,
+        );
+        assert!(
+            battle
+                .combatant(PACK_WOLF)
+                .unwrap()
+                .has_status(StatusKind::Bleeding)
+        );
     }
 
     #[test]

@@ -119,6 +119,8 @@ monster-skeleton = Skeleton
 
 action-devour = Devour
     .description = Consumes an ally and recovers the HP it had.
+action-cursed-breath = Cursed Breath
+    .description = True Damage of { $percent }% of each foe's current HP, and Slow, Silence and Exhaust for { $seconds } s, each resisted on its own.
 action-raise-dead = Raise Dead
     .description = Raises a fallen ally as another creature.
 action-shadow-wave = Shadow Wave
@@ -278,6 +280,8 @@ action-buffet = Buffet
     .description = A blow of wind at one enemy.
 action-wind-blade = Wind Blade
     .description = A cutting blade of air at one enemy.
+action-elemental-barrier = Elemental Barrier
+    .description = Stops the next 10 elemental blows at its side: they deal and bring nothing. Neutral blows pass.
 action-splendid-barrier = Splendid Barrier
     .description = Wraps itself in Barrier and Magic Barrier for { $seconds } s.
 action-harpie-shriek = Harpie Shriek

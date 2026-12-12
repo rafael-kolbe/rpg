@@ -913,8 +913,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 3
+                    "min": 4,
+                    "max": 4
                   },
                   "act": {
                     "type": "action",
@@ -996,8 +996,8 @@
                 {
                   "when": {
                     "type": "every_few_actions",
-                    "min": 3,
-                    "max": 3
+                    "min": 4,
+                    "max": 4
                   },
                   "act": {
                     "type": "action",
@@ -1063,7 +1063,17 @@
           ]
         }
       },
-      "rank": "boss"
+      "rank": "boss",
+      "passives": [
+        {
+          "type": "frenzy",
+          "percent": 15
+        },
+        {
+          "type": "forlorn",
+          "percent": 50
+        }
+      ]
     },
     "xp": 600,
     "kalds": [
@@ -2246,7 +2256,7 @@
           "luck": 24
         },
         "equipment": {
-          "weaponMagicAttack": 85,
+          "weaponMagicAttack": 125,
           "weaponAttack": 1,
           "armorMagicDefense": 17,
           "precision": 22,
@@ -2258,7 +2268,8 @@
         "dark-bolt",
         "shadow-wave",
         "devour",
-        "raise-dead"
+        "raise-dead",
+        "cursed-breath"
       ],
       "element": {
         "kind": "dark",
@@ -2314,6 +2325,25 @@
                   "target": {
                     "type": "ally_named",
                     "name": "monster-zombie"
+                  }
+                },
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "allies_named_all_down",
+                        "name": "monster-skeleton"
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "cursed-breath"
                   }
                 },
                 {
@@ -6157,7 +6187,8 @@
         "flight",
         "cross-cutter",
         "thunderous-feather",
-        "cutting-gale"
+        "cutting-gale",
+        "wind-blade"
       ],
       "element": {
         "kind": "wind",
@@ -6199,6 +6230,16 @@
                   "act": {
                     "type": "action",
                     "id": "thunderous-feather"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "wind-blade"
                   },
                   "target": {
                     "type": "random_opponent"
@@ -6287,6 +6328,16 @@
                   }
                 },
                 {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "wind-blade"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "weight": 2,
                   "act": {
                     "type": "attack"
@@ -6363,6 +6414,16 @@
                   "act": {
                     "type": "action",
                     "id": "thunderous-feather"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "wind-blade"
                   },
                   "target": {
                     "type": "random_opponent"
@@ -6461,6 +6522,16 @@
                   }
                 },
                 {
+                  "weight": 1,
+                  "act": {
+                    "type": "action",
+                    "id": "wind-blade"
+                  },
+                  "target": {
+                    "type": "random_opponent"
+                  }
+                },
+                {
                   "weight": 2,
                   "act": {
                     "type": "attack"
@@ -6478,7 +6549,20 @@
         "poison",
         "sleep"
       ],
-      "rank": "boss"
+      "rank": "boss",
+      "passives": [
+        {
+          "type": "counterattack",
+          "percent": 48
+        },
+        {
+          "type": "spell_status",
+          "element": "wind",
+          "status": "bleeding",
+          "accuracy": 60,
+          "durationTicks": 150
+        }
+      ]
     },
     "xp": 18000,
     "kalds": [
@@ -6758,7 +6842,8 @@
         "tide-bolt",
         "twin-torrent",
         "maelstrom",
-        "focus"
+        "focus",
+        "elemental-barrier"
       ],
       "element": {
         "kind": "water",
@@ -6779,6 +6864,27 @@
             {
               "fromHpPercent": 100,
               "rules": [
+                {
+                  "when": {
+                    "type": "all_of",
+                    "conditions": [
+                      {
+                        "type": "escape_turned_down"
+                      },
+                      {
+                        "type": "used_fewer_than",
+                        "times": 1
+                      }
+                    ]
+                  },
+                  "act": {
+                    "type": "action",
+                    "id": "elemental-barrier"
+                  },
+                  "target": {
+                    "type": "user"
+                  }
+                },
                 {
                   "when": {
                     "type": "lacks_status_for",

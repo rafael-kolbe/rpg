@@ -19,6 +19,7 @@ harmful: boolean,
  */
 timer: StatusTimer | null, 
 /**
- * Charges left, on the statuses that count them (Sacred Veil, Impetus).
+ * Charges left, on the statuses that count them (Sacred Veil, Impetus,
+ * Elemental Barrier), or stacks (Break, Frenzy).
  */
 charges?: number, };

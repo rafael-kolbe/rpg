@@ -40,7 +40,7 @@ max: number, } | { "type": "opening",
 /**
  * Chance, in percent.
  */
-percent: number, } | { "type": "alone" } | { "type": "holds_loot" } | { "type": "used_fewer_than", 
+percent: number, } | { "type": "alone" } | { "type": "escape_turned_down" } | { "type": "holds_loot" } | { "type": "used_fewer_than", 
 /**
  * Uses allowed.
  */

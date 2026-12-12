@@ -48,6 +48,7 @@ export function soundsOf(events: BattleEvent[], catalog: Catalog): SoundName[] {
         sounds.add('resist')
         break
       case 'status_immune':
+      case 'element_blocked':
         sounds.add('immune')
         break
       case 'healed':

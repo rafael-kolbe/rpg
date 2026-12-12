@@ -264,6 +264,7 @@ impl Connection {
             }
             ClientMessage::Withdraw { actor } => self.player_input(|battle| battle.withdraw(actor)),
             ClientMessage::Escape => self.player_input(Battle::escape),
+            ClientMessage::Stay => self.player_input(Battle::stay),
             ClientMessage::ContinueAfterLine => self.player_input(Battle::continue_after_line),
             ClientMessage::Preview {
                 actor,

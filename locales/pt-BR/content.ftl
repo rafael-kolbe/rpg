@@ -119,6 +119,8 @@ monster-skeleton = Esqueleto
 
 action-devour = Devorar
     .description = Consome um aliado e recupera o HP que ele tinha.
+action-cursed-breath = Sopro Amaldiçoado
+    .description = Dano Verdadeiro de { $percent }% do HP atual de cada inimigo, e Slow, Silence e Exhaust por { $seconds } s, cada um resistido à parte.
 action-raise-dead = Erguer os Mortos
     .description = Ergue um aliado caído como outra criatura.
 action-shadow-wave = Onda Sombria
@@ -210,6 +212,8 @@ action-buffet = Rajada
     .description = Um golpe de vento contra um inimigo.
 action-wind-blade = Lâmina de Vento
     .description = Uma lâmina de ar cortante contra um inimigo.
+action-elemental-barrier = Barreira Elemental
+    .description = Detém os próximos 10 golpes elementais contra o seu lado: não causam dano nem status. Golpes neutros passam.
 action-splendid-barrier = Barreira Esplêndida
     .description = Cobre o próprio corpo com Barrier e Magic Barrier por { $seconds } s.
 action-harpie-shriek = Grito da Harpia

@@ -175,4 +175,28 @@ hp: number,
 /**
  * MP, percent of its max MP.
  */
-mp: number, };
+mp: number, } | { "type": "frenzy", 
+/**
+ * Percent a stack.
+ */
+percent: number, } | { "type": "forlorn", 
+/**
+ * Percent slower.
+ */
+percent: number, } | { "type": "spell_status", 
+/**
+ * The element of the spells.
+ */
+element: Element, 
+/**
+ * The status.
+ */
+status: StatusKind, 
+/**
+ * Chance, before Luck.
+ */
+accuracy: number, 
+/**
+ * How long it lasts.
+ */
+durationTicks: number, };

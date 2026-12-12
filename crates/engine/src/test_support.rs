@@ -148,6 +148,7 @@ fn guardian_actions() -> [(ActionId, ActionDef); 6] {
                     forms: vec!["skeleton".to_owned()],
                     up_to: 3,
                     count: 1,
+                    single: Vec::new(),
                 },
             ),
         ),

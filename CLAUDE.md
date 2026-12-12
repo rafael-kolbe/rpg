@@ -17,12 +17,12 @@ change.
 
 | Concept | Location |
 | --- | --- |
-| Battle loop: ticks, commands given while charging, withdrawing, actions resolving as gauges fill, lines said in battle (time stops until read), end of battle | `crates/engine/src/battle.rs` |
-| Applying action effects (a blow's numbers before its rolls, then the rolls; healing, statuses), what carries them (reach, secondary attribute), a spell's echo | `crates/engine/src/effects.rs` |
+| Battle loop: ticks, commands given while charging, withdrawing, actions resolving as gauges fill, an escape offered and turned down (`stay`), lines said in battle (time stops until read), knockouts (summons fall with their caller, a Frenzy's stacks), end of battle | `crates/engine/src/battle.rs` |
+| Applying action effects (a blow's numbers before its rolls, then the rolls; True Damage; an Elemental Barrier stopping a blow; healing, statuses, a spell's status passive; summons, one of a single form at a time), what carries them (reach, secondary attribute), a spell's echo | `crates/engine/src/effects.rs` |
 | Damage and healing formulas (pure math: the Defense curve, the hit chance, the perfect dodge; the monsters' reduced Attack) | `crates/engine/src/damage.rs` |
 | The elemental table: elements, tiers, relations and minor weaknesses, the defender's level, what a blow does (pure math) | `crates/engine/src/element.rs` |
 | ATB gauge speed | `crates/engine/src/atb.rs` |
-| Status kinds and timers, passives (Guard, Counterattack, the Mastery Tree's and the gear's: damage against a race, a size or a boss, wards, a spell set off on a hit, drain, thorns, thrift, channel, triumph, frailty, misfortune, full revival) | `crates/engine/src/status.rs` |
+| Status kinds and timers, passives (Guard, Counterattack, the Mastery Tree's and the gear's: damage against a race, a size or a boss, wards, a spell set off on a hit, drain, thorns, thrift, channel, triumph, frailty, misfortune, full revival; a monster's frenzy, forlorn and spell status) | `crates/engine/src/status.rs` |
 | Placing and ending statuses (potency, Break stacks, a sturdy boss's firmness, Disease, a Sacred Veil's and an Impetus's charges), pulses (Poison, Bleeding, Burn, Regen, Serenity) and MP drains | `crates/engine/src/conditions.rs` |
 | Body size and weapon kinds (the size × weapon table) | `crates/engine/src/size.rs` |
 | Races (every monster has one; heroes are Humanoid) | `crates/engine/src/race.rs` |

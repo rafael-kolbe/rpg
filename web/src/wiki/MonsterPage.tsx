@@ -20,6 +20,7 @@ import { SortableTable } from './SortableTable.tsx'
 import { TakenCell } from './TakenCell.tsx'
 import { type WikiSection, wikiHref } from './wiki-route.ts'
 import { statValue } from '../game/menu/stat-text.ts'
+import { passiveText } from '../game/menu/passive-text.ts'
 
 interface Props {
   monster: WikiMonster
@@ -95,6 +96,14 @@ export function MonsterPage({ monster, wiki, whole }: Props) {
       ([stat, value]): [string, ReactNode] => [t(`ui-wiki-stat-${stat}`), statValue(stat, value)],
     ),
     [t('ui-wiki-section-immunities'), immunities.length > 0 ? immunities.join(', ') : '—'],
+    ...(monster.passives.length === 0
+      ? []
+      : [
+          [
+            t('ui-wiki-section-passives'),
+            monster.passives.map((passive) => passiveText(passive, t)).join(', '),
+          ] as [string, ReactNode],
+        ]),
   ]
   const skills = [monster.attack, ...monster.actions]
     .map((id) => wiki.actions.find((a) => a.id === id))

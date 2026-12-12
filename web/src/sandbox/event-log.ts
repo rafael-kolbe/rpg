@@ -56,6 +56,8 @@ export function describeEvent(
       return t('ui-log-miss', { target: name(event.target) })
     case 'dodged':
       return t('ui-log-dodge', { target: name(event.target) })
+    case 'element_blocked':
+      return t('ui-log-blocked', { target: name(event.target) })
     case 'echoed':
       return t('ui-log-echoed', {
         actor: name(event.actor),

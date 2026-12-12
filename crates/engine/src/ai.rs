@@ -141,6 +141,8 @@ pub enum Condition {
     },
     /// No other ally stands: the combatant fights alone.
     Alone,
+    /// An escape from this battle was offered and the party stayed.
+    EscapeTurnedDown,
     /// It holds something it stole (time to run away with it).
     HoldsLoot,
     /// It used the rule's action fewer than `times` times in this battle
@@ -630,6 +632,7 @@ impl Battle {
                 me.used.is_empty() && me.opens_with.contains(&action)
             }
             Condition::Alone => !allies().any(|c| c.id != actor && !c.is_out()),
+            Condition::EscapeTurnedDown => self.escape_turned_down,
             Condition::HoldsLoot => !me.stolen.is_empty(),
             Condition::UsedFewerThan { times } => {
                 let (action, _) = self.action_of(actor, &act.command());

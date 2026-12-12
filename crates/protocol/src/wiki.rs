@@ -331,6 +331,8 @@ pub struct WikiMonster {
     pub immune_to: Vec<ActionCategory>,
     /// Statuses that never take hold.
     pub status_immunities: Vec<StatusKind>,
+    /// What it always has in battle (a counterattack, a frenzy).
+    pub passives: Vec<engine::Passive>,
     /// Items it carries for its own use.
     pub items: BTreeMap<ItemId, u16>,
     /// Its script, phase by phase; none for a monster without one.
@@ -793,6 +795,7 @@ fn monster_entry(
         damage_taken: damage_taken(setup.element),
         immune_to: setup.immune_to.clone(),
         status_immunities: setup.all_status_immunities(),
+        passives: setup.passives.clone(),
         items: setup.items.clone(),
         script: match &setup.ai {
             Some(Ai::Script(profile)) => Some(profile.clone()),

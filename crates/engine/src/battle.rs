@@ -162,6 +162,9 @@ pub struct Battle {
     pub(crate) forms: BTreeMap<String, CombatantSetup>,
     /// An escape on offer right now.
     pub(crate) escape: Option<EscapeWindow>,
+    /// An escape was offered and the party stayed (it chose to, or the
+    /// offer's time ran out).
+    pub(crate) escape_turned_down: bool,
     /// A line said in battle, waiting for the player to read it: time stands
     /// still until [`Battle::continue_after_line`].
     pub(crate) line: Option<SpokenLine>,
@@ -209,6 +212,7 @@ impl Battle {
             inputs: Vec::new(),
             forms: BTreeMap::new(),
             escape: None,
+            escape_turned_down: false,
             line: None,
             blow_index: 0,
             spared: Vec::new(),
@@ -264,6 +268,7 @@ impl Battle {
             inputs: Vec::new(),
             forms: encounter.forms,
             escape: None,
+            escape_turned_down: false,
             line: None,
             blow_index: 0,
             spared: Vec::new(),
@@ -550,9 +555,37 @@ impl Battle {
         };
         window.ticks_left = window.ticks_left.saturating_sub(1);
         if window.ticks_left == 0 {
-            self.escape = None;
-            events.push(BattleEvent::EscapeClosed);
+            self.close_escape(events);
         }
+    }
+
+    fn close_escape(&mut self, events: &mut Vec<BattleEvent>) {
+        self.escape = None;
+        self.escape_turned_down = true;
+        events.push(BattleEvent::EscapeClosed);
+    }
+
+    /// Turns an escape on offer down: the party stays and fights on, and
+    /// the offer closes at once.
+    ///
+    /// # Errors
+    ///
+    /// [`CommandError::BattleOver`] after the end, [`CommandError::NoEscape`]
+    /// when no escape is on offer.
+    pub fn stay(&mut self) -> Result<Vec<BattleEvent>, CommandError> {
+        if self.outcome.is_some() {
+            return Err(CommandError::BattleOver);
+        }
+        if self.escape.is_none() {
+            return Err(CommandError::NoEscape);
+        }
+        let mut events = Vec::new();
+        self.close_escape(&mut events);
+        self.inputs.push(RecordedInput {
+            tick: self.tick,
+            input: PlayerInput::Stay,
+        });
+        Ok(events)
     }
 
     /// The escape on offer, if any.
@@ -1027,8 +1060,24 @@ impl Battle {
                 _ => combatant.has_status(status),
             });
             let reload = u32::from(combatant.potency(StatusKind::QuickReload));
-            let gain =
+            let forlorn = u32::from(combatant.passive_sum(|p| match p {
+                Passive::Forlorn { percent } => Some(*percent),
+                _ => None,
+            }))
+            .min(100);
+            let side = combatant.side;
+            let id = combatant.id;
+            let alone = forlorn > 0
+                && !self
+                    .combatants
+                    .iter()
+                    .any(|c| c.side == side && c.id != id && !c.is_out());
+            let combatant = &mut self.combatants[index];
+            let mut gain =
                 gain_per_tick(combatant.stats.attributes.agility, speed) * (100 + reload) / 100;
+            if alone {
+                gain = gain * (100 - forlorn) / 100;
+            }
             combatant.atb = (combatant.atb + gain).min(ATB_FULL);
             if combatant.atb < ATB_FULL {
                 continue;
@@ -1364,6 +1413,42 @@ impl Battle {
         self.cancel_queued(id, CancelReason::ActorKnockedOut, events);
         self.drop_command(id, CancelReason::ActorKnockedOut, events);
         self.react_to_fall(id);
+        self.frenzy_on_fall(id, events);
+        // What it called stands only while it does.
+        let called: Vec<CombatantId> = self
+            .combatants
+            .iter()
+            .filter(|c| c.summoner == Some(id) && !c.is_out())
+            .map(|c| c.id)
+            .collect();
+        for summon in called {
+            self.knock_out(summon, events);
+        }
+    }
+
+    /// An ally fell: each standing one of its side with a Frenzy
+    /// ([`Passive::Frenzy`]) takes a stack (10 at most).
+    fn frenzy_on_fall(&mut self, fallen: CombatantId, events: &mut Vec<BattleEvent>) {
+        let side = self.combatants[usize::from(fallen.0)].side;
+        let frenzied: Vec<(CombatantId, u16)> = self
+            .combatants
+            .iter()
+            .filter(|c| c.side == side && c.id != fallen && !c.is_out())
+            .filter_map(|c| {
+                let percent = c.passive_sum(|p| match p {
+                    Passive::Frenzy { percent } => Some(*percent),
+                    _ => None,
+                });
+                (percent > 0).then_some((c.id, percent))
+            })
+            .collect();
+        for (id, percent) in frenzied {
+            let placement = crate::conditions::Placement {
+                potency: percent,
+                ..crate::conditions::Placement::plain(StatusKind::Frenzy, None)
+            };
+            self.place_status(id, placement, false, events);
+        }
     }
 
     /// The chance `protector`'s Cover takes a hit: its own (a Paladin's
@@ -2345,6 +2430,7 @@ mod tests {
                 forms: vec!["skeleton".to_owned()],
                 up_to: 3,
                 count: 3,
+                single: Vec::new(),
             };
         }
         let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
@@ -2376,6 +2462,7 @@ mod tests {
                 forms: vec!["skeleton".to_owned(), "zombie".to_owned()],
                 up_to: 2,
                 count: 1,
+                single: Vec::new(),
             };
         }
         let mut names = std::collections::BTreeSet::new();
@@ -2573,6 +2660,110 @@ mod tests {
 
         run_until(&mut battle, |e| *e == BattleEvent::EscapeClosed);
         assert_eq!(battle.escape(), Err(CommandError::NoEscape));
+    }
+
+    #[test]
+    fn staying_closes_the_offer_and_the_foe_knows_the_party_stayed() {
+        let mut elemental = fighter("elemental");
+        elemental.escape_offer = Some(crate::setup::EscapeOffer {
+            at_hp_percent: 70,
+            seconds: 15,
+            message: "battle-run".to_owned(),
+        });
+        let setup = catalog_setup(vec![fighter("hero")], vec![elemental]);
+        let mut battle = Battle::new(setup, 3, PartyControl::Player).unwrap();
+        assert_eq!(battle.stay(), Err(CommandError::NoEscape));
+        battle.combatant_mut(CombatantId(1)).hp = 200;
+        battle.offer_escape(CombatantId(1), &mut Vec::new());
+        assert!(!battle.escape_turned_down);
+
+        let events = battle.stay().unwrap();
+
+        assert_eq!(events, vec![BattleEvent::EscapeClosed]);
+        assert!(battle.escape_window().is_none());
+        assert!(battle.escape_turned_down);
+        assert!(matches!(
+            battle.record().inputs.last().map(|i| &i.input),
+            Some(PlayerInput::Stay)
+        ));
+    }
+
+    #[test]
+    fn what_a_foe_called_falls_with_it() {
+        let chief = with_rule("chief", Condition::Always, "call", TargetPick::User);
+        let setup = catalog_setup(vec![fighter("hero")], vec![chief, fighter("wolf")]);
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let chief = CombatantId(1);
+        run_until(&mut battle, |e| matches!(e, BattleEvent::Summoned { .. }));
+        let called: Vec<CombatantId> = battle
+            .combatants()
+            .iter()
+            .filter(|c| c.summoned())
+            .map(|c| c.id)
+            .collect();
+        assert_ne!(called, Vec::<CombatantId>::new());
+
+        let mut events = Vec::new();
+        battle.knock_out(chief, &mut events);
+
+        for id in called {
+            assert!(
+                battle.combatant(id).unwrap().is_out(),
+                "{id:?} still stands"
+            );
+        }
+        assert!(
+            !battle.combatant(CombatantId(2)).unwrap().is_out(),
+            "not called, it stays"
+        );
+    }
+
+    #[test]
+    fn a_single_form_stands_once_at_a_time() {
+        let chief = with_rule("chief", Condition::Always, "call", TargetPick::User);
+        let mut setup = catalog_setup(vec![fighter("hero")], vec![chief]);
+        setup
+            .encounter
+            .forms
+            .insert("zombie".to_owned(), fighter("zombie"));
+        if let Some(call) = setup.actions.get_mut(&ActionId::new("call")) {
+            call.effect = Effect::Summon {
+                forms: vec!["skeleton".to_owned(), "zombie".to_owned()],
+                up_to: 8,
+                count: 4,
+                single: vec!["zombie".to_owned()],
+            };
+        }
+        for seed in 0..20 {
+            let mut battle = Battle::new(setup.clone(), seed, PartyControl::Player).unwrap();
+            run_until(&mut battle, |e| matches!(e, BattleEvent::Summoned { .. }));
+            let zombies = battle
+                .combatants()
+                .iter()
+                .filter(|c| c.name() == "zombie" && !c.is_out())
+                .count();
+            assert!(zombies <= 1, "seed {seed}: {zombies} zombies");
+        }
+    }
+
+    #[test]
+    fn a_forlorn_foe_fills_its_gauge_slower_once_alone() {
+        let mut chief = fighter("chief");
+        chief.passives = vec![Passive::Forlorn { percent: 50 }];
+        let setup = catalog_setup(vec![fighter("hero")], vec![chief, fighter("goblin")]);
+        let mut battle = Battle::new(setup, 2, PartyControl::Player).unwrap();
+        let chief = CombatantId(1);
+        let gain = |battle: &mut Battle| {
+            battle.combatant_mut(chief).atb = 0;
+            battle.fill_gauges(&mut Vec::new());
+            battle.combatant(chief).unwrap().atb
+        };
+
+        let together = gain(&mut battle);
+        battle.knock_out(CombatantId(2), &mut Vec::new());
+        let alone = gain(&mut battle);
+
+        assert_eq!(alone, together / 2);
     }
 
     #[test]

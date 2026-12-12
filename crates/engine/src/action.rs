@@ -351,6 +351,10 @@ pub enum Effect {
         /// How many at once.
         #[serde(default = "one")]
         count: u8,
+        /// Forms of which one alone may stand at a time among the ones it
+        /// called: while one stands, the draw skips it.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        single: Vec<String>,
     },
     /// Takes one random item from the party's bag, at the skill's own
     /// chance. The thief keeps it until it flees ([`Effect::Flee`]) or falls
@@ -362,6 +366,13 @@ pub enum Effect {
     /// The user leaves the battle, with whatever it stole (a bandit's Run
     /// Away).
     Flee,
+    /// True Damage: `percent` of the target's current HP. Outside the
+    /// elemental table and every rule of a blow: no element, defense,
+    /// barrier, cut, immunity or roll changes it, and it never misses.
+    TrueDamage {
+        /// Share of the current HP, `1..=100`.
+        percent: u8,
+    },
 }
 
 fn full_accuracy() -> u8 {
@@ -440,7 +451,8 @@ impl Effect {
             | Self::Reanimate { .. }
             | Self::Summon { .. }
             | Self::Steal { .. }
-            | Self::Flee => None,
+            | Self::Flee
+            | Self::TrueDamage { .. } => None,
         }
     }
 }

@@ -219,6 +219,20 @@ const GLYPHS: Record<StatusKind, ReactNode> = {
     </>
   ),
   impetus: <path className="status-icon__line" d="M7 12.5l5-5 5 5M7 17.5l5-5 5 5" />,
+  frenzy: (
+    <>
+      <path d="M12 5l2 4.5 4-1.5-2 4 3 2.5-4.5.5-.5 4.5-2-3.5-2 3.5-.5-4.5L5 14.5l3-2.5-2-4 4 1.5z" />
+    </>
+  ),
+  elemental_barrier: (
+    <>
+      <path
+        className="status-icon__line"
+        d="M12 5.5l6 2v4.5c0 3.5-2.5 5.5-6 6.5-3.5-1-6-3-6-6.5V7.5z"
+      />
+      <circle cx="12" cy="11.5" r="2.2" />
+    </>
+  ),
   steadfast: (
     <>
       <path d="M12 5.5l5.5 2v4.5c0 3-2.5 5.5-5.5 6.5-3-1-5.5-3.5-5.5-6.5V7.5z" />

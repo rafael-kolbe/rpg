@@ -87,9 +87,6 @@ export function BattleScreen({
     (PendingCommand & { actor: CombatantId; cursor: CombatantId | null }) | null
   >(null)
   const [withdrawPick, setWithdrawPick] = useState<CombatantId | null>(null)
-  // The offer the player chose to stay through (by what it says: a foe
-  // offers once).
-  const [stayed, setStayed] = useState<string | null>(null)
   // The hero just commanded, and the state it was sent from: until the
   // server's answer replaces that state, the menu must not serve it again.
   const [sent, setSent] = useState<{ actor: CombatantId; from: BattleState } | null>(null)
@@ -401,11 +398,11 @@ export function BattleScreen({
             onContinue={continueAfterLine}
           />
         )}
-        {!over && state.escape !== null && stayed !== state.escape.message && (
+        {!over && state.escape !== null && (
           <EscapeOffer
             escape={state.escape}
             onEscape={() => send({ type: 'escape' })}
-            onStay={() => setStayed(state.escape?.message ?? null)}
+            onStay={() => send({ type: 'stay' })}
           />
         )}
         {over && (

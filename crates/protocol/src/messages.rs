@@ -77,6 +77,8 @@ pub enum ClientMessage {
     },
     /// Runs from the battle while a foe offers an escape.
     Escape,
+    /// Turns an escape on offer down and fights on.
+    Stay,
     /// Goes on after reading a line said in battle.
     ContinueAfterLine,
     /// What a command would do, for the numbers shown over the targets

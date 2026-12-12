@@ -235,7 +235,15 @@ target: CombatantId, } | { "type": "dodged",
 /**
  * Who dodged it.
  */
-target: CombatantId, } | { "type": "status_resisted", 
+target: CombatantId, } | { "type": "element_blocked", 
+/**
+ * Who the blow was aimed at.
+ */
+target: CombatantId, 
+/**
+ * The blow's element.
+ */
+element: Element, } | { "type": "status_resisted", 
 /**
  * Who was aimed at.
  */

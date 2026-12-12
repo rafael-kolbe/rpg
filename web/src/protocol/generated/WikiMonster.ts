@@ -9,6 +9,7 @@ import type { ItemId } from "./ItemId";
 import type { KaldsRange } from "./KaldsRange";
 import type { MonsterId } from "./MonsterId";
 import type { MonsterRank } from "./MonsterRank";
+import type { Passive } from "./Passive";
 import type { Race } from "./Race";
 import type { Rank } from "./Rank";
 import type { Size } from "./Size";
@@ -82,6 +83,10 @@ immuneTo: Array<ActionCategory>,
  * Statuses that never take hold.
  */
 statusImmunities: Array<StatusKind>, 
+/**
+ * What it always has in battle (a counterattack, a frenzy).
+ */
+passives: Array<Passive>, 
 /**
  * Items it carries for its own use.
  */

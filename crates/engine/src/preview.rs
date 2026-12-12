@@ -212,6 +212,7 @@ fn preview_with(
                 percent,
             })
         }
+        Effect::TrueDamage { percent } => Some(true_damage_preview(target, *percent)),
         Effect::RemoveStatus { .. }
         | Effect::ApplyRandomStatuses { .. }
         // Healing shows no number before it lands (a potion's is a roll).
@@ -227,6 +228,16 @@ fn preview_with(
         | Effect::Flee
         | Effect::Reanimate { .. }
         | Effect::Summon { .. } => None,
+    }
+}
+
+/// True Damage: its share of the current HP, sure.
+fn true_damage_preview(target: &Combatant, percent: u8) -> Preview {
+    let amount = u32::try_from(u64::from(target.hp) * u64::from(percent) / 100).unwrap_or(u32::MAX);
+    Preview::Damage {
+        min: amount,
+        max: amount,
+        hit_percent: None,
     }
 }
 

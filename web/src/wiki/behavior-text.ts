@@ -47,6 +47,7 @@ export function conditionText(condition: Condition, t: Translate): string | null
         : t('ui-wiki-when-every_few_actions', { min: condition.min, max: condition.max })
     case 'ally_knocked_out':
     case 'alone':
+    case 'escape_turned_down':
     case 'holds_loot':
       return t(`ui-wiki-when-${condition.type}`)
   }

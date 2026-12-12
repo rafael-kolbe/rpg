@@ -86,7 +86,7 @@ pub enum StatusKind {
     Provoked,
     /// Armor broken: Defense 6% lower for each stack, up to 5, until the battle ends.
     Break,
-    /// Bleeding: loses 10% of max HP every 3 s (at most 50 a pulse), and healing it receives is halved.
+    /// Bleeding: every 2 s, `5 + Level / 2 + 3 × (Strength + Dexterity) / 2` of whoever cut it (Poison's pulse, by the body instead of Magic), and healing it receives is halved.
     Bleeding,
     /// Diseased: its Luck no longer resists statuses, and a status it is immune to still takes hold, for a share of the time (its potency). It passes to a nearby ally when it falls.
     Disease,
@@ -147,11 +147,20 @@ pub enum StatusKind {
     Marked,
     /// Defense and Magic Defense its potency in percent higher, and hostile statuses take hold that much less often.
     Steadfast,
+    /// Frenzied by the fall of its allies: physical damage it deals its
+    /// potency in percent higher for each stack (up to 10). Never ends on
+    /// its own.
+    Frenzy,
+    /// Charges (its potency) that each stop one elemental blow aimed at
+    /// anyone of its side: the blow deals nothing and brings nothing.
+    /// Neutral blows and True Damage pass. No timer; it ends with the last
+    /// charge.
+    ElementalBarrier,
 }
 
 impl StatusKind {
     /// Every status, in the order the wiki lists them.
-    pub const ALL: [Self; 53] = [
+    pub const ALL: [Self; 55] = [
         Self::Poison,
         Self::Regen,
         Self::Sleep,
@@ -205,6 +214,8 @@ impl StatusKind {
         Self::Steadfast,
         Self::Impetus,
         Self::WellRested,
+        Self::Frenzy,
+        Self::ElementalBarrier,
     ];
 
     /// Whether the status hurts whoever has it (shown with its time left).
@@ -263,7 +274,9 @@ impl StatusKind {
             | Self::SacredVeil
             | Self::ElementAura
             | Self::Serenity
-            | Self::Steadfast => false,
+            | Self::Steadfast
+            | Self::Frenzy
+            | Self::ElementalBarrier => false,
         }
     }
 
@@ -278,6 +291,8 @@ impl StatusKind {
                 | Self::Aegis
                 | Self::SacredVeil
                 | Self::Impetus
+                | Self::Frenzy
+                | Self::ElementalBarrier
         )
     }
 }
@@ -470,6 +485,31 @@ pub enum Passive {
         /// MP, percent of its max MP.
         mp: u8,
     },
+    /// Each ally of its side that falls gives it a Frenzy stack
+    /// ([`StatusKind::Frenzy`]): its physical damage `percent` higher a
+    /// stack.
+    Frenzy {
+        /// Percent a stack.
+        percent: u8,
+    },
+    /// With no ally standing, its gauge fills `percent` slower (a chief
+    /// lost without its pack).
+    Forlorn {
+        /// Percent slower.
+        percent: u8,
+    },
+    /// Its spells of `element` that hurt a foe bring `status` on a chance
+    /// (each target its own roll, resisted by Luck).
+    SpellStatus {
+        /// The element of the spells.
+        element: crate::element::Element,
+        /// The status.
+        status: StatusKind,
+        /// Chance, before Luck.
+        accuracy: u8,
+        /// How long it lasts.
+        duration_ticks: u16,
+    },
 }
 
 /// Time left on a timed status.
@@ -610,6 +650,8 @@ mod tests {
             StatusKind::Steadfast => 50,
             StatusKind::Impetus => 51,
             StatusKind::WellRested => 52,
+            StatusKind::Frenzy => 53,
+            StatusKind::ElementalBarrier => 54,
         };
         for (index, kind) in StatusKind::ALL.into_iter().enumerate() {
             assert_eq!(position(kind), index);

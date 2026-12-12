@@ -51,6 +51,8 @@ pub enum PlayerInput {
     },
     /// The party ran while an escape was on offer ([`Battle::escape`]).
     Escape,
+    /// The party turned an escape down ([`Battle::stay`]).
+    Stay,
     /// The player read a line said in battle ([`Battle::continue_after_line`]).
     ContinueAfterLine,
     /// A tick of an escape's own clock while Wait held the battle
@@ -95,6 +97,7 @@ impl Battle {
                 PlayerInput::Command { command } => battle.submit(command)?,
                 PlayerInput::Withdraw { actor } => battle.withdraw(*actor)?,
                 PlayerInput::Escape => battle.escape()?,
+                PlayerInput::Stay => battle.stay()?,
                 PlayerInput::ContinueAfterLine => battle.continue_after_line()?,
                 PlayerInput::WaitTick => battle.wait_tick(),
             };

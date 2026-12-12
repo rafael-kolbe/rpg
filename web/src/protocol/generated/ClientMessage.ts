@@ -56,7 +56,7 @@ command: Command, } | { "type": "withdraw",
 /**
  * The hero.
  */
-actor: CombatantId, } | { "type": "escape" } | { "type": "continue_after_line" } | { "type": "preview", 
+actor: CombatantId, } | { "type": "escape" } | { "type": "stay" } | { "type": "continue_after_line" } | { "type": "preview", 
 /**
  * The hero.
  */

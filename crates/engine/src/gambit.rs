@@ -300,19 +300,19 @@ impl Battle {
             return 0;
         }
         match &def.effect {
-            Effect::PhysicalDamage { .. } | Effect::MagicalDamage { .. } => {
-                match preview_on(user, def, target) {
-                    Some(Preview::Damage {
-                        min,
-                        max,
-                        hit_percent,
-                    }) => {
-                        let mean = u64::midpoint(u64::from(min), u64::from(max));
-                        damage_worth(target, mean * u64::from(hit_percent.unwrap_or(100)) / 100)
-                    }
-                    _ => 0,
+            Effect::PhysicalDamage { .. }
+            | Effect::MagicalDamage { .. }
+            | Effect::TrueDamage { .. } => match preview_on(user, def, target) {
+                Some(Preview::Damage {
+                    min,
+                    max,
+                    hit_percent,
+                }) => {
+                    let mean = u64::midpoint(u64::from(min), u64::from(max));
+                    damage_worth(target, mean * u64::from(hit_percent.unwrap_or(100)) / 100)
                 }
-            }
+                _ => 0,
+            },
             Effect::Heal { power } => restore_worth(
                 target,
                 heal(*power, user.stats.level, user.stats.attributes.magic),
