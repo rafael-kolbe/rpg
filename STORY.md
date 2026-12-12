@@ -1113,10 +1113,10 @@ o autor aprovar jogando. Detalhes novos que entraram com eles:
 - **A caminho da Harpia e na volta** (Ravinas e Burrowood, rascunho a aprovar):
   - na ida, os ranks da Guilda e os pais Oricalco (`west-ledge`), e o treino do Tauryen sozinho com um toco de árvore (`windbreak`);
   - na volta:
-    - os três decidem seguir juntos (`summit-path`, logo depois da Harpia; aprovado pelo autor);
-    - Tauryen divide o último pão da mãe, e Aldren o convida para jantar com os pais (`windbreak`);
+    - os três decidem seguir juntos e Aldren convida Tauryen para comemorar o rank Prata na casa deles, com os pais (`summit-path`, logo depois da Harpia; aprovado pelo autor, o convite pedido por ele);
+    - Tauryen divide o último pão da mãe, e os irmãos prometem o pão da comemoração (`windbreak`);
     - Wellmere em 945 (`clearing` de Burrowood): Tauryen fica feliz que uma cidade ficou de pé e quer um dia ter a força dos pais Ashby para proteger o que ama.
-- **O jantar com os pais Ashby (cena futura, aprovada como ideia):** Tauryen
+- **O jantar com os pais Ashby (cena futura, aprovada como ideia; é a comemoração do rank Prata):** Tauryen
   pergunta desde que idade Rain sabe usar magia, para comparar com a irmã, e
   fala de Tessa. A nobreza procura talentos de magia (ideia B1), e é disso que
   os pais Ashby esconderam a Rain: ela empalidece, e o jogador só entende

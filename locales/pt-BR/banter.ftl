@@ -147,14 +147,17 @@ dialogue-banter-ravines-together-7 = Rain!
 dialogue-banter-ravines-together-8 = Você ia dizer sim de qualquer jeito. Só ia demorar três dias.
 dialogue-banter-ravines-together-9 = ...Então está decidido. Eu cuido de vocês dois.
 dialogue-banter-ravines-together-10 = E eu cuido de vocês dois também!
+dialogue-banter-ravines-together-11 = Tauryen, quando a Delia confirmar o rank Prata, vem comemorar com a gente lá em casa. Nossos pais vão querer conhecer quem lutou do lado dos filhos deles.
+dialogue-banter-ravines-together-12 = A mamãe faz comida pra um exército. Vai sobrar.
+dialogue-banter-ravines-together-13 = Comemorar com os pais de vocês? Eu vou!
 
 dialogue-banter-ravines-bread-1 = Na pausa do vento, Tauryen tira da bolsa um pão duro, embrulhado num pano.
 dialogue-banter-ravines-bread-2 = É o último pedaço do pão que minha mãe pôs na bagagem. Vamos dividir.
 dialogue-banter-ravines-bread-3 = Tauryen, é o último. Guarda pra você.
 dialogue-banter-ravines-bread-4 = Comida boa é pra dividir. Ela ia brigar comigo se eu comesse sozinho.
 dialogue-banter-ravines-bread-5 = ...Tem gosto de casa.
-dialogue-banter-ravines-bread-6 = Já que você dividiu o pão da sua mãe, vem jantar com a gente quando voltarmos. A nossa vai querer conhecer quem lutou do lado dos filhos dela.
-dialogue-banter-ravines-bread-7 = Jantar de verdade? Eu vou!
+dialogue-banter-ravines-bread-6 = Então na comemoração o pão é por nossa conta. É o mínimo.
+dialogue-banter-ravines-bread-7 = Combinado. Mas eu aviso: eu como bastante.
 
 dialogue-banter-burrowood-wellmere-1 = Vocês sempre moraram em Valcrest?
 dialogue-banter-burrowood-wellmere-2 = A gente nasceu em Wellmere, perto da capital. Mudamos pra Valcrest em 948.

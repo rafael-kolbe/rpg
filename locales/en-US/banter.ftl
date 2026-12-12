@@ -147,14 +147,17 @@ dialogue-banter-ravines-together-7 = Rain!
 dialogue-banter-ravines-together-8 = You were going to say yes anyway. It would just take you three days.
 dialogue-banter-ravines-together-9 = ...Then it’s settled. I’ll look after you both.
 dialogue-banter-ravines-together-10 = And I’ll look after you both too!
+dialogue-banter-ravines-together-11 = Tauryen, once Delia confirms our Silver rank, come celebrate with us at home. Our parents will want to meet the one who fought beside their children.
+dialogue-banter-ravines-together-12 = Mother cooks for an army. There’ll be plenty left.
+dialogue-banter-ravines-together-13 = Celebrate with your parents? I’ll be there!
 
 dialogue-banter-ravines-bread-1 = Out of the wind, Tauryen takes a hard loaf wrapped in a cloth from his bag.
 dialogue-banter-ravines-bread-2 = It’s the last of the bread my mother packed for me. Let’s share it.
 dialogue-banter-ravines-bread-3 = Tauryen, it’s the last of it. Keep it for yourself.
 dialogue-banter-ravines-bread-4 = Good food is for sharing. She’d scold me if I ate it alone.
 dialogue-banter-ravines-bread-5 = ...It tastes like home.
-dialogue-banter-ravines-bread-6 = Since you shared your mother’s bread, come have dinner with us when we get back. Ours will want to meet the one who fought beside her children.
-dialogue-banter-ravines-bread-7 = A real dinner? I’ll be there!
+dialogue-banter-ravines-bread-6 = Then at the celebration, the bread is on us. It’s the least we can do.
+dialogue-banter-ravines-bread-7 = Deal. But I’m warning you: I eat a lot.
 
 dialogue-banter-burrowood-wellmere-1 = Have you two always lived in Valcrest?
 dialogue-banter-burrowood-wellmere-2 = We were born in Wellmere, near the capital. We moved to Valcrest in 948.
