@@ -719,7 +719,7 @@ entram na Mastery Tree.
   sorteado quando entra na luta; nunca 100%, para a luta não se repetir),
   porque a maioria dos comuns age só umas 2 vezes antes de cair. Elites e Minibosses têm o seu golpe em área e o seu truque
   (a Matriarca chama o bando, a Mãe-Sarna a ninhada, a Harpia Crista-de-
-  Tempestade chama raios, o Leviatã se enrola e atordoa).
+  Tempestade chama raios, a Serpe do Lodo se enrola e atordoa).
 - **Monstros por regra** (`content/world/monsters.json`; os números de cada
   um saem dela, conferida no bot e nos cenários `sandbox/ch1-*`). A
   referência é o herói da linha de frente (Warrior com o equipamento da loja
@@ -2279,7 +2279,7 @@ duplo prateado com 4 pedras; Miniboss: roxo com 8 pontas; Chefe: dourado com
 | Burrowood | Lobo Dorso-de-Espinho (7) | — |
 | Covil Escuro | Matriarca Asa-Sombria (25) | — |
 | Rio Subterrâneo | Troll Dorso-de-Musgo (17) | — |
-| Esgoto 2 | Mãe-Sarna (19) | Leviatã do Esgoto (22; Poço das Sanguessugas, Canal de Lama, Corredor dos Rastejadores) |
+| Esgoto 2 | Mãe-Sarna (19) | Serpe do Lodo (22, id `gutter-leviathan`; Poço das Sanguessugas, Canal de Lama, Corredor dos Rastejadores) |
 | Galerias Gradeadas | Lodo de Bile (20) | — |
 | Planícies | Touro Chifre-de-Ferro (20) | — |
 | Ravinas | Harpia Crista-de-Tempestade (29) | Velho Bico-de-Granito (32; Trilha do Vento, Beira do Penhasco, Crista Leste) |
