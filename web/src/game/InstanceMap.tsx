@@ -6,7 +6,7 @@ import { classNames } from '../utils/class-names.ts'
 import { neighborsOf } from './map-nav.ts'
 import { nodeName } from './node-name.ts'
 import { NodeIcon } from './NodeIcon.tsx'
-import { RainStreaks } from '../ui/RainStreaks.tsx'
+import { SkyOverlay } from '../ui/SkyOverlay.tsx'
 
 interface Props {
   instance: InstanceView
@@ -93,8 +93,7 @@ export function InstanceMap({ instance, position, aimed, sky, onMove, onInteract
         )
       })}
       <rect className="instance-map__fog" width="1000" height="1000" mask={`url(#${fogId})`} />
-      {sky === 'night_rain' && <rect className="instance-map__night" width="1000" height="1000" />}
-      {sky !== 'clear' && <RainStreaks />}
+      <SkyOverlay sky={sky} />
       {instance.nodes.map((node) => {
         const here = node.id === position
         const canWalk = reachable.has(node.id) && node.fog !== 'barrier'

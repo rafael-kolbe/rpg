@@ -28,7 +28,7 @@ import { moveTarget } from './target-cursor.ts'
 import { canTarget, needsTarget } from './targeting.ts'
 import { intentMessage, targetLines } from './intents.ts'
 import { TargetLines } from './TargetLines.tsx'
-import { RainStreaks } from '../ui/RainStreaks.tsx'
+import { SkyOverlay } from '../ui/SkyOverlay.tsx'
 import type { Sky } from '../protocol/generated/Sky.ts'
 import { useActionMemory } from './use-action-memory.ts'
 import type { Battle, BattleSocket } from './use-battle.ts'
@@ -73,7 +73,7 @@ function charging(c: CombatantState): boolean {
  * the avatar; the command panel at the bottom. A hero's command is chosen
  * any time while its gauge charges and runs when it fills; C takes one back
  * (press once to pick the hero, again to confirm). When the place's sky
- * rains, rain falls over the field as it does over the map.
+ * rains, rain (and a rainy night's dark) falls over the field as over the map.
  */
 export function BattleScreen({
   battle,
@@ -392,7 +392,7 @@ export function BattleScreen({
         <div className="battle__side battle__side--enemies">{enemies.map(view)}</div>
         {sky !== 'clear' && (
           <svg className="battle__weather" aria-hidden="true">
-            <RainStreaks />
+            <SkyOverlay sky={sky} />
           </svg>
         )}
         {!over && state.opening !== 'normal' && state.tick < AMBUSH_BANNER_TICKS && (

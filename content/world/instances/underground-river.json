@@ -1,6 +1,7 @@
 {
   "region": "burrowood",
   "terrain": "crypt",
+  "music": "hidden-current",
   "nodes": {
     "sewer-end": {
       "x": 500,

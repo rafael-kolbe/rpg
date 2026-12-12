@@ -157,13 +157,21 @@
   grid-template-columns: repeat(2, max-content);
 }
 
-/* Rain (RainStreaks): a pattern of streaks sliding down exactly one tile, so it loops. */
-.rain {
+/* The sky (SkyOverlay): a rainy night's dark, and rain streaks sliding down
+   exactly one tile, so they loop. */
+.sky {
   pointer-events: none;
+}
+
+.sky__night {
+  fill: rgb(8 12 35 / 55%);
+}
+
+.sky__rain {
   animation: rain-fall 0.5s linear infinite;
 }
 
-.rain path {
+.sky__rain path {
   stroke: rgb(190 210 255 / 55%);
   stroke-width: 2;
   stroke-linecap: round;

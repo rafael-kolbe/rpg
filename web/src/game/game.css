@@ -134,11 +134,6 @@
   border-radius: var(--radius);
 }
 
-.instance-map__night {
-  fill: rgb(8 12 35 / 55%);
-  pointer-events: none;
-}
-
 .instance-map--fields .instance-map__ground {
   fill: var(--terrain-fields);
 }

@@ -429,6 +429,10 @@
         "chance": "6%"
       },
       {
+        "item": "bracing-tea",
+        "chance": "6%"
+      },
+      {
         "item": "soothing-salve",
         "chance": "4%"
       }
@@ -2854,6 +2858,10 @@
       {
         "item": "waking-salts",
         "chance": "6%"
+      },
+      {
+        "item": "nerve-tonic",
+        "chance": "6%"
       }
     ],
     "equipmentDrops": [
@@ -2986,6 +2994,10 @@
       },
       {
         "item": "waking-salts",
+        "chance": "5%"
+      },
+      {
+        "item": "nerve-tonic",
         "chance": "5%"
       },
       {
@@ -3305,6 +3317,10 @@
       },
       {
         "item": "honey-lozenge",
+        "chance": "6%"
+      },
+      {
+        "item": "bracing-tea",
         "chance": "6%"
       }
     ],
@@ -4188,6 +4204,10 @@
       {
         "item": "honey-lozenge",
         "chance": "8%"
+      },
+      {
+        "item": "bracing-tea",
+        "chance": "8%"
       }
     ],
     "equipmentDrops": [
@@ -4374,6 +4394,10 @@
       },
       {
         "item": "waking-salts",
+        "chance": "6%"
+      },
+      {
+        "item": "nerve-tonic",
         "chance": "6%"
       },
       {
@@ -4743,6 +4767,10 @@
       {
         "item": "waking-salts",
         "chance": "6%"
+      },
+      {
+        "item": "nerve-tonic",
+        "chance": "6%"
       }
     ],
     "equipmentDrops": [
@@ -4909,6 +4937,10 @@
       },
       {
         "item": "waking-salts",
+        "chance": "6%"
+      },
+      {
+        "item": "nerve-tonic",
         "chance": "6%"
       },
       {
@@ -5110,6 +5142,10 @@
       },
       {
         "item": "honey-lozenge",
+        "chance": "8%"
+      },
+      {
+        "item": "bracing-tea",
         "chance": "8%"
       },
       {
@@ -5672,6 +5708,10 @@
         "chance": "6%"
       },
       {
+        "item": "nerve-tonic",
+        "chance": "6%"
+      },
+      {
         "item": "ironbark-salve",
         "chance": "3%"
       }
@@ -6086,6 +6126,10 @@
       },
       {
         "item": "honey-lozenge",
+        "chance": "6%"
+      },
+      {
+        "item": "bracing-tea",
         "chance": "6%"
       },
       {
@@ -7260,6 +7304,10 @@
         "chance": "5%"
       },
       {
+        "item": "nerve-tonic",
+        "chance": "5%"
+      },
+      {
         "item": "clear-eye-drops",
         "chance": "50%"
       },
@@ -7914,6 +7962,10 @@
         "chance": "50%"
       },
       {
+        "item": "nerve-tonic",
+        "chance": "50%"
+      },
+      {
         "item": "quicksilver-draught",
         "chance": "20%"
       }
@@ -8064,6 +8116,10 @@
       },
       {
         "item": "waking-salts",
+        "chance": "50%"
+      },
+      {
+        "item": "nerve-tonic",
         "chance": "50%"
       },
       {

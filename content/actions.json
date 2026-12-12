@@ -1233,12 +1233,22 @@
   "waking-salts": {
     "category": "item",
     "target": "single_ally",
-    "effect": {"type": "remove_status", "statuses": ["sleep", "paralyze", "stun"]}
+    "effect": {"type": "remove_status", "statuses": ["sleep"]}
+  },
+  "nerve-tonic": {
+    "category": "item",
+    "target": "single_ally",
+    "effect": {"type": "remove_status", "statuses": ["paralyze"]}
   },
   "honey-lozenge": {
     "category": "item",
     "target": "single_ally",
-    "effect": {"type": "remove_status", "statuses": ["silence", "exhaust"]}
+    "effect": {"type": "remove_status", "statuses": ["silence"]}
+  },
+  "bracing-tea": {
+    "category": "item",
+    "target": "single_ally",
+    "effect": {"type": "remove_status", "statuses": ["exhaust"]}
   },
   "clear-eye-drops": {
     "category": "item",
@@ -1248,7 +1258,7 @@
   "cleansing-draught": {
     "category": "item",
     "target": "single_ally",
-    "effect": {"type": "remove_status", "statuses": ["poison", "sleep", "silence", "exhaust", "slow", "paralyze", "blind", "burn", "bleeding", "disease"]}
+    "effect": {"type": "remove_status", "statuses": ["disease"]}
   },
   "quicksilver-draught": {
     "category": "item",

@@ -76,6 +76,7 @@ pub fn check(root: &Path) -> Result<Summary, Vec<String>> {
             ));
         }
     }
+    check_item_cures(&content, &mut problems);
     if let Some(world) = &world {
         check_world_ids(world, &mut problems);
         check_learned_in_menu(world, &mut problems);
@@ -177,6 +178,33 @@ fn check_menu(content: &Content, problems: &mut Vec<String>) {
     for id in content.items.keys().filter(|id| !items.contains(id)) {
         problems.push(format!("menus.json: item `{id}` is missing"));
     }
+}
+
+/// Every item cures one status at most ([`statuses_cured`]).
+fn check_item_cures(content: &Content, problems: &mut Vec<String>) {
+    for (id, item) in &content.items {
+        if content
+            .actions
+            .get(&item.action)
+            .is_some_and(|def| statuses_cured(def) > 1)
+        {
+            problems.push(format!(
+                "items.json: `{id}` cures more than one status (one each, for now)"
+            ));
+        }
+    }
+}
+
+/// How many statuses an action cures, its second effect included: an item
+/// cures one at most (the ones that cure more are to be rare drops).
+fn statuses_cured(def: &ActionDef) -> usize {
+    std::iter::once(&def.effect)
+        .chain(def.also.as_deref())
+        .map(|effect| match effect {
+            Effect::RemoveStatus { statuses } => statuses.len(),
+            _ => 0,
+        })
+        .sum()
 }
 
 /// Every technic and spell costs MP, a hero's or a monster's. Free by
@@ -371,6 +399,26 @@ mod tests {
             Effect::Identify,
             0
         )));
+    }
+
+    #[test]
+    fn counts_the_statuses_an_action_cures_with_its_second_effect() {
+        let cure = |statuses: Vec<engine::StatusKind>| Effect::RemoveStatus { statuses };
+        let mut def = ActionDef {
+            category: ActionCategory::Item,
+            target: TargetRule::SingleAlly,
+            mp_cost: 0,
+            mp_per_target: false,
+            effect: cure(vec![engine::StatusKind::Poison]),
+            also: None,
+            melee: false,
+            hits: 1,
+            secondary: None,
+            shape: engine::Shape::default(),
+        };
+        assert_eq!(statuses_cured(&def), 1);
+        def.also = Some(Box::new(cure(vec![engine::StatusKind::Blind])));
+        assert_eq!(statuses_cured(&def), 2);
     }
 
     #[test]

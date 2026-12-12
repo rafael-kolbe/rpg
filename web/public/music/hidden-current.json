@@ -1,0 +1,9 @@
+{
+  "id": "hidden-current",
+  "title": "Hidden Current",
+  "sampleRate": 48000,
+  "loopStart": 576000,
+  "loopEnd": 4608000,
+  "loopStartSeconds": 12,
+  "loopEndSeconds": 96
+}
