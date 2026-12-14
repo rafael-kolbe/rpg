@@ -1952,7 +1952,9 @@ mesma tabela do rank ao completar. Os ratos e os crocodilos também pedem a
 prova (100%): 16 rabos de rato (a esquadra aparece aos 6) e 13 escamas. A
 caçada da Harpia de Prata conta a morte e paga também uma **Caixinha
 Surpresa** (`content/world/boxes.json`): aberta no menu de itens, dá uma peça
-**Épica** sorteada da faixa 15. O texto diz **"Obtenha"** (ex.: "Obtenha 16
+**Épica** sorteada da faixa 15. Vencida a Harpia, o objetivo manda entregar
+as penas a Delia, e a cena da entrega dá o **rank Prata** à party (`set_rank`).
+O texto diz **"Obtenha"** (ex.: "Obtenha 16
 rabos de rato"), nunca "Mate".
 
 **Missões de coleta:** um node de coleta (ex.: a margem das ervas) só

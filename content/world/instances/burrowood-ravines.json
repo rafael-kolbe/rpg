@@ -97,7 +97,7 @@
       "x": 500,
       "y": 80,
       "label": "label-harpy-nest",
-      "kind": {"type": "battle", "monsters": ["silver-harpy"], "flag": "silver-harpy-slain", "when": {"requires": ["harpy-hunt"]}, "boss": true, "music": "silver-talons"},
+      "kind": {"type": "battle", "monsters": ["silver-harpy"], "flag": "silver-harpy-slain", "when": {"requires": ["harpy-hunt"]}, "boss": true, "music": "silver-talons", "onWin": [{"type": "objective", "message": "objective-harpy-report"}, {"type": "autosave"}]},
       "thoughts": [{"key": "before-hunt", "count": 2, "when": {"forbids": ["harpy-hunt"]}}, {"key": "default", "count": 2}]
     },
     "eyrie-rim": {

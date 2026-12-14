@@ -298,7 +298,26 @@ O que acontece no jogo, em ordem. Cada cena entra aqui quando o autor a conta.
     descer a ravina, que acham barata no mercado. Delia deseja boa sorte: se
     não derem conta, não é vergonha sobreviver e tentar outro dia. Confiantes,
     eles aceitam e **formam a party de 3** de novo.
-    *(continua)*
+22. **Rank Prata (Guilda).** Os três entregam as penas prateadas a Delia, que
+    os parabeniza por conseguirem na primeira tentativa e dá a cada um a
+    **insígnia de prata**. Hogg provoca Tauryen: agora que pegou prata, vai
+    caçar dragões em vez de liches; Kegan emenda que no esgoto não tem
+    dragão. Quando as risadas voltam, Rain defende Tauryen: a insígnia de ouro
+    de Hogg só serve para desconto na bebida da Guilda, já que os Martelos
+    estão sempre ali, perdendo tempo. Hogg se levanta e a encara; Aldren leva
+    a mão à espada e se põe na frente da irmã. No silêncio, Hogg gargalha: a
+    bebida é boa, mas o desconto podia ser melhor, talvez seja hora dos
+    Martelos pegarem platina. Brann, que só ouvia, parabeniza Tauryen pela
+    coragem: com a ajuda dele o caso do esgoto se resolveu e menos gente se
+    feriu. Tauryen responde que foi irresponsável e podia ter piorado tudo,
+    mas fica feliz de ter ajudado, e pergunta pelo amigo de Brann (Fennick):
+    logo volta à ativa. Os três saem rumo à **casa dos Ashby**; no caminho,
+    Aldren pergunta do que falavam. Tauryen conta do Lich no esgoto, sem citar
+    Lyra (encontrá-la na casa dos Ashby será surpresa). Rain fica espantada e
+    Aldren pergunta se ele é maluco; Tauryen admite que, olhando para trás,
+    também se acharia maluco, mas a vontade de ajudar foi mais forte; aprendeu
+    a lição naquele dia e não vai mais se pôr num risco desses.
+    *(continua: o jantar com os pais Ashby)*
 
     **No jogo (implementado, falas em rascunho a aprovar):**
 
@@ -313,6 +332,7 @@ O que acontece no jogo, em ordem. Cada cena entra aqui quando o autor a conta.
     | à noite | `night-stay`, `night-stay-west` | os portões sul e oeste de Valcrest devolvem o jogador à praça e ao Bairro Antigo; o esgoto segue fechado | — |
     | 20 | `delia-sleep` (Dormir / Ainda não) → `nightmare` | Delia, à noite | `morning`; céu limpo |
     | 21 | `harpy-briefing` | logo depois do pesadelo | irmãos voltam; `harpy-hunt`; missão `silver-harpy-hunt` |
+| 22 | `harpy-report` | Delia, depois de vencer a Harpia (`silver-harpy-slain`; a vitória pede a entrega no objetivo) | rank Prata; `silver-rank`; objetivo limpo até o jantar |
 
 ### Mistérios em andamento
 

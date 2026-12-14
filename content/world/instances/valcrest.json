@@ -33,7 +33,7 @@
       "x": 500,
       "y": 420,
       "label": "label-guild",
-      "kind": {"type": "npc", "name": "npc-delia", "talks": [{"dialogue": "delia-advice", "when": {"requires": ["sewer-closed"], "forbids": ["herb-quest"]}}, {"dialogue": "delia-report", "when": {"requires": ["plains-closed"], "forbids": ["night"]}}, {"dialogue": "delia-sleep", "when": {"requires": ["night"], "forbids": ["morning"]}}, {"dialogue": "delia-later", "when": {"requires": ["registered"]}}], "board": true},
+      "kind": {"type": "npc", "name": "npc-delia", "talks": [{"dialogue": "delia-advice", "when": {"requires": ["sewer-closed"], "forbids": ["herb-quest"]}}, {"dialogue": "delia-report", "when": {"requires": ["plains-closed"], "forbids": ["night"]}}, {"dialogue": "delia-sleep", "when": {"requires": ["night"], "forbids": ["morning"]}}, {"dialogue": "harpy-report", "when": {"requires": ["silver-harpy-slain"], "forbids": ["silver-rank"]}}, {"dialogue": "delia-later", "when": {"requires": ["registered"]}}], "board": true},
       "events": [{"dialogue": "guild-register", "when": {"requires": ["report-done"], "forbids": ["registered"]}}],
       "thoughts": [{"key": "night", "count": 1, "when": {"requires": ["night"], "forbids": ["morning"]}}, {"key": "with-lyra", "count": 2, "when": {"party": ["lyra"], "forbids": ["report-done"]}}, {"key": "default", "count": 1}]
     },
