@@ -650,8 +650,9 @@ Aventureiros que se acham mais do que são.
 | Brann, líder das Lâminas | Ouro | Guerreiro; fala alto e conta vantagem até ferido. |
 | Sylas, das Lâminas | Ouro | Ágil; o que conta o relato do esgoto, exagerando o próprio papel. |
 | Fennick, das Lâminas | Ouro | O clérigo, inconsciente pelo golpe do Lich. |
-| **Martelos de Ferro** (equipe) | *(em aberto)* | Conhecidos das Lâminas; rivais de bar que fingem não se preocupar. |
-| Hogg, dos Martelos | *(em aberto)* | Grandalhão; o que pergunta o que poderia ter feito aquilo "numa cidade remota como esta". |
+| **Martelos de Ferro** (equipe) | Ouro | Conhecidos das Lâminas; rivais de bar que fingem não se preocupar. Sempre à mesa da Guilda. |
+| Hogg, dos Martelos | Ouro | Grandalhão; o que pergunta o que poderia ter feito aquilo "numa cidade remota como esta". Provoca, mas leva na risada quando a provocação volta. |
+| Kegan, dos Martelos | Ouro | Faz coro às piadas de Hogg. |
 
 #### A equipe de Delia (rank Diamante)
 
@@ -883,7 +884,9 @@ importantes no futuro; por ora, só o encontro no esgoto (cena 13).
   aos **12 anos**.
 - **Personalidade:** **talentosa e humilde**, conhece bem os próprios
   limites; **competitiva** com Lyra (as duas se dão muito bem e gostam de
-  competir, às vezes forçando o irmão a intervir); **grata** aos pais. *(em
+  competir, às vezes forçando o irmão a intervir); **grata** aos pais;
+  **não deixa barato quando provocam quem ela gosta**: aí a educação
+  ganha uma ponta afiada. *(em
   aberto: outros traços)*
 - **Valores — o que nunca faria:** *(em aberto)*
 - **Medos e defeitos:** *(em aberto)*; cresceu sabendo que o dom devia ficar
@@ -1025,7 +1028,7 @@ Bertram (avô de Jory, líder da vila), Corwin (pai de Jory), Vó Hilda (vizinha
 Draskar (o reino hostil); Edmund Harlow (o militar que defendeu Valcrest),
 Osric Penhallow (governador de Valcrest); Garrick (o terceiro-sargento), Delia
 (secretária da Guilda); Merrick (o cabo), Tobin (o soldado); figurantes:
-Brann, Sylas, Fennick (Lâminas Douradas), Hogg (Martelos de Ferro); Roderic, Calen,
+Brann, Sylas, Fennick (Lâminas Douradas), Hogg, Kegan (Martelos de Ferro); Roderic, Calen,
 Isolde (equipe de Delia); Aldren e Rain Ashby (aprovados), Rowan e Celia
 Ashby (os pais), Wellmere (a cidade deles perto da capital).
 
